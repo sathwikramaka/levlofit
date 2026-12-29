@@ -28,7 +28,7 @@ A swap must match the movement pattern. A Bulgarian split squat is a knee-driven
 - **Isolation slots:** a lying leg curl and seated calf raise replace the seated curl and standing raise, changing the length at which those muscles work.
 
 ## What stays the same
-Volume, effort, frequency and rest do not change with your exercise choice. Leave a day or more between hard sessions for the same muscle. A set on each leg is one set per leg, not two sets. Counting it as two inflates your log without adding work to either side.
+Volume, effort, frequency and rest do not change with your exercise choice. Leave a day or more between hard sessions for the same muscle. A set on each leg is one set per leg, not two sets. If you count it as two, your log shows more work than you did.
 
 ## Worked example
 This is one example, not a prescription.
@@ -43,7 +43,7 @@ The hinge slot uses an actual hinge, and the second quad slot stays multi-joint.
 
 ## Common mistakes
 - **Swapping across patterns.** A squat pattern does not fill a hinge slot.
-- **Counting a per-leg set as two.** It inflates your log.
+- **Counting a per-leg set as two.** Your log then shows more work than you did.
 - **Replacing multi-joint work with more isolation.** They may add different things.
 - **Cutting depth on single-leg work to add load.** Balance will limit your load first. That is expected.
 - **Changing on a schedule.** It costs your reference numbers.

@@ -21,7 +21,7 @@ Warm up first, and stop when your form breaks. These are practical test descript
 - **1 km run.** Flat ground, at your own pace, timed.
 - **Standing broad jump.** Take off and land on two feet. Measure to your heels. Take your best of three.
 > warn: These are maximal efforts
-> If you have a joint, tendon or heart condition that a hard test could aggravate, skip that test and ask your doctor first. Stop if you feel chest pain, dizziness or unusual breathlessness. A partial baseline is still useful.
+> If you have a joint, tendon or heart condition that a hard test could make worse, skip that test and ask your doctor first. Stop if you feel chest pain, dizziness or unusual breathlessness. A few tests are still better than none.
 
 ## Retesting
 The short level test in the app comes back after about 12 logged sessions. Repeat the longer tests here every 8 to 12 weeks if you want a check, when you are rested. Both intervals are practical guidance. A result that has not moved is information, not failure. Change one thing at a time.

@@ -3,7 +3,7 @@ title: Calisthenics ladders
 summary: Progress without a barbell. Change the lever, not the load.
 
 ## Chapter overview
-Weight training progresses by adding load. Calisthenics also progresses by changing your body's leverage: shifting your position, removing support or holding longer. It is the same overload idea in a different form.
+Weight training progresses by adding load. Calisthenics also progresses by making your body harder to move: shifting your position, removing support or holding longer. It is the same overload idea in a different form.
 These ladders are a practical guide to the order of difficulty. Levlofit's level checks for calisthenics are set in the app.
 
 ## Why changing position works

@@ -3,7 +3,7 @@ title: Meal timing
 summary: A real effect, much smaller than advertised.
 
 ## Chapter overview
-Meal timing is oversold, though it is not nothing either. It helps in some situations. Those situations are narrower than the marketing claims, and wider than "it does not matter".
+Meal timing matters less than adverts say, but it is not nothing. It helps in some situations. Those situations are narrower than the marketing claims, and wider than "it does not matter".
 
 ## Where timing sits
 | What | Effect | Grade |
@@ -15,7 +15,7 @@ Meal timing is oversold, though it is not nothing either. It helps in some situa
 | Number of meals | Limited effect on weight loss and body composition when not exercising; can help appetite | Moderate {kerksick2017} |
 | Timing to the minute | None shown | Insufficient |
 
-## The anabolic window
+## The "anabolic window"
 The claim is that you must have protein within about 30 minutes of training or the session is wasted. The position stands do not support that.
 > evidence: Evidence: moderate
 > The ISSN protein paper says the best time is likely a matter of what you tolerate, since benefits come from eating before or after training. The effect of exercise lasts at least 24 hours, though it likely fades with time. {issnprotein}
@@ -60,7 +60,7 @@ The ISSN suggests spreading protein every 3 to 4 hours, which suits three meals 
 
 ## Key takeaways
 - The effect of training lasts at least a day. Think in hours, not minutes.
-- Total energy and protein come first. Timing is a refinement.
+- Total energy and protein come first. Timing is a detail.
 - Spreading protein every 3 to 4 hours is a good habit. A big meal is not wasted.
 - Fast carbohydrate plans are for rapid recovery, not ordinary training.
 - Meal frequency is a practical choice.

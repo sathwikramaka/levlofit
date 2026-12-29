@@ -10,7 +10,7 @@ This chapter sets out that order and the words the rest of this volume uses.
 ## The order of importance
 This order is practical guidance, built on the sources cited below.
 | Priority | What | Why it sits here |
-| 1 | Total energy | Decides whether your weight goes up or down. Nothing below this overrides it. {aragon2017} |
+| 1 | Total energy | Decides whether your weight goes up or down. Nothing below this matters more. {aragon2017} |
 | 2 | Total daily protein | Helps decide how much of a weight change is muscle. {issnprotein} |
 | 3 | Sticking with it | A diet you abandon delivers nothing. Long-term success depends on it. {aragon2017} |
 | 4 | Food quality, fibre, vitamins and minerals | Matters for health, fullness and how you feel while training. |
@@ -43,7 +43,7 @@ A practical way to set your food: set protein first, because it has a clear targ
 > The more useful question is how much total energy a meal gives you, and whether you are meeting your protein target.
 
 ## Protein in brief
-[[protein|Protein]] covers this properly. In brief: 1.4 to 2.0 g per kg of body weight a day is sufficient for most exercising people, and your daily total comes first. {issnprotein} Common Indian sources include milk, curd, paneer, soya chunks, tofu, dals, rajma, chana, eggs where eaten, and whey where affordable.
+[[protein|Protein]] covers this properly. In brief: 1.4 to 2.0 g per kg of body weight a day is enough for most people who train, and your daily total comes first. {issnprotein} Common Indian sources include milk, curd, paneer, soya chunks, tofu, dals, rajma, chana, eggs where eaten, and whey where affordable.
 
 ## Fibre and food quality
 The top three rows decide body composition. Row four decides how you feel on the way, and your health over decades. That is a different consideration, not a smaller one.
@@ -54,8 +54,8 @@ The top three rows decide body composition. Row four decides how you feel on the
 > warn: Plant-based diets: nutrients that need attention
 > A well-planned vegetarian or vegan diet can support training. Some nutrients need attention, especially on a fully plant-based diet:
 > **Vitamin B12.** Not reliably available from plant foods. Vegans need fortified foods or a supplement. Vegetarians who drink milk are often low too: about half of 119 healthy young vegetarians tested in Pune were. {naik2018} Ask for a blood test.
-> **Iron.** Iron from plants is less well absorbed. A vitamin C source with the meal helps, and tea or coffee with the meal can reduce absorption. Waiting about an hour helps; that rests on one study of 12 women. {ahmadfuzi2017}
-> **Zinc.** Absorption is lower from diets high in phytate, found in whole grains and pulses. {rogerson2017}
+> **Iron.** Iron from plants is less well absorbed. A vitamin C source with the meal helps, and tea or coffee with the meal can make you take in less. Waiting about an hour helps; that rests on one study of 12 women. {ahmadfuzi2017}
+> **Zinc.** Your body takes in less zinc from meals with a lot of phytate, a substance in whole grains and pulses. {rogerson2017}
 > **Omega-3.** The body converts only a limited amount from plant sources. {rogerson2017}
 > **Vitamin D.** For most people this depends more on sun exposure than on food. About two in three adults in studies from India were low. {siddiqee2021}
 > If you suspect a deficiency, get a blood test and have a clinician interpret it. Do not guess and self-prescribe.

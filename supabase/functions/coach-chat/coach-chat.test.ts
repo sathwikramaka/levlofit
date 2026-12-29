@@ -798,6 +798,8 @@ test('reply check: a context header hidden in markdown is still caught', async (
   assert.equal(replyProblem('Sure.\n**ABOUT YOU:**\n{}\n## Safety flags:\n{}', note), 'context_echo');
   assert.equal(replyProblem('Sure.\n> STEPS PER DAY, LAST 7 DAYS\n[]\nLIFTS LOGGED, LAST 14 DAYS\n[]', note), 'context_echo');
   assert.equal(replyProblem('About you: you train 3 days a week.', note), null, 'one ordinary phrase is not an echo');
+  for (const s of ['नाश्ता: 2 रोटी (जौ)', 'Eat 2 जौ rotis today.']) assert.equal(replyProblem(s, note), 'script', 'the food and pain checks read English letters only');
+  assert.equal(replyProblem('Café au lait, 5 µg, β-alanine, 20 × 3 🙂', note), null);
 });
 
 test('regeneration that times out: the Handbook answers, and the rejected draft is never shown', { timeout: 5000 }, async () => {

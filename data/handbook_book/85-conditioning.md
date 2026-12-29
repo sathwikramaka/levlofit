@@ -33,7 +33,7 @@ This is a Levlofit tip: if you train this way, balance the random workouts with 
 Strongman events include the farmer's walk, yoke carry, log press, sandbag carry and tyre flip.
 > evidence: Evidence: a review of the studies
 > A review of 11 studies measured how strongman exercises move and load the body. Its authors expect them to be useful to coaches and to people in manual and military work. It did not test whether training with them makes people stronger. {hindle2019}
-Carries suit almost any programme: they train grip, the trunk and whole-body work. This is Levlofit guidance: add one or two carry sets at the end of a session, and learn heavy implements such as stones and logs with a coach.
+Carries suit almost any programme: they train grip, the trunk and whole-body work. This is Levlofit guidance: add one or two carry sets at the end of a session, and learn heavy objects such as stones and logs with a coach.
 
 ## Conditioning for your sport
 This is common coaching practice. For cricket, football, hockey and kabaddi, build repeated sprints with shuttle runs and small-sided games, on top of a strength base. For racket sports, use short bursts with quick changes of direction and footwork drills. For combat sports, match work and rest to your rounds, such as 3-minute rounds with 1 minute's rest.

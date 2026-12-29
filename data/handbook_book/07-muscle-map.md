@@ -58,7 +58,7 @@ Occasionally the fix is less work, not more, when recovery is the problem; that 
 Small differences between sides are normal and rarely matter. For a clear gap:
 - Use single-arm and single-leg moves, starting with the weaker side.
 - Let the weaker side set the reps and weight; the stronger side matches, no more.
-- Film your bilateral lifts to stop leaning or twisting toward the stronger side.
+- Film the lifts you do with both sides, to stop leaning or twisting toward the stronger side.
 See [[lagging-muscles|Lagging muscles]] and [[posture|Posture and movement]].
 
 ## Key takeaways

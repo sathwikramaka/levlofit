@@ -9,7 +9,7 @@ summary: You may already be training your mobility without knowing it.
 | Term | Meaning |
 | Mobility | The range you can reach and control at a joint. It needs strength through that range. |
 | Flexibility | The range available at a joint, usually measured passively. |
-Stretching does not make muscles longer. Fascicle length did not change after one session or many. Stiffness fell a little, and with repeated stretching, tolerance to the stretch rose. The authors rate the certainty as low to very low. {ingram2025}
+Stretching does not make muscles longer. The length of the fibres did not change after one session or many. Stiffness fell a little, and with repeated stretching, tolerance to the stretch rose. The authors rate the certainty as low to very low. {ingram2025}
 
 ## Resistance training improves range of motion
 > evidence: Evidence: moderate

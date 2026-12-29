@@ -19,7 +19,7 @@ This chapter is practical guidance. No study here sets the best method or interv
 ## Fix the conditions
 | Fix | Error it removes |
 | Same room, light and time of day | Lighting, and some daily variation |
-| Camera on a fixed surface at a marked height and distance | Perspective |
+| Camera on a fixed surface at a marked height and distance | Your body looks bigger or smaller with the distance |
 | Same stance, with feet on the same marks | Pose |
 | Relaxed, every time | Tension. Relaxed is easier to repeat than flexed. |
 | Morning, before eating | Food and fluid |
@@ -39,7 +39,7 @@ If you like to flex in photos, keep those apart, and always compare relaxed phot
 | Deciding if your plan is working | No. Your training log answers sooner, with less error. |
 | Finding a weak muscle | Weak for this. Use your training history. |
 | Estimating body fat by eye | No. Even tools built for this do it poorly. {merrigan2022} |
-| Motivation | Be careful. Appearance is a mixed predictor of continuing to exercise. {teixeira2012} |
+| Motivation | Be careful. Training for looks keeps some people going and not others. {teixeira2012} |
 | Comparing yourself with other people's photos | No. Their lighting, pose and skeleton differ. |
 
 ## When to stop taking them

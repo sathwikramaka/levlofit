@@ -62,7 +62,7 @@ Avoid bending the spine far forward, above all with a weight, and that includes 
 
 ### Sore knees (osteoarthritis)
 > evidence: Evidence: low to moderate
-> A Cochrane review of 139 trials found that exercise probably improves pain and movement in the short term. The gain was modest, and no type of exercise was better than another. {lawford2024}
+> A Cochrane review of 139 trials found that exercise probably improves pain and movement in the short term. The gain was small, and no type of exercise was better than another. {lawford2024}
 
 ### Back pain that stays
 > evidence: Evidence: moderate

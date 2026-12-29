@@ -6,13 +6,13 @@ summary: Which parts have been tested, and which have not.
 Goal setting is taught with great confidence and studied much less. This chapter says which advice has evidence behind it.
 
 ## SMART goals are a drafting aid
-SMART means specific, measurable, achievable, relevant and time-bound. No evidence reviewed here shows that writing a training goal this way changes your results. It is a useful checklist for writing clearly, nothing more. Being measurable and achievable do matter, because this volume can tell you what you can measure and how fast change can happen.
+SMART means a goal that is clear (specific), can be measured, is possible (achievable), matters to you (relevant) and has a date (time-bound). No evidence reviewed here shows that writing a training goal this way changes your results. It is a useful checklist for writing clearly, nothing more. Being able to measure it and being able to reach it do matter, because this volume can tell you what you can measure and how fast change can happen.
 
 ## What has evidence
 > evidence: Evidence: moderate
 > In ten studies of habit programmes for physical activity, those that taught people to solve problems went with better results. Planning what to do and when was among the common methods. The overall effect was small to medium. {ma2023}
 > evidence: Evidence: moderate, from two more sources
-> **Whose goal it is matters.** A review of 66 studies found consistent support for a link between more autonomous motivation and exercise. {teixeira2012}
+> **Whose goal it is matters.** A review of 66 studies found again and again that people exercise more when it is their own choice. {teixeira2012}
 > **Choosing your own helps.** In a review of 20 studies, self-selected habits generally gave stronger habits. {smith2024}
 > tip: What this recommends
 > Write down what you will do and when. Write down what usually stops you and what you will do instead. Choose the goal yourself.
@@ -50,7 +50,7 @@ So decide now what your reduced week looks like. Then a bad week is a choice bet
 - **Treating SMART as a technique.**
 - **Putting a date on muscle gain.**
 - **Adopting someone else's goal.**
-- **Building everything on appearance.** It is a mixed predictor of continuing. {teixeira2012}
+- **Building everything on appearance.** It keeps some people going and not others. {teixeira2012}
 - **Setting a target finer than your tool's error.**
 - **Writing the action but not the obstacle.**
 - **Planning a year with no interruptions.**

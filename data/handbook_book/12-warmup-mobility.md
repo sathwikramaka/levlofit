@@ -10,10 +10,10 @@ Mobility is here because the two get confused. A warm-up prepares you for today.
 The aim is to get ready, not tired.
 | What it does | How |
 | Raises muscle temperature | Light continuous activity. |
-| Rehearses the movement | Practising the exact lift with gradually heavier loads. |
+| Practises the movement | Practising the exact lift with gradually heavier loads. |
 | Tests the day | Rising loads show how today is going before a hard set. |
 > evidence: Evidence: emerging
-> A review of passive heating, such as baths, saunas and heated clothing, found warmer muscle develops force faster. Maximal voluntary force did not rise. A warmer muscle gets to a force sooner. It does not become stronger. This review did not study active warm-ups, which do much more than raise temperature. {rodrigues2022}
+> A review of passive heating, such as baths, saunas and heated clothing, found warmer muscle develops force faster. The most force people could produce did not rise. So a warmer muscle is faster, not stronger. This review did not study active warm-ups, which do much more than raise temperature. {rodrigues2022}
 
 ## Claimed benefits, and their grades
 | Claimed benefit | Grade | What is supported |
@@ -48,7 +48,7 @@ These studies measured jumping and sprinting, which may react more than an ordin
 | Dynamic mobility | 4 to 6 min | Controlled movement through the ranges you will use today. |
 | Activation | 0 to 5 min | Optional light work for muscles you struggle to feel. |
 | Warm-up sets | 5 to 10 min | Your first big lift, with gradually heavier loads. |
-These times are practical guides. **Warm-up sets matter most**, and they are the stage people skip. They rehearse the exact movement, and they tell you something: when a normal load feels heavy today, you find out before committing to a hard set. If you are short of time, cut the general stage, not these.
+These times are practical guides. **Warm-up sets matter most**, and they are the stage people skip. They let you practise the exact movement, and they tell you something: when a normal load feels heavy today, you find out before committing to a hard set. If you are short of time, cut the general stage, not these.
 > tip: On activation drills
 > Glute bridges before squats and band work before pressing are popular and cheap. It is **not established** that they add anything beyond warm-up sets. Keep them if they help you. Drop them before you drop your warm-up sets.
 Later exercises in a session need only one or two light sets.
@@ -56,7 +56,7 @@ Later exercises in a session need only one or two light sets.
 ## Mobility
 Mobility is the range you can actively reach and control. Range you can only be pushed into is not much use under load.
 > evidence: Evidence: moderate
-> A review of 65 studies found stretching does not lengthen muscle: fascicle length did not change after one session or many. Stiffness fell after both. Tolerance to the stretch rose only after repeated stretching. The authors rate the certainty as low to very low. {ingram2025}
+> A review of 65 studies found stretching does not make muscle longer: the length of the muscle fibres did not change after one session or many. Stiffness fell after both. Tolerance to the stretch rose only after repeated stretching. The authors rate the certainty as low to very low. {ingram2025}
 > A review of 77 studies found that regular stretching builds range. Held stretches, and tensing before stretching, did more than swinging ones. More minutes, more days or stretching into pain made no clear difference. {konrad2024}
 > Strength training through a full range gave range of motion gains similar to stretching. {afonso2021}
 What this means for you:

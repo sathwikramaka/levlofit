@@ -27,7 +27,7 @@ A wide-grip pulldown and a pull-up can replace each other. Both are vertical pul
 
 ## Volume, effort and frequency
 The evidence in [[push-sessions|Building a push session]] applies unchanged.
-One point matters more here: **biceps get work from every pulling set**. Counted as half a set each, heavy rows and pulldowns already give your biceps real volume before your first curl. Counting indirect sets this way predicted results best in one large review. {pelland2025}
+One point matters more here: **biceps get work from every pulling set**. Counted as half a set each, heavy rows and pulldowns already give your biceps real volume before your first curl. Counting sets this way matched the results best in one large review. {pelland2025}
 If your arms are stalling or always sore, look at your total pulling sets before you add curls.
 
 ## How to progress
@@ -49,7 +49,7 @@ This is one example, not a prescription.
 | Biceps | Incline dumbbell curl | 3 | 10 to 12 | 75 to 90 sec |
 | Biceps | Hammer curl | 3 | 10 to 12 | 75 to 90 sec |
 Your upper arm stays behind your body on an incline curl, which loads the biceps at a longer length. Partial repetitions at long muscle lengths gave more growth than those at short lengths in one review, though that does not directly test this exercise. {strey2026} A full range of motion stays the default.
-Six direct biceps sets look modest until you count the nine pulling sets at half each. That makes about 10.5 biceps sets from this session.
+Six direct biceps sets look like little until you count the nine pulling sets at half each. That makes about 10.5 biceps sets from this session.
 
 ## Common mistakes
 - **Swinging.** It moves the load onto your lower back and hips.
@@ -61,7 +61,7 @@ Six direct biceps sets look modest until you count the nine pulling sets at half
 
 ## Key takeaways
 - Cover both vertical and horizontal pulling.
-- Back training does not need a posture claim to justify it.
+- Back training is worth it even without a promise about posture.
 - Every pulling set also trains your biceps. Count it as half.
 - Grip limits are real. Solve them instead of pushing through.
 - Recovery follows the muscles you trained, not the name of the session.

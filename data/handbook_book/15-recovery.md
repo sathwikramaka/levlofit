@@ -41,7 +41,7 @@ The biggest recovery lever you control is how much you asked for in training.
 Exams, work and personal pressure can reduce how much training you can handle, even if your plan has not changed. In practice, let volume move with your life. Cutting sets during a hard month and restoring them later keeps you consistent. Holding volume and missing sessions does not.
 
 ## Reading your own signals
-No home device directly measures recovery. Treat sleep scores and readiness numbers as weak inputs, and do not let them overrule your logged performance. These practical signals are cheaper and more useful:
+No home device directly measures recovery. Treat sleep scores and readiness numbers as weak inputs, and trust what you really lifted more. These practical signals are cheaper and more useful:
 | Signal | Recovering well | Under-recovered |
 | Session performance | Load or repetitions rising over weeks, with an occasional flat day | Several unrelated exercises falling for over a week |
 | Warm-up | Warm-up sets feel normal | Normal warm-up loads feel heavy |
@@ -59,7 +59,7 @@ One bad session is noise. A week of them across several exercises, plus two or m
 ## When to get help
 > warn: Beyond a training adjustment
 > Ordinary fatigue responds to less training. These do not. See a qualified clinician:
-> Sharp, localised or lasting pain, especially at rest or at night.
+> Pain that is sharp, in one spot or does not go away, especially at rest or at night.
 > Numbness, tingling or weakness in a specific pattern.
 > You stay tired, lose weight without a reason or keep getting weaker, even after several weeks of really training less.
 > Missed periods, frequent illness or bone pain while you eat little. These may mean that you eat too little for your training, which is a medical concern.

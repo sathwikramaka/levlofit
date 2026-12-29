@@ -17,10 +17,10 @@ It makes practical sense to do this work fresh, since the quality of each jump m
 | Broad jump | Horizontal power |
 | Lateral bound | Side-to-side power |
 | Medicine ball slam | Whole-body power through your trunk |
-| Sprint acceleration | Straight-line speed from a standing start |
+| Getting up to speed | Straight-line speed from a standing start |
 
 ## A sensible order
-This order is practical reasoning. Learn to control a landing before you try to jump higher. Learn to jump before you ask your legs to do the same at speed. Then build acceleration, slowing down and changing direction.
+This order is practical reasoning. Learn to control a landing before you try to jump higher. Learn to jump before you ask your legs to do the same at speed. Then practise speeding up, slowing down and changing direction.
 > warn: Get coaching for advanced work
 > Top-speed sprinting and advanced jumps, such as depth jumps and high-volume single-leg bounding, have real technical demands. A qualified coach who can watch you in person will catch problems sooner. Build up slowly, and stop if you feel pain in a joint or tendon.
 

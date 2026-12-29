@@ -18,7 +18,7 @@ The slots from [[pull-sessions|Building a pull session]] stay. Volume, effort, f
 - **Main pull:** wide-grip lat pulldown instead of a pull-up. Same vertical pattern and joint action, less stability demand and much finer loading steps.
 - **Second pull:** seated cable row instead of chest-supported row. Same horizontal pattern. Your free torso adds light trunk work, but also makes it easier to swing.
 - **Other slots:** single-arm dumbbell row, reverse pec deck, EZ-bar curl and cable curl each work in their slots.
-A cable curl with your elbow behind your body, or an incline curl, loads your biceps at a longer length than a standing EZ-bar curl. The evidence favouring longer lengths compared partial ranges and is indirect here, so a full range of motion stays the default. {strey2026}
+A cable curl with your elbow behind your body, or an incline curl, loads your biceps at a longer length than a standing EZ-bar curl. The evidence favouring longer lengths compared half movements, not these two exercises, so a full range of motion stays the default. {strey2026}
 
 ## Worked example
 This is one example, not a prescription.
@@ -34,7 +34,7 @@ As before, six direct sets understate your biceps work. The ten pulling sets add
 ## Common mistakes
 - **Changing on a schedule.** It costs your reference numbers and buys nothing the evidence can identify.
 - **Swinging your body.** A free-torso row makes this easy. It shifts work to your hips and lower back.
-- **Pulling with your arms.** Your arms already get indirect work.
+- **Pulling with your arms.** Your arms already work in every row and pulldown.
 - **Shortening your range to add load.** On pulls, this usually loses the stretch, the part worth keeping.
 - **Losing rear shoulder work when you change exercises.** Check that the slot is still filled.
 - **Adding load before you have learned a new variation.** Coordination comes first.

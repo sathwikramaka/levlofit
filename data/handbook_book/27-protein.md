@@ -21,12 +21,12 @@ These figures are per kg of body weight, except the last row. If you train and e
 Levlofit aims for 1.6 g per kg in most plans, and 2.2 g per kg for experienced lifters who are cutting or recomposing. It never sets more than your own food can bring inside your calories, so on a small day your target can be lower. From a BMI of 30, it counts the weight at BMI 30 for your height.
 
 ## Per meal, and across the day
-Your total for the day comes first. How you spread it is a smaller refinement.
+Your total for the day comes first. How you spread it matters less.
 | Question | What the expert society says |
 | How much per meal? | About 0.25 g per kg of body weight, or 20 to 40 g, with older people nearer 40 g. It says the findings are mixed and depend on age and recent training. {issnprotein} |
 | How often? | Ideally spread evenly, every 3 to 4 hours. {issnprotein} |
 | What makes a dose work? | All the essential amino acids, with 700 to 3000 mg of leucine. {issnprotein} |
-| Before sleep? | 30 to 40 g of casein raises overnight muscle protein synthesis. {issnprotein} When the daily total was equal, the time of day made no sure difference. {kerksick2017} |
+| Before sleep? | 30 to 40 g of casein makes the body build more muscle protein overnight. {issnprotein} When the daily total was equal, the time of day made no sure difference. {kerksick2017} |
 For most people this comes down to one habit: **have a real protein source at each main meal** instead of eating most of it at dinner. That helps both your daily total and how it is spread.
 A bigger meal is not wasted. In 36 young men, 100 g of milk protein after training was used for building muscle over more than 12 hours, longer than 25 g was. {trommelen2023} That was one day in the lab, and muscle size was not measured.
 
@@ -50,14 +50,14 @@ Proteins that digest quickly and are rich in essential amino acids and leucine s
 These are for planning. Where a pack has a label, trust the label.
 ### Vegetarian and vegan diets
 Over weeks of training, soy has kept up with animal protein. In a review of nine trials with 266 people, soy gave the same gains in strength and lean mass as whey and other animal proteins. Most were beginners, and the first author heads an institute paid by the soy trade. {messina2018} In another trial, 48 g a day of whey or rice protein gave similar gains over 8 weeks in experienced lifters. {issnprotein}
-Single sessions look different: in one study muscle protein synthesis was about 31% higher with whey than with soy. {issnprotein} That short signal has not shown up as more muscle later. Grains on their own are short of one building block, lysine, so eat them with dal, curd, milk, soya or eggs.
+Single sessions look different: in one study the building of muscle protein was about 31% higher with whey than with soy. {issnprotein} That short signal has not shown up as more muscle later. Grains on their own are short of one building block, lysine, so eat them with dal, curd, milk, soya or eggs.
 
 ## Myths, corrected
 | Claim | Standing |
 | "Only animal protein builds muscle." | Not supported. Soy matched animal protein in nine lifting trials, mostly with beginners. {messina2018} |
 | "Your body can only use 30 g at a time." | False. A meal of 100 g was used too, only for longer. {trommelen2023} |
 | "High protein harms healthy kidneys." | Not shown. Trained men who ate up to about 3.3 g per kg for a year had no harm, but the groups were very small. With kidney disease it is different; see below. {issnprotein} |
-| "More protein is always better." | Not shown. 1.4 to 2.0 g per kg is sufficient for most exercising people, and the evidence above 3.0 g per kg is still novel. {issnprotein} |
+| "More protein is always better." | Not shown. 1.4 to 2.0 g per kg is enough for most people who train, and there are only a few new studies above 3.0 g per kg. {issnprotein} |
 | "You need a shake straight after training." | False. The effect of exercise lasts at least 24 hours. {issnprotein} |
 | "Protein powder is necessary." | False. The expert society calls it a practical option, and says daily needs can be met from whole foods. {issnprotein} |
 > warn: If you have kidney disease
@@ -71,7 +71,7 @@ Single sessions look different: in one study muscle protein synthesis was about 
 - This advice comes from a society partly funded by supplement companies, and most of its authors have been paid by them. {issnprotein} Its daily range agrees with the independent review above.
 
 ## Key takeaways
-- 1.4 to 2.0 g per kg a day is sufficient for most exercising people. Training does most of the work; protein adds a little.
+- 1.4 to 2.0 g per kg a day is enough for most people who train. Training does most of the work; protein adds a little.
 - Lean people training on fewer calories may need more, counted per kg of fat-free mass.
-- Your daily total matters most. Spreading it out is a smaller refinement.
+- Your daily total matters most. Spreading it out matters less.
 - There is no narrow window after training. The effect lasts at least a day.

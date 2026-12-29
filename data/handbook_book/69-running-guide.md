@@ -9,7 +9,7 @@ In running, the hardest session is not always the most important one. A running 
 These are common practical formats.
 | Session | What it is | Purpose |
 | Easy | 30 to 50 minutes at a pace where you can talk | Your aerobic base |
-| Threshold | Two to four controlled 8-minute efforts, with easy jogging between | Sustained, comfortably hard running |
+| Threshold (a pace you could just hold for about an hour) | Two to four controlled 8-minute efforts, with easy jogging between | Running fast for longer, "comfortably hard" |
 | Intervals | Three to five hard efforts of about four minutes, with longer easy recovery | Top-end aerobic fitness, in small doses |
 With three running days, keep at least two of them easy and make one fast at most. Add harder work slowly, one session type at a time.
 If you are new, start by mixing running and walking at a pace where you can still talk, on up to three days a week.

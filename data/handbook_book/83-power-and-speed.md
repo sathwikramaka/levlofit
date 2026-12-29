@@ -26,7 +26,7 @@ These are common coaching amounts for a session, counted in foot contacts. Start
 | Advanced | Depth jumps, bounding, single-leg depth work | 120 to 140, fewer for depth jumps |
 
 ## Sprinting
-This is common coaching practice. Sprint 10 to 40 metres at full speed, rest about a minute for every 10 metres, and stop when your times slow. Hill sprints and sled pushes train acceleration with less strain at top speed.
+This is common coaching practice. Sprint 10 to 40 metres at full speed, rest about a minute for every 10 metres, and stop when your times slow. Hill sprints and sled pushes train speeding up with less strain at top speed.
 
 ## Protect your hamstrings
 > evidence: Evidence: strong, in male footballers
@@ -49,7 +49,7 @@ Sprints | 6 x 20 metres, walking back plus a minute's rest.
 ::
 
 ## Key takeaways
-- Get stronger first; strength underpins jumping, sprinting and changing direction.
+- Get stronger first; strength helps with jumping, sprinting and changing direction.
 - Train power fresh, in short sets, away from long cardio.
 - Programmes of over 10 weeks with varied jumps gave the largest jump gains.
 - Male footballers who did the Nordic hamstring exercise had about half the hamstring injuries.

@@ -15,7 +15,7 @@ Motivation is often set against discipline. Research on this has looked at somet
 So the question is not only whether you can summon willpower on a bad day. It is whether your reason for training tends to last through bad days.
 
 ## Appearance as a reason
-Wanting to look different is a fair reason to start. The same review found mixed evidence for body-related motives as a predictor of exercise. {teixeira2012}
+Wanting to look different is a fair reason to start. The same review found no clear answer on whether people who train for their looks train more. {teixeira2012}
 > tip: What to do with that
 > Keep your physique goal. Add a second reason that does not depend on the mirror: getting stronger at something specific, enjoying your session, or improving a skill.
 
@@ -32,8 +32,8 @@ Dread and flatness are not proven measures of training stress. Treat them as a p
 > warn: Signs that need a clinician, not a lighter week
 > Low mood or loss of interest most of the day, most days, for two weeks or more, including things you normally enjoy.
 > Sleep or appetite changes that do not follow your training.
-> Training that feels compulsive: distress at missing a session, training through injury or illness, or sessions pushing out work, study or relationships.
-> Food rules narrowing, or guilt and compensation after eating.
+> Training that you cannot stop: distress at missing a session, training through injury or illness, or sessions pushing out work, study or relationships.
+> More and more food rules, or guilt after eating and "making up" for it.
 > Constant worry about not being muscular enough, whatever your mirror or log shows.
 > Using alcohol or other substances to manage how you feel.
 > Thoughts of harming yourself. In India, call Tele-MANAS on 14416 at any time, or your local emergency services. {telemanas2024}
@@ -46,7 +46,7 @@ A lighter week when training feels heavy is reasonable and common. The guidance 
 ## Practices without strong evidence
 These cost nothing and many people like them. Take what helps and ignore the rest.
 | Practice | Status |
-| Comparing yourself with your past self, not others | Untested as a method here, but it fits the finding on competence. {teixeira2012} |
+| Comparing yourself with your past self, not others | Untested as a method here, but it fits the finding that feeling good at something helps. {teixeira2012} |
 | Noticing small improvements | Untested here. Your log does this for you. |
 | Time outdoors, music, walking | Untested here for training. Pleasant and harmless. |
 | Less fitness social media | No claim made here. If comparison feeds worry about your body, see the warning above. |
@@ -62,6 +62,6 @@ These cost nothing and many people like them. Take what helps and ignore the res
 ## Key takeaways
 - Reasons that come from you are linked with continuing to train.
 - Valuing results helps you start. Finding training worthwhile is more linked with continuing.
-- Appearance is a mixed predictor. Keep the goal and add a second reason.
+- Looks keep some people training and not others. Keep the goal and add a second reason.
 - Check sleep, stress, volume and food before blaming yourself.
-- Lasting low mood, compulsive training and thoughts of self-harm need qualified support.
+- Lasting low mood, training you cannot stop and thoughts of self-harm need qualified support.

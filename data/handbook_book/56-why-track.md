@@ -54,7 +54,7 @@ Three trials in the self-weighing review measured psychological harm, and the tw
 > A reading decides your mood for the day, or whether you eat.
 > You weigh, measure or photograph yourself more than this volume suggests, and cannot comfortably stop.
 > You keep checking the mirror or a body part, or avoid mirrors, changing rooms and photos. {cinaroglu2025}
-> Food rules keep narrowing, or eating brings guilt or compensation.
+> You make more and more food rules, or eating brings guilt or "making up" for it.
 > You cannot stop cutting even after reaching your target.
 > Tracking should serve a decision. Nothing in this volume requires you to weigh yourself. Your training log alone is enough.
 

@@ -15,7 +15,7 @@ A quick cold shower because you like it is not what was studied.
 
 ## The question to ask
 | Question | What the evidence says |
-| Does it reduce soreness? | For several tools, yes, from a large but weak literature. {wiecha2025} |
+| Does it reduce soreness? | For several tools, yes, from many studies of low quality. {wiecha2025} |
 | Does it speed up performance recovery? | Not established here for these tools. |
 | Does it improve your training results? | No tool here has shown this. Regular cold-water immersion had a harmful effect on strength. {malta2021} |
 
@@ -33,7 +33,7 @@ A quick cold shower because you like it is not what was studied.
 | Stretching | Weak evidence. {wiecha2025} | Useful for range, not as a recovery tool. |
 | Light activity | Weak evidence. {wiecha2025} | Still worth doing. |
 | Cold-water immersion | Cooling showed effects. {wiecha2025} | Avoid as a routine if you lift for strength. {malta2021} |
-Remember the warning from [[muscle-soreness|Muscle soreness]]: 17 of those 29 reviews were of critically low quality. {wiecha2025}
+Remember the warning from [[muscle-soreness|Muscle soreness]]: 17 of those 29 reviews were of very low quality. {wiecha2025}
 
 ## Deciding whether a tool is worth it
 - **Are sleep, food and training volume handled?** If not, no tool will make up for them.
@@ -45,7 +45,7 @@ Remember the warning from [[muscle-soreness|Muscle soreness]]: 17 of those 29 re
 ## What you do not need
 - **Anything promising faster recovery.** No tool here has shown it.
 - **A long routine after every session.** You will likely drop it.
-- **A wearable recovery score that overrules your log.** Treat it as a weak input.
+- **Trusting the recovery score of a watch more than your log.** The score is only a weak hint.
 - **Supplements sold for recovery.** They do not replace sleep or food.
 
 ## Safety notes

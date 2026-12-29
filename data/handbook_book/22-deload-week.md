@@ -17,7 +17,7 @@ So you keep training, with less stress. Its purpose is to prepare you for what c
 | Claim | Grade | Comment |
 | Reduces fatigue | Practical | It follows from doing less. |
 | Improves later performance | Insufficient | Coaches widely report it. Two small trials did not find it. {coleman2024} {pancar2026} |
-| Protects joints and tendons | Insufficient | Plausible, not established. |
+| Protects joints and tendons | Insufficient | It could be true, but nobody has shown it. |
 | Reduces mental fatigue | Practical | A real, fair reason. |
 | Needed to avoid overtraining | Insufficient | The authors leave this open. {bell2023} |
 That makes deloading **low cost and low certainty**. It is reasonable to adopt, as long as nobody claims more for it.
@@ -66,7 +66,7 @@ Otherwise, reducing is usually the better choice, for a practical reason: the se
 
 ## Key takeaways
 - A deload means less training stress, not stopping.
-- It is under-researched, and whether it is necessary is unresolved.
+- It is under-researched, and nobody knows yet whether you need it.
 - No required schedule is established. Let your signals guide you, or plan one if you prefer.
 - Coaches agree that volume should come down. They accept different approaches to intensity.
 - It is low cost and low certainty. Reasonable to adopt, unreasonable to insist on.

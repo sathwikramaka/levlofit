@@ -6,7 +6,7 @@ summary: What the research says about training across the menstrual cycle, why m
 Women gain strength and muscle from the same training as men, and most training rules apply unchanged. This chapter covers the questions that are specific to women. It goes deeper than [[women|Training as a woman]]. Pregnancy and the months after birth are medical topics: please follow your doctor's or midwife's advice for those.
 
 ## Training across your cycle
-> evidence: Evidence: moderate, from an umbrella review
+> evidence: Evidence: moderate, from a review of reviews
 > One review looked at the hormones that rise and fall during the cycle. So far, nobody has shown that these short changes make a real difference to strength, muscle growth or gains in strength. {colenso2023}
 > The authors say that there is no good evidence for planning strength training around the changes in your hormones. {colenso2023}
 > evidence: Evidence: moderate, from many studies pooled together
@@ -26,7 +26,7 @@ If your periods are heavy and you feel unusually tired, weak or out of breath, a
 ## Menopause
 > evidence: Evidence: moderate, from many studies pooled together
 > In 75 exercise studies with 5,300 women after menopause, exercise made the bones of the spine and hip a little denser. The effect was small but sure. {shojaa2020}
-> Most of those programmes used weight-bearing exercise such as brisk walking or stepping, progressive resistance training, or both. The authors could not say which training is best, and bone density is not the same as fewer broken bones. {shojaa2020}
+> Most of those programmes used weight-bearing exercise such as brisk walking or stepping, progressive resistance training, or both. The authors could not say which training is best, and bone density (how solid the bone is) is not the same as fewer broken bones. {shojaa2020}
 This is a Levlofit tip: keep lifting progressively heavier weights and add some weight-bearing exercise each week, so that you protect muscle as well as bone. Hormone therapy and bone density scans are questions for your doctor.
 [[strong-for-life|Strong for life]] covers strength, power and balance training as you get older.
 

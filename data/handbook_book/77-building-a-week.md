@@ -10,7 +10,7 @@ This closing chapter puts the book into one week, maps out your first twelve wee
 - **Give each goal its own work from Level 2.** The first goal in your list has the most moves. Do not give each goal a separate day.
 - **Put runs on their own days,** or after lifting if you only have one session. See [[combining-training|Hybrid training]].
 - **Fit it to your equipment.** Use what you actually have.
-- **Respect your limits.** Remove anything that aggravates a known problem. If your session is short, trim small exercises first.
+- **Respect your limits.** Leave out anything that makes a known problem worse. If your session is short, trim small exercises first.
 - **Set your starting point honestly.** Start from where you actually are.
 For health, aim for WHO's guidelines as well: 150 to 300 minutes of moderate activity a week, or 75 to 150 minutes of vigorous activity, or a mix, along with muscle strengthening. {who2020}
 

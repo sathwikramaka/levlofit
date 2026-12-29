@@ -3,13 +3,13 @@ title: Hydration and electrolytes
 summary: One number worth knowing, and two ways to get it wrong.
 
 ## Chapter overview
-One common claim says drink constantly and hit a fixed daily target. Another says thirst handles everything. The evidence is more contextual. Past a certain point, losing fluid impairs performance. Thirst is a good guide in some conditions and a poor one in others. And drinking too much can be dangerous.
+One common claim says drink constantly and hit a fixed daily target. Another says thirst handles everything. The truth depends on the situation. Past a certain point, losing fluid makes you perform worse. Thirst is a good guide in some conditions and a poor one in others. And drinking too much can be dangerous.
 
 ## The number that matters
 > evidence: Evidence: moderate
 > When people lost water worth 2% of their body weight or more, they got hotter, their heart worked harder and, in many conditions, their endurance got worse. This was so when it was warmer, longer and harder. In 34 endurance studies with 60 tests, 68% showed clearly worse performance at this level. {kenefick2018}
 > Many of these studies were done in a laboratory, which may not match real conditions. {kenefick2018}
-Two per cent of body mass is 1.4 kg for a 70 kg person. Body mass losses this large take time to build up. {kenefick2018} This figure concerns aerobic work. It is **not established** that the same threshold applies to resistance training.
+Two per cent of body mass is 1.4 kg for a 70 kg person. Body mass losses this large take time to build up. {kenefick2018} This figure concerns aerobic work. It is **not established** that the same limit applies to strength training.
 
 ## When to trust thirst
 Thirst is a real signal, with a known limit: it tends to ease before you are fully rehydrated. In one study people drinking freely replaced about half of what they lost. When you sweat a lot, that deficit can build up. {kenefick2018}
@@ -56,7 +56,7 @@ Electrolytes are salts in your body fluids. They keep the right amount of water 
 | Potassium | Sweat holds much less of it than of sodium. {baker2019} Fruit, vegetables, dal and milk supply it. |
 | Magnesium, calcium | Sweat holds very little of them. {baker2019} They matter in your diet more than in your bottle. |
 > warn: Cramp
-> Cramp is often blamed on electrolyte loss or dehydration. A competing view blames nerve and muscle fatigue. This is **contested**, so do not assume electrolytes will prevent it. Frequent or severe cramps, or cramps at rest, need a clinician.
+> Cramp is often blamed on electrolyte loss or dehydration. Others blame tired nerves and muscles. Experts **do not agree**, so do not assume electrolytes will prevent it. Frequent or severe cramps, or cramps at rest, need a clinician.
 
 ## Do you need a sports drink?
 These are practical suggestions.
@@ -81,4 +81,4 @@ If you have high blood pressure, or kidney or heart disease, ask your doctor abo
 - Longer, hotter and harder sessions need planned drinking.
 - Give your body one to two weeks to get used to heat, and never train with a fever or a bad stomach.
 - Never gain weight during exercise. Suspected hyponatremia is an emergency.
-- Sodium is the electrolyte lost most in sweat. The link between cramps and electrolytes is contested.
+- Sodium is the electrolyte lost most in sweat. Experts do not agree on whether electrolytes stop cramps.

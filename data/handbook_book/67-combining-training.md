@@ -56,7 +56,7 @@ Those athletes were already endurance trained, so the analysis does not settle h
 > evidence: Evidence: moderate
 > A review of 28 studies found that adding a block of strength training made people faster over middle and long distances in running, cycling, skiing and swimming. They used less energy at the same speed and had more power and strength. Training with heavy weights did best. {berryman2018}
 > A review of 24 studies in runners with at least six months of experience found that running economy usually improved by 2 to 8%, though not in every study. Two strength sessions a week were enough. {blagrove2018}
-> The newest review, with 38 studies, found that heavy lifting made race times or time to exhaustion moderately better. Jumps alone gave no sure gain. {llanos2024}
+> The newest review, with 38 studies, found that heavy lifting made race times, or the time until people had to stop, somewhat better. Jumps alone gave no sure gain. {llanos2024}
 Those runners already had months of experience, so for a first-time runner the benefit is not shown.
 
 ## Several goals in one plan

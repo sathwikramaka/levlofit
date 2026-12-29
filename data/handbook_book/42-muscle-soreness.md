@@ -3,7 +3,7 @@ title: Muscle soreness
 summary: Reducing the pain is not the same as speeding up recovery.
 
 ## Chapter overview
-Delayed-onset muscle soreness (DOMS) is the ache that appears a day or two after unfamiliar or hard exercise. The review below describes it as coming from intense, unaccustomed exercise. {wiecha2025} It tells you less about your training than many people assume.
+Delayed-onset muscle soreness (DOMS) is the ache that appears a day or two after unfamiliar or hard exercise. The review below describes it as coming from hard exercise you are not used to. {wiecha2025} It tells you less about your training than many people assume.
 This chapter separates three questions: what soreness is, what reduces it, and whether reducing it does anything for your training.
 
 ## What soreness is
@@ -17,8 +17,8 @@ There is also evidence behind this. In one small study, muscle damage peaked ear
 
 ## What reduces soreness
 > evidence: Evidence: moderate for direction, with a serious quality warning
-> One large review put 29 other reviews together, with 863 trials of 24 treatments. Some things made people less sore for a time: cold, very cold air, hot and cold in turn, massage, light treatment and stretchy tape. The evidence for stretching, exercise and electrical stimulation was weak. {wiecha2025}
-> **Seventeen of the 29 reviews were of critically low quality, and only two were high quality.** The authors say the evidence has uncertainties and weaknesses. {wiecha2025}
+> One large review put 29 other reviews together, with 863 trials of 24 treatments. Some things made people less sore for a time: cold, very cold air, hot and cold in turn, massage, light treatment and stretchy tape. The evidence for stretching, exercise and electric muscle devices was weak. {wiecha2025}
+> **Seventeen of the 29 reviews were of very low quality, and only two were high quality.** The authors say the evidence has uncertainties and weaknesses. {wiecha2025}
 > warn: Less pain is not the same as better results
 > These findings are about soreness, a feeling. They do not show that a treatment speeds up your performance recovery or improves your results. Feeling better is a fair goal. It is just a different goal.
 Probably the most practical way to limit soreness is not on those lists: **progress gradually, so the work is rarely unfamiliar.**
@@ -27,7 +27,7 @@ Probably the most practical way to limit soreness is not on those lists: **progr
 | Common advice | Standing |
 | Stretching | Weak evidence. {wiecha2025} |
 | Light exercise | Weak evidence for soreness. It is still reasonable for other reasons. {wiecha2025} |
-| Electrical stimulation | Weak evidence overall. {wiecha2025} |
+| Electric muscle devices | Weak evidence overall. {wiecha2025} |
 | Warming up to prevent it | Not established. |
 | Extra protein to prevent it | Not established. Protein matters for other reasons. |
 
@@ -64,7 +64,7 @@ These are practical signs, not a diagnosis.
 - **Ordinary movement.** It is fine for its own sake.
 
 ## Common mistakes
-- **Using soreness as your score.** It mostly reflects novelty.
+- **Using soreness as your score.** It mostly shows that the work was new.
 - **Chasing it.** That adds recovery cost.
 - **Assuming less pain means faster recovery.** The evidence is about soreness.
 - **Stopping all movement.** Reducing is reasonable. You rarely need to stop.
@@ -74,7 +74,7 @@ These are practical signs, not a diagnosis.
 ## Key takeaways
 - Soreness shows that the work was new, not that it was good, and it fades as you repeat it.
 - Cooling, massage, contrast therapy, phototherapy and kinesiotaping showed effects on soreness.
-- Evidence for stretching, exercise and electrical stimulation is weak.
+- Evidence for stretching, exercise and electric muscle devices is weak.
 - Most of the underlying reviews were low quality, so hold this loosely.
 - Less pain is not proof of faster recovery or better results.
 - Severe pain with dark urine is an emergency.

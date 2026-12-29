@@ -13,7 +13,7 @@ Only the first responds to more training. Muscle shape and limb length are indiv
 
 ## The one lever with evidence
 > evidence: Evidence: moderate
-> Muscle growth rises with weekly sets for that muscle, with diminishing returns as sets rise. {pelland2025}
+> Muscle growth rises with weekly sets for that muscle, but each extra set adds less. {pelland2025}
 > warn: Extra sets are not free
 > Recovery has a cost. If you add work and take nothing away, you ask your body to recover from more.
 > In practice, make it a **trade**: raise sets for the target muscle and lower them somewhere you are happy to hold steady for a while. Because returns shrink at higher volumes, a well-trained muscle may lose little from giving up a few sets. That is reasoning, not a tested result.
@@ -34,7 +34,7 @@ People who train can see themselves as smaller than they are, and that worry can
 | Photos in fixed conditions | Useful over months, not month to month. |
 | Tape measurements | Cheap and repeatable. |
 | An experienced second opinion | Reasonable, but still an opinion. |
-| "Which muscle tires first in a big lift" | Not validated as a sign of a weak muscle. |
+| "Which muscle tires first in a big lift" | Nobody has tested whether this shows a weak muscle. |
 > tip: Left and right are a different question
 > Small differences between sides are normal. It is not established that single-side work corrects them. Marked or painful differences need a clinician, not a special training block.
 
@@ -44,7 +44,7 @@ Longer than most specialisation plans claim. A muscle that is behind may be mont
 ## What not to do
 - **Add sets everywhere at once.** Trade instead.
 - **Stop training muscles that are ahead.** That is a slower route to balance.
-- **Change your plan every few weeks.** Novelty does not solve this.
+- **Change your plan every few weeks.** A new plan does not solve this.
 - **Treat your anatomy as a training problem.** Shape and limb length do not respond to exercise choice.
 - **Copy someone else's specialisation routine** without knowing their training history.
 
@@ -53,7 +53,7 @@ Longer than most specialisation plans claim. A muscle that is behind may be mont
 - **Treating "train it first" as a growth technique.**
 - **Ignoring the recovery cost of extra sets.**
 - **Judging a six-week block by photos.**
-- **Confusing a real training gap with a preference,** or with a preoccupation that needs help.
+- **Confusing a real training gap with a preference,** or with worries about your body that need help.
 
 ## Key takeaways
 - More weekly sets for the muscle is the one established lever, with shrinking returns.

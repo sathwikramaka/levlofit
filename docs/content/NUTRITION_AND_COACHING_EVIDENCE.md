@@ -247,3 +247,12 @@ One line for each thing a good coach does. "Own" means that no study gives the n
 | answers any question | Checked answers where there is one, else the AI with the person's facts | See section 9 | `_eval`, and new questions each round | Unusual wordings: see the scores in `IMPLEMENTATION_PLAN.md` |
 
 Not checked by any professional, and not yet used by a real person for weeks.
+
+**Added after the live AI test (2026-12-29):**
+
+| What the coach now says | Basis |
+|---|---|
+| Whey and the liver: one year of a high-protein diet left the liver and kidney values fine | Antonio 2016 (doi 10.1155/2016/9104792), only 14 trained men; summary read. With liver or kidney disease the doctor sets the amount |
+| "15 reps at 40 kg" written in the chat: the next step for those numbers | The same step as the session screen; the size of the step is our own |
+| Walking with a sore knee, getting up from the desk with a stiff back, training after a mild flu that is over | Our own careful rules; no study tested these steps |
+| The coach writes English letters only | Our own safety rule: the food and pain checks read nothing else |

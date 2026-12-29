@@ -1121,9 +1121,12 @@ const CONTEXT_HEADERS = ['EARLIER IN THIS CHAT', 'ABOUT YOU:', 'SAFETY FLAGS:', 
  * Why a model reply must not be shown, or null. 'empty': nothing left once memory notes are removed. 'context_echo':
  * it repeats the private context block (profile, safety flags, plan), which is for the model, not for display.
  */
-export function replyProblem(raw: string, notePattern: RegExp): 'empty' | 'context_echo' | null {
+export function replyProblem(raw: string, notePattern: RegExp): 'empty' | 'context_echo' | 'script' | null {
   const body = raw.replace(notePattern, '').trim();
   if (!body) return 'empty';
+  // Every food, pain and claim check reads English letters only: a plan in Hindi script offered barley roti to someone
+  // who avoids gluten (live test 2026-12-29). Greek stays for units and vitamin names.
+  if (/[^\p{Script=Latin}\p{Script=Greek}\p{Script=Common}\P{L}]/u.test(body)) return 'script';
   // Markdown around a header ("**ABOUT YOU:**", "## PLAN") does not hide it.
   const lines = body.split('\n').map((l) => l.replace(/[*_`]/g, '').replace(/^[\s#>-]+/, '').trim().toUpperCase());
   const hits = CONTEXT_HEADERS.filter((h) => lines.some((l) => l.startsWith(h))).length;

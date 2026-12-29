@@ -15,7 +15,7 @@ This chapter adds no new evidence. Each answer repeats a finding from this volum
 | "If I am sore, it was a good session." | Soreness mainly reflects unfamiliar work, and it fades with repetition. |
 | "Recovery tools speed up recovery." | Several reduce soreness, on weak evidence. {wiecha2025} Faster recovery and better results are not established here, and cold immersion harmed strength. {malta2021} |
 | "Stretching prevents injury." | Not established here. Strength training has stronger evidence, in sports groups. {lauersen2018} |
-| "Stretching lengthens muscles." | No. Fascicle length did not change. Stiffness fell, and tolerance rose with repeated stretching. {ingram2025} |
+| "Stretching lengthens muscles." | No. The length of the fibres did not change. Stiffness fell, and tolerance rose with repeated stretching. {ingram2025} |
 | "You need a stretching routine for mobility." | Resistance training improved range about as well as stretching. Using only body mass did not significantly help. {alizadeh2023} |
 | "Catch up on sleep at the weekend." | The recommendation is regular sleep. {aasm2015} Full catch-up is not established. |
 | "Poor sleep will get you injured." | Current evidence does not support it as an independent risk factor. {dobrosielski2021} |

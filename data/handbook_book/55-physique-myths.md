@@ -4,7 +4,7 @@ summary: What this volume established, and what it refused to claim.
 
 ## Chapter overview
 This chapter adds no new evidence. It closes the volume where this Handbook most often has to say "this is not science".
-In brief: muscle and body fat are the two things you can train here, and you cannot control where fat comes off. Proportion, taper, symmetry and posture correction are convention, reasoning or association.
+In brief: muscle and body fat are the two things you can train here, and you cannot control where fat comes off. Balance, taper, symmetry and posture are matters of taste, or ideas that nobody has proven.
 
 ## Myths
 | Claim | What this volume found |
@@ -37,11 +37,11 @@ In brief: muscle and body fat are the two things you can train here, and you can
 | More weekly sets grow more muscle, with shrinking returns | Moderate. {pelland2025} |
 | Repetition length from 0.5 to 8 seconds does not change growth | Moderate. {schoenfeld2015} |
 | Body-fat scanners are poor at tracking change | Moderate, one study. {merrigan2022} |
-| Muscle dysmorphia is linked with steroid use and obsessive traits | Emerging. {cinaroglu2025} |
+| Muscle dysmorphia is linked with steroid use and thoughts you cannot stop | Emerging. {cinaroglu2025} |
 | Eating too little for your training harms health and performance in athletes | Experts agree. {mountjoy2023} |
 | Posture causes back pain | Experts do not agree. {swain2020} |
 | Exercises can sculpt one region | Thin. {burke2025} |
-| Proportion, taper and symmetry as goals | Preference. |
+| Balance, taper and symmetry as goals | A matter of taste. |
 
 ## Red flags in physique content
 - Dramatic change promised in weeks.

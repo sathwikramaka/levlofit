@@ -59,7 +59,7 @@ Progress slows for everyone. Before changing your plan, check:
 - Whether your volume is recoverable at all.
 
 ## A caution about motivation
-A log that shows you getting better at something can support your sense of competence, which is linked with continuing to exercise. {teixeira2012} A log that becomes a standard you must meet every session is different. If missing a target brings distress far beyond what one session costs, see the warnings in [[aesthetic-physique|Building an aesthetic physique]].
+A log that shows you getting better at something can help you feel good at it, and that feeling goes with continuing to exercise. {teixeira2012} A log that becomes a standard you must meet every session is different. If missing a target brings distress far beyond what one session costs, see the warnings in [[aesthetic-physique|Building an aesthetic physique]].
 
 ## Common mistakes
 - **Recording your plan, not what happened.**

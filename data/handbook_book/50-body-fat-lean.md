@@ -28,7 +28,7 @@ Training one body part is a poor way to lose the fat over it. Expect that fat to
 So treat a body-fat reading as a wide band, not an exact figure. A scale reading of 17.4% is false precision. Your waist measurement, seven-day average weight, training log and photos are more practical. The body-fat tool in Levlofit gives an estimate too, so read it the same way.
 
 ## How body fat tends to look
-This table is a rough convention for men, not a measurement. Women carry more body fat at a similar appearance, so these numbers do not transfer. Two people at the same reading can look very different.
+This table is a rough habit of speaking about men, not a measurement. Women carry more body fat at a similar appearance, so these numbers do not transfer. Two people at the same reading can look very different.
 | Approximate range (men) | Commonly described look |
 | 20% and above | Little visible definition |
 | Mid to high teens | Some shape, little abdominal definition |
@@ -46,7 +46,7 @@ This table is a rough convention for men, not a measurement. Women carry more bo
 > Sex drive, mood, sleep or tolerance of cold fall together over weeks of dieting.
 > You get ill more often, or small injuries stop healing as usual.
 > Your strength keeps falling even though you are training as planned.
-> Food rules keep narrowing, eating brings guilt or compensation, or the scale decides how your day goes.
+> You make more and more food rules, eating brings guilt or "making up" for it, or the scale decides how your day goes.
 > You cannot stop cutting, even after reaching your target.
 > None of this is a failure of discipline. See a doctor, and where eating is involved, someone who works with disordered eating.
 **A physique goal is not a good enough reason to keep up a deficit that is causing these signs.**

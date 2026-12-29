@@ -47,7 +47,7 @@ Compare this week's average with last week's. That difference is your signal.
 | Flat while your log improves and waist falls | May be gaining muscle while losing fat. No reliable rate is established. |
 | One day up by 2 kg | Tells you about yesterday. |
 > warn: One week is not a trend
-> Wait for two weekly averages moving the same way before changing anything. No single reading justifies changing your food or plan.
+> Wait for two weekly averages moving the same way before changing anything. One reading is never a reason to change your food or plan.
 
 ## A worked example
 These are example numbers from one week in a fat-loss phase, not a target.
@@ -67,7 +67,7 @@ Three trials in the self-weighing review measured psychological harm. The two de
 > The reading decides your mood, or whether you eat that day.
 > You weigh more than once a day, or cannot comfortably skip a day.
 > You respond to a high reading by skipping meals, adding training or purging.
-> Food rules keep narrowing, or eating brings guilt.
+> You make more and more food rules, or eating brings guilt.
 > You cannot stop cutting after reaching your target.
 > This chapter is optional. Your tape and log can track progress without a scale.
 

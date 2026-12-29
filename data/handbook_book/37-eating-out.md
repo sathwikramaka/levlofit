@@ -6,8 +6,8 @@ summary: How not to lose your progress over nothing.
 Restaurants, travel, weddings and festivals are a permanent part of life. A way of eating that only works in your own kitchen will not last.
 The ISSN says the long-term success of a diet depends on sticking with it. {aragon2017} So how you handle the exceptions matters. The advice below is practical judgement, not research.
 
-## Timescale is the whole argument
-| Timescale | What it tells you |
+## Look at the week, not the day
+| How long | What it tells you |
 | One meal | Very little, against a week or a month. |
 | One day | Little on its own. |
 | A week | The shortest span worth reacting to. |
@@ -50,7 +50,7 @@ Indian festival seasons can be long and full of food. Treating each one as a thr
 - Eat what you want at the occasion.
 - Return to your usual pattern at the **next meal**, not next Monday.
 - Do not punish yourself with extra exercise or restriction afterwards.
-> warn: Compensation is the pattern to watch
+> warn: Watch out for "making up for it"
 > A normal party turns into a problem when you skip meals before it or exercise to "cancel" the food. The same goes for eating almost nothing the next day, or feeling very guilty.
 > These can also be early signs of a difficult relationship with food. If the pattern continues, feels hard to control or affects your daily life, talk to a qualified clinician or dietitian. This Handbook does not diagnose or treat eating disorders.
 

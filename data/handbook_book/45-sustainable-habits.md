@@ -24,11 +24,11 @@ These findings come from the same review, on a thin base.
 ## Do habit programmes work?
 > evidence: Evidence: moderate, with a small effect
 > Ten studies found that habit programmes made moving more a stronger habit, more in the first 12 weeks than later. Programmes that taught people to solve problems did better. Those with social rewards did worse, but only two studies tested that. {ma2023}
-Deliberate habit work helps, by a modest amount. Be sceptical of anyone promising a system that transforms your consistency.
+Deliberate habit work helps, a little. Do not trust anyone promising a system that transforms your consistency.
 Problem solving is simple: work out what usually stops you, and decide in advance what you will do when it happens.
 
 ## Missing a day is not a relapse
-In one well-known study, missing one opportunity did not materially affect habit formation. {lally2010} One missed session is a missed session. Most of the damage comes from what you decide next.
+In one well-known study, missing one opportunity hardly changed how the habit formed. {lally2010} One missed session is a missed session. Most of the damage comes from what you decide next.
 | What happened | Reasonable response |
 | Missed one session | Train at your next planned time. Nothing else changes. |
 | Ate a meal outside your plan | Make your next meal normal. |
@@ -58,7 +58,7 @@ Self-monitoring was among the methods used in these programmes, though its own e
 
 ## Key takeaways
 - Median time to form a habit was about 59 to 66 days, with individuals from 4 to 335 days.
-- Habit programmes work, by a modest amount.
+- Habit programmes work, a little.
 - Choose your own habit, attach it to a steady cue, and give it two to five months.
 - Plan for what usually stops you.
 - One missed session does not undo the process.

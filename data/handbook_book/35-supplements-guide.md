@@ -26,7 +26,7 @@ What follows in practice:
 
 ## Caffeine
 > evidence: Evidence: strong for endurance, moderate for strength
-> The ISSN says caffeine "has been shown to acutely enhance various aspects of exercise performance in many but not all studies". Endurance improves most reliably, by about 2 to 4% on average. Benefits for strength and muscular endurance are smaller and less consistent. {issncaffeine}
+> The ISSN says that caffeine helps many kinds of exercise for a few hours, in many but not all studies. Endurance improves most reliably, by about 2 to 4% on average. Benefits for strength and muscular endurance are smaller and less consistent. {issncaffeine}
 > **Dose:** 3 to 6 mg per kg of body weight has consistently improved performance. The minimum may be as low as 2 mg per kg. Very high doses, such as 9 mg per kg, bring more side effects and do not seem to be needed. {issncaffeine} Start small. For healthy adults, up to 200 mg at once and 400 mg in a day raise no safety concern, coffee and tea included; in pregnancy the limit is lower, so ask your doctor. {efsa2015}
 > **Timing:** most commonly about 60 minutes before exercise. {issncaffeine}
 > **Differences between people:** genes and how much caffeine you usually have may change how you respond, including effects on sleep and anxiety. In one study 13 of 20 people improved and some got slower. {issncaffeine}
@@ -59,9 +59,9 @@ These are the official reference intakes and upper limits for healthy adults, no
 | Calcium | With meals, no more than 500 mg at once | 1,000 mg a day {icmr2020}; 1,200 mg for women from 51 {iom2011} | 2,500 mg a day up to age 50, 2,000 mg from 51, food and supplements together {iom2011} |
 | Creatine monohydrate | Any time, every day | 3 to 5 g a day {issncreatine} | Not set; long-term use at these doses is safe in healthy people {issncreatine} |
 :: steps Keep these apart
-Iron and calcium | At least 2 hours apart; calcium blocks iron absorption.
+Iron and calcium | At least 2 hours apart; calcium makes your body take in less iron.
 Iron and tea or coffee | With an iron-rich meal, wait about an hour; that rests on one study of 12 women. {ahmadfuzi2017} With iron tablets, 2 hours is a careful Levlofit rule.
-Zinc and iron | Separate high doses; they compete for absorption. {lpizinc}
+Zinc and iron | Separate high doses; each makes your body take in less of the other. {lpizinc}
 Caffeine and sleep | Levlofit tip: none within about 6 hours of bed.
 ::
 
@@ -86,7 +86,7 @@ These have no strong case behind them in this Handbook's sources. That is not pr
 | Detox products | No convincing research shows that they remove toxins or help with weight. Some are unsafe. {nccihdetox} |
 | BCAAs and EAAs, if your protein is enough | Protein already supplies them, and the ISSN suggests whole foods with all essential amino acids. {issnprotein} In the only two human studies of BCAAs alone, given by drip, muscle building went down. {wolfe2017} |
 | Glutamine for muscle growth | No convincing evidence that it adds muscle. {kerksick2018} |
-| Proprietary blends | If a blend hides each ingredient's dose, it cannot be checked against evidence. |
+| Secret mixes ("proprietary blend") | If a blend hides each ingredient's dose, it cannot be checked against evidence. |
 
 ## Quality and contamination
 > warn: The label is not a guarantee

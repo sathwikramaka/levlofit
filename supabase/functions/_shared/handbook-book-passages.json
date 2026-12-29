@@ -1477,7 +1477,7 @@
    "chapter": "foundations",
    "chapterTitle": "Foundations",
    "blockType": "p",
-   "text": "Fitness does not lack information. The information is unsorted. A careful review of many trials and a confident video reach you through the same feed, in the same format, with the same air of authority. Nothing tells you which claim rests on twenty trials and which rests on an explanation someone found plausible.",
+   "text": "Fitness does not lack information. The information is unsorted. A careful review of many trials and a confident video reach you through the same feed, in the same format, with the same air of authority. Nothing tells you which claim rests on twenty trials and which rests on an idea that only sounds right.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [],
@@ -1570,7 +1570,7 @@
    "chapter": "foundations",
    "chapterTitle": "Foundations",
    "blockType": "rows",
-   "text": "Grade | What it means | Wording used. Grade: Strong; What it means: Several good reviews, or up-to-date advice from a recognised group of experts.; Wording used: \"Evidence shows\". Grade: Moderate; What it means: Consistent findings with real limits.; Wording used: \"Evidence suggests\". Grade: Emerging; What it means: Early human evidence.; Wording used: \"Early evidence indicates\". Grade: Insufficient; What it means: No adequate human evidence either way.; Wording used: \"Not established\". Grade: Contested; What it means: Credible evidence on both sides.; Wording used: \"Evidence is divided\". Grade: Practical; What it means: Sensible guidance, or personal preference, that research has not settled.; Wording used: \"In practice\"",
+   "text": "Grade | What it means | Wording used. Grade: Strong; What it means: Several good reviews, or up-to-date advice from a recognised group of experts.; Wording used: \"Evidence shows\". Grade: Moderate; What it means: Consistent findings with real limits.; Wording used: \"Evidence suggests\". Grade: Emerging; What it means: Early human evidence.; Wording used: \"Early evidence indicates\". Grade: Insufficient; What it means: There are too few good studies in people to say yes or no.; Wording used: \"Not established\". Grade: Contested; What it means: Good studies disagree.; Wording used: \"Evidence is divided\". Grade: Practical; What it means: Sensible guidance, or personal preference, that research has not settled.; Wording used: \"In practice\"",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [],
@@ -1591,7 +1591,7 @@
    "chapter": "foundations",
    "chapterTitle": "Foundations",
    "blockType": "p",
-   "text": "Two rules follow. An explanation of how something might work inside the body is not a result, and does not justify a recommendation by itself. And \"not established\" means the question is open, not that the answer is no.",
+   "text": "Two rules follow. An explanation of how something might work inside the body is not a result, and it is not enough for a recommendation. And \"not established\" means the question is open, not that the answer is no.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [],
@@ -1671,7 +1671,7 @@
    "chapter": "foundations",
    "chapterTitle": "Foundations",
    "blockType": "rows",
-   "text": "What to track | What good looks like | Rough timescale. What to track: Strength; What good looks like: More work at the same standard of technique, on the same exercises.; Rough timescale: Weeks. What to track: Physique; What good looks like: Balanced development, with body fat controlled rather than as low as possible.; Rough timescale: Months. What to track: Health; What good looks like: Fitness, joint comfort and everyday movement improving or holding.; Rough timescale: Months. What to track: Recovery; What good looks like: Handling more training than a year ago without building up fatigue.; Rough timescale: Months to years. What to track: Sustainability; What good looks like: Still training, still enjoying it, still free of injury, years later.; Rough timescale: Years",
+   "text": "What to track | What good looks like | Roughly how long. What to track: Strength; What good looks like: More work at the same standard of technique, on the same exercises.; Roughly how long: Weeks. What to track: Physique; What good looks like: Balanced development, with body fat controlled rather than as low as possible.; Roughly how long: Months. What to track: Health; What good looks like: Fitness, joint comfort and everyday movement improving or holding.; Roughly how long: Months. What to track: Recovery; What good looks like: Handling more training than a year ago without building up fatigue.; Roughly how long: Months to years. What to track: Sustainability; What good looks like: Still training, still enjoying it, still free of injury, years later.; Roughly how long: Years",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [],
@@ -1807,7 +1807,7 @@
    "chapter": "exercise-science",
    "chapterTitle": "Exercise science",
    "blockType": "p",
-   "text": "This chapter explains the signal and the few variables that control it. Read it once, then come back whenever a later recommendation seems arbitrary.",
+   "text": "This chapter explains that signal and the few things that control it. Read it once, then come back whenever you wonder why a later chapter says something.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -1909,7 +1909,7 @@
    "chapter": "exercise-science",
    "chapterTitle": "Exercise science",
    "blockType": "p",
-   "text": "These timescales are a teaching guide, not measured limits for you. The order still matters. Early strength gains come quickly and often before your body visibly changes, so do not expect the mirror to keep up with the bar in the first weeks.",
+   "text": "These times are a teaching guide, not measured limits for you. The order still matters. Early strength gains come quickly and often before your body visibly changes, so do not expect the mirror to keep up with the bar in the first weeks.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -1940,7 +1940,7 @@
    "chapter": "exercise-science",
    "chapterTitle": "Exercise science",
    "blockType": "p",
-   "text": "The leading explanation for muscle growth is mechanical tension: the force a muscle fibre experiences as it works against resistance. Fibres that are recruited and work hard receive the signal to build.",
+   "text": "The leading explanation for muscle growth is mechanical tension: the force a muscle fibre experiences as it works against resistance. Fibres that are switched on and work hard get the signal to build.",
    "sources": [
     "wackerhage2019"
    ],
@@ -2101,7 +2101,7 @@
    "chapter": "exercise-science",
    "chapterTitle": "Exercise science",
    "blockType": "p",
-   "text": "The authors conclude that growth comes from many small rises in protein synthesis, as damage fades. Two things follow in practice:",
+   "text": "The authors conclude that growth comes from many small rises in the building of muscle protein, as the damage fades. Two things follow in practice:",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -2226,7 +2226,7 @@
    "chapter": "exercise-science",
    "chapterTitle": "Exercise science",
    "blockType": "note",
-   "text": "Evidence: strong for more volume, moderate for the shape of the curve. The American College of Sports Medicine (ACSM) found that muscles grew more with 10 or more sets per muscle a week, and that more sets gave more growth.. A review of 67 studies found that size and strength both rise with volume, with diminishing returns that are much stronger for strength. Counting an assisting set as half a set predicted results best.. In that review about 4 sets a week already worked, and 5 to 10 gave the best return for each set. Studies above 25 sets are few.",
+   "text": "Evidence: strong for more volume, moderate for the shape of the curve. The American College of Sports Medicine (ACSM) found that muscles grew more with 10 or more sets per muscle a week, and that more sets gave more growth.. A review of 67 studies found that size and strength both rise with volume, but each extra set adds less, above all for strength. Counting a set in which the muscle only helps as half a set matched the results best.. In that review about 4 sets a week already worked, and 5 to 10 gave the best return for each set. Studies above 25 sets are few.",
    "sources": [
     "acsm2026",
     "pelland2025"
@@ -2263,7 +2263,7 @@
    "chapter": "exercise-science",
    "chapterTitle": "Exercise science",
    "blockType": "p",
-   "text": "So more tends to give more, and each extra set buys less. Ten is a sensible target, not a threshold: a short week with 4 to 6 good sets for a muscle still builds it. Above 10 sets no study can name your own best number: your recovery, history and stress decide it. The muscle-building toolkit gives coaching ranges by level. Count a set that trains a muscle directly as one, and a set where it assists as half. Rows train your biceps. Presses train your triceps.",
+   "text": "So more tends to give more, and each extra set buys less. Ten is a sensible target, not a line you must cross: a short week with 4 to 6 good sets for a muscle still builds it. Above 10 sets no study can name your own best number: your recovery, history and stress decide it. The muscle-building toolkit gives coaching ranges by level. Count a set that trains a muscle directly as one, and a set where it assists as half. Rows train your biceps. Presses train your triceps.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -2294,7 +2294,7 @@
    "chapter": "exercise-science",
    "chapterTitle": "Exercise science",
    "blockType": "p",
-   "text": "With weekly volume equal, training a muscle more often did not change growth. It does appear to help strength: the ACSM found strength was enhanced by 2 or more sessions a week, and could not determine an upper limit.",
+   "text": "With weekly volume equal, training a muscle more often did not change growth. It does appear to help strength: the ACSM found that people got stronger with 2 or more sessions a week, and could not say where the upper limit is.",
    "sources": [
     "acsm2026",
     "pelland2025"
@@ -2359,7 +2359,7 @@
    "chapter": "exercise-science",
    "chapterTitle": "Exercise science",
    "blockType": "p",
-   "text": "Repetitions in reserve (RIR) is how many more repetitions you could have done with acceptable technique when you stopped. Two left is 2 RIR. No more possible is 0 RIR, called momentary failure.",
+   "text": "Repetitions in reserve (RIR) is how many more repetitions you could have done with acceptable technique when you stopped. Two left is 2 RIR. No more possible is 0 RIR, called failure.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -2428,7 +2428,7 @@
    "chapter": "exercise-science",
    "chapterTitle": "Exercise science",
    "blockType": "p",
-   "text": "These fit together if benefit grows as a set becomes truly hard, then flattens before failure. That is a hypothesis, not a proven curve.",
+   "text": "These fit together if a set helps more the harder it gets, and the last bit before failure adds little. That is an idea, not a proven fact.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -2632,7 +2632,7 @@
    "chapter": "exercise-science",
    "chapterTitle": "Exercise science",
    "blockType": "p",
-   "text": "Older books draw a neat \"supercompensation\" curve with a perfect window for your next session. Train, recover and come back stronger is sound. A window you can time is not established. Use what you can observe instead: session performance, joint comfort, sleep, appetite and motivation. Recovery covers these.",
+   "text": "Older books say there is one perfect moment for your next session, and call it \"supercompensation\". That you train, rest and come back stronger is true. That you can time the perfect moment is not established. Use what you can see instead: session performance, joint comfort, sleep, appetite and motivation. Recovery covers these.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -2821,7 +2821,7 @@
    "chapter": "exercise-science",
    "chapterTitle": "Exercise science",
    "blockType": "list",
-   "text": "Take working sets close enough that the last repetitions are hard. Failure is not required.. Muscle damage is not what drives growth. Soreness is a poor measure of progress.. Growth rises with volume, with diminishing returns. Count assisting sets as half.. With volume equal, frequency does not change growth, but it does help strength.. Rest long enough for the target muscle to limit the next set. Cutting rest is a time choice.. The first strength gains come mostly from your nerves, before much muscle is built. Judge a plan over months.",
+   "text": "Take working sets close enough that the last repetitions are hard. Failure is not required.. Muscle damage is not what drives growth. Soreness is a poor measure of progress.. More sets give more growth, but each extra set adds less. Count sets in which a muscle only helps as half.. With volume equal, frequency does not change growth, but it does help strength.. Rest long enough for the target muscle to limit the next set. Cutting rest is a time choice.. The first strength gains come mostly from your nerves, before much muscle is built. Judge a plan over months.",
    "sources": [
     "skarabot2021"
    ],
@@ -3130,7 +3130,7 @@
    "chapter": "muscle-map",
    "chapterTitle": "Your muscles, mapped",
    "blockType": "list",
-   "text": "Use single-arm and single-leg moves, starting with the weaker side.. Let the weaker side set the reps and weight; the stronger side matches, no more.. Film your bilateral lifts to stop leaning or twisting toward the stronger side.",
+   "text": "Use single-arm and single-leg moves, starting with the weaker side.. Let the weaker side set the reps and weight; the stronger side matches, no more.. Film the lifts you do with both sides, to stop leaning or twisting toward the stronger side.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -4543,7 +4543,7 @@
    "chapter": "warmup-mobility",
    "chapterTitle": "Warm-up and mobility",
    "blockType": "rows",
-   "text": "What it does | How. What it does: Raises muscle temperature; How: Light continuous activity.. What it does: Rehearses the movement; How: Practising the exact lift with gradually heavier loads.. What it does: Tests the day; How: Rising loads show how today is going before a hard set.",
+   "text": "What it does | How. What it does: Raises muscle temperature; How: Light continuous activity.. What it does: Practises the movement; How: Practising the exact lift with gradually heavier loads.. What it does: Tests the day; How: Rising loads show how today is going before a hard set.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -4569,7 +4569,7 @@
    "chapter": "warmup-mobility",
    "chapterTitle": "Warm-up and mobility",
    "blockType": "note",
-   "text": "Evidence: emerging. A review of passive heating, such as baths, saunas and heated clothing, found warmer muscle develops force faster. Maximal voluntary force did not rise. A warmer muscle gets to a force sooner. It does not become stronger. This review did not study active warm-ups, which do much more than raise temperature.",
+   "text": "Evidence: emerging. A review of passive heating, such as baths, saunas and heated clothing, found warmer muscle develops force faster. The most force people could produce did not rise. So a warmer muscle is faster, not stronger. This review did not study active warm-ups, which do much more than raise temperature.",
    "sources": [
     "rodrigues2022"
    ],
@@ -4832,7 +4832,7 @@
    "chapter": "warmup-mobility",
    "chapterTitle": "Warm-up and mobility",
    "blockType": "p",
-   "text": "These times are practical guides. Warm-up sets matter most, and they are the stage people skip. They rehearse the exact movement, and they tell you something: when a normal load feels heavy today, you find out before committing to a hard set. If you are short of time, cut the general stage, not these.",
+   "text": "These times are practical guides. Warm-up sets matter most, and they are the stage people skip. They let you practise the exact movement, and they tell you something: when a normal load feels heavy today, you find out before committing to a hard set. If you are short of time, cut the general stage, not these.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -4925,7 +4925,7 @@
    "chapter": "warmup-mobility",
    "chapterTitle": "Warm-up and mobility",
    "blockType": "note",
-   "text": "Evidence: moderate. A review of 65 studies found stretching does not lengthen muscle: fascicle length did not change after one session or many. Stiffness fell after both. Tolerance to the stretch rose only after repeated stretching. The authors rate the certainty as low to very low.. A review of 77 studies found that regular stretching builds range. Held stretches, and tensing before stretching, did more than swinging ones. More minutes, more days or stretching into pain made no clear difference.. Strength training through a full range gave range of motion gains similar to stretching.",
+   "text": "Evidence: moderate. A review of 65 studies found stretching does not make muscle longer: the length of the muscle fibres did not change after one session or many. Stiffness fell after both. Tolerance to the stretch rose only after repeated stretching. The authors rate the certainty as low to very low.. A review of 77 studies found that regular stretching builds range. Held stretches, and tensing before stretching, did more than swinging ones. More minutes, more days or stretching into pain made no clear difference.. Strength training through a full range gave range of motion gains similar to stretching.",
    "sources": [
     "afonso2021",
     "ingram2025",
@@ -5137,7 +5137,7 @@
    "chapter": "progressive-overload",
    "chapterTitle": "Progressive overload",
    "blockType": "p",
-   "text": "This chapter is about the bookkeeping: raising the demand over months without collecting more fatigue or risk than the gains are worth. Most of it is practical guidance, labelled as such.",
+   "text": "This chapter is about keeping count: raising the demand over months without collecting more fatigue or risk than the gains are worth. Most of it is practical guidance, labelled as such.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -5226,7 +5226,7 @@
    "chapter": "progressive-overload",
    "chapterTitle": "Progressive overload",
    "blockType": "rows",
-   "text": "Variable | What it does | When to use it. Variable: Load; What it does: Raises the demand of each repetition directly.; When to use it: First choice for beginners and big lifts with small weight steps.. Variable: Repetitions; What it does: More work at the same load. Bridges big jumps in weight.; When to use it: When the next weight step is too big to take cleanly.. Variable: Hard sets; What it does: Raises weekly volume, which has a clear link to growth, but costs the most recovery and time.; When to use it: Over months, when load and repetitions slow and you have recovery to spare.. Variable: Range of motion; What it does: More work per repetition.; When to use it: Early, then always. Treat full range as the standard.. Variable: Effort; What it does: Recovers what a too-easy set left behind. Failure has not been shown to add more.; When to use it: When sets are stopped well short of hard. It runs out quickly.. Variable: Technique; What it does: Puts the load on the muscle you mean to train.; When to use it: Always. Everything else depends on it.",
+   "text": "What you change | What it does | When to use it. What you change: Load; What it does: Raises the demand of each repetition directly.; When to use it: First choice for beginners and big lifts with small weight steps.. What you change: Repetitions; What it does: More work at the same load. Bridges big jumps in weight.; When to use it: When the next weight step is too big to take cleanly.. What you change: Hard sets; What it does: Raises weekly volume, which has a clear link to growth, but costs the most recovery and time.; When to use it: Over months, when load and repetitions slow and you have recovery to spare.. What you change: Range of motion; What it does: More work per repetition.; When to use it: Early, then always. Treat full range as the standard.. What you change: Effort; What it does: Recovers what a too-easy set left behind. Failure has not been shown to add more.; When to use it: When sets are stopped well short of hard. It runs out quickly.. What you change: Technique; What it does: Puts the load on the muscle you mean to train.; When to use it: Always. Everything else depends on it.",
    "sources": [
     "acsm2026",
     "pelland2025",
@@ -5280,7 +5280,7 @@
    "chapter": "progressive-overload",
    "chapterTitle": "Progressive overload",
    "blockType": "note",
-   "text": "Cutting rest. Shorter rest makes a session feel much harder, which is why it gets mistaken for progress. With less rest you usually do less work on the next set, and recording that as improvement is a bookkeeping error.. It is also not proven to cost you muscle. A review of 9 studies found no sure difference, with a small gain from resting more than 60 seconds and no clear gain past 90. The ACSM found not enough data on rest and growth. So cutting rest is not progress, and short rest does not ruin your results.. Log it as fitting the session into less time.",
+   "text": "Cutting rest. Shorter rest makes a session feel much harder, which is why it gets mistaken for progress. With less rest you usually do less work on the next set, so writing it down as progress is a mistake.. It is also not proven to cost you muscle. A review of 9 studies found no sure difference, with a small gain from resting more than 60 seconds and no clear gain past 90. The ACSM found not enough data on rest and growth. So cutting rest is not progress, and short rest does not ruin your results.. Log it as fitting the session into less time.",
    "sources": [
     "acsm2026",
     "schoenfeld2024"
@@ -5542,7 +5542,7 @@
    "chapter": "progressive-overload",
    "chapterTitle": "Progressive overload",
    "blockType": "list",
-   "text": "Add repetitions until you are comfortably past the top of your range, then jump.. Add the new load to one set at a time over several sessions.. Use small fractional plates on barbell lifts if your gym has them.",
+   "text": "Add repetitions until you are comfortably past the top of your range, then jump.. Add the new load to one set at a time over several sessions.. Use very small plates (under 1.25 kg) on barbell lifts if your gym has them.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -7202,7 +7202,7 @@
    "chapter": "recovery",
    "chapterTitle": "Recovery",
    "blockType": "p",
-   "text": "No home device directly measures recovery. Treat sleep scores and readiness numbers as weak inputs, and do not let them overrule your logged performance. These practical signals are cheaper and more useful:",
+   "text": "No home device directly measures recovery. Treat sleep scores and readiness numbers as weak inputs, and trust what you really lifted more. These practical signals are cheaper and more useful:",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -7300,7 +7300,7 @@
    "chapter": "recovery",
    "chapterTitle": "Recovery",
    "blockType": "note",
-   "text": "Beyond a training adjustment. Ordinary fatigue responds to less training. These do not. See a qualified clinician:. Sharp, localised or lasting pain, especially at rest or at night.. Numbness, tingling or weakness in a specific pattern.. You stay tired, lose weight without a reason or keep getting weaker, even after several weeks of really training less.. Missed periods, frequent illness or bone pain while you eat little. These may mean that you eat too little for your training, which is a medical concern.. Distress about food, weight or missed sessions that affects daily life.. This Handbook does not diagnose and does not replace individual care.",
+   "text": "Beyond a training adjustment. Ordinary fatigue responds to less training. These do not. See a qualified clinician:. Pain that is sharp, in one spot or does not go away, especially at rest or at night.. Numbness, tingling or weakness in a specific pattern.. You stay tired, lose weight without a reason or keep getting weaker, even after several weeks of really training less.. Missed periods, frequent illness or bone pain while you eat little. These may mean that you eat too little for your training, which is a medical concern.. Distress about food, weight or missed sessions that affects daily life.. This Handbook does not diagnose and does not replace individual care.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -7717,7 +7717,7 @@
    "chapter": "push-sessions",
    "chapterTitle": "Building a push session",
    "blockType": "p",
-   "text": "Volume is hard sets per muscle per week, with assisting sets counted as half. Every press also counts as triceps work. The ACSM found growth was enhanced by 10 or more sets per muscle group per week, and a separate review found diminishing returns as sets rise. Fewer sets still build muscle. Reach about 10 if you can, then adjust based on recovery.",
+   "text": "Volume is hard sets per muscle per week, with assisting sets counted as half. Every press also counts as triceps work. The ACSM found more growth with 10 or more sets per muscle group a week, and another review found that each extra set adds less. Fewer sets still build muscle. Reach about 10 if you can, then adjust based on recovery.",
    "sources": [
     "acsm2026",
     "pelland2025"
@@ -8069,7 +8069,7 @@
    "chapter": "push-sessions",
    "chapterTitle": "Building a push session",
    "blockType": "list",
-   "text": "Skipping warm-up sets. Your first working set becomes the warm-up.. Swinging on isolation work. It moves the load off the muscle you meant to train.. Going past your repetition range. A load that undercuts the range throws away the reason you chose it.. Shortening range to add load. See Progressive overload.. Changing exercises so often no method gets a fair trial. Progress needs a stable reference.. Treating shorter rest as progress. It is a time choice.",
+   "text": "Skipping warm-up sets. Your first working set becomes the warm-up.. Swinging on isolation work. It moves the load off the muscle you meant to train.. Going past your repetition range. If you do far more reps than planned, the weight is too light for the goal you chose.. Shortening range to add load. See Progressive overload.. Changing exercises so often no method gets a fair trial. Progress needs a stable reference.. Treating shorter rest as progress. It is a time choice.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -8315,7 +8315,7 @@
    "chapter": "pull-sessions",
    "chapterTitle": "Building a pull session",
    "blockType": "p",
-   "text": "One point matters more here: biceps get work from every pulling set. Counted as half a set each, heavy rows and pulldowns already give your biceps real volume before your first curl. Counting indirect sets this way predicted results best in one large review.",
+   "text": "One point matters more here: biceps get work from every pulling set. Counted as half a set each, heavy rows and pulldowns already give your biceps real volume before your first curl. Counting sets this way matched the results best in one large review.",
    "sources": [
     "pelland2025"
    ],
@@ -8485,7 +8485,7 @@
    "chapter": "pull-sessions",
    "chapterTitle": "Building a pull session",
    "blockType": "p",
-   "text": "Six direct biceps sets look modest until you count the nine pulling sets at half each. That makes about 10.5 biceps sets from this session.",
+   "text": "Six direct biceps sets look like little until you count the nine pulling sets at half each. That makes about 10.5 biceps sets from this session.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -8530,7 +8530,7 @@
    "chapter": "pull-sessions",
    "chapterTitle": "Building a pull session",
    "blockType": "list",
-   "text": "Cover both vertical and horizontal pulling.. Back training does not need a posture claim to justify it.. Every pulling set also trains your biceps. Count it as half.. Grip limits are real. Solve them instead of pushing through.. Recovery follows the muscles you trained, not the name of the session.",
+   "text": "Cover both vertical and horizontal pulling.. Back training is worth it even without a promise about posture.. Every pulling set also trains your biceps. Count it as half.. Grip limits are real. Solve them instead of pushing through.. Recovery follows the muscles you trained, not the name of the session.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -8876,7 +8876,7 @@
    "chapter": "leg-sessions",
    "chapterTitle": "Building a leg session",
    "blockType": "p",
-   "text": "For strength, the ACSM links loads of 80% of your one-repetition maximum or more with greater gains. For growth, load from 30% to 100% made no difference, which is how a leg extension can build quadriceps despite a modest number on the stack.",
+   "text": "For strength, the ACSM links loads of 80% of your one-repetition maximum or more with greater gains. For growth, load from 30% to 100% made no difference, which is how a leg extension can build quadriceps with a light weight on the machine.",
    "sources": [
     "acsm2026"
    ],
@@ -9024,7 +9024,7 @@
    "chapter": "leg-sessions",
    "chapterTitle": "Building a leg session",
    "blockType": "list",
-   "text": "Cover both squat and hip-hinge patterns.. Big lifts and isolation work may develop different parts of a muscle.. Put your main lift first.. Full range is the default. A deliberate partial in the stretched position is defensible. One caused by too much load is not.. Leave a day or more between hard leg sessions, then let your own log decide.. Load drives strength. For size, hard sets matter more than the number on the bar.",
+   "text": "Cover both squat and hip-hinge patterns.. Big lifts and isolation work may develop different parts of a muscle.. Put your main lift first.. Full range is the default. A half movement in the stretched position is fine if you do it on purpose. One caused by too much load is not.. Leave a day or more between hard leg sessions, then let your own log decide.. Load drives strength. For size, hard sets matter more than the number on the bar.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -9228,7 +9228,7 @@
    "chapter": "push-variation",
    "chapterTitle": "Changing push exercises",
    "blockType": "list",
-   "text": "Main press: flat barbell bench instead of incline dumbbell press. Same pattern and joint action. The barbell takes away the balance demand of two separate weights and lets you lift more. It is a different trade, not a better exercise.. Second press: incline machine press instead of flat machine press. Same pattern and slot, at a different angle.. Isolation slots: pec deck, machine lateral raise, single-arm cable lateral raise, EZ-bar extension and single-arm pushdown each match their counterparts in target and joint action.",
+   "text": "Main press: flat barbell bench instead of incline dumbbell press. Same pattern and joint action. The barbell takes away the balance demand of two separate weights and lets you lift more. It is a different trade, not a better exercise.. Second press: incline machine press instead of flat machine press. Same pattern and slot, at a different angle.. Isolation slots: pec deck, machine lateral raise, single-arm cable lateral raise, EZ-bar extension and single-arm pushdown each train the same muscle in the same way as the exercise they replace.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -9369,7 +9369,7 @@
    "chapter": "push-variation",
    "chapterTitle": "Changing push exercises",
    "blockType": "list",
-   "text": "Variation is not required. The ACSM found that plans which change on a schedule are not clearly better for healthy adults, though one review of many studies found a modest gain in strength; for muscle, the difference is unclear.. Changing costs you your reference numbers and some practice time. Keep what is still working.. Good reasons: joint irritation, equipment, coverage, a true stall, or honest motivation.. Slots, volume, effort, frequency, progression and warm-up stay the same when an exercise changes.. A second good selection is an alternative, not an upgrade.",
+   "text": "Variation is not required. The ACSM found that plans which change on a schedule are not clearly better for healthy adults, though one review of many studies found a small gain in strength; for muscle, the difference is unclear.. Changing costs you your reference numbers and some practice time. Keep what is still working.. Good reasons: joint irritation, equipment, coverage, a true stall, or honest motivation.. Slots, volume, effort, frequency, progression and warm-up stay the same when an exercise changes.. A second good selection is an alternative, not an upgrade.",
    "sources": [
     "acsm2026",
     "williams2017"
@@ -9505,7 +9505,7 @@
    "chapter": "pull-variation",
    "chapterTitle": "Changing pull exercises",
    "blockType": "p",
-   "text": "A cable curl with your elbow behind your body, or an incline curl, loads your biceps at a longer length than a standing EZ-bar curl. The evidence favouring longer lengths compared partial ranges and is indirect here, so a full range of motion stays the default.",
+   "text": "A cable curl with your elbow behind your body, or an incline curl, loads your biceps at a longer length than a standing EZ-bar curl. The evidence favouring longer lengths compared half movements, not these two exercises, so a full range of motion stays the default.",
    "sources": [
     "strey2026"
    ],
@@ -9595,7 +9595,7 @@
    "chapter": "pull-variation",
    "chapterTitle": "Changing pull exercises",
    "blockType": "list",
-   "text": "Changing on a schedule. It costs your reference numbers and buys nothing the evidence can identify.. Swinging your body. A free-torso row makes this easy. It shifts work to your hips and lower back.. Pulling with your arms. Your arms already get indirect work.. Shortening your range to add load. On pulls, this usually loses the stretch, the part worth keeping.. Losing rear shoulder work when you change exercises. Check that the slot is still filled.. Adding load before you have learned a new variation. Coordination comes first.",
+   "text": "Changing on a schedule. It costs your reference numbers and buys nothing the evidence can identify.. Swinging your body. A free-torso row makes this easy. It shifts work to your hips and lower back.. Pulling with your arms. Your arms already work in every row and pulldown.. Shortening your range to add load. On pulls, this usually loses the stretch, the part worth keeping.. Losing rear shoulder work when you change exercises. Check that the slot is still filled.. Adding load before you have learned a new variation. Coordination comes first.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -9848,7 +9848,7 @@
    "chapter": "leg-variation",
    "chapterTitle": "Changing leg exercises",
    "blockType": "p",
-   "text": "Volume, effort, frequency and rest do not change with your exercise choice. Leave a day or more between hard sessions for the same muscle. A set on each leg is one set per leg, not two sets. Counting it as two inflates your log without adding work to either side.",
+   "text": "Volume, effort, frequency and rest do not change with your exercise choice. Leave a day or more between hard sessions for the same muscle. A set on each leg is one set per leg, not two sets. If you count it as two, your log shows more work than you did.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -9930,7 +9930,7 @@
    "chapter": "leg-variation",
    "chapterTitle": "Changing leg exercises",
    "blockType": "list",
-   "text": "Swapping across patterns. A squat pattern does not fill a hinge slot.. Counting a per-leg set as two. It inflates your log.. Replacing multi-joint work with more isolation. They may add different things.. Cutting depth on single-leg work to add load. Balance will limit your load first. That is expected.. Changing on a schedule. It costs your reference numbers.. Chasing perfect symmetry. Small differences are common.",
+   "text": "Swapping across patterns. A squat pattern does not fill a hinge slot.. Counting a per-leg set as two. Your log then shows more work than you did.. Replacing multi-joint work with more isolation. They may add different things.. Cutting depth on single-leg work to add load. Balance will limit your load first. That is expected.. Changing on a schedule. It costs your reference numbers.. Chasing perfect symmetry. Small differences are common.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -10062,7 +10062,7 @@
    "chapter": "deload-week",
    "chapterTitle": "Deload week",
    "blockType": "rows",
-   "text": "Claim | Grade | Comment. Claim: Reduces fatigue; Grade: Practical; Comment: It follows from doing less.. Claim: Improves later performance; Grade: Insufficient; Comment: Coaches widely report it. Two small trials did not find it.. Claim: Protects joints and tendons; Grade: Insufficient; Comment: Plausible, not established.. Claim: Reduces mental fatigue; Grade: Practical; Comment: A real, fair reason.. Claim: Needed to avoid overtraining; Grade: Insufficient; Comment: The authors leave this open.",
+   "text": "Claim | Grade | Comment. Claim: Reduces fatigue; Grade: Practical; Comment: It follows from doing less.. Claim: Improves later performance; Grade: Insufficient; Comment: Coaches widely report it. Two small trials did not find it.. Claim: Protects joints and tendons; Grade: Insufficient; Comment: It could be true, but nobody has shown it.. Claim: Reduces mental fatigue; Grade: Practical; Comment: A real, fair reason.. Claim: Needed to avoid overtraining; Grade: Insufficient; Comment: The authors leave this open.",
    "sources": [
     "bell2023",
     "coleman2024",
@@ -10403,7 +10403,7 @@
    "chapter": "deload-week",
    "chapterTitle": "Deload week",
    "blockType": "list",
-   "text": "A deload means less training stress, not stopping.. It is under-researched, and whether it is necessary is unresolved.. No required schedule is established. Let your signals guide you, or plan one if you prefer.. Coaches agree that volume should come down. They accept different approaches to intensity.. It is low cost and low certainty. Reasonable to adopt, unreasonable to insist on.",
+   "text": "A deload means less training stress, not stopping.. It is under-researched, and nobody knows yet whether you need it.. No required schedule is established. Let your signals guide you, or plan one if you prefer.. Coaches agree that volume should come down. They accept different approaches to intensity.. It is low cost and low certainty. Reasonable to adopt, unreasonable to insist on.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -10736,7 +10736,7 @@
    "chapter": "plateaus",
    "chapterTitle": "Breaking through plateaus",
    "blockType": "note",
-   "text": "Changing your whole plan is a weak fix. The instinct is to replace the plan. For muscle size, planned waves of heavy and light weeks were not better than steady training. For the best single lift experts differ: two reviews found a small advantage, the ACSM no sure one. A new plan can feel like progress through novelty and soreness while resetting the numbers that would show if anything improved.",
+   "text": "Changing your whole plan is a weak fix. The instinct is to replace the plan. For muscle size, planned waves of heavy and light weeks were not better than steady training. For the best single lift experts differ: two reviews found a small advantage, the ACSM no sure one. A new plan can feel like progress because it is new and makes you sore, while resetting the numbers that would show if anything improved.",
    "sources": [
     "acsm2026",
     "moesgaard2022",
@@ -10785,7 +10785,7 @@
    "chapter": "plateaus",
    "chapterTitle": "Breaking through plateaus",
    "blockType": "list",
-   "text": "Acting on one bad session. Wait for a pattern.. Changing several things at once. You will not know what worked.. Adding work when performance is falling everywhere. It makes things worse.. Adding load at the cost of technique or range. Your log shows progress that did not happen.. Judging the plan on one stalled lift. Isolation exercises stall often and say little about the rest.. Comparing your pace with someone else's. Your history and circumstances differ.",
+   "text": "Acting on one bad session. Wait for a pattern.. Changing several things at once. You will not know what worked.. Adding work when performance is falling everywhere. It makes things worse.. Adding load at the cost of technique or range. Your log shows progress that did not happen.. Judging the plan on one stalled lift. Isolation exercises stall often and say little about the rest.. Comparing your pace with someone else's. Your past and your life are different.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -11019,7 +11019,7 @@
    "chapter": "injury-prevention",
    "chapterTitle": "Injury prevention",
    "blockType": "rows",
-   "text": "Expected | Stop and get it checked. Expected: Muscle fatigue and burning; Stop and get it checked: Sharp, stabbing or localised joint pain. Expected: Breathing hard; Stop and get it checked: Pain that worsens with each repetition. Expected: Soreness in the next days, especially after new work; Stop and get it checked: Pain at rest, or pain that wakes you at night. Expected: A movement feeling heavy; Stop and get it checked: Swelling, a joint giving way, or lost movement. Expected: Mild stiffness that eases as you warm up; Stop and get it checked: Numbness, tingling or weakness in a specific pattern",
+   "text": "Expected | Stop and get it checked. Expected: Muscle fatigue and burning; Stop and get it checked: Sharp or stabbing pain, or pain in one joint. Expected: Breathing hard; Stop and get it checked: Pain that worsens with each repetition. Expected: Soreness in the next days, especially after new work; Stop and get it checked: Pain at rest, or pain that wakes you at night. Expected: A movement feeling heavy; Stop and get it checked: Swelling, a joint giving way, or lost movement. Expected: Mild stiffness that eases as you warm up; Stop and get it checked: Numbness, tingling or weakness in a specific pattern",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -11060,7 +11060,7 @@
    "chapter": "injury-prevention",
    "chapterTitle": "Injury prevention",
    "blockType": "note",
-   "text": "Beyond a training adjustment. This Handbook does not diagnose. See a qualified clinician for:. Pain that is sharp, localised, present at rest, or wakes you at night.. Numbness, tingling or weakness in a specific pattern.. Swelling, a joint giving way, or sudden loss of range.. Any pain that has not improved after two weeks of truly reduced loading.. Fatigue or falling performance that continues after several weeks of reduced training.. Missed periods, frequent illness or bone pain while you eat little. These may mean that you eat too little for your training, a medical concern.. Distress about food, weight or missed sessions that affects daily life.. Getting checked early is not too cautious. It helps protect the consistency that matters most.",
+   "text": "Beyond a training adjustment. This Handbook does not diagnose. See a qualified clinician for:. Pain that is sharp, in one spot, there at rest, or wakes you at night.. Numbness, tingling or weakness in a specific pattern.. Swelling, a joint giving way, or sudden loss of range.. Any pain that has not improved after two weeks of truly reduced loading.. Fatigue or falling performance that continues after several weeks of reduced training.. Missed periods, frequent illness or bone pain while you eat little. These may mean that you eat too little for your training, a medical concern.. Distress about food, weight or missed sessions that affects daily life.. Getting checked early is not too cautious. It helps protect the consistency that matters most.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -11213,7 +11213,7 @@
    "chapter": "nutrition-fundamentals",
    "chapterTitle": "Nutrition fundamentals",
    "blockType": "rows",
-   "text": "Priority | What | Why it sits here. Priority: 1; What: Total energy; Why it sits here: Decides whether your weight goes up or down. Nothing below this overrides it.. Priority: 2; What: Total daily protein; Why it sits here: Helps decide how much of a weight change is muscle.. Priority: 3; What: Sticking with it; Why it sits here: A diet you abandon delivers nothing. Long-term success depends on it.. Priority: 4; What: Food quality, fibre, vitamins and minerals; Why it sits here: Matters for health, fullness and how you feel while training.. Priority: 5; What: Meal timing; Why it sits here: Real but small once the rows above are in place.. Priority: 6; What: Supplements; Why it sits here: Last, for a reason.",
+   "text": "Priority | What | Why it sits here. Priority: 1; What: Total energy; Why it sits here: Decides whether your weight goes up or down. Nothing below this matters more.. Priority: 2; What: Total daily protein; Why it sits here: Helps decide how much of a weight change is muscle.. Priority: 3; What: Sticking with it; Why it sits here: A diet you abandon delivers nothing. Long-term success depends on it.. Priority: 4; What: Food quality, fibre, vitamins and minerals; Why it sits here: Matters for health, fullness and how you feel while training.. Priority: 5; What: Meal timing; Why it sits here: Real but small once the rows above are in place.. Priority: 6; What: Supplements; Why it sits here: Last, for a reason.",
    "sources": [
     "aragon2017",
     "issnprotein"
@@ -11485,7 +11485,7 @@
    "chapter": "nutrition-fundamentals",
    "chapterTitle": "Nutrition fundamentals",
    "blockType": "p",
-   "text": "Protein covers this properly. In brief: 1.4 to 2.0 g per kg of body weight a day is sufficient for most exercising people, and your daily total comes first. Common Indian sources include milk, curd, paneer, soya chunks, tofu, dals, rajma, chana, eggs where eaten, and whey where affordable.",
+   "text": "Protein covers this properly. In brief: 1.4 to 2.0 g per kg of body weight a day is enough for most people who train, and your daily total comes first. Common Indian sources include milk, curd, paneer, soya chunks, tofu, dals, rajma, chana, eggs where eaten, and whey where affordable.",
    "sources": [
     "issnprotein"
    ],
@@ -11575,7 +11575,7 @@
    "chapter": "nutrition-fundamentals",
    "chapterTitle": "Nutrition fundamentals",
    "blockType": "note",
-   "text": "Plant-based diets: nutrients that need attention. A well-planned vegetarian or vegan diet can support training. Some nutrients need attention, especially on a fully plant-based diet:. Vitamin B12. Not reliably available from plant foods. Vegans need fortified foods or a supplement. Vegetarians who drink milk are often low too: about half of 119 healthy young vegetarians tested in Pune were. Ask for a blood test.. Iron. Iron from plants is less well absorbed. A vitamin C source with the meal helps, and tea or coffee with the meal can reduce absorption. Waiting about an hour helps; that rests on one study of 12 women.. Zinc. Absorption is lower from diets high in phytate, found in whole grains and pulses.. Omega-3. The body converts only a limited amount from plant sources.. Vitamin D. For most people this depends more on sun exposure than on food. About two in three adults in studies from India were low.. If you suspect a deficiency, get a blood test and have a clinician interpret it. Do not guess and self-prescribe.",
+   "text": "Plant-based diets: nutrients that need attention. A well-planned vegetarian or vegan diet can support training. Some nutrients need attention, especially on a fully plant-based diet:. Vitamin B12. Not reliably available from plant foods. Vegans need fortified foods or a supplement. Vegetarians who drink milk are often low too: about half of 119 healthy young vegetarians tested in Pune were. Ask for a blood test.. Iron. Iron from plants is less well absorbed. A vitamin C source with the meal helps, and tea or coffee with the meal can make you take in less. Waiting about an hour helps; that rests on one study of 12 women.. Zinc. Your body takes in less zinc from meals with a lot of phytate, a substance in whole grains and pulses.. Omega-3. The body converts only a limited amount from plant sources.. Vitamin D. For most people this depends more on sun exposure than on food. About two in three adults in studies from India were low.. If you suspect a deficiency, get a blood test and have a clinician interpret it. Do not guess and self-prescribe.",
    "sources": [
     "ahmadfuzi2017",
     "naik2018",
@@ -12404,7 +12404,7 @@
    "chapter": "protein",
    "chapterTitle": "Protein",
    "blockType": "p",
-   "text": "Your total for the day comes first. How you spread it is a smaller refinement.",
+   "text": "Your total for the day comes first. How you spread it matters less.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -12430,7 +12430,7 @@
    "chapter": "protein",
    "chapterTitle": "Protein",
    "blockType": "rows",
-   "text": "Question | What the expert society says. Question: How much per meal?; What the expert society says: About 0.25 g per kg of body weight, or 20 to 40 g, with older people nearer 40 g. It says the findings are mixed and depend on age and recent training.. Question: How often?; What the expert society says: Ideally spread evenly, every 3 to 4 hours.. Question: What makes a dose work?; What the expert society says: All the essential amino acids, with 700 to 3000 mg of leucine.. Question: Before sleep?; What the expert society says: 30 to 40 g of casein raises overnight muscle protein synthesis. When the daily total was equal, the time of day made no sure difference.",
+   "text": "Question | What the expert society says. Question: How much per meal?; What the expert society says: About 0.25 g per kg of body weight, or 20 to 40 g, with older people nearer 40 g. It says the findings are mixed and depend on age and recent training.. Question: How often?; What the expert society says: Ideally spread evenly, every 3 to 4 hours.. Question: What makes a dose work?; What the expert society says: All the essential amino acids, with 700 to 3000 mg of leucine.. Question: Before sleep?; What the expert society says: 30 to 40 g of casein makes the body build more muscle protein overnight. When the daily total was equal, the time of day made no sure difference.",
    "sources": [
     "issnprotein",
     "kerksick2017"
@@ -12718,7 +12718,7 @@
    "chapter": "protein",
    "chapterTitle": "Protein",
    "blockType": "p",
-   "text": "Single sessions look different: in one study muscle protein synthesis was about 31% higher with whey than with soy. That short signal has not shown up as more muscle later. Grains on their own are short of one building block, lysine, so eat them with dal, curd, milk, soya or eggs.",
+   "text": "Single sessions look different: in one study the building of muscle protein was about 31% higher with whey than with soy. That short signal has not shown up as more muscle later. Grains on their own are short of one building block, lysine, so eat them with dal, curd, milk, soya or eggs.",
    "sources": [
     "issnprotein"
    ],
@@ -12746,7 +12746,7 @@
    "chapter": "protein",
    "chapterTitle": "Protein",
    "blockType": "rows",
-   "text": "Claim | Standing. Claim: \"Only animal protein builds muscle.\"; Standing: Not supported. Soy matched animal protein in nine lifting trials, mostly with beginners.. Claim: \"Your body can only use 30 g at a time.\"; Standing: False. A meal of 100 g was used too, only for longer.. Claim: \"High protein harms healthy kidneys.\"; Standing: Not shown. Trained men who ate up to about 3.3 g per kg for a year had no harm, but the groups were very small. With kidney disease it is different; see below.. Claim: \"More protein is always better.\"; Standing: Not shown. 1.4 to 2.0 g per kg is sufficient for most exercising people, and the evidence above 3.0 g per kg is still novel.. Claim: \"You need a shake straight after training.\"; Standing: False. The effect of exercise lasts at least 24 hours.. Claim: \"Protein powder is necessary.\"; Standing: False. The expert society calls it a practical option, and says daily needs can be met from whole foods.",
+   "text": "Claim | Standing. Claim: \"Only animal protein builds muscle.\"; Standing: Not supported. Soy matched animal protein in nine lifting trials, mostly with beginners.. Claim: \"Your body can only use 30 g at a time.\"; Standing: False. A meal of 100 g was used too, only for longer.. Claim: \"High protein harms healthy kidneys.\"; Standing: Not shown. Trained men who ate up to about 3.3 g per kg for a year had no harm, but the groups were very small. With kidney disease it is different; see below.. Claim: \"More protein is always better.\"; Standing: Not shown. 1.4 to 2.0 g per kg is enough for most people who train, and there are only a few new studies above 3.0 g per kg.. Claim: \"You need a shake straight after training.\"; Standing: False. The effect of exercise lasts at least 24 hours.. Claim: \"Protein powder is necessary.\"; Standing: False. The expert society calls it a practical option, and says daily needs can be met from whole foods.",
    "sources": [
     "issnprotein",
     "messina2018",
@@ -12842,7 +12842,7 @@
    "chapter": "protein",
    "chapterTitle": "Protein",
    "blockType": "list",
-   "text": "1.4 to 2.0 g per kg a day is sufficient for most exercising people. Training does most of the work; protein adds a little.. Lean people training on fewer calories may need more, counted per kg of fat-free mass.. Your daily total matters most. Spreading it out is a smaller refinement.. There is no narrow window after training. The effect lasts at least a day.",
+   "text": "1.4 to 2.0 g per kg a day is enough for most people who train. Training does most of the work; protein adds a little.. Lean people training on fewer calories may need more, counted per kg of fat-free mass.. Your daily total matters most. Spreading it out matters less.. There is no narrow window after training. The effect lasts at least a day.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -13142,7 +13142,7 @@
    "chapter": "calories-body-composition",
    "chapterTitle": "Calories and body composition",
    "blockType": "rows",
-   "text": "Goal | Energy position | What decides success. Goal: Fat loss; Energy position: Sustained deficit; What decides success: Enough protein and continued training, so you lose mostly fat.. Goal: Staying the same; Energy position: About balanced; What decides success: Steady meals and training. A good choice when you are happy with your weight.. Goal: Muscle gain; Energy position: Small surplus; What decides success: Keep it small. A big surplus adds much more fat for little sure extra muscle. Beginners and very thin people can eat a little more.",
+   "text": "Goal | Energy position | What decides success. Goal: Fat loss; Energy position: Eating a little less than you use, for weeks; What decides success: Enough protein and continued training, so you lose mostly fat.. Goal: Staying the same; Energy position: About balanced; What decides success: Steady meals and training. A good choice when you are happy with your weight.. Goal: Muscle gain; Energy position: Small surplus; What decides success: Keep it small. A big surplus adds much more fat for little sure extra muscle. Beginners and very thin people can eat a little more.",
    "sources": [
     "aragon2017",
     "iraki2019"
@@ -13158,7 +13158,7 @@
     "murphy2022"
    ],
    "evidence": "partly_checked",
-   "clinicalReview": true,
+   "clinicalReview": false,
    "claimIds": [
     "calories-body-composition:b03:head",
     "calories-body-composition:b03:rows[0]",
@@ -14112,7 +14112,7 @@
    "chapter": "weight-change-answers",
    "chapterTitle": "Losing and gaining weight: your questions",
    "blockType": "p",
-   "text": "Home body-fat scales and handheld devices use electrical impedance, which shifts with water, food and time of day, so single readings jump. Researchers still disagree about how exact these devices are. In one test a home scale was about 6 percentage points off on average, and none of three devices followed 12 weeks of change well. Use body weight, a waist measurement and photos instead. If your weight and your waist both fall over weeks and your lifts hold, most of what you lose is fat. See Body measurements and Progress photos.",
+   "text": "Home body-fat scales and handheld devices send a tiny current through the body, and the reading shifts with water, food and time of day, so single readings jump. Researchers still disagree about how exact these devices are. In one test a home scale was about 6 percentage points off on average, and none of three devices followed 12 weeks of change well. Use body weight, a waist measurement and photos instead. If your weight and your waist both fall over weeks and your lifts hold, most of what you lose is fat. See Body measurements and Progress photos.",
    "sources": [
     "merrigan2022",
     "ward2019"
@@ -14630,7 +14630,7 @@
    "chapter": "nutrient-timing",
    "chapterTitle": "Meal timing",
    "blockType": "p",
-   "text": "Meal timing is oversold, though it is not nothing either. It helps in some situations. Those situations are narrower than the marketing claims, and wider than \"it does not matter\".",
+   "text": "Meal timing matters less than adverts say, but it is not nothing. It helps in some situations. Those situations are narrower than the marketing claims, and wider than \"it does not matter\".",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -15048,7 +15048,7 @@
    "chapter": "nutrient-timing",
    "chapterTitle": "Meal timing",
    "blockType": "list",
-   "text": "The effect of training lasts at least a day. Think in hours, not minutes.. Total energy and protein come first. Timing is a refinement.. Spreading protein every 3 to 4 hours is a good habit. A big meal is not wasted.. Fast carbohydrate plans are for rapid recovery, not ordinary training.. Meal frequency is a practical choice.. Training without eating first is a scheduling choice.",
+   "text": "The effect of training lasts at least a day. Think in hours, not minutes.. Total energy and protein come first. Timing is a detail.. Spreading protein every 3 to 4 hours is a good habit. A big meal is not wasted.. Fast carbohydrate plans are for rapid recovery, not ordinary training.. Meal frequency is a practical choice.. Training without eating first is a scheduling choice.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -15849,7 +15849,7 @@
    "chapter": "supplements-guide",
    "chapterTitle": "Supplements",
    "blockType": "note",
-   "text": "Evidence: strong for endurance, moderate for strength. The ISSN says caffeine \"has been shown to acutely enhance various aspects of exercise performance in many but not all studies\". Endurance improves most reliably, by about 2 to 4% on average. Benefits for strength and muscular endurance are smaller and less consistent.. Dose: 3 to 6 mg per kg of body weight has consistently improved performance. The minimum may be as low as 2 mg per kg. Very high doses, such as 9 mg per kg, bring more side effects and do not seem to be needed. Start small. For healthy adults, up to 200 mg at once and 400 mg in a day raise no safety concern, coffee and tea included; in pregnancy the limit is lower, so ask your doctor.. Timing: most commonly about 60 minutes before exercise.. Differences between people: genes and how much caffeine you usually have may change how you respond, including effects on sleep and anxiety. In one study 13 of 20 people improved and some got slower.",
+   "text": "Evidence: strong for endurance, moderate for strength. The ISSN says that caffeine helps many kinds of exercise for a few hours, in many but not all studies. Endurance improves most reliably, by about 2 to 4% on average. Benefits for strength and muscular endurance are smaller and less consistent.. Dose: 3 to 6 mg per kg of body weight has consistently improved performance. The minimum may be as low as 2 mg per kg. Very high doses, such as 9 mg per kg, bring more side effects and do not seem to be needed. Start small. For healthy adults, up to 200 mg at once and 400 mg in a day raise no safety concern, coffee and tea included; in pregnancy the limit is lower, so ask your doctor.. Timing: most commonly about 60 minutes before exercise.. Differences between people: genes and how much caffeine you usually have may change how you respond, including effects on sleep and anxiety. In one study 13 of 20 people improved and some got slower.",
    "sources": [
     "efsa2015",
     "issncaffeine"
@@ -16376,7 +16376,7 @@
    "chapter": "supplements-guide",
    "chapterTitle": "Supplements",
    "blockType": "steps",
-   "text": "Keep these apart. Iron and calcium · At least 2 hours apart; calcium blocks iron absorption.. Iron and tea or coffee · With an iron-rich meal, wait about an hour; that rests on one study of 12 women. With iron tablets, 2 hours is a careful Levlofit rule.. Zinc and iron · Separate high doses; they compete for absorption.. Caffeine and sleep · Levlofit tip: none within about 6 hours of bed.",
+   "text": "Keep these apart. Iron and calcium · At least 2 hours apart; calcium makes your body take in less iron.. Iron and tea or coffee · With an iron-rich meal, wait about an hour; that rests on one study of 12 women. With iron tablets, 2 hours is a careful Levlofit rule.. Zinc and iron · Separate high doses; each makes your body take in less of the other.. Caffeine and sleep · Levlofit tip: none within about 6 hours of bed.",
    "sources": [
     "ahmadfuzi2017",
     "lpizinc"
@@ -16618,7 +16618,7 @@
    "chapter": "supplements-guide",
    "chapterTitle": "Supplements",
    "blockType": "rows",
-   "text": "Product | Why not. Product: Testosterone boosters; Why not: Of 50 products that promise more testosterone, only about 1 in 4 had any data behind it, and some went over safe vitamin limits.. Product: Fat burners; Why not: Fat loss is driven by a calorie deficit. In a review of 315 trials of 14 kinds of product, none had strong evidence. Some sold in Europe were reported for holding drugs that are not allowed.. Product: Detox products; Why not: No convincing research shows that they remove toxins or help with weight. Some are unsafe.. Product: BCAAs and EAAs, if your protein is enough; Why not: Protein already supplies them, and the ISSN suggests whole foods with all essential amino acids. In the only two human studies of BCAAs alone, given by drip, muscle building went down.. Product: Glutamine for muscle growth; Why not: No convincing evidence that it adds muscle.. Product: Proprietary blends; Why not: If a blend hides each ingredient's dose, it cannot be checked against evidence.",
+   "text": "Product | Why not. Product: Testosterone boosters; Why not: Of 50 products that promise more testosterone, only about 1 in 4 had any data behind it, and some went over safe vitamin limits.. Product: Fat burners; Why not: Fat loss is driven by a calorie deficit. In a review of 315 trials of 14 kinds of product, none had strong evidence. Some sold in Europe were reported for holding drugs that are not allowed.. Product: Detox products; Why not: No convincing research shows that they remove toxins or help with weight. Some are unsafe.. Product: BCAAs and EAAs, if your protein is enough; Why not: Protein already supplies them, and the ISSN suggests whole foods with all essential amino acids. In the only two human studies of BCAAs alone, given by drip, muscle building went down.. Product: Glutamine for muscle growth; Why not: No convincing evidence that it adds muscle.. Product: Secret mixes (\"proprietary blend\"); Why not: If a blend hides each ingredient's dose, it cannot be checked against evidence.",
    "sources": [
     "aragon2017",
     "batsis2021",
@@ -16871,7 +16871,7 @@
    "chapter": "hydration",
    "chapterTitle": "Hydration and electrolytes",
    "blockType": "p",
-   "text": "One common claim says drink constantly and hit a fixed daily target. Another says thirst handles everything. The evidence is more contextual. Past a certain point, losing fluid impairs performance. Thirst is a good guide in some conditions and a poor one in others. And drinking too much can be dangerous.",
+   "text": "One common claim says drink constantly and hit a fixed daily target. Another says thirst handles everything. The truth depends on the situation. Past a certain point, losing fluid makes you perform worse. Thirst is a good guide in some conditions and a poor one in others. And drinking too much can be dangerous.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -16925,7 +16925,7 @@
    "chapter": "hydration",
    "chapterTitle": "Hydration and electrolytes",
    "blockType": "p",
-   "text": "Two per cent of body mass is 1.4 kg for a 70 kg person. Body mass losses this large take time to build up. This figure concerns aerobic work. It is not established that the same threshold applies to resistance training.",
+   "text": "Two per cent of body mass is 1.4 kg for a 70 kg person. Body mass losses this large take time to build up. This figure concerns aerobic work. It is not established that the same limit applies to strength training.",
    "sources": [
     "kenefick2018"
    ],
@@ -17319,7 +17319,7 @@
    "chapter": "hydration",
    "chapterTitle": "Hydration and electrolytes",
    "blockType": "note",
-   "text": "Cramp. Cramp is often blamed on electrolyte loss or dehydration. A competing view blames nerve and muscle fatigue. This is contested, so do not assume electrolytes will prevent it. Frequent or severe cramps, or cramps at rest, need a clinician.",
+   "text": "Cramp. Cramp is often blamed on electrolyte loss or dehydration. Others blame tired nerves and muscles. Experts do not agree, so do not assume electrolytes will prevent it. Frequent or severe cramps, or cramps at rest, need a clinician.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -17454,7 +17454,7 @@
    "chapter": "hydration",
    "chapterTitle": "Hydration and electrolytes",
    "blockType": "list",
-   "text": "Dehydration of 2% of body mass or more is linked with poorer aerobic performance.. For shorter, cooler or lighter sessions, drinking to thirst may be enough.. Longer, hotter and harder sessions need planned drinking.. Give your body one to two weeks to get used to heat, and never train with a fever or a bad stomach.. Never gain weight during exercise. Suspected hyponatremia is an emergency.. Sodium is the electrolyte lost most in sweat. The link between cramps and electrolytes is contested.",
+   "text": "Dehydration of 2% of body mass or more is linked with poorer aerobic performance.. For shorter, cooler or lighter sessions, drinking to thirst may be enough.. Longer, hotter and harder sessions need planned drinking.. Give your body one to two weeks to get used to heat, and never train with a fever or a bad stomach.. Never gain weight during exercise. Suspected hyponatremia is an emergency.. Sodium is the electrolyte lost most in sweat. Experts do not agree on whether electrolytes stop cramps.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -17528,7 +17528,7 @@
    "chapter": "eating-out",
    "chapterTitle": "Eating out, travel and occasions",
    "blockType": "rows",
-   "text": "Timescale | What it tells you. Timescale: One meal; What it tells you: Very little, against a week or a month.. Timescale: One day; What it tells you: Little on its own.. Timescale: A week; What it tells you: The shortest span worth reacting to.. Timescale: A month or more; What it tells you: Where your body composition really responds.",
+   "text": "How long | What it tells you. How long: One meal; What it tells you: Very little, against a week or a month.. How long: One day; What it tells you: Little on its own.. How long: A week; What it tells you: The shortest span worth reacting to.. How long: A month or more; What it tells you: Where your body composition really responds.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -17827,7 +17827,7 @@
    "chapter": "eating-out",
    "chapterTitle": "Eating out, travel and occasions",
    "blockType": "note",
-   "text": "Compensation is the pattern to watch. A normal party turns into a problem when you skip meals before it or exercise to \"cancel\" the food. The same goes for eating almost nothing the next day, or feeling very guilty.. These can also be early signs of a difficult relationship with food. If the pattern continues, feels hard to control or affects your daily life, talk to a qualified clinician or dietitian. This Handbook does not diagnose or treat eating disorders.",
+   "text": "Watch out for \"making up for it\". A normal party turns into a problem when you skip meals before it or exercise to \"cancel\" the food. The same goes for eating almost nothing the next day, or feeling very guilty.. These can also be early signs of a difficult relationship with food. If the pattern continues, feels hard to control or affects your daily life, talk to a qualified clinician or dietitian. This Handbook does not diagnose or treat eating disorders.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -18025,7 +18025,7 @@
    "chapter": "nutrition-myths",
    "chapterTitle": "Nutrition myths and questions",
    "blockType": "rows",
-   "text": "Claim | Answer. Claim: \"The body can only use 30 g of protein per meal.\"; Answer: False. In 36 young men a meal of 100 g was used too, over a longer time. 20 to 40 g a meal is a handy portion, not a limit.. Claim: \"High protein damages your kidneys.\"; Answer: Not shown in healthy people: trained men who ate up to about 3.3 g per kg for a year had no harm, but the groups were very small. If you have kidney disease, your doctor sets your protein; Levlofit does not advise on it.. Claim: \"Vegetarians cannot build muscle.\"; Answer: Not supported. Soy gave the same gains as animal protein in nine lifting trials, mostly with beginners; the soy trade supports the first author's institute.. Claim: \"Protein powder is required.\"; Answer: False. It is a practical option, and needs can be met from food.. Claim: \"More protein is always better.\"; Answer: Not shown. 1.4 to 2.0 g per kg is sufficient for most exercising people. Evidence above 3.0 g per kg is novel.",
+   "text": "Claim | Answer. Claim: \"The body can only use 30 g of protein per meal.\"; Answer: False. In 36 young men a meal of 100 g was used too, over a longer time. 20 to 40 g a meal is a handy portion, not a limit.. Claim: \"High protein damages your kidneys.\"; Answer: Not shown in healthy people: trained men who ate up to about 3.3 g per kg for a year had no harm, but the groups were very small. If you have kidney disease, your doctor sets your protein; Levlofit does not advise on it.. Claim: \"Vegetarians cannot build muscle.\"; Answer: Not supported. Soy gave the same gains as animal protein in nine lifting trials, mostly with beginners; the soy trade supports the first author's institute.. Claim: \"Protein powder is required.\"; Answer: False. It is a practical option, and needs can be met from food.. Claim: \"More protein is always better.\"; Answer: Not shown. 1.4 to 2.0 g per kg is enough for most people who train. There are only a few new studies above 3.0 g per kg.",
    "sources": [
     "issnprotein",
     "messina2018",
@@ -18150,7 +18150,7 @@
    "chapter": "nutrition-myths",
    "chapterTitle": "Nutrition myths and questions",
    "blockType": "rows",
-   "text": "Claim | Answer. Claim: \"Everyone should drink a fixed amount of water a day.\"; Answer: No one number fits everyone. Treat your water goal as a reminder.. Claim: \"Waiting until you are thirsty is always a mistake.\"; Answer: False for shorter, cooler or lighter sessions. It falls short when you sweat heavily.. Claim: \"More water is always safer.\"; Answer: False. Drinking too much can be dangerous. Never gain weight during exercise.. Claim: \"Cramp means you need electrolytes.\"; Answer: Contested. Frequent or severe cramps, or cramps at rest, need a clinician.. Claim: \"You need a sports drink for a gym session.\"; Answer: Usually not. Water covers most ordinary sessions.",
+   "text": "Claim | Answer. Claim: \"Everyone should drink a fixed amount of water a day.\"; Answer: No one number fits everyone. Treat your water goal as a reminder.. Claim: \"Waiting until you are thirsty is always a mistake.\"; Answer: False for shorter, cooler or lighter sessions. It falls short when you sweat heavily.. Claim: \"More water is always safer.\"; Answer: False. Drinking too much can be dangerous. Never gain weight during exercise.. Claim: \"Cramp means you need electrolytes.\"; Answer: Experts do not agree. Frequent or severe cramps, or cramps at rest, need a clinician.. Claim: \"You need a sports drink for a gym session.\"; Answer: Usually not. Water covers most ordinary sessions.",
    "sources": [
     "kenefick2018"
    ],
@@ -18235,7 +18235,7 @@
    "chapter": "nutrition-myths",
    "chapterTitle": "Nutrition myths and questions",
    "blockType": "list",
-   "text": "Energy sets your direction. Protein helps decide how much is muscle. Sticking with it decides whether either happens.. Aim for about 1.4 to 2.0 g of protein per kg a day, across your meals.. A wide range of diets can work. Use one you will follow.. Timing is a refinement.. Creatine, and possibly caffeine. Very little else.. Judge progress by your seven-day average, over months.",
+   "text": "Energy sets your direction. Protein helps decide how much is muscle. Sticking with it decides whether either happens.. Aim for about 1.4 to 2.0 g of protein per kg a day, across your meals.. A wide range of diets can work. Use one you will follow.. Timing is a detail.. Creatine, and possibly caffeine. Very little else.. Judge progress by your seven-day average, over months.",
    "sources": [
     "aragon2017",
     "issnprotein"
@@ -18809,7 +18809,7 @@
    "chapter": "stress-management",
    "chapterTitle": "Stress management",
    "blockType": "note",
-   "text": "Evidence: weak to moderate for the effect on behaviour. Of 55 studies that followed people over time, about three in four found that people under stress later moved less or sat more. Among the better studies, it was 86 in 100.. Some studies, 18.2%, found the opposite, with stress leading to more exercise. The authors note that habitually active people exercise more under stress, while those just starting exercise less.",
+   "text": "Evidence: weak to moderate for the effect on behaviour. Of 55 studies that followed people over time, about three in four found that people under stress later moved less or sat more. Among the better studies, it was 86 in 100.. Some studies, 18.2%, found the opposite, with stress leading to more exercise. The authors note that people used to training exercise more under stress, while those just starting exercise less.",
    "sources": [
     "stults2014"
    ],
@@ -18854,7 +18854,7 @@
    "chapter": "stress-management",
    "chapterTitle": "Stress management",
    "blockType": "p",
-   "text": "It is not established here that stress directly slows your physical recovery between sessions. It is plausible, and stress can disturb your sleep, which does affect performance. None of the advice below depends on that claim.",
+   "text": "It is not established here that stress directly slows your physical recovery between sessions. It could be true, and stress can disturb your sleep, which does affect performance. None of the advice below depends on that claim.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -18897,7 +18897,7 @@
    "chapter": "stress-management",
    "chapterTitle": "Stress management",
    "blockType": "rows",
-   "text": "Area | What happens | Standing. Area: Attendance; What happens: Sessions missed or shortened.; Standing: The main documented effect.. Area: Sleep; What happens: Harder to fall or stay asleep.; Standing: Practical observation. Sleep loss then affects performance.. Area: Eating; What happens: Eating much more or less, and less regularly.; Standing: Practical observation.. Area: Effort; What happens: You attend, but train less hard.; Standing: Practical observation.",
+   "text": "Area | What happens | Standing. Area: Attendance; What happens: Sessions missed or shortened.; Standing: The main effect that studies have shown.. Area: Sleep; What happens: Harder to fall or stay asleep.; Standing: Practical observation. Sleep loss then affects performance.. Area: Eating; What happens: Eating much more or less, and less regularly.; Standing: Practical observation.. Area: Effort; What happens: You attend, but train less hard.; Standing: Practical observation.",
    "sources": [
     "craven2022",
     "stults2014"
@@ -19033,7 +19033,7 @@
    "chapter": "stress-management",
    "chapterTitle": "Stress management",
    "blockType": "note",
-   "text": "Beyond a training handbook. Talk to a qualified mental health professional, a doctor or someone you trust if you have:. Low mood, anxiety or loss of interest in things you enjoy, lasting for weeks.. Feeling overwhelmed in a way that affects your daily life, relationships, work or study.. Sleep problems that continue despite enough time in bed.. Large changes in appetite or weight that you did not intend.. Using alcohol or other substances to manage how you feel.. Training that feels compulsive: distress at missing a session, training through illness or injury, or exercising to make up for food.. Thoughts of harming yourself. Do not wait. In India, you can call Tele-MANAS on 14416 at any time, or your local emergency services.. Levlofit does not diagnose or treat mental health conditions. Asking for support is not a failure of discipline.",
+   "text": "Beyond a training handbook. Talk to a qualified mental health professional, a doctor or someone you trust if you have:. Low mood, anxiety or loss of interest in things you enjoy, lasting for weeks.. Feeling overwhelmed in a way that affects your daily life, relationships, work or study.. Sleep problems that continue despite enough time in bed.. Large changes in appetite or weight that you did not intend.. Using alcohol or other substances to manage how you feel.. Training that you cannot stop: distress at missing a session, training through illness or injury, or exercising to make up for food.. Thoughts of harming yourself. Do not wait. In India, you can call Tele-MANAS on 14416 at any time, or your local emergency services.. Levlofit does not diagnose or treat mental health conditions. Asking for support is not a failure of discipline.",
    "sources": [
     "telemanas2024"
    ],
@@ -19087,7 +19087,7 @@
    "chapter": "stress-management",
    "chapterTitle": "Stress management",
    "blockType": "list",
-   "text": "In most studies that followed people over time, those under stress moved less.. People just starting tend to lose sessions to stress. Habitually active people often train more.. Reduce on purpose and keep your schedule, rather than missing weeks.. Exercise may help your mood, and it does not replace care.. Lasting low mood, anxiety, compulsive training or thoughts of self-harm need qualified support.",
+   "text": "In most studies that followed people over time, those under stress moved less.. People just starting tend to lose sessions to stress. People used to training often train more.. Reduce on purpose and keep your schedule, rather than missing weeks.. Exercise may help your mood, and it does not replace care.. Lasting low mood, anxiety, training you cannot stop or thoughts of self-harm need qualified support.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -19155,7 +19155,7 @@
    "chapter": "mobility-flexibility",
    "chapterTitle": "Mobility and flexibility",
    "blockType": "p",
-   "text": "Stretching does not make muscles longer. Fascicle length did not change after one session or many. Stiffness fell a little, and with repeated stretching, tolerance to the stretch rose. The authors rate the certainty as low to very low.",
+   "text": "Stretching does not make muscles longer. The length of the fibres did not change after one session or many. Stiffness fell a little, and with repeated stretching, tolerance to the stretch rose. The authors rate the certainty as low to very low.",
    "sources": [
     "ingram2025"
    ],
@@ -19534,7 +19534,7 @@
    "chapter": "muscle-soreness",
    "chapterTitle": "Muscle soreness",
    "blockType": "p",
-   "text": "Delayed-onset muscle soreness (DOMS) is the ache that appears a day or two after unfamiliar or hard exercise. The review below describes it as coming from intense, unaccustomed exercise. It tells you less about your training than many people assume.",
+   "text": "Delayed-onset muscle soreness (DOMS) is the ache that appears a day or two after unfamiliar or hard exercise. The review below describes it as coming from hard exercise you are not used to. It tells you less about your training than many people assume.",
    "sources": [
     "wiecha2025"
    ],
@@ -19675,7 +19675,7 @@
    "chapter": "muscle-soreness",
    "chapterTitle": "Muscle soreness",
    "blockType": "note",
-   "text": "Evidence: moderate for direction, with a serious quality warning. One large review put 29 other reviews together, with 863 trials of 24 treatments. Some things made people less sore for a time: cold, very cold air, hot and cold in turn, massage, light treatment and stretchy tape. The evidence for stretching, exercise and electrical stimulation was weak.. Seventeen of the 29 reviews were of critically low quality, and only two were high quality. The authors say the evidence has uncertainties and weaknesses.",
+   "text": "Evidence: moderate for direction, with a serious quality warning. One large review put 29 other reviews together, with 863 trials of 24 treatments. Some things made people less sore for a time: cold, very cold air, hot and cold in turn, massage, light treatment and stretchy tape. The evidence for stretching, exercise and electric muscle devices was weak.. Seventeen of the 29 reviews were of very low quality, and only two were high quality. The authors say the evidence has uncertainties and weaknesses.",
    "sources": [
     "wiecha2025"
    ],
@@ -19746,7 +19746,7 @@
    "chapter": "muscle-soreness",
    "chapterTitle": "Muscle soreness",
    "blockType": "rows",
-   "text": "Common advice | Standing. Common advice: Stretching; Standing: Weak evidence.. Common advice: Light exercise; Standing: Weak evidence for soreness. It is still reasonable for other reasons.. Common advice: Electrical stimulation; Standing: Weak evidence overall.. Common advice: Warming up to prevent it; Standing: Not established.. Common advice: Extra protein to prevent it; Standing: Not established. Protein matters for other reasons.",
+   "text": "Common advice | Standing. Common advice: Stretching; Standing: Weak evidence.. Common advice: Light exercise; Standing: Weak evidence for soreness. It is still reasonable for other reasons.. Common advice: Electric muscle devices; Standing: Weak evidence overall.. Common advice: Warming up to prevent it; Standing: Not established.. Common advice: Extra protein to prevent it; Standing: Not established. Protein matters for other reasons.",
    "sources": [
     "wiecha2025"
    ],
@@ -19932,7 +19932,7 @@
    "chapter": "muscle-soreness",
    "chapterTitle": "Muscle soreness",
    "blockType": "list",
-   "text": "Using soreness as your score. It mostly reflects novelty.. Chasing it. That adds recovery cost.. Assuming less pain means faster recovery. The evidence is about soreness.. Stopping all movement. Reducing is reasonable. You rarely need to stop.. Testing sore muscles with heavy loads. That is a poor day to find out.. Raising volume so quickly you are badly sore again and again. Slow down.",
+   "text": "Using soreness as your score. It mostly shows that the work was new.. Chasing it. That adds recovery cost.. Assuming less pain means faster recovery. The evidence is about soreness.. Stopping all movement. Reducing is reasonable. You rarely need to stop.. Testing sore muscles with heavy loads. That is a poor day to find out.. Raising volume so quickly you are badly sore again and again. Slow down.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -19959,7 +19959,7 @@
    "chapter": "muscle-soreness",
    "chapterTitle": "Muscle soreness",
    "blockType": "list",
-   "text": "Soreness shows that the work was new, not that it was good, and it fades as you repeat it.. Cooling, massage, contrast therapy, phototherapy and kinesiotaping showed effects on soreness.. Evidence for stretching, exercise and electrical stimulation is weak.. Most of the underlying reviews were low quality, so hold this loosely.. Less pain is not proof of faster recovery or better results.. Severe pain with dark urine is an emergency.",
+   "text": "Soreness shows that the work was new, not that it was good, and it fades as you repeat it.. Cooling, massage, contrast therapy, phototherapy and kinesiotaping showed effects on soreness.. Evidence for stretching, exercise and electric muscle devices is weak.. Most of the underlying reviews were low quality, so hold this loosely.. Less pain is not proof of faster recovery or better results.. Severe pain with dark urine is an emergency.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -20087,7 +20087,7 @@
    "chapter": "recovery-tools",
    "chapterTitle": "Recovery tools",
    "blockType": "rows",
-   "text": "Question | What the evidence says. Question: Does it reduce soreness?; What the evidence says: For several tools, yes, from a large but weak literature.. Question: Does it speed up performance recovery?; What the evidence says: Not established here for these tools.. Question: Does it improve your training results?; What the evidence says: No tool here has shown this. Regular cold-water immersion had a harmful effect on strength.",
+   "text": "Question | What the evidence says. Question: Does it reduce soreness?; What the evidence says: For several tools, yes, from many studies of low quality.. Question: Does it speed up performance recovery?; What the evidence says: Not established here for these tools.. Question: Does it improve your training results?; What the evidence says: No tool here has shown this. Regular cold-water immersion had a harmful effect on strength.",
    "sources": [
     "malta2021",
     "wiecha2025"
@@ -20159,7 +20159,7 @@
    "chapter": "recovery-tools",
    "chapterTitle": "Recovery tools",
    "blockType": "p",
-   "text": "Remember the warning from Muscle soreness: 17 of those 29 reviews were of critically low quality.",
+   "text": "Remember the warning from Muscle soreness: 17 of those 29 reviews were of very low quality.",
    "sources": [
     "wiecha2025"
    ],
@@ -20236,7 +20236,7 @@
    "chapter": "recovery-tools",
    "chapterTitle": "Recovery tools",
    "blockType": "list",
-   "text": "Anything promising faster recovery. No tool here has shown it.. A long routine after every session. You will likely drop it.. A wearable recovery score that overrules your log. Treat it as a weak input.. Supplements sold for recovery. They do not replace sleep or food.",
+   "text": "Anything promising faster recovery. No tool here has shown it.. A long routine after every session. You will likely drop it.. Trusting the recovery score of a watch more than your log. The score is only a weak hint.. Supplements sold for recovery. They do not replace sleep or food.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -20466,7 +20466,7 @@
    "chapter": "motivation",
    "chapterTitle": "Motivation and mental recovery",
    "blockType": "p",
-   "text": "Wanting to look different is a fair reason to start. The same review found mixed evidence for body-related motives as a predictor of exercise.",
+   "text": "Wanting to look different is a fair reason to start. The same review found no clear answer on whether people who train for their looks train more.",
    "sources": [
     "teixeira2012"
    ],
@@ -20586,7 +20586,7 @@
    "chapter": "motivation",
    "chapterTitle": "Motivation and mental recovery",
    "blockType": "note",
-   "text": "Signs that need a clinician, not a lighter week. Low mood or loss of interest most of the day, most days, for two weeks or more, including things you normally enjoy.. Sleep or appetite changes that do not follow your training.. Training that feels compulsive: distress at missing a session, training through injury or illness, or sessions pushing out work, study or relationships.. Food rules narrowing, or guilt and compensation after eating.. Constant worry about not being muscular enough, whatever your mirror or log shows.. Using alcohol or other substances to manage how you feel.. Thoughts of harming yourself. In India, call Tele-MANAS on 14416 at any time, or your local emergency services.. None of this means you failed at discipline. These are reasons to talk to a qualified clinician, and a handbook cannot assess you.",
+   "text": "Signs that need a clinician, not a lighter week. Low mood or loss of interest most of the day, most days, for two weeks or more, including things you normally enjoy.. Sleep or appetite changes that do not follow your training.. Training that you cannot stop: distress at missing a session, training through injury or illness, or sessions pushing out work, study or relationships.. More and more food rules, or guilt after eating and \"making up\" for it.. Constant worry about not being muscular enough, whatever your mirror or log shows.. Using alcohol or other substances to manage how you feel.. Thoughts of harming yourself. In India, call Tele-MANAS on 14416 at any time, or your local emergency services.. None of this means you failed at discipline. These are reasons to talk to a qualified clinician, and a handbook cannot assess you.",
    "sources": [
     "telemanas2024"
    ],
@@ -20688,7 +20688,7 @@
    "chapter": "motivation",
    "chapterTitle": "Motivation and mental recovery",
    "blockType": "rows",
-   "text": "Practice | Status. Practice: Comparing yourself with your past self, not others; Status: Untested as a method here, but it fits the finding on competence.. Practice: Noticing small improvements; Status: Untested here. Your log does this for you.. Practice: Time outdoors, music, walking; Status: Untested here for training. Pleasant and harmless.. Practice: Less fitness social media; Status: No claim made here. If comparison feeds worry about your body, see the warning above.. Practice: Goals about actions, not just outcomes; Status: Sensible. See Goal setting.",
+   "text": "Practice | Status. Practice: Comparing yourself with your past self, not others; Status: Untested as a method here, but it fits the finding that feeling good at something helps.. Practice: Noticing small improvements; Status: Untested here. Your log does this for you.. Practice: Time outdoors, music, walking; Status: Untested here for training. Pleasant and harmless.. Practice: Less fitness social media; Status: No claim made here. If comparison feeds worry about your body, see the warning above.. Practice: Goals about actions, not just outcomes; Status: Sensible. See Goal setting.",
    "sources": [
     "teixeira2012"
    ],
@@ -20743,7 +20743,7 @@
    "chapter": "motivation",
    "chapterTitle": "Motivation and mental recovery",
    "blockType": "list",
-   "text": "Reasons that come from you are linked with continuing to train.. Valuing results helps you start. Finding training worthwhile is more linked with continuing.. Appearance is a mixed predictor. Keep the goal and add a second reason.. Check sleep, stress, volume and food before blaming yourself.. Lasting low mood, compulsive training and thoughts of self-harm need qualified support.",
+   "text": "Reasons that come from you are linked with continuing to train.. Valuing results helps you start. Finding training worthwhile is more linked with continuing.. Looks keep some people training and not others. Keep the goal and add a second reason.. Check sleep, stress, volume and food before blaming yourself.. Lasting low mood, training you cannot stop and thoughts of self-harm need qualified support.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -20930,7 +20930,7 @@
    "chapter": "sustainable-habits",
    "chapterTitle": "Building habits that last",
    "blockType": "p",
-   "text": "Deliberate habit work helps, by a modest amount. Be sceptical of anyone promising a system that transforms your consistency.",
+   "text": "Deliberate habit work helps, a little. Do not trust anyone promising a system that transforms your consistency.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -20972,7 +20972,7 @@
    "chapter": "sustainable-habits",
    "chapterTitle": "Building habits that last",
    "blockType": "p",
-   "text": "In one well-known study, missing one opportunity did not materially affect habit formation. One missed session is a missed session. Most of the damage comes from what you decide next.",
+   "text": "In one well-known study, missing one opportunity hardly changed how the habit formed. One missed session is a missed session. Most of the damage comes from what you decide next.",
    "sources": [
     "lally2010"
    ],
@@ -21142,7 +21142,7 @@
    "chapter": "sustainable-habits",
    "chapterTitle": "Building habits that last",
    "blockType": "list",
-   "text": "Median time to form a habit was about 59 to 66 days, with individuals from 4 to 335 days.. Habit programmes work, by a modest amount.. Choose your own habit, attach it to a steady cue, and give it two to five months.. Plan for what usually stops you.. One missed session does not undo the process.",
+   "text": "Median time to form a habit was about 59 to 66 days, with individuals from 4 to 335 days.. Habit programmes work, a little.. Choose your own habit, attach it to a steady cue, and give it two to five months.. Plan for what usually stops you.. One missed session does not undo the process.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -21328,7 +21328,7 @@
    "chapter": "recovery-myths",
    "chapterTitle": "Recovery myths and questions",
    "blockType": "rows",
-   "text": "Claim | What this volume found. Claim: \"If I am sore, it was a good session.\"; What this volume found: Soreness mainly reflects unfamiliar work, and it fades with repetition.. Claim: \"Recovery tools speed up recovery.\"; What this volume found: Several reduce soreness, on weak evidence. Faster recovery and better results are not established here, and cold immersion harmed strength.. Claim: \"Stretching prevents injury.\"; What this volume found: Not established here. Strength training has stronger evidence, in sports groups.. Claim: \"Stretching lengthens muscles.\"; What this volume found: No. Fascicle length did not change. Stiffness fell, and tolerance rose with repeated stretching.. Claim: \"You need a stretching routine for mobility.\"; What this volume found: Resistance training improved range about as well as stretching. Using only body mass did not significantly help.. Claim: \"Catch up on sleep at the weekend.\"; What this volume found: The recommendation is regular sleep. Full catch-up is not established.. Claim: \"Poor sleep will get you injured.\"; What this volume found: Current evidence does not support it as an independent risk factor.. Claim: \"Rest days are wasted days.\"; What this volume found: Recovery is part of training.. Claim: \"Exercise is the cure for stress.\"; What this volume found: In most studies that followed people over time, those under stress moved less. Exercise may help your mood, and it does not replace care.. Claim: \"It takes 21 days to build a habit.\"; What this volume found: Median times were 59 to 66 days, with individuals from 4 to 335 days.",
+   "text": "Claim | What this volume found. Claim: \"If I am sore, it was a good session.\"; What this volume found: Soreness mainly reflects unfamiliar work, and it fades with repetition.. Claim: \"Recovery tools speed up recovery.\"; What this volume found: Several reduce soreness, on weak evidence. Faster recovery and better results are not established here, and cold immersion harmed strength.. Claim: \"Stretching prevents injury.\"; What this volume found: Not established here. Strength training has stronger evidence, in sports groups.. Claim: \"Stretching lengthens muscles.\"; What this volume found: No. The length of the fibres did not change. Stiffness fell, and tolerance rose with repeated stretching.. Claim: \"You need a stretching routine for mobility.\"; What this volume found: Resistance training improved range about as well as stretching. Using only body mass did not significantly help.. Claim: \"Catch up on sleep at the weekend.\"; What this volume found: The recommendation is regular sleep. Full catch-up is not established.. Claim: \"Poor sleep will get you injured.\"; What this volume found: Current evidence does not support it as an independent risk factor.. Claim: \"Rest days are wasted days.\"; What this volume found: Recovery is part of training.. Claim: \"Exercise is the cure for stress.\"; What this volume found: In most studies that followed people over time, those under stress moved less. Exercise may help your mood, and it does not replace care.. Claim: \"It takes 21 days to build a habit.\"; What this volume found: Median times were 59 to 66 days, with individuals from 4 to 335 days.",
    "sources": [
     "aasm2015",
     "alizadeh2023",
@@ -21994,7 +21994,7 @@
    "chapter": "recovery-summary",
    "chapterTitle": "Recovery in brief",
    "blockType": "rows",
-   "text": "How firm | What | Why. How firm: Well supported; What: Regular, sufficient sleep; Why: Experts agree on how long, and studies measured what losing sleep costs.. How firm: Well supported; What: Enough training volume, and not too much; Why: Volume drives results, and recovery has a cost.. How firm: Supported; What: Loaded, full-range training for mobility; Why: Moderate evidence.. How firm: Supported; What: Protecting your attendance from stress; Why: The main documented effect of stress.. How firm: Basic; What: Enough food, protein and water; Why: Your body needs them. See the Nutrition volume.. How firm: Comfort; What: Massage, compression, heat, foam rolling; Why: Soreness effects, from a weak literature.. How firm: Avoid as a routine; What: Cold-water immersion after lifting; Why: Harmful effect on strength.",
+   "text": "How firm | What | Why. How firm: Well supported; What: Regular and enough sleep; Why: Experts agree on how long, and studies measured what losing sleep costs.. How firm: Well supported; What: Enough training volume, and not too much; Why: Volume drives results, and recovery has a cost.. How firm: Supported; What: Loaded, full-range training for mobility; Why: Moderate evidence.. How firm: Supported; What: Protecting your attendance from stress; Why: The main effect of stress that studies have shown.. How firm: Basic; What: Enough food, protein and water; Why: Your body needs them. See the Nutrition volume.. How firm: Comfort; What: Massage, compression, heat, foam rolling; Why: Less soreness for a while, from weak studies.. How firm: Avoid as a routine; What: Cold-water immersion after lifting; Why: Harmful effect on strength.",
    "sources": [
     "aasm2015",
     "alizadeh2023",
@@ -22140,7 +22140,7 @@
    "chapter": "recovery-summary",
    "chapterTitle": "Recovery in brief",
    "blockType": "list",
-   "text": "Feeling recovered and being recovered are different. Looking like progress and making progress are too.. Appearance is a mixed predictor of whether people keep training.",
+   "text": "Feeling recovered and being recovered are different. Looking like progress and making progress are too.. Training for looks keeps some people going and not others.",
    "sources": [
     "teixeira2012"
    ],
@@ -22361,7 +22361,7 @@
    "chapter": "body-fat-lean",
    "chapterTitle": "Body fat and getting lean",
    "blockType": "p",
-   "text": "This table is a rough convention for men, not a measurement. Women carry more body fat at a similar appearance, so these numbers do not transfer. Two people at the same reading can look very different.",
+   "text": "This table is a rough habit of speaking about men, not a measurement. Women carry more body fat at a similar appearance, so these numbers do not transfer. Two people at the same reading can look very different.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -22436,7 +22436,7 @@
    "chapter": "body-fat-lean",
    "chapterTitle": "Body fat and getting lean",
    "blockType": "note",
-   "text": "Stop cutting and see a clinician if. Your periods become irregular or stop.. You get a bone stress injury.. Sex drive, mood, sleep or tolerance of cold fall together over weeks of dieting.. You get ill more often, or small injuries stop healing as usual.. Your strength keeps falling even though you are training as planned.. Food rules keep narrowing, eating brings guilt or compensation, or the scale decides how your day goes.. You cannot stop cutting, even after reaching your target.. None of this is a failure of discipline. See a doctor, and where eating is involved, someone who works with disordered eating.",
+   "text": "Stop cutting and see a clinician if. Your periods become irregular or stop.. You get a bone stress injury.. Sex drive, mood, sleep or tolerance of cold fall together over weeks of dieting.. You get ill more often, or small injuries stop healing as usual.. Your strength keeps falling even though you are training as planned.. You make more and more food rules, eating brings guilt or \"making up\" for it, or the scale decides how your day goes.. You cannot stop cutting, even after reaching your target.. None of this is a failure of discipline. See a doctor, and where eating is involved, someone who works with disordered eating.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -22619,7 +22619,7 @@
    "chapter": "aesthetic-physique",
    "chapterTitle": "Building an aesthetic physique",
    "blockType": "rows",
-   "text": "Quality | Status. Quality: Enough visible muscle; Status: Trainable.. Quality: Low body fat; Status: Trainable, with a floor. See Body fat and getting lean.. Quality: Proportion and balance; Status: A cultural preference, not a measurement.. Quality: Left and right symmetry; Status: A preference. Small differences are normal. Marked or painful ones are for a clinician.",
+   "text": "Quality | Status. Quality: Enough visible muscle; Status: You can train it.. Quality: Low body fat; Status: You can work on it, down to a safe limit. See Body fat and getting lean.. Quality: Balance between body parts; Status: A matter of taste, not a measurement.. Quality: Left and right symmetry; Status: A preference. Small differences are normal. Marked or painful ones are for a clinician.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -22766,7 +22766,7 @@
    "chapter": "aesthetic-physique",
    "chapterTitle": "Building an aesthetic physique",
    "blockType": "p",
-   "text": "This whole table is convention, not measurement. It would change with the viewer, the era and the clothes.",
+   "text": "This whole table is taste, not measurement. It would change with the viewer, the era and the clothes.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -22842,7 +22842,7 @@
    "chapter": "aesthetic-physique",
    "chapterTitle": "Building an aesthetic physique",
    "blockType": "note",
-   "text": "Evidence: emerging, from a small literature. Muscle dysmorphia is a disorder of how you see your body: you cannot stop thinking that you are not muscular enough. Signs are too much exercise, rigid dieting and checking your body often. A review of ten studies found that people with stronger signs also had somewhat more obsessive and compulsive habits. The signs were more common in people who use steroids than in those who do not.",
+   "text": "Evidence: emerging, from few studies. Muscle dysmorphia is a disorder of how you see your body: you cannot stop thinking that you are not muscular enough. Signs are too much exercise, rigid dieting and checking your body often. A review of ten studies found that people with stronger signs also had somewhat more thoughts and habits that they could not stop. The signs were more common in people who use steroids than in those who do not.",
    "sources": [
     "cinaroglu2025"
    ],
@@ -22867,7 +22867,7 @@
    "chapter": "aesthetic-physique",
    "chapterTitle": "Building an aesthetic physique",
    "blockType": "note",
-   "text": "Worth raising with a clinician. Checking how you look again and again through the day, or avoiding mirrors, changing rooms or photos.. Distress at missing one session, far beyond what it costs.. Training through injury or illness.. Believing you are small whatever the mirror, tape or log says.. Considering anabolic steroids. Levlofit gives no guidance on their use. Talk to a doctor.. Food rules narrowing, or eating bringing guilt.. These are treatable, and raising them is not weakness.",
+   "text": "Worth raising with a clinician. Checking how you look again and again through the day, or avoiding mirrors, changing rooms or photos.. Distress at missing one session, far beyond what it costs.. Training through injury or illness.. Believing you are small whatever the mirror, tape or log says.. Considering anabolic steroids. Levlofit gives no guidance on their use. Talk to a doctor.. More and more food rules, or guilt after eating.. These are treatable, and raising them is not weakness.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -22973,7 +22973,7 @@
    "chapter": "aesthetic-physique",
    "chapterTitle": "Building an aesthetic physique",
    "blockType": "list",
-   "text": "The aesthetic ideal is a cultural convention.. Training your whole body is justified without appearance.. Tempo across a wide range does not change growth.. Sculpting one region has thin support.. Preoccupation with muscularity is a recognised condition. Get help if it fits you.",
+   "text": "What counts as a good-looking body is a matter of taste and time.. Training your whole body is worth it even if looks do not matter to you.. Tempo across a wide range does not change growth.. Sculpting one region has thin support.. Thinking all the time about not being muscular enough is a known illness. Get help if it fits you.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -23018,7 +23018,7 @@
    "chapter": "v-taper",
    "chapterTitle": "The V-taper",
    "blockType": "p",
-   "text": "Wanting one is an aesthetic preference, not a health or performance target. This chapter is about what is achievable, not whether it is worth achieving.",
+   "text": "Wanting one is a matter of taste, not a goal for health or performance. This chapter tells you what is possible, not whether you should want it.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -23037,7 +23037,7 @@
    "chapter": "v-taper",
    "chapterTitle": "The V-taper",
    "blockType": "rows",
-   "text": "Contributor | Trainable? | Status. Contributor: Skeleton: shoulder and hip width, rib cage; Trainable?: No, in adults; Status: Your bones stop growing in length in early adulthood, and no lift changes that.. Contributor: Muscle over the frame: shoulders, lats, upper back; Trainable?: Yes; Status: Ordinary muscle growth.. Contributor: Body fat, especially at the waist; Trainable?: Yes, but not selectively; Status: You cannot train your waist lean.",
+   "text": "What shapes it | Can you train it? | What to know. What shapes it: Skeleton: shoulder and hip width, rib cage; Can you train it?: No, in adults; What to know: Your bones stop growing in length in early adulthood, and no lift changes that.. What shapes it: Muscle over the frame: shoulders, lats, upper back; Can you train it?: Yes; What to know: Ordinary muscle growth.. What shapes it: Body fat, especially at the waist; Can you train it?: Yes, but not in one chosen place; What to know: You cannot train your waist lean.",
    "sources": [
     "openstax2022",
     "pelland2025"
@@ -23081,7 +23081,7 @@
    "chapter": "v-taper",
    "chapterTitle": "The V-taper",
    "blockType": "p",
-   "text": "What drives growth in your shoulders and lats is the same as anywhere else: enough weekly work directed at the muscle, progressed over time, with diminishing returns as sets rise.",
+   "text": "What drives growth in your shoulders and lats is the same as anywhere else: enough weekly work directed at the muscle, a little more over time, and each extra set adds less.",
    "sources": [
     "pelland2025"
    ],
@@ -23188,7 +23188,7 @@
    "chapter": "v-taper",
    "chapterTitle": "The V-taper",
    "blockType": "note",
-   "text": "Measure your waist, not a ratio. Use a tape at the same spot every few weeks. Shoulder-to-waist targets online, including the \"golden ratio\", have no validated basis, so this Handbook gives none.",
+   "text": "Measure your waist, not a ratio. Use a tape at the same spot every few weeks. Shoulder-to-waist targets online, including the \"golden ratio\", have never been tested, so this Handbook gives none.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -23227,7 +23227,7 @@
    "chapter": "v-taper",
    "chapterTitle": "The V-taper",
    "blockType": "list",
-   "text": "Expecting training to widen your bones. It adds muscle over them.. Skipping trunk work to protect your waist. That belief is not established.. Building a plan around sculpting regions. The evidence is thin.. Training your abs to reveal them. That comes from overall fat loss.. Adding shoulder and back sets without cutting elsewhere. It costs recovery.. Chasing a published ratio. There is no validated target.",
+   "text": "Expecting training to widen your bones. It adds muscle over them.. Skipping trunk work to protect your waist. That belief is not established.. Building a plan around sculpting regions. The evidence is thin.. Training your abs to reveal them. That comes from overall fat loss.. Adding shoulder and back sets without cutting elsewhere. It costs recovery.. Chasing a published ratio. Nobody has tested such a target.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -23251,7 +23251,7 @@
    "chapter": "v-taper",
    "chapterTitle": "The V-taper",
    "blockType": "list",
-   "text": "Bone is fixed, muscle responds to training, and fat cannot be lost selectively.. Shoulders and lats grow like any other muscle: more hard sets give more growth, up to a point.. Vary your exercises sensibly, but do not plan around sculpting.. Your waist responds to overall fat loss.. Two people with the same effort will still look different.",
+   "text": "Bone is fixed, muscle responds to training, and you cannot choose where fat goes first.. Shoulders and lats grow like any other muscle: more hard sets give more growth, up to a point.. Vary your exercises sensibly, but do not plan around sculpting.. Your waist responds to overall fat loss.. Two people with the same effort will still look different.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -23339,7 +23339,7 @@
    "chapter": "lagging-muscles",
    "chapterTitle": "Lagging muscles",
    "blockType": "note",
-   "text": "Evidence: moderate. Muscle growth rises with weekly sets for that muscle, with diminishing returns as sets rise.",
+   "text": "Evidence: moderate. Muscle growth rises with weekly sets for that muscle, but each extra set adds less.",
    "sources": [
     "pelland2025"
    ],
@@ -23441,7 +23441,7 @@
    "chapter": "lagging-muscles",
    "chapterTitle": "Lagging muscles",
    "blockType": "rows",
-   "text": "Method | Good for. Method: Your training log; Good for: Showing a movement you have trained or progressed less. Often the most reliable sign.. Method: Photos in fixed conditions; Good for: Useful over months, not month to month.. Method: Tape measurements; Good for: Cheap and repeatable.. Method: An experienced second opinion; Good for: Reasonable, but still an opinion.. Method: \"Which muscle tires first in a big lift\"; Good for: Not validated as a sign of a weak muscle.",
+   "text": "Method | Good for. Method: Your training log; Good for: Showing a movement you have trained or progressed less. Often the most reliable sign.. Method: Photos in fixed conditions; Good for: Useful over months, not month to month.. Method: Tape measurements; Good for: Cheap and repeatable.. Method: An experienced second opinion; Good for: Reasonable, but still an opinion.. Method: \"Which muscle tires first in a big lift\"; Good for: Nobody has tested whether this shows a weak muscle.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -23512,7 +23512,7 @@
    "chapter": "lagging-muscles",
    "chapterTitle": "Lagging muscles",
    "blockType": "list",
-   "text": "Add sets everywhere at once. Trade instead.. Stop training muscles that are ahead. That is a slower route to balance.. Change your plan every few weeks. Novelty does not solve this.. Treat your anatomy as a training problem. Shape and limb length do not respond to exercise choice.. Copy someone else's specialisation routine without knowing their training history.",
+   "text": "Add sets everywhere at once. Trade instead.. Stop training muscles that are ahead. That is a slower route to balance.. Change your plan every few weeks. A new plan does not solve this.. Treat your anatomy as a training problem. Shape and limb length do not respond to exercise choice.. Copy someone else's specialisation routine without knowing their training history.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -23537,7 +23537,7 @@
    "chapter": "lagging-muscles",
    "chapterTitle": "Lagging muscles",
    "blockType": "list",
-   "text": "Believing an exercise targets one region. That has thin support.. Treating \"train it first\" as a growth technique.. Ignoring the recovery cost of extra sets.. Judging a six-week block by photos.. Confusing a real training gap with a preference, or with a preoccupation that needs help.",
+   "text": "Believing an exercise targets one region. That has thin support.. Treating \"train it first\" as a growth technique.. Ignoring the recovery cost of extra sets.. Judging a six-week block by photos.. Confusing a real training gap with a preference, or with worries about your body that need help.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -23655,7 +23655,7 @@
    "chapter": "posture",
    "chapterTitle": "Posture and movement",
    "blockType": "note",
-   "text": "Evidence: association in adults, not established as cause. A review of 15 cross-sectional studies found adults with neck pain had more forward head posture than those without, but that rests on three small studies that disagree. In adolescents, in people over 50 and in all ages together there was no clear difference.. All the studies were cross-sectional, which means they measured people at one point in time, so this design cannot show which came first.",
+   "text": "Evidence: association in adults, not established as cause. A review of 15 studies found adults with neck pain had more forward head posture than those without, but that rests on three small studies that disagree. In adolescents, in people over 50 and in all ages together there was no clear difference.. All the studies measured people at one point in time only, so they cannot show which came first.",
    "sources": [
     "mahmoud2019"
    ],
@@ -23889,7 +23889,7 @@
    "chapter": "physique-myths",
    "chapterTitle": "Physique myths and questions",
    "blockType": "p",
-   "text": "In brief: muscle and body fat are the two things you can train here, and you cannot control where fat comes off. Proportion, taper, symmetry and posture correction are convention, reasoning or association.",
+   "text": "In brief: muscle and body fat are the two things you can train here, and you cannot control where fat comes off. Balance, taper, symmetry and posture are matters of taste, or ideas that nobody has proven.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -24006,7 +24006,7 @@
    "chapter": "physique-myths",
    "chapterTitle": "Physique myths and questions",
    "blockType": "rows",
-   "text": "Finding | Grade. Finding: Resistance training helps preserve muscle in a deficit; Grade: Strong, advice from an expert society.. Finding: More protein may help lean lifters in a deficit; Grade: An expert society says it \"may be required\".. Finding: Sticking with it decides long-term results; Grade: Advice from an expert society.. Finding: More weekly sets grow more muscle, with shrinking returns; Grade: Moderate.. Finding: Repetition length from 0.5 to 8 seconds does not change growth; Grade: Moderate.. Finding: Body-fat scanners are poor at tracking change; Grade: Moderate, one study.. Finding: Muscle dysmorphia is linked with steroid use and obsessive traits; Grade: Emerging.. Finding: Eating too little for your training harms health and performance in athletes; Grade: Experts agree.. Finding: Posture causes back pain; Grade: Experts do not agree.. Finding: Exercises can sculpt one region; Grade: Thin.. Finding: Proportion, taper and symmetry as goals; Grade: Preference.",
+   "text": "Finding | Grade. Finding: Resistance training helps preserve muscle in a deficit; Grade: Strong, advice from an expert society.. Finding: More protein may help lean lifters in a deficit; Grade: An expert society says it \"may be required\".. Finding: Sticking with it decides long-term results; Grade: Advice from an expert society.. Finding: More weekly sets grow more muscle, with shrinking returns; Grade: Moderate.. Finding: Repetition length from 0.5 to 8 seconds does not change growth; Grade: Moderate.. Finding: Body-fat scanners are poor at tracking change; Grade: Moderate, one study.. Finding: Muscle dysmorphia is linked with steroid use and thoughts you cannot stop; Grade: Emerging.. Finding: Eating too little for your training harms health and performance in athletes; Grade: Experts agree.. Finding: Posture causes back pain; Grade: Experts do not agree.. Finding: Exercises can sculpt one region; Grade: Thin.. Finding: Balance, taper and symmetry as goals; Grade: A matter of taste.",
    "sources": [
     "aragon2017",
     "burke2025",
@@ -24434,7 +24434,7 @@
    "chapter": "why-track",
    "chapterTitle": "Why track your progress",
    "blockType": "note",
-   "text": "Stop tracking and see a clinician if. A reading decides your mood for the day, or whether you eat.. You weigh, measure or photograph yourself more than this volume suggests, and cannot comfortably stop.. You keep checking the mirror or a body part, or avoid mirrors, changing rooms and photos.. Food rules keep narrowing, or eating brings guilt or compensation.. You cannot stop cutting even after reaching your target.. Tracking should serve a decision. Nothing in this volume requires you to weigh yourself. Your training log alone is enough.",
+   "text": "Stop tracking and see a clinician if. A reading decides your mood for the day, or whether you eat.. You weigh, measure or photograph yourself more than this volume suggests, and cannot comfortably stop.. You keep checking the mirror or a body part, or avoid mirrors, changing rooms and photos.. You make more and more food rules, or eating brings guilt or \"making up\" for it.. You cannot stop cutting even after reaching your target.. Tracking should serve a decision. Nothing in this volume requires you to weigh yourself. Your training log alone is enough.",
    "sources": [
     "cinaroglu2025"
    ],
@@ -24593,7 +24593,7 @@
    "chapter": "progress-photos",
    "chapterTitle": "Progress photos",
    "blockType": "rows",
-   "text": "Fix | Error it removes. Fix: Same room, light and time of day; Error it removes: Lighting, and some daily variation. Fix: Camera on a fixed surface at a marked height and distance; Error it removes: Perspective. Fix: Same stance, with feet on the same marks; Error it removes: Pose. Fix: Relaxed, every time; Error it removes: Tension. Relaxed is easier to repeat than flexed.. Fix: Morning, before eating; Error it removes: Food and fluid. Fix: Not straight after training; Error it removes: Pump. Fix: Front, both sides and back, every time; Error it removes: Choosing flattering angles",
+   "text": "Fix | Error it removes. Fix: Same room, light and time of day; Error it removes: Lighting, and some daily variation. Fix: Camera on a fixed surface at a marked height and distance; Error it removes: Your body looks bigger or smaller with the distance. Fix: Same stance, with feet on the same marks; Error it removes: Pose. Fix: Relaxed, every time; Error it removes: Tension. Relaxed is easier to repeat than flexed.. Fix: Morning, before eating; Error it removes: Food and fluid. Fix: Not straight after training; Error it removes: Pump. Fix: Front, both sides and back, every time; Error it removes: Choosing flattering angles",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -24679,7 +24679,7 @@
    "chapter": "progress-photos",
    "chapterTitle": "Progress photos",
    "blockType": "rows",
-   "text": "Use | Position. Use: Deciding if your plan is working; Position: No. Your training log answers sooner, with less error.. Use: Finding a weak muscle; Position: Weak for this. Use your training history.. Use: Estimating body fat by eye; Position: No. Even tools built for this do it poorly.. Use: Motivation; Position: Be careful. Appearance is a mixed predictor of continuing to exercise.. Use: Comparing yourself with other people's photos; Position: No. Their lighting, pose and skeleton differ.",
+   "text": "Use | Position. Use: Deciding if your plan is working; Position: No. Your training log answers sooner, with less error.. Use: Finding a weak muscle; Position: Weak for this. Use your training history.. Use: Estimating body fat by eye; Position: No. Even tools built for this do it poorly.. Use: Motivation; Position: Be careful. Training for looks keeps some people going and not others.. Use: Comparing yourself with other people's photos; Position: No. Their lighting, pose and skeleton differ.",
    "sources": [
     "merrigan2022",
     "teixeira2012"
@@ -25017,7 +25017,7 @@
    "chapter": "body-measurements",
    "chapterTitle": "Body measurements",
    "blockType": "note",
-   "text": "Do not act on one reading. One tape measurement does not justify a decision that day. If a measurement decides your mood, whether you eat or whether you train, stop measuring and see a clinician.",
+   "text": "Do not act on one reading. One tape measurement is no reason to decide anything that day. If a measurement decides your mood, whether you eat or whether you train, stop measuring and see a clinician.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -25367,7 +25367,7 @@
    "chapter": "body-weight",
    "chapterTitle": "Body weight tracking",
    "blockType": "note",
-   "text": "One week is not a trend. Wait for two weekly averages moving the same way before changing anything. No single reading justifies changing your food or plan.",
+   "text": "One week is not a trend. Wait for two weekly averages moving the same way before changing anything. One reading is never a reason to change your food or plan.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -25492,7 +25492,7 @@
    "chapter": "body-weight",
    "chapterTitle": "Body weight tracking",
    "blockType": "note",
-   "text": "Stop weighing and see a clinician if. The reading decides your mood, or whether you eat that day.. You weigh more than once a day, or cannot comfortably skip a day.. You respond to a high reading by skipping meals, adding training or purging.. Food rules keep narrowing, or eating brings guilt.. You cannot stop cutting after reaching your target.. This chapter is optional. Your tape and log can track progress without a scale.",
+   "text": "Stop weighing and see a clinician if. The reading decides your mood, or whether you eat that day.. You weigh more than once a day, or cannot comfortably skip a day.. You respond to a high reading by skipping meals, adding training or purging.. You make more and more food rules, or eating brings guilt.. You cannot stop cutting after reaching your target.. This chapter is optional. Your tape and log can track progress without a scale.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -25921,7 +25921,7 @@
    "chapter": "workout-log",
    "chapterTitle": "Your strength and workout log",
    "blockType": "p",
-   "text": "A log that shows you getting better at something can support your sense of competence, which is linked with continuing to exercise. A log that becomes a standard you must meet every session is different. If missing a target brings distress far beyond what one session costs, see the warnings in Building an aesthetic physique.",
+   "text": "A log that shows you getting better at something can help you feel good at it, and that feeling goes with continuing to exercise. A log that becomes a standard you must meet every session is different. If missing a target brings distress far beyond what one session costs, see the warnings in Building an aesthetic physique.",
    "sources": [
     "teixeira2012"
    ],
@@ -26081,7 +26081,7 @@
    "chapter": "monthly-reviews",
    "chapterTitle": "Monthly reviews",
    "blockType": "note",
-   "text": "Choose your decision number before you look. Decide in advance which one number decides things, such as your seven-day weight average when losing fat or your log when gaining. Treat the others as context, so you cannot go looking for the number that justifies what you already wanted to do.",
+   "text": "Choose your decision number before you look. Decide in advance which one number decides things, such as your seven-day weight average when losing fat or your log when gaining. Treat the others as context, so you do not pick the number that suits what you wanted to do anyway.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -26101,7 +26101,7 @@
    "chapter": "monthly-reviews",
    "chapterTitle": "Monthly reviews",
    "blockType": "rows",
-   "text": "What your number shows | Action. What your number shows: Moving as intended; Action: Change nothing.. What your number shows: Weight average flat for two or more weeks, goal is fat loss; Action: Eat a little less or move a little more. Change one thing.. What your number shows: Weight falling too fast; Action: Slow down. Slower loss can better protect lean mass in leaner people.. What your number shows: Two or three sessions of a lift flat or falling; Action: Check sleep, food, stress and volume before changing your plan.. What your number shows: Several lifts flat for weeks, with those in order; Action: See Breaking through plateaus and Deload week.. What your number shows: Tape or photos disagree with a rising log; Action: Trust your log.. What your number shows: Lasting pain or red-flag symptoms; Action: Not a training decision. See a clinician.. What your number shows: Signs of low energy availability or body image distress; Action: Stop this phase and see a clinician. No physique target overrides this.",
+   "text": "What your number shows | Action. What your number shows: Moving as intended; Action: Change nothing.. What your number shows: Weight average flat for two or more weeks, goal is fat loss; Action: Eat a little less or move a little more. Change one thing.. What your number shows: Weight falling too fast; Action: Slow down. Slower loss can better protect lean mass in leaner people.. What your number shows: Two or three sessions of a lift flat or falling; Action: Check sleep, food, stress and volume before changing your plan.. What your number shows: Several lifts flat for weeks, with those in order; Action: See Breaking through plateaus and Deload week.. What your number shows: Tape or photos disagree with a rising log; Action: Trust your log.. What your number shows: Lasting pain or red-flag symptoms; Action: Not a training decision. See a clinician.. What your number shows: Signs of low energy availability or body image distress; Action: Stop this phase and see a clinician. No goal for your looks is more important.",
    "sources": [
     "aragon2017"
    ],
@@ -26177,7 +26177,7 @@
    "chapter": "monthly-reviews",
    "chapterTitle": "Monthly reviews",
    "blockType": "p",
-   "text": "Avoid rating things like \"satisfaction\" out of five and tracking them as if they were measurements. Attendance can be counted. Satisfaction cannot.",
+   "text": "Do not rate things like \"how happy am I\" out of five and treat them as measurements. You can count sessions. You cannot count happiness.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -26196,7 +26196,7 @@
    "chapter": "monthly-reviews",
    "chapterTitle": "Monthly reviews",
    "blockType": "p",
-   "text": "Noticing that you got better at something supports your sense of competence, which is linked with continuing to exercise. Keep that. Do not treat this review as a test you pass or fail.",
+   "text": "Noticing that you got better at something helps you feel good at it, and that feeling goes with continuing to exercise. Keep that. Do not treat this review as a test you pass or fail.",
    "sources": [
     "teixeira2012"
    ],
@@ -26291,7 +26291,7 @@
    "chapter": "goal-setting",
    "chapterTitle": "Goal setting and planning",
    "blockType": "p",
-   "text": "SMART means specific, measurable, achievable, relevant and time-bound. No evidence reviewed here shows that writing a training goal this way changes your results. It is a useful checklist for writing clearly, nothing more. Being measurable and achievable do matter, because this volume can tell you what you can measure and how fast change can happen.",
+   "text": "SMART means a goal that is clear (specific), can be measured, is possible (achievable), matters to you (relevant) and has a date (time-bound). No evidence reviewed here shows that writing a training goal this way changes your results. It is a useful checklist for writing clearly, nothing more. Being able to measure it and being able to reach it do matter, because this volume can tell you what you can measure and how fast change can happen.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -26344,7 +26344,7 @@
    "chapter": "goal-setting",
    "chapterTitle": "Goal setting and planning",
    "blockType": "note",
-   "text": "Evidence: moderate, from two more sources. Whose goal it is matters. A review of 66 studies found consistent support for a link between more autonomous motivation and exercise.. Choosing your own helps. In a review of 20 studies, self-selected habits generally gave stronger habits.",
+   "text": "Evidence: moderate, from two more sources. Whose goal it is matters. A review of 66 studies found again and again that people exercise more when it is their own choice.. Choosing your own helps. In a review of 20 studies, self-selected habits generally gave stronger habits.",
    "sources": [
     "smith2024",
     "teixeira2012"
@@ -26602,7 +26602,7 @@
    "chapter": "goal-setting",
    "chapterTitle": "Goal setting and planning",
    "blockType": "list",
-   "text": "Treating SMART as a technique.. Putting a date on muscle gain.. Adopting someone else's goal.. Building everything on appearance. It is a mixed predictor of continuing.. Setting a target finer than your tool's error.. Writing the action but not the obstacle.. Planning a year with no interruptions.",
+   "text": "Treating SMART as a technique.. Putting a date on muscle gain.. Adopting someone else's goal.. Building everything on appearance. It keeps some people going and not others.. Setting a target finer than your tool's error.. Writing the action but not the obstacle.. Planning a year with no interruptions.",
    "sources": [
     "teixeira2012"
    ],
@@ -26665,7 +26665,7 @@
    "chapter": "staying-consistent",
    "chapterTitle": "Staying consistent for years",
    "blockType": "p",
-   "text": "Many people stop training. What distinguishes those who do not? The evidence has a partial answer, and it does not come down to willpower.",
+   "text": "Many people stop training. What do those who go on do differently? The evidence has a partial answer, and it does not come down to willpower.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -26750,7 +26750,7 @@
    "chapter": "staying-consistent",
    "chapterTitle": "Staying consistent for years",
    "blockType": "p",
-   "text": "In about three in four of 55 studies that followed people over time, those under stress moved less. Some found the opposite, with habitually active people exercising more under stress. So the years you have already put in may help protect you.",
+   "text": "In about three in four of 55 studies that followed people over time, those under stress moved less. Some found the opposite, with people used to training exercising more under stress. So the years you have already put in may help protect you.",
    "sources": [
     "stults2014"
    ],
@@ -26772,7 +26772,7 @@
    "chapter": "staying-consistent",
    "chapterTitle": "Staying consistent for years",
    "blockType": "p",
-   "text": "Missing one opportunity did not materially affect habit formation in one well-known study. \"Never miss twice\" is a catchy saying, not a finding. Keep it if it helps, but do not treat a second miss as failure.",
+   "text": "Missing one day hardly changed how the habit formed in one well-known study. \"Never miss twice\" is a catchy saying, not a finding. Keep it if it helps, but do not treat a second miss as failure.",
    "sources": [
     "lally2010"
    ],
@@ -26814,7 +26814,7 @@
    "chapter": "staying-consistent",
    "chapterTitle": "Staying consistent for years",
    "blockType": "rows",
-   "text": "What gets in the way | Reduced version. What gets in the way: No time; Reduced version: Do fewer exercises. Cut volume on purpose instead of watering down every set.. What gets in the way: Travelling; Reduced version: Do whatever is available.. What gets in the way: Illness; Reduced version: Rest, and return at a lower load.. What gets in the way: High stress; Reduced version: Protect attendance over intensity. The documented cost of stress is missed sessions.. What gets in the way: Low mood for weeks, beyond training; Reduced version: This is not a training problem. See a clinician.",
+   "text": "What gets in the way | Reduced version. What gets in the way: No time; Reduced version: Do fewer exercises. Cut volume on purpose instead of watering down every set.. What gets in the way: Travelling; Reduced version: Do whatever is available.. What gets in the way: Illness; Reduced version: Rest, and return at a lower load.. What gets in the way: High stress; Reduced version: Protect attendance over intensity. What studies show is that stress costs sessions.. What gets in the way: Low mood for weeks, beyond training; Reduced version: This is not a training problem. See a clinician.",
    "sources": [
     "stults2014"
    ],
@@ -26865,7 +26865,7 @@
    "chapter": "staying-consistent",
    "chapterTitle": "Staying consistent for years",
    "blockType": "list",
-   "text": "Treating consistency as a character trait. It also depends on your conditions.. Expecting training to feel automatic on a schedule.. Reading one missed session as a broken streak.. Having no reduced week ready.. Building everything on a result. Intrinsic motivation is more linked with continuing.. Changing your plan during a hard month. Attendance dropped, not your plan's quality.. Treating weeks of flatness beyond training as a discipline problem. See a clinician.",
+   "text": "Treating consistency as a character trait. It also depends on your conditions.. Expecting training to feel automatic on a schedule.. Reading one missed session as a broken streak.. Having no reduced week ready.. Building everything on a result. Enjoying the training itself goes more with continuing.. Changing your plan during a hard month. Attendance dropped, not your plan's quality.. Treating weeks of flatness beyond training as a discipline problem. See a clinician.",
    "sources": [
     "teixeira2012"
    ],
@@ -26893,7 +26893,7 @@
    "chapter": "staying-consistent",
    "chapterTitle": "Staying consistent for years",
    "blockType": "list",
-   "text": "Reasons that come from you are linked with continuing.. A habit often takes two to five months, and can take close to a year.. Stress costs sessions, and an established habit may protect them.. One missed session does not undo the process.. Define your reduced week in advance.. Persistence is not the answer to everything. Some signs need a clinician.",
+   "text": "Reasons that come from you are linked with continuing.. A habit often takes two to five months, and can take close to a year.. Stress costs sessions, and an established habit may protect them.. One missed session does not undo the process.. Define your reduced week in advance.. Pushing on is not the answer to everything. Some signs need a clinician.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -27028,7 +27028,7 @@
    "chapter": "baseline-tests",
    "chapterTitle": "Baseline tests",
    "blockType": "note",
-   "text": "These are maximal efforts. If you have a joint, tendon or heart condition that a hard test could aggravate, skip that test and ask your doctor first. Stop if you feel chest pain, dizziness or unusual breathlessness. A partial baseline is still useful.",
+   "text": "These are maximal efforts. If you have a joint, tendon or heart condition that a hard test could make worse, skip that test and ask your doctor first. Stop if you feel chest pain, dizziness or unusual breathlessness. A few tests are still better than none.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -28023,7 +28023,7 @@
    "chapter": "combining-training",
    "chapterTitle": "Hybrid training: strength and cardio together",
    "blockType": "note",
-   "text": "Evidence: moderate. A review of 28 studies found that adding a block of strength training made people faster over middle and long distances in running, cycling, skiing and swimming. They used less energy at the same speed and had more power and strength. Training with heavy weights did best.. A review of 24 studies in runners with at least six months of experience found that running economy usually improved by 2 to 8%, though not in every study. Two strength sessions a week were enough.. The newest review, with 38 studies, found that heavy lifting made race times or time to exhaustion moderately better. Jumps alone gave no sure gain.",
+   "text": "Evidence: moderate. A review of 28 studies found that adding a block of strength training made people faster over middle and long distances in running, cycling, skiing and swimming. They used less energy at the same speed and had more power and strength. Training with heavy weights did best.. A review of 24 studies in runners with at least six months of experience found that running economy usually improved by 2 to 8%, though not in every study. Two strength sessions a week were enough.. The newest review, with 38 studies, found that heavy lifting made race times, or the time until people had to stop, somewhat better. Jumps alone gave no sure gain.",
    "sources": [
     "berryman2018",
     "blagrove2018",
@@ -28473,7 +28473,7 @@
    "chapter": "calisthenics-ladders",
    "chapterTitle": "Calisthenics ladders",
    "blockType": "p",
-   "text": "Weight training progresses by adding load. Calisthenics also progresses by changing your body's leverage: shifting your position, removing support or holding longer. It is the same overload idea in a different form.",
+   "text": "Weight training progresses by adding load. Calisthenics also progresses by making your body harder to move: shifting your position, removing support or holding longer. It is the same overload idea in a different form.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -28848,7 +28848,7 @@
    "chapter": "running-guide",
    "chapterTitle": "Running",
    "blockType": "rows",
-   "text": "Session | What it is | Purpose. Session: Easy; What it is: 30 to 50 minutes at a pace where you can talk; Purpose: Your aerobic base. Session: Threshold; What it is: Two to four controlled 8-minute efforts, with easy jogging between; Purpose: Sustained, comfortably hard running. Session: Intervals; What it is: Three to five hard efforts of about four minutes, with longer easy recovery; Purpose: Top-end aerobic fitness, in small doses",
+   "text": "Session | What it is | Purpose. Session: Easy; What it is: 30 to 50 minutes at a pace where you can talk; Purpose: Your aerobic base. Session: Threshold (a pace you could just hold for about an hour); What it is: Two to four controlled 8-minute efforts, with easy jogging between; Purpose: Running fast for longer, \"comfortably hard\". Session: Intervals; What it is: Three to five hard efforts of about four minutes, with longer easy recovery; Purpose: Top-end aerobic fitness, in small doses",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -29313,7 +29313,7 @@
    "chapter": "athletic-power",
    "chapterTitle": "Athletic power",
    "blockType": "rows",
-   "text": "Movement | What it trains. Movement: Pogo hop, then box jump; What it trains: Quick rebound, then maximum vertical power. Movement: Broad jump; What it trains: Horizontal power. Movement: Lateral bound; What it trains: Side-to-side power. Movement: Medicine ball slam; What it trains: Whole-body power through your trunk. Movement: Sprint acceleration; What it trains: Straight-line speed from a standing start",
+   "text": "Movement | What it trains. Movement: Pogo hop, then box jump; What it trains: Quick rebound, then maximum vertical power. Movement: Broad jump; What it trains: Horizontal power. Movement: Lateral bound; What it trains: Side-to-side power. Movement: Medicine ball slam; What it trains: Whole-body power through your trunk. Movement: Getting up to speed; What it trains: Straight-line speed from a standing start",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -29335,7 +29335,7 @@
    "chapter": "athletic-power",
    "chapterTitle": "Athletic power",
    "blockType": "p",
-   "text": "This order is practical reasoning. Learn to control a landing before you try to jump higher. Learn to jump before you ask your legs to do the same at speed. Then build acceleration, slowing down and changing direction.",
+   "text": "This order is practical reasoning. Learn to control a landing before you try to jump higher. Learn to jump before you ask your legs to do the same at speed. Then practise speeding up, slowing down and changing direction.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -30589,7 +30589,7 @@
    "chapter": "building-a-week",
    "chapterTitle": "Putting it all together",
    "blockType": "list",
-   "text": "Build one base for all your strength goals. Push, pull, squat, hinge and trunk moves serve every one of them, so they share the same sessions.. Give each goal its own work from Level 2. The first goal in your list has the most moves. Do not give each goal a separate day.. Put runs on their own days, or after lifting if you only have one session. See Hybrid training.. Fit it to your equipment. Use what you actually have.. Respect your limits. Remove anything that aggravates a known problem. If your session is short, trim small exercises first.. Set your starting point honestly. Start from where you actually are.",
+   "text": "Build one base for all your strength goals. Push, pull, squat, hinge and trunk moves serve every one of them, so they share the same sessions.. Give each goal its own work from Level 2. The first goal in your list has the most moves. Do not give each goal a separate day.. Put runs on their own days, or after lifting if you only have one session. See Hybrid training.. Fit it to your equipment. Use what you actually have.. Respect your limits. Leave out anything that makes a known problem worse. If your session is short, trim small exercises first.. Set your starting point honestly. Start from where you actually are.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -30831,7 +30831,7 @@
    "chapter": "endurance-training",
    "chapterTitle": "Endurance training in depth",
    "blockType": "note",
-   "text": "Evidence: moderate, from studies of trained athletes. A review of training records found that most well-trained and elite endurance athletes train in a pyramid: a high share of high-volume, low-intensity training, with less threshold work and less hard work.. The same review reports a common model of 75 to 80% of training at low intensity, about 5% at threshold and 15 to 20% hard.",
+   "text": "Evidence: moderate, from studies of trained athletes. A review of training records found that most well-trained and elite endurance athletes train in a pyramid: a high share of high-volume, low-intensity training, with less work at a \"comfortably hard\" pace (threshold) and less hard work.. The same review reports a common model of 75 to 80% of training at low intensity, about 5% at threshold and 15 to 20% hard.",
    "sources": [
     "stoggl2015"
    ],
@@ -31035,7 +31035,7 @@
    "chapter": "endurance-training",
    "chapterTitle": "Endurance training in depth",
    "blockType": "rows",
-   "text": "Type | Example | What it trains. Type: Long intervals; Example: 4 x 4 minutes hard, 3 minutes easy between; What it trains: Top-end aerobic fitness. Type: Threshold; Example: 3 x 10 minutes at \"comfortably hard\", where you can say a few words; What it trains: Holding a strong pace for longer. Type: Short intervals; Example: 10 to 20 rounds of 30 seconds hard, 30 seconds easy; What it trains: Aerobic fitness and speed, with less monotony. Type: Sprint intervals; Example: 4 to 6 x 30 seconds all-out, 4 minutes easy between; What it trains: Short, but very hard. Not a place to start. Type: Hills; Example: 6 to 10 x 30 to 90 seconds uphill, walk or jog down; What it trains: Leg strength and power with less impact",
+   "text": "Type | Example | What it trains. Type: Long intervals; Example: 4 x 4 minutes hard, 3 minutes easy between; What it trains: Top-end aerobic fitness. Type: Threshold (the pace you could just hold for an hour); Example: 3 x 10 minutes at \"comfortably hard\", where you can say a few words; What it trains: Holding a strong pace for longer. Type: Short intervals; Example: 10 to 20 rounds of 30 seconds hard, 30 seconds easy; What it trains: Aerobic fitness and speed, without getting bored. Type: Sprint intervals; Example: 4 to 6 x 30 seconds all-out, 4 minutes easy between; What it trains: Short, but very hard. Not a place to start. Type: Hills; Example: 6 to 10 x 30 to 90 seconds uphill, walk or jog down; What it trains: Leg strength and power with less impact",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -32126,7 +32126,7 @@
    "chapter": "womens-training",
    "chapterTitle": "Women's training in depth: the cycle, energy and menopause",
    "blockType": "note",
-   "text": "Evidence: moderate, from an umbrella review. One review looked at the hormones that rise and fall during the cycle. So far, nobody has shown that these short changes make a real difference to strength, muscle growth or gains in strength.. The authors say that there is no good evidence for planning strength training around the changes in your hormones.",
+   "text": "Evidence: moderate, from a review of reviews. One review looked at the hormones that rise and fall during the cycle. So far, nobody has shown that these short changes make a real difference to strength, muscle growth or gains in strength.. The authors say that there is no good evidence for planning strength training around the changes in your hormones.",
    "sources": [
     "colenso2023"
    ],
@@ -32266,7 +32266,7 @@
    "chapter": "womens-training",
    "chapterTitle": "Women's training in depth: the cycle, energy and menopause",
    "blockType": "note",
-   "text": "Evidence: moderate, from many studies pooled together. In 75 exercise studies with 5,300 women after menopause, exercise made the bones of the spine and hip a little denser. The effect was small but sure.. Most of those programmes used weight-bearing exercise such as brisk walking or stepping, progressive resistance training, or both. The authors could not say which training is best, and bone density is not the same as fewer broken bones.",
+   "text": "Evidence: moderate, from many studies pooled together. In 75 exercise studies with 5,300 women after menopause, exercise made the bones of the spine and hip a little denser. The effect was small but sure.. Most of those programmes used weight-bearing exercise such as brisk walking or stepping, progressive resistance training, or both. The authors could not say which training is best, and bone density (how solid the bone is) is not the same as fewer broken bones.",
    "sources": [
     "shojaa2020"
    ],
@@ -32757,7 +32757,7 @@
    "chapter": "power-and-speed",
    "chapterTitle": "Power, speed and Olympic lifting",
    "blockType": "p",
-   "text": "This is common coaching practice. Sprint 10 to 40 metres at full speed, rest about a minute for every 10 metres, and stop when your times slow. Hill sprints and sled pushes train acceleration with less strain at top speed.",
+   "text": "This is common coaching practice. Sprint 10 to 40 metres at full speed, rest about a minute for every 10 metres, and stop when your times slow. Hill sprints and sled pushes train speeding up with less strain at top speed.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -32913,7 +32913,7 @@
    "chapter": "power-and-speed",
    "chapterTitle": "Power, speed and Olympic lifting",
    "blockType": "list",
-   "text": "Get stronger first; strength underpins jumping, sprinting and changing direction.. Train power fresh, in short sets, away from long cardio.. Programmes of over 10 weeks with varied jumps gave the largest jump gains.. Male footballers who did the Nordic hamstring exercise had about half the hamstring injuries.. Learn Olympic lifts with a coach; swings and throws are a simpler start.",
+   "text": "Get stronger first; strength helps with jumping, sprinting and changing direction.. Train power fresh, in short sets, away from long cardio.. Programmes of over 10 weeks with varied jumps gave the largest jump gains.. Male footballers who did the Nordic hamstring exercise had about half the hamstring injuries.. Learn Olympic lifts with a coach; swings and throws are a simpler start.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -33436,7 +33436,7 @@
    "chapter": "conditioning",
    "chapterTitle": "Conditioning: circuits, CrossFit-style and strongman",
    "blockType": "p",
-   "text": "Carries suit almost any programme: they train grip, the trunk and whole-body work. This is Levlofit guidance: add one or two carry sets at the end of a session, and learn heavy implements such as stones and logs with a coach.",
+   "text": "Carries suit almost any programme: they train grip, the trunk and whole-body work. This is Levlofit guidance: add one or two carry sets at the end of a session, and learn heavy objects such as stones and logs with a coach.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -33557,7 +33557,7 @@
    "chapter": "yoga-and-pilates",
    "chapterTitle": "Yoga, Pilates and foam rolling",
    "blockType": "note",
-   "text": "Evidence: moderate, from many studies pooled together. In 12 studies of older people, yoga made the muscles somewhat stronger and the legs more flexible. Balance and mobility got better too.. The same analysis found no significant effect on cardiorespiratory endurance.",
+   "text": "Evidence: moderate, from many studies pooled together. In 12 studies of older people, yoga made the muscles somewhat stronger and the legs more flexible. Balance and mobility got better too.. The same analysis found no clear effect on cardio fitness.",
    "sources": [
     "shin2021"
    ],
@@ -33621,7 +33621,7 @@
    "chapter": "yoga-and-pilates",
    "chapterTitle": "Yoga, Pilates and foam rolling",
    "blockType": "p",
-   "text": "So Pilates, on a mat or a reformer, is a fine way to train if you enjoy it. It complements progressive strength and cardio training rather than replacing them. This is Levlofit guidance.",
+   "text": "So Pilates, on a mat or a reformer, is a fine way to train if you enjoy it. It goes well with strength and cardio training, but it does not replace them. This is Levlofit guidance.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -33769,7 +33769,7 @@
    "chapter": "fitness-benchmarks",
    "chapterTitle": "Fitness benchmarks: a full test battery and targets",
    "blockType": "p",
-   "text": "A good coach tests before planning and retests to see what is working. Baseline tests gives six simple tests to start with. This chapter widens them to one test for each fitness quality, adds targets to aim for, and covers the tests used for older adults.",
+   "text": "A good coach tests before planning and retests to see what is working. Baseline tests gives six simple tests to start with. This chapter has one test for each part of fitness, adds targets to aim for, and covers the tests used for older adults.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -34667,7 +34667,7 @@
    "chapter": "health-conditions",
    "chapterTitle": "Training with a health condition",
    "blockType": "note",
-   "text": "Evidence: low to moderate. A Cochrane review of 139 trials found that exercise probably improves pain and movement in the short term. The gain was modest, and no type of exercise was better than another.",
+   "text": "Evidence: low to moderate. A Cochrane review of 139 trials found that exercise probably improves pain and movement in the short term. The gain was small, and no type of exercise was better than another.",
    "sources": [
     "lawford2024"
    ],

@@ -36,7 +36,7 @@ Good technique is widely accepted and hard to test directly. It stays a default 
 ## Discomfort and pain
 Hard training is uncomfortable. Discomfort and pain are different things, and it is worth learning the difference early.
 | Expected | Stop and get it checked |
-| Muscle fatigue and burning | Sharp, stabbing or localised joint pain |
+| Muscle fatigue and burning | Sharp or stabbing pain, or pain in one joint |
 | Breathing hard | Pain that worsens with each repetition |
 | Soreness in the next days, especially after new work | Pain at rest, or pain that wakes you at night |
 | A movement feeling heavy | Swelling, a joint giving way, or lost movement |
@@ -46,7 +46,7 @@ Anything in the right column means stop that exercise and find the cause. Traini
 ## When to see a clinician
 > warn: Beyond a training adjustment
 > This Handbook does not diagnose. See a qualified clinician for:
-> Pain that is sharp, localised, present at rest, or wakes you at night.
+> Pain that is sharp, in one spot, there at rest, or wakes you at night.
 > Numbness, tingling or weakness in a specific pattern.
 > Swelling, a joint giving way, or sudden loss of range.
 > Any pain that has not improved after two weeks of truly reduced loading.

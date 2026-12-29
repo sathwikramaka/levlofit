@@ -7,7 +7,7 @@ Body composition is the balance of muscle and fat in your body. It changes for t
 
 ## Choosing a direction
 | Goal | Energy position | What decides success |
-| Fat loss | Sustained deficit | Enough protein and continued training, so you lose mostly fat. |
+| Fat loss | Eating a little less than you use, for weeks | Enough protein and continued training, so you lose mostly fat. |
 | Staying the same | About balanced | Steady meals and training. A good choice when you are happy with your weight. |
 | Muscle gain | Small surplus | Keep it small. A big surplus adds much more fat for little sure extra muscle. {iraki2019} Beginners and very thin people can eat a little more. {aragon2017} |
 These are reasonable defaults, not research findings:

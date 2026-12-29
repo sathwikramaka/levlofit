@@ -6,7 +6,7 @@ summary: What this Handbook claims, what it does not, and how to read it.
 > This chapter is orientation, not science. It explains how the Handbook grades evidence and where its limits are. The science starts in [[exercise-science|Exercise science]].
 
 ## The problem this Handbook solves
-Fitness does not lack information. The information is unsorted. A careful review of many trials and a confident video reach you through the same feed, in the same format, with the same air of authority. Nothing tells you which claim rests on twenty trials and which rests on an explanation someone found plausible.
+Fitness does not lack information. The information is unsorted. A careful review of many trials and a confident video reach you through the same feed, in the same format, with the same air of authority. Nothing tells you which claim rests on twenty trials and which rests on an idea that only sounds right.
 The result is rarely that people fail to train. They train for years while changing what they do, and never build enough uninterrupted progress in one direction to see a result. What is usually missing is not effort. It is a stable framework, and a way to tell strong claims from weak ones.
 This Handbook aims to tell you what to do, and also how confident anyone should be that it works.
 
@@ -23,10 +23,10 @@ Claims carry one of six grades. These are the Handbook's own reading of the sour
 | Strong | Several good reviews, or up-to-date advice from a recognised group of experts. | "Evidence shows" |
 | Moderate | Consistent findings with real limits. | "Evidence suggests" |
 | Emerging | Early human evidence. | "Early evidence indicates" |
-| Insufficient | No adequate human evidence either way. | "Not established" |
-| Contested | Credible evidence on both sides. | "Evidence is divided" |
+| Insufficient | There are too few good studies in people to say yes or no. | "Not established" |
+| Contested | Good studies disagree. | "Evidence is divided" |
 | Practical | Sensible guidance, or personal preference, that research has not settled. | "In practice" |
-Two rules follow. An explanation of how something might work inside the body is not a result, and does not justify a recommendation by itself. And "not established" means the question is open, not that the answer is no.
+Two rules follow. An explanation of how something might work inside the body is not a result, and it is not enough for a recommendation. And "not established" means the question is open, not that the answer is no.
 > tip: A useful habit
 > When you meet a confident fitness claim, do not ask only whether it is true. Ask what someone would have had to measure to know it. Many popular claims fail that question straight away.
 
@@ -40,7 +40,7 @@ These are working defaults, not scientific findings.
 
 ## What progress looks like
 One number makes a poor target. Body weight cannot separate muscle gained from food eaten, and a mirror cannot separate real change from better lighting. Track several things, because they move at different speeds and rarely all stall at once.
-| What to track | What good looks like | Rough timescale |
+| What to track | What good looks like | Roughly how long |
 | Strength | More work at the same standard of technique, on the same exercises. | Weeks |
 | Physique | Balanced development, with body fat controlled rather than as low as possible. | Months |
 | Health | Fitness, joint comfort and everyday movement improving or holding. | Months |

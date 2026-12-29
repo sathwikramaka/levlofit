@@ -8,9 +8,9 @@ summary: Where the science ends and taste begins.
 ## What "aesthetic" refers to
 The usual ideal is three things: enough muscle to see, body fat low enough to show it, and muscle spread in a way many people call balanced.
 | Quality | Status |
-| Enough visible muscle | Trainable. |
-| Low body fat | Trainable, with a floor. See [[body-fat-lean|Body fat and getting lean]]. |
-| Proportion and balance | A cultural preference, not a measurement. |
+| Enough visible muscle | You can train it. |
+| Low body fat | You can work on it, down to a safe limit. See [[body-fat-lean|Body fat and getting lean]]. |
+| Balance between body parts | A matter of taste, not a measurement. |
 | Left and right symmetry | A preference. Small differences are normal. Marked or painful ones are for a clinician. |
 
 ## Training your whole body
@@ -27,7 +27,7 @@ So slowing every repetition is not a growth strategy. Control still matters, so 
 "Good technique prevents injury" also goes beyond the evidence here. Technique is a sensible default. A better-supported reason for a full range is that loaded, full-range training improves range of motion. {alizadeh2023}
 
 ## What each muscle is said to add
-This whole table is convention, not measurement. It would change with the viewer, the era and the clothes.
+This whole table is taste, not measurement. It would change with the viewer, the era and the clothes.
 | Muscle | Usually credited with |
 | Shoulders | Width. See [[v-taper|The V-taper]]. |
 | Lats | Upper-back width. |
@@ -42,15 +42,15 @@ This whole table is convention, not measurement. It would change with the viewer
 > Changing exercises and angles is fine, costs little and may help. Building a whole plan to shape one small area promises something that nobody has shown.
 
 ## When physique focus becomes a problem
-> evidence: Evidence: emerging, from a small literature
-> Muscle dysmorphia is a disorder of how you see your body: you cannot stop thinking that you are not muscular enough. Signs are too much exercise, rigid dieting and checking your body often. A review of ten studies found that people with stronger signs also had somewhat more obsessive and compulsive habits. The signs were more common in people who use steroids than in those who do not. {cinaroglu2025}
+> evidence: Evidence: emerging, from few studies
+> Muscle dysmorphia is a disorder of how you see your body: you cannot stop thinking that you are not muscular enough. Signs are too much exercise, rigid dieting and checking your body often. A review of ten studies found that people with stronger signs also had somewhat more thoughts and habits that they could not stop. The signs were more common in people who use steroids than in those who do not. {cinaroglu2025}
 > warn: Worth raising with a clinician
 > Checking how you look again and again through the day, or avoiding mirrors, changing rooms or photos.
 > Distress at missing one session, far beyond what it costs.
 > Training through injury or illness.
 > Believing you are small whatever the mirror, tape or log says.
 > Considering anabolic steroids. Levlofit gives no guidance on their use. Talk to a doctor.
-> Food rules narrowing, or eating bringing guilt.
+> More and more food rules, or guilt after eating.
 > These are treatable, and raising them is not weakness.
 
 ## What changes a physique
@@ -72,8 +72,8 @@ Visible change takes a long time. Photos are often the only way you will notice 
 - **Treating a preference as a physical requirement.**
 
 ## Key takeaways
-- The aesthetic ideal is a cultural convention.
-- Training your whole body is justified without appearance.
+- What counts as a good-looking body is a matter of taste and time.
+- Training your whole body is worth it even if looks do not matter to you.
 - Tempo across a wide range does not change growth.
 - Sculpting one region has thin support.
-- Preoccupation with muscularity is a recognised condition. Get help if it fits you.
+- Thinking all the time about not being muscular enough is a known illness. Get help if it fits you.

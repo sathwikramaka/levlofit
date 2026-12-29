@@ -45,7 +45,7 @@ Once you have a diagnosis, the useful levers are the ones you already know. No s
 - **More frequent sessions,** mainly as a way to fit in your sets. {pelland2025}
 - **Time.** Nobody wants this one, but progress is meant to slow.
 > warn: Changing your whole plan is a weak fix
-> The instinct is to replace the plan. For muscle size, planned waves of heavy and light weeks were not better than steady training. {acsm2026} {moesgaard2022} For the best single lift experts differ: two reviews found a small advantage {williams2017} {moesgaard2022}, the ACSM no sure one. {acsm2026} A new plan can feel like progress through novelty and soreness while resetting the numbers that would show if anything improved.
+> The instinct is to replace the plan. For muscle size, planned waves of heavy and light weeks were not better than steady training. {acsm2026} {moesgaard2022} For the best single lift experts differ: two reviews found a small advantage {williams2017} {moesgaard2022}, the ACSM no sure one. {acsm2026} A new plan can feel like progress because it is new and makes you sore, while resetting the numbers that would show if anything improved.
 You will also see terms like minimum effective volume and maximum recoverable volume, presented as measurable numbers. They are useful as words for an idea: too little does little, and too much cannot be recovered from. It is **not established** that anyone can measure them for you, so this Handbook gives no numbers for them.
 
 ## What to avoid
@@ -54,7 +54,7 @@ You will also see terms like minimum effective volume and maximum recoverable vo
 - **Adding work when performance is falling everywhere.** It makes things worse.
 - **Adding load at the cost of technique or range.** Your log shows progress that did not happen.
 - **Judging the plan on one stalled lift.** Isolation exercises stall often and say little about the rest.
-- **Comparing your pace with someone else's.** Your history and circumstances differ.
+- **Comparing your pace with someone else's.** Your past and your life are different.
 
 ## Key takeaways
 - Most plateaus are normal slowing.

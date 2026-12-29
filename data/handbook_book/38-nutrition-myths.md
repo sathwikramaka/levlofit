@@ -21,7 +21,7 @@ This chapter gathers the volume's corrections. Each answer says what supports it
 | "High protein damages your kidneys." | Not shown in healthy people: trained men who ate up to about 3.3 g per kg for a year had no harm, but the groups were very small. {issnprotein} If you have kidney disease, your doctor sets your protein; Levlofit does not advise on it. |
 | "Vegetarians cannot build muscle." | Not supported. Soy gave the same gains as animal protein in nine lifting trials, mostly with beginners; the soy trade supports the first author's institute. {messina2018} |
 | "Protein powder is required." | False. It is a practical option, and needs can be met from food. {issnprotein} |
-| "More protein is always better." | Not shown. 1.4 to 2.0 g per kg is sufficient for most exercising people. Evidence above 3.0 g per kg is novel. {issnprotein} |
+| "More protein is always better." | Not shown. 1.4 to 2.0 g per kg is enough for most people who train. There are only a few new studies above 3.0 g per kg. {issnprotein} |
 
 ## Timing
 | Claim | Answer |
@@ -45,7 +45,7 @@ This chapter gathers the volume's corrections. Each answer says what supports it
 | "Everyone should drink a fixed amount of water a day." | No one number fits everyone. Treat your water goal as a reminder. |
 | "Waiting until you are thirsty is always a mistake." | False for shorter, cooler or lighter sessions. It falls short when you sweat heavily. {kenefick2018} |
 | "More water is always safer." | False. Drinking too much can be dangerous. Never gain weight during exercise. {kenefick2018} |
-| "Cramp means you need electrolytes." | Contested. Frequent or severe cramps, or cramps at rest, need a clinician. |
+| "Cramp means you need electrolytes." | Experts do not agree. Frequent or severe cramps, or cramps at rest, need a clinician. |
 | "You need a sports drink for a gym session." | Usually not. Water covers most ordinary sessions. |
 
 ## Common questions
@@ -65,7 +65,7 @@ This chapter gathers the volume's corrections. Each answer says what supports it
 - Energy sets your direction. Protein helps decide how much is muscle. Sticking with it decides whether either happens.
 - Aim for about 1.4 to 2.0 g of protein per kg a day, across your meals. {issnprotein}
 - A wide range of diets can work. Use one you will follow. {aragon2017}
-- Timing is a refinement.
+- Timing is a detail.
 - Creatine, and possibly caffeine. Very little else.
 - Judge progress by your seven-day average, over months.
 

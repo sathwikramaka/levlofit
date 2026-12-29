@@ -30,7 +30,7 @@ The slots from [[push-sessions|Building a push session]] do not change. Only the
 ## Applying the swap test
 - **Main press:** flat barbell bench instead of incline dumbbell press. Same pattern and joint action. The barbell takes away the balance demand of two separate weights and lets you lift more. It is a different trade, not a better exercise.
 - **Second press:** incline machine press instead of flat machine press. Same pattern and slot, at a different angle.
-- **Isolation slots:** pec deck, machine lateral raise, single-arm cable lateral raise, EZ-bar extension and single-arm pushdown each match their counterparts in target and joint action.
+- **Isolation slots:** pec deck, machine lateral raise, single-arm cable lateral raise, EZ-bar extension and single-arm pushdown each train the same muscle in the same way as the exercise they replace.
 An overhead triceps extension loads part of your triceps at a longer length than a pushdown does. Evidence for long lengths comes from comparing partial ranges, mostly in legs, so treat this as a reason to include one, not as proof. {strey2026}
 
 ## Worked example
@@ -53,7 +53,7 @@ This is a second good selection, not an upgrade. Running the first example for a
 - **Using variety instead of overload.** Something new is not the same as something harder.
 
 ## Key takeaways
-- Variation is not required. The ACSM found that plans which change on a schedule are not clearly better for healthy adults, though one review of many studies found a modest gain in strength; for muscle, the difference is unclear. {acsm2026} {williams2017}
+- Variation is not required. The ACSM found that plans which change on a schedule are not clearly better for healthy adults, though one review of many studies found a small gain in strength; for muscle, the difference is unclear. {acsm2026} {williams2017}
 - Changing costs you your reference numbers and some practice time. Keep what is still working.
 - Good reasons: joint irritation, equipment, coverage, a true stall, or honest motivation.
 - Slots, volume, effort, frequency, progression and warm-up stay the same when an exercise changes.

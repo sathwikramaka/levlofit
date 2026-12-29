@@ -1,10 +1,10 @@
 slug: progressive-overload
 title: Progressive overload
-summary: The one variable that separates training from exercising.
+summary: The one thing that separates training from exercising.
 
 ## Chapter overview
 A muscle adapts to the demand it faces. Once it has, that same demand only maintains it. **Progressive overload** means raising the demand often enough that adapting stays necessary. {plotkin2022}
-This chapter is about the bookkeeping: raising the demand over months without collecting more fatigue or risk than the gains are worth. Most of it is practical guidance, labelled as such.
+This chapter is about keeping count: raising the demand over months without collecting more fatigue or risk than the gains are worth. Most of it is practical guidance, labelled as such.
 
 ## What needs to progress
 "Add weight to the bar" is one method. For a beginner it is usually the best one, but it is not the real requirement. The requirement is that **the hard, well-performed work a muscle does should trend up over time**.
@@ -13,7 +13,7 @@ An extra repetition, an extra hard set, or the same work through a fuller range 
 > If you cannot say what improved since last week, perhaps nothing did. Log your sets. Without a log, training drifts into repeating work you have already adapted to.
 
 ## Ways to overload
-| Variable | What it does | When to use it |
+| What you change | What it does | When to use it |
 | Load | Raises the demand of each repetition directly. | First choice for beginners and big lifts with small weight steps. |
 | Repetitions | More work at the same load. Bridges big jumps in weight. | When the next weight step is too big to take cleanly. |
 | Hard sets | Raises weekly volume, which has a clear link to growth, but costs the most recovery and time. {pelland2025} | Over months, when load and repetitions slow and you have recovery to spare. |
@@ -24,7 +24,7 @@ These are not a menu to rotate for variety. Over the long term: technique and ra
 
 ## What is not overload
 > warn: Cutting rest
-> Shorter rest makes a session feel much harder, which is why it gets mistaken for progress. With less rest you usually do less work on the next set, and recording that as improvement is a bookkeeping error.
+> Shorter rest makes a session feel much harder, which is why it gets mistaken for progress. With less rest you usually do less work on the next set, so writing it down as progress is a mistake.
 > It is also not proven to cost you muscle. A review of 9 studies found no sure difference, with a small gain from resting more than 60 seconds and no clear gain past 90. The ACSM found not enough data on rest and growth. So cutting rest is not progress, and short rest does not ruin your results. {schoenfeld2024} {acsm2026}
 > Log it as fitting the session into less time.
 Three more things look like progress and are not:
@@ -54,7 +54,7 @@ Week 5 is where people give up. Repetitions falling after a load increase is the
 Take the smallest load increase available. A 5 kg jump on a heavy squat is a small percentage. The same 5 kg on a lateral raise is huge, which is why small-muscle exercises often stall. When the jump is too big:
 - Add repetitions until you are comfortably past the top of your range, then jump.
 - Add the new load to one set at a time over several sessions.
-- Use small fractional plates on barbell lifts if your gym has them.
+- Use very small plates (under 1.25 kg) on barbell lifts if your gym has them.
 
 ## When progress stalls
 Slowing down is normal. Beginners may add load almost every session. Later, progress can take months. Reading a normal slowdown as a broken plan often leads you to break it. Check the cheap explanations first:

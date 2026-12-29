@@ -8,17 +8,17 @@ Stress is usually described as something that slows your recovery. The better-su
 ## What stress does to training
 > evidence: Evidence: weak to moderate for the effect on behaviour
 > Of 55 studies that followed people over time, about three in four found that people under stress later moved less or sat more. Among the better studies, it was 86 in 100. {stults2014}
-> Some studies, 18.2%, found the opposite, with stress leading to more exercise. The authors note that habitually active people exercise more under stress, while those just starting exercise less. {stults2014}
+> Some studies, 18.2%, found the opposite, with stress leading to more exercise. The authors note that people used to training exercise more under stress, while those just starting exercise less. {stults2014}
 > tip: The most useful point in this chapter
 > The habit itself can protect you. The early work of making training automatic may be what keeps you going through stressful periods later.
 
 ## What this chapter does not claim
-It is **not established** here that stress directly slows your physical recovery between sessions. It is plausible, and stress can disturb your sleep, which does affect performance. None of the advice below depends on that claim.
+It is **not established** here that stress directly slows your physical recovery between sessions. It could be true, and stress can disturb your sleep, which does affect performance. None of the advice below depends on that claim.
 Exercise may also help how you feel. A large review of trials found walking, jogging, yoga and strength training eased depression, with effects that seemed comparable to some established treatments, though with less confidence in the evidence. {noetel2024} That is useful. It does not make training a replacement for care. For stress specifically, the review above found only early evidence that stress management combined with exercise protects activity levels. {stults2014}
 
 ## What stress often interferes with
 | Area | What happens | Standing |
-| Attendance | Sessions missed or shortened. | The main documented effect. {stults2014} |
+| Attendance | Sessions missed or shortened. | The main effect that studies have shown. {stults2014} |
 | Sleep | Harder to fall or stay asleep. | Practical observation. Sleep loss then affects performance. {craven2022} |
 | Eating | Eating much more or less, and less regularly. | Practical observation. |
 | Effort | You attend, but train less hard. | Practical observation. |
@@ -49,7 +49,7 @@ These are ordinary, low-cost habits, not tested training methods.
 > Sleep problems that continue despite enough time in bed.
 > Large changes in appetite or weight that you did not intend.
 > Using alcohol or other substances to manage how you feel.
-> Training that feels compulsive: distress at missing a session, training through illness or injury, or exercising to make up for food.
+> Training that you cannot stop: distress at missing a session, training through illness or injury, or exercising to make up for food.
 > Thoughts of harming yourself. Do not wait. In India, you can call Tele-MANAS on 14416 at any time, or your local emergency services. {telemanas2024}
 > Levlofit does not diagnose or treat mental health conditions. Asking for support is not a failure of discipline.
 
@@ -61,7 +61,7 @@ These are ordinary, low-cost habits, not tested training methods.
 
 ## Key takeaways
 - In most studies that followed people over time, those under stress moved less.
-- People just starting tend to lose sessions to stress. Habitually active people often train more.
+- People just starting tend to lose sessions to stress. People used to training often train more.
 - Reduce on purpose and keep your schedule, rather than missing weeks.
 - Exercise may help your mood, and it does not replace care.
-- Lasting low mood, anxiety, compulsive training or thoughts of self-harm need qualified support.
+- Lasting low mood, anxiety, training you cannot stop or thoughts of self-harm need qualified support.

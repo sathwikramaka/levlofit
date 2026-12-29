@@ -8,7 +8,7 @@ Endurance comes mostly from a lot of easy work and a smaller amount of hard inte
 
 ## How much easy and how much hard
 > evidence: Evidence: moderate, from studies of trained athletes
-> A review of training records found that most well-trained and elite endurance athletes train in a pyramid: a high share of high-volume, low-intensity training, with less threshold work and less hard work. {stoggl2015}
+> A review of training records found that most well-trained and elite endurance athletes train in a pyramid: a high share of high-volume, low-intensity training, with less work at a "comfortably hard" pace (threshold) and less hard work. {stoggl2015}
 > The same review reports a common model of 75 to 80% of training at low intensity, about 5% at threshold and 15 to 20% hard. {stoggl2015}
 > evidence: Evidence: no clear winner
 > A 2025 analysis of 13 studies in endurance-trained athletes compared two ways to share out the work. One was mostly easy, some very hard and little in between. The other was mostly easy, less medium and the least very hard. Fitness and race performance came out the same. {rosenblat2025}
@@ -25,8 +25,8 @@ These numbers come from trained athletes. This is a Levlofit tip, not a research
 The formats below are common coaching practice, not tested prescriptions. Pick one at a time.
 | Type | Example | What it trains |
 | Long intervals | 4 x 4 minutes hard, 3 minutes easy between | Top-end aerobic fitness |
-| Threshold | 3 x 10 minutes at "comfortably hard", where you can say a few words | Holding a strong pace for longer |
-| Short intervals | 10 to 20 rounds of 30 seconds hard, 30 seconds easy | Aerobic fitness and speed, with less monotony |
+| Threshold (the pace you could just hold for an hour) | 3 x 10 minutes at "comfortably hard", where you can say a few words | Holding a strong pace for longer |
+| Short intervals | 10 to 20 rounds of 30 seconds hard, 30 seconds easy | Aerobic fitness and speed, without getting bored |
 | Sprint intervals | 4 to 6 x 30 seconds all-out, 4 minutes easy between | Short, but very hard. Not a place to start |
 | Hills | 6 to 10 x 30 to 90 seconds uphill, walk or jog down | Leg strength and power with less impact |
 > warn: Build up first

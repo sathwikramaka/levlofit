@@ -53,7 +53,7 @@ These intervals are practical guidance. No study here sets the best one.
 | Nothing changed in three months | Worth looking into, but check your log first. |
 | One reading far from the trend | Probably technique. Measure again. |
 > warn: Do not act on one reading
-> One tape measurement does not justify a decision that day. If a measurement decides your mood, whether you eat or whether you train, stop measuring and see a clinician.
+> One tape measurement is no reason to decide anything that day. If a measurement decides your mood, whether you eat or whether you train, stop measuring and see a clinician.
 
 ## Common mistakes
 - **Reporting more precision than a tape can give.**

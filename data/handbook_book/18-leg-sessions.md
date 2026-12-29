@@ -43,7 +43,7 @@ In practice, heavy squats and hinges are demanding, and many people handle them 
 
 ## How to progress
 The three models from the push chapter apply. Adjusting by feel can suit squats and hinges, since it may catch a tired day before your technique breaks down.
-For strength, the ACSM links loads of 80% of your one-repetition maximum or more with greater gains. For growth, load from 30% to 100% made no difference, which is how a leg extension can build quadriceps despite a modest number on the stack. {acsm2026}
+For strength, the ACSM links loads of 80% of your one-repetition maximum or more with greater gains. For growth, load from 30% to 100% made no difference, which is how a leg extension can build quadriceps with a light weight on the machine. {acsm2026}
 
 ## Warm-up
 Use the same three parts, aimed at your hips and ankles. Warm-up sets matter most here, where your main lift is heaviest. Tight ankles can limit squat depth. It is **not established** that warming them up changes your results, so test whether your own depth improves, and keep the work if it does.
@@ -74,6 +74,6 @@ Leg press and leg extension are both here on purpose, because they favoured diff
 - Cover both squat and hip-hinge patterns.
 - Big lifts and isolation work may develop different parts of a muscle.
 - Put your main lift first.
-- Full range is the default. A deliberate partial in the stretched position is defensible. One caused by too much load is not.
+- Full range is the default. A half movement in the stretched position is fine if you do it on purpose. One caused by too much load is not.
 - Leave a day or more between hard leg sessions, then let your own log decide.
 - Load drives strength. For size, hard sets matter more than the number on the bar.

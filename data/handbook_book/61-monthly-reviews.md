@@ -15,7 +15,7 @@ Problem solving means working out what usually stops you, and deciding what you 
 | Your tools are noisy | Much month-to-month movement is measurement, not you. |
 | Reviewing many numbers guarantees a bad one | With six noisy numbers, at least one is likely to look alarming by chance. |
 > warn: Choose your decision number before you look
-> Decide in advance which one number decides things, such as your seven-day weight average when losing fat or your log when gaining. Treat the others as context, so you cannot go looking for the number that justifies what you already wanted to do.
+> Decide in advance which one number decides things, such as your seven-day weight average when losing fat or your log when gaining. Treat the others as context, so you do not pick the number that suits what you wanted to do anyway.
 
 ## Decision rules
 | What your number shows | Action |
@@ -26,7 +26,7 @@ Problem solving means working out what usually stops you, and deciding what you 
 | Several lifts flat for weeks, with those in order | See [[plateaus|Breaking through plateaus]] and [[deload-week|Deload week]]. |
 | Tape or photos disagree with a rising log | Trust your log. |
 | Lasting pain or red-flag symptoms | Not a training decision. See a clinician. |
-| Signs of low energy availability or body image distress | **Stop this phase and see a clinician.** No physique target overrides this. |
+| Signs of low energy availability or body image distress | **Stop this phase and see a clinician.** No goal for your looks is more important. |
 > tip: Change one thing
 > If you change your training and your food in the same month, your next review cannot tell you which one mattered.
 
@@ -38,10 +38,10 @@ Problem solving means working out what usually stops you, and deciding what you 
 | 4. Inputs | Sleep, stress and food, to explain what you saw. |
 | 5. Photos, every few months | Skip the months when a comparison would only be noise. |
 | 6. One obstacle, and a plan for it | The problem-solving step. {ma2023} |
-Avoid rating things like "satisfaction" out of five and tracking them as if they were measurements. Attendance can be counted. Satisfaction cannot.
+Do not rate things like "how happy am I" out of five and treat them as measurements. You can count sessions. You cannot count happiness.
 
 ## Motivation
-Noticing that you got better at something supports your sense of competence, which is linked with continuing to exercise. {teixeira2012} Keep that. Do not treat this review as a test you pass or fail.
+Noticing that you got better at something helps you feel good at it, and that feeling goes with continuing to exercise. {teixeira2012} Keep that. Do not treat this review as a test you pass or fail.
 
 ## Common mistakes
 - **Reviewing six numbers and reacting to the worst.**
