@@ -186,7 +186,6 @@ const fromCard = (o: Observed) => o.requests.length === 0 && /\*?Source: [^\n]*(
 
 /** Retrieval (strict): a passage of [chapter] is among the first [window] Handbook passages the model was given. */
 export function scoreRank(o: Observed, chapter: string, window: number): Score {
-  if (fromCard(o)) return ok('rank', 'strict', 'answered from a coaching card');
   const block = (o.requests[0]?.system ?? '').split('HANDBOOK PASSAGES (')[1] ?? ''; // the block, not the rules naming it
   const order = [...block.matchAll(/^\[H:([^\]:]+):b\d+\]/gm)].map((m) => m[1]);
   const at = order.indexOf(chapter);

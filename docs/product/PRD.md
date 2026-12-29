@@ -393,8 +393,8 @@ through the web app. People with medical conditions are told to involve a doctor
   location permission. Until it reports one (older app, web, no SIM) people see India's numbers "or your local emergency number".
 - Health problems that are not emergencies, and follow-up questions about them, get only "please see a doctor", with no advice (owner decision 2026-12-23, live in coach-chat v78).
   Ordinary soreness is still answered, and training and food are still planned around a condition saved in the app, with a
-  check-with-your-doctor line, and training around a saved injury while it does not hurt. A saved injury that hurts or is sore now
-  gets only the doctor line, with no workout advice for it, also in the pain check-in (owner decision 2026-12-23, live in coach-chat v88).
+  check-with-your-doctor line, and training around a saved injury while it does not hurt. A saved injury that hurts or is sore now is coached like any sore joint (see 2026-12-29 above);
+  the released app still gives only the doctor line there (owner decision 2026-12-23, live in coach-chat v88), and so does the pain check-in.
   "With my knee injury, what should I do today?" is answered by code: today's own session without the moves the app sets aside for
   that joint, and the app's care note on the moves that load it.
 - The text around a food table holds no total of its own and never suggests soya over the daily limit; two foods named together

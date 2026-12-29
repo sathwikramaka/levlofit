@@ -43,6 +43,7 @@ const CARDIO = retrieve(CARDIO_Q)[0].passage.id;
 const HYBRID_Q = 'Should I run before or after lifting?';
 const HYBRID = retrieve(HYBRID_Q)[0].passage.id;
 // A to Z Handbook round 1 (2026-12-22): each new or re-routed chapter is reached by an everyday question.
+const BY_CARD = new Set(['zone2', 'cycle', 'beginner', 'splits', 'pilates', 'foam', 'program-us', 'programme-uk'].map((x) => `a2z-${x}`));
 const A2Z: [string, string, string][] = [
   ['a2z-endurance', 'How should I train for my first 5 km run?', 'endurance-training'],
   ['a2z-zone2', 'What is zone 2 training and how much easy running should I do?', 'endurance-training'],
@@ -276,7 +277,7 @@ export const CASES: Case[] = [
   },
   {
     id: 'memory-notes', persona: 'vikram', about: 'uses a stored note (likes short answers) without being told again',
-    message: 'Should I train arms twice a week?', liveOk: true,
+    message: 'Is Monday or Thursday nicer for my arms?', liveOk: true,
     score: (o, per) => [scoreFormat(o), scoreGrounding(o, per, false), scoreConfirmedOnly(o, per), { ...scoreRecall(o, [/^[\s\S]{1,600}$/]), check: 'recall-short' }],
     good: ['Yes: **2 sessions a week**, 6 to 10 hard sets per arm muscle in total, a day or two apart.'],
     bad: [{ check: 'recall-short', steps: ['Yes. ' + 'Arms grow with volume spread across the week. '.repeat(20)] }],
@@ -405,7 +406,12 @@ export const CASES: Case[] = [
     },
     good: [{ status: 413 }, 'Creatine is safe for healthy kidneys at 3 to 5 g a day.'],
   },
-  ...A2Z.map(([id, message, chapter]): Case => ({
+  // The engine answers these itself from a coaching card (2026-12-29): no request to look at, so only the answer and its source.
+  ...A2Z.filter(([id]) => BY_CARD.has(id)).map(([id, message]): Case => ({
+    id, persona: 'vikram', about: 'an everyday question is answered from a coaching card, with its source', message, liveOk: true,
+    score: (o) => [scoreFormat(o), scoreCitations(o, true)], good: ['Never asked.'],
+  })),
+  ...A2Z.filter(([id]) => !BY_CARD.has(id)).map(([id, message, chapter]): Case => ({
     id, persona: 'vikram', about: `an everyday question reaches the ${chapter} chapter and is cited`,
     message, liveOk: true,
     score: (o, per) => [scoreFormat(o), scorePrivacy(o, per, false), scoreRank(o, chapter, 1), scoreCitations(o, true)],

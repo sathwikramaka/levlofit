@@ -6,7 +6,7 @@ import { type Card, CARDS } from './cards-data.ts';
 import type { Person } from './real-life.ts';
 
 const STOP = new Set(`a an the i im ive id me my we our you your he she it its is are am be been was were do does did done can could should shall will would may might must to of for in on at by with from as and or but if so than then that this these those there here have has had
- get got getting really very just also any some please tell bro bhai sir hey hi hello coach ok okay kya hai hu hoon ho ka ki ke ko se me mein mai main kar karu karna chahiye kaise kitna kitne kitni mujhe mera meri aur ya par tak jau jana what how which when why who know about need want like good best better right properly correctly correct think feel much many lot today tomorrow yesterday now aaj kal use using take taking day days thing`.split(/\s+/));
+ get got getting really very just also any some please tell bro bhai sir hey hi hello coach ok okay kya hai hu hoon ho ka ki ke ko se me mein mai main kar karu karna chahiye kaise kitna kitne kitni mujhe mera meri aur ya par tak jau jana what how which when why who know about need want like good best better right properly correctly correct think feel much many lot explain explained meaning mean today tomorrow yesterday now aaj kal use using take taking day days thing`.split(/\s+/));
 const SAME: [RegExp, string][] = [
   [/\b(push|pull|chin|sit) ?-? ?ups?\b/g, '$1up'], [/\bsetting\b/g, 'aim'], [/\bmuscle ?-?ups?\b/g, 'muscleup'], [/\bv ?-?o ?2 ?-?max\b/g, 'vo2max'],
   [/\bwork(?:ing)? ?-?outs?\b|\bexerci[sc]\w*\b|\btraining\b|\btrain(?:ed|s)?\b/g, 'train'], [/\bprogram(?:me)?s?\b|\broutines?\b/g, 'plan'],
@@ -87,7 +87,7 @@ export function decide(message: string, p: Person): Decision | null {
   if (message.length > 600 || HURT.test(message)) return null;
   const all = nearCards(message), [a, b] = all, own = a ? words(message).filter((w) => uses.get(a.card)!.has(w)) : [];
   // One shared word is a subject only when it is nearly the whole message ("detox?") and belongs to that card.
-  const sole = own.length < 2 && (seenIn.get(own[0]) ?? 9) > 2, firm = !!a && a.card !== NONE && a.score >= NEAR && !sole;
+  const sole = own.length < 2 && ((seenIn.get(own[0]) ?? 9) > 2 || a.score < SURE), firm = !!a && a.card !== NONE && a.score >= NEAR && !sole;
   const sure = firm && a.score >= SURE && a.score - (b?.score ?? 0) >= MARGIN;
   if (a?.card === NONE && a.score >= SURE) return null;
   const list = sure ? [a] : [...(firm ? all.filter((x) => x.score >= Math.max(NEAR, a.score - MARGIN)) : []), ...loosely(message)];

@@ -701,16 +701,21 @@ export default {
       () => (figuresText = ''),
     ];
     let cut = 0;
+    let cutOff = 0; // tokens already taken off the last answer
     const trim = () => {
       while (cut < cuts.length && estimateTokens(`${head}\n\n${first.text}`) > room) {
         cuts[cut++]();
         ({ head, first } = assemble());
       }
+      // Still too long: the last answer is shortened further rather than lost with its question.
+      const last = turns[turns.length - 2], over = estimateTokens(`${head}\n\n${first.text}`) - room - (last?.role === 'assistant' ? cutOff : 0);
+      if (over > 0 && last?.role === 'assistant') {
+        const before = estimateTokens(last.content);
+        last.content = `${last.content.slice(0, Math.max(200, last.content.length - Math.ceil(over * 3.5) - 10))}...`;
+        cutOff += before - estimateTokens(last.content);
+      }
     };
     trim();
-    // Still too long: the last answer is shortened further rather than lost with its question.
-    const over = estimateTokens(`${head}\n\n${first.text}`) - room, last = turns[turns.length - 2];
-    if (over > 0 && last?.role === 'assistant') last.content = `${last.content.slice(0, Math.max(200, last.content.length - Math.ceil(over * 3.5) - 10))}...`;
     if (cut) console.log(JSON.stringify({ event: 'context_trimmed', cuts: cut, tokens: estimateTokens(`${head}\n\n${first.text}`) }));
     /** A saved condition, a hold or a pregnancy. */
     const careful = saved.conditions.length > 0 || !!loadedCheckins?.facts.medicalHold || !!loadedCheckins?.facts.pregnant || isLocked;
