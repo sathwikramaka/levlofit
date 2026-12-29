@@ -6,7 +6,7 @@
 // The thresholds below are our careful defaults. No study gives these numbers, and the app says so (training_evidence.dart). The double-progression rule itself (nextStep) follows the Handbook chapter
 // "Sets, reps and progress".
 
-import 'session.dart' show Reps, SetLog, heavier, heavyAt, kgLabel, lightAt, nextStep, settled, stepDown, tooHeavy, usualReps;
+import 'session.dart' show Reps, SetLog, heavier, heavyAt, kgLabel, lightAt, nextStep, settled, stepDown, stepUp, tooHeavy, usualReps;
 
 /// How the session felt for pain, asked when it is finished.
 enum Pain { none, mild, stopped }
@@ -69,7 +69,8 @@ List<Advice> sessionAdvice(List<SessionLog> history, DateTime today, {bool run =
 /// [r]: the reps the move aims for in this plan (planReps); [harder] as in [nextStep].
 /// [away]: days since this lift was last done. A lift that waited longer than [longBreakDays] starts lighter too, also when
 /// another session came first after the break.
-String liftHint(List<SetLog> last, List<Advice> advice, {bool lighter = false, Reps r = usualReps, String? harder, int? away}) {
+/// [left]: how many more reps they said the last set still had in it (0, 2 for one to three, 4 for four or more).
+String liftHint(List<SetLog> last, List<Advice> advice, {bool lighter = false, Reps r = usualReps, String? harder, int? away, int? left}) {
   last = settled(last, r);
   final step = nextStep(last, r: r, harder: harder);
   if (last.isEmpty) return lighter ? 'First time: do ${r.lo} to ${r.hi} and stop with 3 or more reps left. If you use a weight, pick one that allows that.' : step;
@@ -84,8 +85,17 @@ String liftHint(List<SetLog> last, List<Advice> advice, {bool lighter = false, R
   if (kinds.contains(AdviceKind.hardLast) && (step.contains('add the smallest weight step') || step.contains('go heavier') || step.contains('harder version'))) {
     return 'Last time: $at, and the session felt very hard. Keep $at today.';
   }
+  final reps = last.map((s) => s.reps).join(', ');
+  if (tooEasy(last, left, r) && !kinds.contains(AdviceKind.hardLast)) {
+    return (kg ?? 0) > 0 ? 'Last time $reps at $at, with 4 or more left. That is too light to build much: take ${kgLabel(stepUp(kg!))} today, and aim for ${r.lo} or more.' : 'Last time $reps at bodyweight, with 4 or more left. Do 2 or 3 more in each set today.';
+  }
+  if (left == 0 && last.any((s) => s.reps < r.hi) && !tooHeavy(last, r)) return 'Last time $reps at $at, and the last set took everything. Keep $at, and stop each set 1 to 3 reps before that point.';
   return step;
 }
+
+/// Their own word that the weight was too light, before every set reached the top of its reps. People guess about one rep too few on
+/// average (Halperin 2022), so "4 or more" is safely more than the 1 to 3 aimed for. The step itself is our own careful rule.
+bool tooEasy(List<SetLog> last, int? left, Reps r) => (left ?? 0) >= 4 && last.isNotEmpty && last.every((s) => s.reps >= r.lo) && last.any((s) => s.reps < r.hi);
 
 bool _back(Set<AdviceKind> kinds, int? away) => kinds.contains(AdviceKind.returning) || (away ?? 0) > longBreakDays;
 
@@ -101,7 +111,7 @@ double comeback(double kg, int? days) {
 /// The numbers set [set] (0 for the first) of a lift starts from, so the screen shows what [liftHint] says: a step up when every
 /// set reached 12, a step down after a long break or when the weight was too heavy, else the same as last time. Null for a first
 /// time. [push]: false for a doctor's hold, a pregnancy or recent pain, where nothing may go up.
-SetLog? startSet(List<SetLog> last, int set, List<Advice> advice, {bool lighter = false, bool push = true, Reps r = usualReps, int? away}) {
+SetLog? startSet(List<SetLog> last, int set, List<Advice> advice, {bool lighter = false, bool push = true, Reps r = usualReps, int? away, int? left}) {
   last = settled(last, r);
   if (last.isEmpty) return null;
   final base = set < last.length ? last[set] : last.last, kg = base.kg ?? 0;
@@ -109,6 +119,7 @@ SetLog? startSet(List<SetLog> last, int set, List<Advice> advice, {bool lighter 
   final kinds = {for (final a in advice) a.kind};
   if (_back(kinds, away)) return (reps: r.lo, kg: comeback(kg, away));
   if (tooHeavy(last, r)) return (reps: r.lo, kg: stepDown(kg));
+  if (push && !lighter && kinds.isEmpty && tooEasy(last, left, r)) return (reps: r.lo, kg: stepUp(kg));
   if (push && !lighter && kinds.isEmpty && last.every((s) => s.reps >= r.hi)) return (reps: r.lo, kg: heavier(kg, last.map((s) => s.reps).reduce((a, b) => a < b ? a : b), r));
   return base;
 }

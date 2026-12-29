@@ -684,11 +684,12 @@ int sessionMinutesSpent(DateTime opened, DateTime finished) => (finished.differe
 
 /// Set rows newest day first, split into today's sets and each lift's most recent earlier session. A set number logged
 /// twice today keeps its latest entry.
-({Map<String, List<SetLog>> last, Map<String, List<SetLog>> today, Map<String, List<SetLog>> earlier, Map<String, String> on}) splitSetLogs(List<Map<String, dynamic>> rows, String today) {
+({Map<String, List<SetLog>> last, Map<String, List<SetLog>> today, Map<String, List<SetLog>> earlier, Map<String, String> on, Map<String, int> left}) splitSetLogs(List<Map<String, dynamic>> rows, String today) {
   final last = <String, List<SetLog>>{};
   final earlier = <String, List<SetLog>>{}; // every set before today, for personal bests
   final day = <String, String>{};
   final now = <String, Map<int, SetLog>>{};
+  final left = <String, int>{}; // what they said was left in the last set of that day
   for (final r in rows) {
     final id = r['exercise_id'] as String;
     final on = r['performed_on'] as String;
@@ -699,9 +700,11 @@ int sessionMinutesSpent(DateTime opened, DateTime finished) => (finished.differe
     }
     (earlier[id] ??= []).add(log);
     day.putIfAbsent(id, () => on);
-    if (day[id] == on) (last[id] ??= []).add(log);
+    if (day[id] != on) continue;
+    (last[id] ??= []).add(log);
+    if (r['reps_left'] case final int n) left[id] = n;
   }
-  return (last: last, earlier: earlier, on: day, today: {for (final e in now.entries) e.key: (e.value.keys.toList()..sort()).map((k) => e.value[k]!).toList()});
+  return (last: last, earlier: earlier, on: day, left: left, today: {for (final e in now.entries) e.key: (e.value.keys.toList()..sort()).map((k) => e.value[k]!).toList()});
 }
 
 /// A new personal best for this lift, or null: the heaviest weight ever, or the most repetitions ever at a weight
@@ -1458,7 +1461,7 @@ class _SessionScreenState extends State<SessionScreen> {
       await sendKeptSets(supabase.auth.currentUser!.id); // first, so the read below has them
       final rows = await supabase
           .from('set_logs')
-          .select('exercise_id, performed_on, set_no, reps, kg')
+          .select('exercise_id, performed_on, set_no, reps, kg, reps_left')
           .eq('user_id', supabase.auth.currentUser!.id)
           .inFilter('exercise_id', lifts)
           .lte('performed_on', today)
@@ -1471,6 +1474,7 @@ class _SessionScreenState extends State<SessionScreen> {
         setState(() {
           _last = split.last;
           _on = split.on;
+          _left = split.left;
           _earlier = split.earlier;
           _tickToday(split.today, before);
           _noHistory = false;
@@ -1538,7 +1542,7 @@ class _SessionScreenState extends State<SessionScreen> {
 
   /// What the next set of [id] starts from: the numbers chosen on screen, else today's last set, else the coach's number for
   /// today ([startSet]). Null the first time a lift is done, when nobody knows the weight yet.
-  SetLog? _next(String id) => _draft[id] ?? _today[id]?.lastOrNull ?? startSet(_last[id] ?? const [], _ticked[id] ?? 0, _advice, lighter: _light, push: _push, r: _repsOf(id), away: _away(id));
+  SetLog? _next(String id) => _draft[id] ?? _today[id]?.lastOrNull ?? startSet(_last[id] ?? const [], _ticked[id] ?? 0, _advice, lighter: _light, push: _push, r: _repsOf(id), away: _away(id), left: _left[id]);
 
   /// Days since this move was last done, so a lift that sat out a break starts lighter whichever session it comes back in.
   int? _away(String id) => switch (_on[id]) { null => null, final on => DateTime.now().difference(DateTime.parse(on)).inDays };
@@ -1557,6 +1561,21 @@ class _SessionScreenState extends State<SessionScreen> {
   bool _busy() {
     if (_undoing) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Still removing the set. One moment.')));
     return _savingSet || _undoing;
+  }
+
+  Map<String, int> _left = {}; // per lift: reps left in the last set, last time
+  String? _asking; // the lift whose last set was just done: how many more could they have done?
+
+  /// Their answer goes on the last set of [id], and next time's weight follows it ([tooEasy]).
+  Future<void> _answerLeft(String id, int left) async {
+    setState(() => _asking = null);
+    try {
+      final uid = supabase.auth.currentUser!.id, day = DateTime.now().toIso8601String().substring(0, 10);
+      final set = (await loadKeptSets(uid)).where((r) => r['exercise_id'] == id && r['performed_on'] == day && r['set_no'] == _ticked[id]).firstOrNull;
+      if (set == null) return;
+      await addKeptSet(uid, {...set, 'reps_left': left, 'sent': false});
+      if (mounted) unawaited(_send(uid));
+    } catch (_) {} // the set itself is saved; only the answer is lost
   }
 
   bool _toldKept = false; // the no-connection line has been said
@@ -1594,6 +1613,7 @@ class _SessionScreenState extends State<SessionScreen> {
         _ticked[id] = setNo;
         _draft.remove(id);
         if (best != null) (_bests[id] ??= {}).add(setNo);
+        _asking = _push && !_light && setNo >= _sets(id) ? id : null;
         if (reply?.next case final n?) _draft[id] = n;
       });
       if (best == null && reply != null) {
@@ -1671,6 +1691,7 @@ class _SessionScreenState extends State<SessionScreen> {
     final ticked = _ticked[id], sets = _today[id];
     _stopRest(); // the rest belonged to the set that is being removed
     setState(() {
+      _asking = null;
       _ticked[id] = setNo - 1;
       _today[id] = [...?_today[id]].take(setNo - 1).toList();
     });
@@ -1911,7 +1932,7 @@ class _SessionScreenState extends State<SessionScreen> {
     final lift = id != null && isLift(id);
     final next = id == null ? null : _next(id);
     // No "add weight" hints while a doctor has not cleared harder training.
-    String? hintFor(String id) => _push && isLift(id) && !(_noHistory && _last[id] == null) ? liftHint(_last[id] ?? const [], _advice, lighter: _light, r: _repsOf(id), away: _away(id), harder: moveGuide[harderMove[id]]?.name) : null;
+    String? hintFor(String id) => _push && isLift(id) && !(_noHistory && _last[id] == null) ? liftHint(_last[id] ?? const [], _advice, lighter: _light, r: _repsOf(id), away: _away(id), left: _left[id], harder: moveGuide[harderMove[id]]?.name) : null;
     final finish = widget.onFinish == null || _done ? null : (_saving ? () {} : _finish);
 
     return LevelPage(
@@ -1983,6 +2004,16 @@ class _SessionScreenState extends State<SessionScreen> {
           LevelButton(_doneSets == 0 ? 'Mark session done' : 'Finish and log session', tone: tone, onPressed: finish),
       ],
       children: [
+        if (_asking case final asked? when !_done) ...[
+          Text('${moveGuide[asked]?.name ?? 'Your last set'}: how many more could you have done?', style: t.titleSmall),
+          const SizedBox(height: 8),
+          Wrap(spacing: 8, runSpacing: 8, children: [
+            for (final (words, left) in const [('None', 0), ('1 to 3', 2), ('4 or more', 4)]) ActionChip(label: Text(words), onPressed: () => _answerLeft(asked, left)),
+          ]),
+          const SizedBox(height: 4),
+          Text('Your next weight follows your answer.', style: muted),
+          const SizedBox(height: 16),
+        ],
         // Safety first, then what changed about today's session.
         if (widget.medicalHold) ...[
           _InjuryNotice(label: 'See a doctor first', lines: [widget.locked ? lockedNotice : medicalHoldNotice]),

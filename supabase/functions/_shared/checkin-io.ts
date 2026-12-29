@@ -33,7 +33,7 @@ export async function readCheckinFacts(db: Db, uid: string, today: string, opts:
     db.from('user_goals').select('goal, priority, experience').eq('user_id', uid).order('priority', { ascending: true }),
     db.from('workout_logs').select('performed_on, goal, rpe, notes').eq('user_id', uid).gte('performed_on', isoDaysAgo(today, 371)).order('performed_on', { ascending: true }).limit(1000), // a year, as the app reads: the running plan counts from its start
     opts.lifts
-      ? db.from('set_logs').select('exercise_id, performed_on, reps, kg').eq('user_id', uid).gte('performed_on', isoDaysAgo(today, 120)).order('performed_on', { ascending: true }).limit(3000)
+      ? db.from('set_logs').select('exercise_id, performed_on, reps, kg, reps_left').eq('user_id', uid).gte('performed_on', isoDaysAgo(today, 120)).order('performed_on', { ascending: true }).limit(3000)
       : Promise.resolve({ data: [], error: null }),
     opts.weights === false ? Promise.resolve({ data: [], error: null }) : db.from('body_metrics').select('measured_on, weight_kg').eq('user_id', uid).gte('measured_on', isoDaysAgo(today, 42)).order('measured_on', { ascending: true }).limit(200),
     db.from('food_log').select('day, grams, foods(kcal, protein_g, fat_g, carb_g, fiber_g), packaged_foods(kcal, protein_g, fat_g, carb_g, fiber_g)').eq('user_id', uid).gte('day', isoDaysAgo(today, 14)).order('day', { ascending: true }),
@@ -71,7 +71,7 @@ export async function readCheckinFacts(db: Db, uid: string, today: string, opts:
     // Pain they told us about counts at once, also when the plan could not be rebuilt yet: no squat test on a sore knee.
     levelTests: ((p.levelTests as { id: string }[] | undefined) ?? []).map((t) => t.id).filter((t) => !injuredTests(pr.injuries as string | null).has(t)),
     workouts: ((workouts.data ?? []) as Record<string, unknown>[]).map((w) => ({ day: String(w.performed_on), goal: (w.goal as string | null) ?? null, rpe: (w.rpe as number | null) ?? null, notes: (w.notes as string | null) ?? null })),
-    lifts: ((lifts.data ?? []) as Record<string, unknown>[]).map((l) => ({ exercise: String(l.exercise_id), day: String(l.performed_on), reps: Number(l.reps), kg: l.kg == null ? null : Number(l.kg) })),
+    lifts: ((lifts.data ?? []) as Record<string, unknown>[]).map((l) => ({ exercise: String(l.exercise_id), day: String(l.performed_on), reps: Number(l.reps), kg: l.kg == null ? null : Number(l.kg), left: l.reps_left == null ? null : Number(l.reps_left) })),
     weights: ((weights.data ?? []) as Record<string, unknown>[]).filter((w) => Number(w.weight_kg) > 0).map((w) => ({ day: String(w.measured_on), kg: Number(w.weight_kg) })),
     foodDays: summariseFoodLog((food.data ?? []) as Record<string, unknown>[]).map((d) => ({ day: d.day, kcal: d.kcal, proteinG: d.proteinG, entries: d.entries })),
     daily: ((daily.data ?? []) as Record<string, unknown>[]).map((d) => ({ day: String(d.day), workout: (d.workout as string | null) ?? null, sleep: (d.sleep as number | null) ?? null, energy: (d.energy as number | null) ?? null, food: (d.food as string | null) ?? null, soreness: (d.soreness as number | null) ?? null })),

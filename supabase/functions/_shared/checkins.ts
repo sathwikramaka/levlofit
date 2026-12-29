@@ -109,7 +109,7 @@ export interface CheckinFacts {
   pregnant: boolean;
   levelTests: string[]; // the plan's levelTests ids (empty under a medical hold or in pregnancy)
   workouts: { day: string; goal: string | null; rpe: number | null; notes: string | null }[];
-  lifts: { exercise: string; day: string; reps: number; kg: number | null }[];
+  lifts: { exercise: string; day: string; reps: number; kg: number | null; left?: number | null }[]; // left: how many more reps they said they had, on a lift's last set
   weights: { day: string; kg: number }[];
   foodDays: { day: string; kcal: number; proteinG: number; entries: number }[];
   proteinOld?: boolean; // the plan's protein target is from an older rule (plan-change.ts, proteinOutdated)

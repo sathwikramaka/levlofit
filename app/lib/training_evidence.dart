@@ -18,6 +18,8 @@ const trainingCitations = <String, Citation>{
   'kassiano2026': (short: 'Kassiano 2026', full: 'Kassiano W et al. Progressive overload affects the magnitude of muscle hypertrophy. Med Sci Sports Exerc 2026. doi:10.1249/MSS.0000000000003968'),
   'refalo2023': (short: 'Refalo 2023', full: 'Refalo MC et al. Influence of resistance training proximity-to-failure on skeletal muscle hypertrophy: a systematic review with meta-analysis. Sports Med 2023;53(3):649-665. doi:10.1007/s40279-022-01784-y'),
   'robinson2024': (short: 'Robinson 2024', full: 'Robinson ZP et al. Exploring the dose-response relationship between estimated resistance training proximity to failure, strength gain, and muscle hypertrophy. Sports Med 2024;54(9):2209-2231. doi:10.1007/s40279-024-02069-2'),
+  'halperin2022': (short: 'Halperin 2022', full: 'Halperin I et al. Accuracy in predicting repetitions to task failure in resistance exercise: a scoping review and exploratory meta-analysis. Sports Med 2022;52(2):377-390. doi:10.1007/s40279-021-01559-x'),
+  'hickmott2022': (short: 'Hickmott 2022', full: 'Hickmott LM et al. The effect of load and volume autoregulation on muscular strength and hypertrophy: a systematic review and meta-analysis. Sports Med Open 2022;8:9. doi:10.1186/s40798-021-00404-9'),
   'kikuchi2017': (short: 'Kikuchi 2017', full: 'Kikuchi N, Nakazato K. Low-load bench press and push-up induce similar muscle hypertrophy and strength gain. J Exerc Sci Fit 2017;15(1):37-42. doi:10.1016/j.jesf.2017.06.003'),
   'grgic2018': (short: 'Grgic 2018', full: 'Grgic J et al. Effects of rest interval duration in resistance training on measures of muscular strength: a systematic review. Sports Med 2018;48(1):137-151. doi:10.1007/s40279-017-0788-x'),
   'singer2024': (short: 'Singer 2024', full: 'Singer A et al. Give it a rest: a systematic review with Bayesian meta-analysis on the effect of inter-set rest interval duration on muscle hypertrophy. Front Sports Act Living 2024;6:1429789. doi:10.3389/fspor.2024.1429789'),
@@ -94,6 +96,12 @@ const trainingEvidence = <(String, List<HybridRule>)>[
         body: 'Strength grew about the same whether people stopped early or late. For muscle size, stopping closer to the last rep may help a little, but the reviews do not agree. The app asks for 2 to 3 left at first, then 1 to 3, and 1 to 2 when a move has no weight, because light work needs to end closer to your limit.',
         evidence: Evidence.contested,
         refs: ['refalo2023', 'robinson2024', 'kikuchi2017'],
+      ),
+      (
+        title: 'You say how much was left',
+        body: 'After the last set of a lift the app asks how many more reps you could have done. People guess about one too few on average, beginners as well as trained people, and better near the limit. So 4 or more left is a safe sign that the weight is too light. Choosing weights by feel built about as much strength as fixed percentages. The exact step is our own rule.',
+        evidence: Evidence.limited,
+        refs: ['halperin2022', 'hickmott2022'],
       ),
       (
         title: '2 minutes of rest on big lifts',

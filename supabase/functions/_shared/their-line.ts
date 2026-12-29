@@ -17,7 +17,7 @@ const LIFTS = new Set(['add-weight', 'big-jumps', 'comeback', 'after-fever', 'ba
 const WEIGHTS = new Set(['keep-it-off', 'diet-break', 'too-little', 'how-long-results', 'count-calories', 'skinny-fat', 'low-carb']);
 export const wantsLifts = (id: string | undefined) => LIFTS.has(id ?? ''), wantsWeights = (id: string | undefined) => WEIGHTS.has(id ?? '');
 
-type Last = { name: string; day: string; sets: { reps: number; kg: number | null }[] };
+type Last = { name: string; day: string; sets: { reps: number; kg: number | null; left?: number | null }[] };
 /** The newest logged session of the move they name, or of the last move with a weight. */
 function lastLift(message: string, f: CheckinFacts): Last | null {
   const t = message.toLowerCase(), rows = f.lifts.filter((l) => l.reps > 0 && MOVES[l.exercise]);
@@ -48,6 +48,8 @@ export function theirLine(id: string, message: string, f: CheckinFacts | null | 
     const hard = f.workouts.find((w) => w.day === l.day)?.rpe ?? 0;
     if (gap(l.day, f.today) > 14) return `**Your log:** ${at}, but that was ${gap(l.day, f.today)} days ago. Start lighter this time, not heavier.`;
     if (painLately(f)) return `**Your log:** ${at}. You noted pain in your last sessions, so nothing goes up now.`;
+    const left = l.sets.find((s) => s.left != null)?.left ?? null;
+    if (left !== null && left >= 4 && hard < 9 && l.sets.every((s) => s.reps >= lo) && l.sets.some((s) => s.reps < hi)) return `**Your log:** ${at}, and you said 4 or more were left. That is too light to build much: ${kg > 0 ? `take ${num(kg < 10 ? kg + 1 : kg + 2.5)} kg next time, and aim for ${lo} or more` : 'do 2 or 3 more in each set next time'}.`;
     if (!l.sets.every((s) => s.reps >= hi)) return `**Your log:** ${at}. Stay there until every set reaches ${hi}, then go up.`;
     if (hard >= 9) return `**Your log:** ${at}. Every set reached ${hi}, but the session felt very hard. Do the same once more, then go up.`;
     return `**Your log:** ${at}. Every set reached ${hi}, so go up next time by the smallest step${kg > 0 ? '' : ' (a harder version)'}, and start again at ${lo}.`;

@@ -146,6 +146,7 @@ The running and mixed-training rules have their own report with 61 sources, `HYB
 | A lighter week when signs of tiredness show, never by the calendar | Changed 2026-12-28, weak evidence | Two small trials found no gain from planned ones; coaches agree on taking one when worn out | Read in full: Bell 2023, Coleman 2024, Pancar 2026 |
 | More repetitions first, then more weight | Keep | Adding repetitions or adding weight built about the same muscle and strength in 8 weeks | Second-hand: its abstract, in a search result (Plotkin 2022) |
 | A busy period: one session a week under 60, two from 60, a third of the sets, the same weights | Keep; two sessions from 60 is the app's own | A third of the training kept muscle in people of 20 to 35 for 32 weeks. People of 60 to 75 needed more to keep muscle size, but kept most strength | Second-hand: its abstract, in a search result (Bickel 2011) |
+| "How many more could you have done?" after the last set of a lift: 4 or more means one weight step up, none means the same weight and stop earlier | **New 2026-12-29**; the steps are the app's own | People guess about one repetition too few on average (12 studies, 414 people), with or without training experience. Choosing loads by feel built about as much strength as fixed percentages: 2 kg more, not a sure difference | Summaries: Halperin 2022, Hickmott 2022 |
 | Pain in a move: stop that move | Keep, on the careful side | In supervised treatment of long-lasting pain, some pain did no harm and helped a little in the first months, not after a year. An app cannot examine anyone, so it does not go that far | Read in full (Smith 2017) |
 | Sore joint: move gently, leave out what makes it worse, have it seen after two weeks | **Source added 2026-12-29** | The NHS says the same for a shoulder (two weeks) and a few weeks for a knee. In 43 people with long-lasting shoulder pain, exercise into pain helped no more than exercise without it | Read: NHS pages. Full: Cavaggion 2024 |
 | Sore joint: half the sets, 3 seconds down, which moves to leave out | Keep, the app's own | No study tested these numbers. A review of 86 shoulder trials found that only 28 say how much pain is allowed, and they do not agree. The answer says that these are ours | Full: PMC11846222 |
@@ -221,3 +222,28 @@ Given by `_shared/real-life.ts`; checked by `real-life.test.ts`. "Own" means our
 | Low sugar signs yesterday | Doctor first, then training with sugar at hand. | NHS, low blood sugar |
 | Pimples from whey | We have no checked study; four weeks without it and compare. | Own |
 | Clicking knee without pain, a climb next month, birthday | Practical steps. | Own |
+| "What can I use instead of cream in the soup?" and other parts of a dish | Only that part is swapped, with foods that do the same job and fit the person | Food figures of the app; which food does which job in a dish is kitchen practice, own |
+| Stiff neck, shoulder, hips or back, no pain | A short warm-up for that part before training | The choice of moves is our own; stiffness with pain or swelling, or long in the morning, goes to a doctor |
+| Cramp or spasm in the back | Handled as pain, not as a muscle cramp | Own, on the careful side |
+
+## 10. Does the engine do a coach's job? (audit, 2026-12-29)
+
+One line for each thing a good coach does. "Own" means that no study gives the number, and the app says so.
+
+| A coach... | What the engine does | Rests on | Checked by | Still missing |
+|---|---|---|---|---|
+| asks first | Goals, body, health screen, food, kitchen, money, days, equipment; later, one question at a time, why now and what got in the way | Riebe 2015 for the health screen; the rest own | `plan-engine.test.ts`, `checkins.test.ts` | Nobody watches you move |
+| finds your level | A quick test per goal, again after 12 logged sessions | Own steps | `checkins.test.ts` | The cut-offs are not from a study |
+| writes the plan | Sets, reps and days by level; all goals together; moves that fit the equipment | WHO 2020, ACSM 2026, Pelland 2025 | `plan-engine.test.ts` | |
+| shows how | Pictures and cues for each move, warm-up steps, the Handbook | Own cues | `session_test.dart` | It cannot see your form |
+| picks the next weight | More reps, then more weight; asks how many reps were left; one answer in the session and in the chat | Plotkin 2022, Halperin 2022; the steps own | `progression_test.dart`, `lifter_weeks_test.dart`, `their-line.test.ts` | |
+| reacts during the session | A set far too heavy or too light is answered at once | Own | `coach_words_test.dart` | |
+| handles a missed day or a break | Carry on up to two weeks; after that lighter weights and fewer sets for two weeks | CSCCa and NSCA 2019; the shares own | `lifter_weeks_test.dart`, `checkins.test.ts` | |
+| sees a bad night or a tired week | One set fewer after a bad night; a lighter week only when tired | Craven 2022, Bell 2023; the size own | `reviews.test.ts` | |
+| reacts to pain | Stops that move, nothing goes up for a week, coaches the sore joint; warning signs go to a doctor first | Smith 2017, NHS; the doses own | `checkins.test.ts`, `worry.test.ts` | It cannot examine you |
+| sees a stall | No new best in 6 sessions of a lift, or a weight trend off the aim for 3 weeks: it asks, then changes one thing | Own | `checkins.test.ts` | |
+| corrects the food | Weekly average weight against the aim, small steps, a break offered after 12 weeks of eating less | Helms 2014, Garthe 2011; the steps own | `reviews.test.ts` | Portions are what the person says |
+| looks back with you | Every week, every fourth week longer, every twelfth the goal itself | Own | `reviews.test.ts` | |
+| answers any question | Checked answers where there is one, else the AI with the person's facts | See section 9 | `_eval`, and new questions each round | Unusual wordings: see the scores in `IMPLEMENTATION_PLAN.md` |
+
+Not checked by any professional, and not yet used by a real person for weeks.

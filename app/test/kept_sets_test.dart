@@ -23,6 +23,13 @@ void main() {
     expect(keepSet(kept, set('2026-12-26', 'squat', 2)), hasLength(3), reason: 'the same set replaces itself');
   });
 
+  test('the answer on the last set goes out again with it, once', () {
+    final said = {...set('2026-12-26', 'squat', 2), 'reps_left': 4}, there = {'id': 'b', ...set('2026-12-26', 'squat', 2)};
+    expect(sendPlan(said, [there]).add, isTrue);
+    expect(sendPlan(said, [there]).remove, ['b']);
+    expect(sendPlan(said, [{...there, 'reps_left': 4}]).add, isFalse);
+  });
+
   test('a session left open is one from an earlier day', () {
     final now = DateTime(2026, 12, 27, 8);
     expect(unfinishedDay('2026-12-26T23:50:00', now), DateTime(2026, 12, 26));

@@ -15,6 +15,9 @@ const says = (id: string, f: CheckinFacts, m = 'when should I add weight on benc
 test('the log decides: next weight, restart after a break, lighter week, pace of a cut', () => {
   assert.match(says('add-weight', facts({ workouts: work([2]), lifts: sets(ago(2), 40, [12, 12, 12]) })), /Every set reached 12, so go up next time/);
   assert.match(says('add-weight', facts({ workouts: work([2]), lifts: sets(ago(2), 40, [12, 11, 9]) })), /Stay there until every set reaches 12/);
+  const easy = sets(ago(2), 40, [12, 11, 9]).map((s, i) => ({ ...s, left: i === 2 ? 4 : null })); // the same step as the session screen (progression.dart)
+  assert.match(says('add-weight', facts({ workouts: work([2]), lifts: easy })), /4 or more were left[^]*take 42.5 kg/);
+  assert.match(says('add-weight', facts({ workouts: work([2], 9), lifts: easy })), /Stay there/);
   assert.match(says('add-weight', facts({ workouts: work([2], 9), lifts: sets(ago(2), 40, [12, 12, 12]) })), /felt very hard/);
   assert.match(says('add-weight', facts({ workouts: [{ day: ago(2), goal: null, rpe: 6, notes: 'pain: stopped' }], lifts: sets(ago(2), 40, [12, 12, 12]) })), /nothing goes up now/);
   assert.match(says('add-weight', facts({ workouts: work([20]), lifts: sets(ago(20), 40, [12, 12, 12]) })), /Start lighter this time/);

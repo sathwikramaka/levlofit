@@ -10,6 +10,24 @@ SessionLog s(int daysAgo, {int? rpe, Pain? pain}) => (day: today.subtract(Durati
 Set<AdviceKind> kinds(List<Advice> a) => {for (final x in a) x.kind};
 
 void main() {
+  test('what was left in the last set moves the weight, unless something holds it back', () {
+    const sets = [(reps: 10, kg: 40.0), (reps: 9, kg: 40.0)], body = [(reps: 9, kg: null), (reps: 9, kg: null)];
+    expect(startSet(sets, 0, const [], left: 4), (reps: 8, kg: 42.5));
+    expect(liftHint(sets, const [], left: 4), contains('take 42.5 kg today'));
+    expect(liftHint(body, const [], left: 4), contains('2 or 3 more in each set'));
+    expect(liftHint(sets, const [], left: 0), contains('Keep 40 kg'));
+    expect(startSet(sets, 0, const [], left: 0), sets[0]);
+    expect(liftHint(sets, const [], left: 2), contains('Same weight today'));
+    // Pain, a hard session, a lighter day and a doctor's hold still win.
+    final pain = sessionAdvice([(day: DateTime(2026, 12, 27), rpe: 6, pain: Pain.stopped)], DateTime(2026, 12, 29)), hard = sessionAdvice([(day: DateTime(2026, 12, 27), rpe: 9, pain: null)], DateTime(2026, 12, 29));
+    for (final a in [pain, hard]) {
+      expect(startSet(sets, 0, a, left: 4), sets[0]);
+      expect(liftHint(sets, a, left: 4), isNot(contains('42.5')));
+    }
+    expect(startSet(sets, 0, const [], left: 4, lighter: true), sets[0]);
+    expect(startSet(sets, 0, const [], left: 4, push: false), sets[0]);
+  });
+
   group('pain answers stored in notes', () {
     test('round trip, and anything else reads as no answer', () {
       for (final p in Pain.values) {

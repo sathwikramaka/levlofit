@@ -29,7 +29,7 @@ List<KeptSet> dropSets(List<KeptSet> kept, String day, String id, int from) => [
 /// one with other numbers is an earlier try at the same set, so the phone's set takes its place.
 ({bool add, List<Object?> remove}) sendPlan(KeptSet set, List<KeptSet> account) {
   final there = [for (final a in account) if (_same(a, set)) a];
-  bool equal(KeptSet a) => a['reps'] == set['reps'] && a['kg'] == set['kg'];
+  bool equal(KeptSet a) => a['reps'] == set['reps'] && a['kg'] == set['kg'] && a['reps_left'] == set['reps_left'];
   return (add: !there.any(equal), remove: [for (final a in there) if (!equal(a)) a['id']]);
 }
 
@@ -64,7 +64,7 @@ Future<bool> _send(String uid) async {
       final waiting = [for (final r in await loadKeptSets(uid)) if (r['sent'] != true) r];
       if (waiting.isEmpty) return true;
       final days = {for (final r in waiting) r['performed_on'] as String}.toList();
-      final account = await supabase.from('set_logs').select('id, performed_on, exercise_id, set_no, reps, kg').eq('user_id', uid).inFilter('performed_on', days).timeout(wait);
+      final account = await supabase.from('set_logs').select('id, performed_on, exercise_id, set_no, reps, kg, reps_left').eq('user_id', uid).inFilter('performed_on', days).timeout(wait);
       for (final r in waiting) {
         final plan = sendPlan(r, account);
         try {
