@@ -44,6 +44,10 @@ const SAID: [string, Partial<Parameters<typeof who>[0]>, RegExp][] = [
   ['One small piece', { conditions: ['diabetes'] }, /can i have 2 gulab jamun at the party/],
   ['kitchen counter', {}, /i am afraid of falling at home, what should i do/],
   ['next to nothing', { kit: ['body weight'] }, /on a work trip for a week, hotel room only, how do i train/],
+  ['hardly matters', {}, /should i do my reps slowly or fast|is it better to do reps slow or fast for muscle/],
+  ['costs you nothing', {}, /can i build muscle and stamina together/],
+  ['tap **Swap**', {}, /my workout is so boring now/],
+  ['pleasant', {}, /is steam room good after gym/],
   ['Only the nose', {}, /i have a runny nose, can i still go for a run|sardi hai, gym today or not/],
   ['will not take it away', {}, /wedding for two weeks, will i lose my gains|will i lose muscle if i stop for a month/],
   ['nine lifting trials', {}, /can vegetarians build muscle|is it possible to get strong as a vegan/],
@@ -71,6 +75,21 @@ test('moves they ask for, with what they have', () => {
   assert.doesNotMatch(at('what exercises for bigger legs', { areas: ['knee'], kit: null }), /jump|pistol/i);
   for (const no of ['what should i eat for bigger arms', 'my back hurts, which exercises', 'when can i go back to gym', 'how do i get back on track', 'thanks', 'my shoulders are wide']) assert.equal(movesFor(no, who()), null, no);
   assert.equal(movesFor('give me chest exercises', who({ hold: true })), null);
+});
+
+test('someone who trains light until a doctor allows more gets the same coach, lighter', () => {
+  const p = { ...who({ conditions: ['diabetes'], areas: ['shoulder'], kit: ['body weight'] }), light: true };
+  const arms = movesFor('give me something for bigger arms, i am in my hostel room', p)!;
+  assert.match(arms, /3 or more good reps left/); assert.match(arms, /until your doctor allows more/); assert.doesNotMatch(arms, /2–3 ×|1 to 3 good reps|What makes it work/);
+  assert.match(realLife('my birthday tomorrow, cake will be there', p)!, /small piece of cake/);
+  assert.match(realLife('i have a runny nose, can i still go for a run', p)!, /light until your doctor allows more/);
+  assert.equal(realLife('my friends want me to try a crossfit class, can i go', p), null);
+});
+
+test('a short night with a sore shoulder and no band names both', () => {
+  const said = realLife('slept 4 hours, only 15 minutes. shoulder band exercises or skip', who({ areas: ['shoulder'], kit: ['body weight'] }))!;
+  assert.match(said, /Your shoulder:\*\* no exercises for it today[^]*no band in your plan\. These fit you: [^.]*(?:squat|glute bridge)/);
+  assert.doesNotMatch(realLife('slept 4 hours, train or skip', who())!, /band|fit you/);
 });
 
 test('nothing for everyday talk, pain or a hold', () => {

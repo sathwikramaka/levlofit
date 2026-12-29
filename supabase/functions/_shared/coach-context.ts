@@ -744,10 +744,15 @@ export function withoutFalseAppClaims(reply: string): string {
       // Reminders are set on their own page, not by logging or on the day's card.
       if (/\breminders?\b/i.test(s) && /\bautomatic\w*|\b(?:today|train|food|progress)\b[^.]{0,12}\btab\b|\bcard\b/i.test(s) && !NO.test(s)) return !(reminds = true);
       if (/\bI(?:['’]ll| will| can) add (?:it|this|that) to your notes\b/i.test(s)) return false;
+      // "Your 1,290-kcal deficit" (fresh questions 2026-12-29): no plan here goes near that; the number was the day's food or invented.
+      if ([...s.matchAll(/\b(\d[\d,]*)[-\s\u00a0\u202f\u2011]*k?cal(?:ories?)?(?: (?:a|per) day)? deficit\b|\bdeficit of (?:about |around |~)?(\d[\d,]*)/gi)].some((m) => Number((m[1] ?? m[2]).replace(/,/g, '')) > 750) && !NO.test(s)) return false;
       if (/\bbuild my session\b|\bbuild engine\b/i.test(s)) return false;
       const measured = APP_NAMED.test(s) && NOT_MEASURED.test(s) && MEASURES.test(s) && !NO.test(s);
       cut ||= measured;
       if (!/\b(?:not|no|never|cannot)\b|n['’]t\b/i.test(s) && NOT_IN_APP.test(s) && (APP_NAMED.test(s) || /\b(?:log|record|mark(?:ed)?)\b/i.test(s))) return false;
+      // "Log it under More → Recovery" (fresh questions 2026-12-29): no such page.
+      const page = /\bMore\b[*_"“”']*\s*(?:→|>|›|->)\s*[*_"“”']*([A-Z][\w-]*)/.exec(s);
+      if (page && !/^(?:BMI|Calendar|Exercise|Food|Glossary|Habits|Handbook|Hybrid|Reminders|Settings|Training|The|Water|What|Why|You|Your)$/.test(page[1])) return false;
       return !measured && !noSuchTab(s);
     };
     // "This will start the app tracking your speed" after a sentence that went has nothing to point at.

@@ -693,6 +693,10 @@ test('an open answer keeps to their kit, their joints, a short night and a saved
   assert.doesNotMatch(night.reply.split('I left out')[0], /band|arm circles|HIIT/);
   assert.match(night.reply, /I left out moves that load your shoulder or need equipment[^]*glute bridge/);
   assert.match(night.reply, /After a short night[^]*Craven/);
+  // Found on the emulator 2026-12-29: diabetes on the health screen keeps the plan light, and then none of these answers came.
+  const held = (t: Record<string, any>) => { t.profiles.data.health_flags = ['diabetes']; t.profiles.data.injuries = 'right shoulder hurts when I lift overhead'; t.generated_plans.data.plan.medicalHold = true; t.dietary_profiles.data.health_conditions = ['diabetes']; };
+  const arms = await say(held, 'give me something for bigger arms, i am in my hostel room', 'AI'); assert.match(arms.reply, /3 or more good reps left[^]*light until your doctor allows more/); assert.equal(arms.system, '');
+  assert.match((await say(held, 'my birthday tomorrow, cake will be there', 'AI')).reply, /Happy birthday! Yes, you can have a small piece of cake/);
   const sugar = (t: Record<string, any>) => { t.dietary_profiles.data.health_conditions = ['diabetes']; t.generated_plans.data.input.conditions = ['diabetes']; };
   for (const q of ['ate too much at a wedding last night, what now?', 'kal shaadi me bahut kha liya, ab kya karu', 'going to a wedding tonight how to manage food']) assert.match((await say(sugar, q, 'One big meal does not undo your plan. Eat your planned meals today and go on with your next session as usual.')).reply, /With your diabetes:[^]*Do not skip the next meal/, q);
   assert.doesNotMatch((await say(() => {}, 'ate too much at a wedding last night, what now?', 'One big meal does not undo your plan. Go on as usual.')).reply, /diabetes/);

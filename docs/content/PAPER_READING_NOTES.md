@@ -1158,5 +1158,5 @@ Storoschuk 2025, Tipton 2017, Trexler 2015, Vuurberg 2018, Wackerhage 2019, Xin 
 **Read in part, from the open full text:** Aune 2016 (dose: little further gain above 15 to 20 g of nuts a day), Drouin-Chartier 2020, Wattanapisit 2022 (lists the
 American College of Sports Medicine's warning signs one by one; their own paper is closed).
 
-**Still open:** 40 factual lines without a source (`needs_source`) and 23 where the named source does not show the line in the part we read
-(`needs_better_source`), most of them what single muscles do. No doctor or dietitian has read the book.
+**Closed on 2026-12-29:** the 63 factual lines that had no source, or one that did not show the line, now have a study
+or say only what the study shows (23 new sources). No doctor or dietitian has read the book.

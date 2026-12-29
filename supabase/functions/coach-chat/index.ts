@@ -29,7 +29,7 @@ import { buildFood, DAY_LEAD, NO_FIGURES, ideaFigures, dayDraft, dayOnly, compar
 import { aroundPain, injuryCare, isOwnSession, nextNotTomorrow, ownSession, ownWarmUp, spelled, type SessionChanges, shortWeek, splitDay } from '../_shared/session-table.ts';
 import { asksCarbs, commonFacts, nearestAnswer } from '../_shared/common-answers.ts';
 import { type Body, conditionCare, fitRule, shortNight, shortNightLine, shortNightRule, soreAnswer, withFittingMoves, withoutHardWork, withoutInjuryQuestion } from '../_shared/fits.ts';
-import { movesFor, realLife, reworded } from '../_shared/real-life.ts';
+import { movesFor, realLife, reworded, saidPain } from '../_shared/real-life.ts';
 import { momentAnswer } from '../_shared/moments.ts';
 import { dayPlan } from '../_shared/day-plan.ts';
 import { goalsAnswer, againAnswer, dayGaps, foodToday, withPlannedMeal, mealChange, noMorePaneer, excludedAnswer, THAT, AFTER_TOO, WARM_ASK, bare, instead, listLead, MESS_ASK, ROTI_ASK, ROTI_LEAD, recallAnswer, savedAnswer, type Them, type Simple, simpleQuestion } from '../_shared/no-ai.ts';
@@ -771,10 +771,10 @@ export default {
     // What people really ask a coach (real-life.ts): moves, doses and evidence from the app, never the AI's own pick.
     const once = (a: string | null) => (a && a.length > 200 && stored.some((m) => m.role === 'assistant' && m.content.includes(a.split('\n')[0])) ? null : a);
     const busyWithReal = smallTalk || !!pain || !!later || isLocked || !!currentTalk || editFrom !== null;
-    const whoAsks = { body: doable, conditions: saved.conditions, health: careful, gaining, hold: them.hold === true, names: them.names! };
+    const whoAsks = { body: doable, conditions: saved.conditions, health: careful, gaining, hold: !!health || !!pain || !!loadedCheckins?.facts.pregnant, light: !!loadedCheckins?.facts.medicalHold, names: them.names! };
     const real = busyWithReal ? null : once(realLife(spelled(message), whoAsks) ?? realLife(message, whoAsks));
     const chatty = busyWithReal ? null : reworded(message);
-    const fixed = moment ?? leftOutFood ?? movesNow ?? real ?? once(kept) ?? (busyWithReal ? null : once(movesFor(message, whoAsks)) ?? once(chatty ? savedAnswer(chatty, [], them) : null));
+    const fixed = moment ?? leftOutFood ?? movesNow ?? real ?? once(kept) ?? (busyWithReal ? null : once(saidPain(inputs.recentUserMessages ?? []) ? null : movesFor(message, whoAsks)) ?? once(chatty ? savedAnswer(chatty, [], them) : null));
     // An answer the code writes needs no AI: it works when every provider is out, and leaves the free limit to other questions.
     // Their own meals for today, from the app. A sore shoulder or an earlier worry does not change what is on the plate.
     const theirFood = smallTalk ? null : foodToday(message, sheet.meals, saved.conditions, them)

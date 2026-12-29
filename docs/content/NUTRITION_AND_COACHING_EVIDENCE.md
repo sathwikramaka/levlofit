@@ -186,3 +186,24 @@ paneer once a day, 50 g as the most soya, half of vitamin C and folate counted a
 **Read 2026-12-29:** [Helms 2023](https://doi.org/10.1186/s40798-023-00651-y) · [Ashtary-Larky 2017](https://doi.org/10.5812/ijem.13249) · [Trexler 2014](https://doi.org/10.1186/1550-2783-11-7) · [Schoenfeld 2018](https://doi.org/10.1186/s12970-018-0215-1) · [Nunes 2022](https://doi.org/10.1002/jcsm.12922) · [Siedler 2023](https://doi.org/10.5114/jhk/159960) · [Byrne 2018](https://doi.org/10.1038/ijo.2017.206) · [Slater 2019](https://doi.org/10.3389/fnut.2019.00131) · [Lim 2021](https://doi.org/10.3390/nu13020661) · [Monteyne 2023](https://doi.org/10.1016/j.tjnut.2023.02.023) · [Conlin 2021](https://doi.org/10.1186/s12970-021-00452-2) · [Henselmans 2022](https://doi.org/10.3390/nu14040856) · [Anjana 2025](https://doi.org/10.1038/s41591-025-03949-4) · [Semnani-Azad 2025](https://doi.org/10.1136/bmj-2024-082007) · [Sievert 2019](https://doi.org/10.1136/bmj.l42) · [Batsis 2021](https://doi.org/10.1002/oby.23110) · [Koncz 2022](https://doi.org/10.3390/nu14194019) · [Antonio 2021](https://doi.org/10.1186/s12970-021-00412-w) · [Jäger 2025](https://doi.org/10.1080/15502783.2024.2441775) · [Sun 2025](https://doi.org/10.3389/fnut.2025.1646090) · [Bonilla 2021](https://doi.org/10.3390/jfmk6010020)
 
 **Training:** [Pelland 2025](https://pubmed.ncbi.nlm.nih.gov/41343037/) · [Refalo 2023](https://pubmed.ncbi.nlm.nih.gov/36334240/) · [Bell 2023](https://pubmed.ncbi.nlm.nih.gov/37730925/) · [Buist 2008](https://pubmed.ncbi.nlm.nih.gov/17940147/) · [Craven 2022](https://pubmed.ncbi.nlm.nih.gov/35708888/) · [Burke 2011](https://pubmed.ncbi.nlm.nih.gov/21185970/)
+
+## 9. Everyday coach answers (2026-12-29)
+
+Given by `_shared/real-life.ts`; checked by `real-life.test.ts`. "Own" means our own coaching practice, and the answer says so.
+
+| Question | What the coach says | Rests on |
+|---|---|---|
+| Can I train with a cold? | Nose only: half the session, easy. Fever, chest or aches: rest. | Snyders 2022 for the length of a cold; the split is common practice, not proven |
+| Will I lose my muscle in exam weeks? | A few weeks do not take it away; one or two short sessions. | Halonen 2024 (42 beginners, 10 weeks off) |
+| Can vegans build muscle? | Yes; a strong protein food in every meal, B12. | Messina 2018 (9 trials, 266 people; first author's institute is paid by the soya trade) |
+| Must the workout change daily? | No; keep the main moves for weeks. | Kassiano 2022 |
+| Is walking enough? | No; both. | WHO 2020, Fragala 2019 |
+| The scale has not moved | Compare weekly averages, log one full week, then change one thing. | Lichtman 1992 (10 people), Polidori 2016 |
+| Which one supplement? | Food first, then creatine 3 to 5 g; not with a condition. | ISSN 2017 |
+| Late training | Fine; end an hour before bed. | Stutz 2019 |
+| Blood pressure high today | Measure again; clearly higher than usual means no training and a call to the doctor. | American Heart Association; Xin 2026 |
+| Birthday cake with diabetes | A small piece after a meal, no skipped meal, no change of medicine. | American Diabetes Association |
+| Sore shins from running | See a doctor; stop running, gentle exercise, ice. | NHS, shin splints |
+| Low sugar signs yesterday | Doctor first, then training with sugar at hand. | NHS, low blood sugar |
+| Pimples from whey | We have no checked study; four weeks without it and compare. | Own |
+| Clicking knee without pain, a climb next month, birthday | Practical steps. | Own |
