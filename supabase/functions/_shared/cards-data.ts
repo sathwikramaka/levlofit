@@ -284,7 +284,7 @@ Do it two or three days a week and write down the height and the reps. What is t
 - **Pistol squat:** slow split squats, then with support.
 
 Wrists, elbows and shoulders take a lot here, so build up slowly and stop if something hurts. Which one do you want, and how many strict pull-ups do you have?`, src: ['calisthenics-ladders:b17', 'calisthenics-ladders:b14', 'calisthenics-ladders:b16'] },
-  { id: 'home-progress', ask: 'can i build muscle at home without equipment|home workout enough to build muscle|only bodyweight training will i grow|how to make bodyweight exercises harder|no gym only home can i get a good body|ghar pe body ban sakti hai kya', hard: true,
+  { id: 'home-progress', ask: 'can i build muscle at home with little equipment or only bodyweight|can i build muscle at home without equipment|home workout enough to build muscle|only bodyweight training will i grow|how to make bodyweight exercises harder|no gym only home can i get a good body|ghar pe body ban sakti hai kya', hard: true,
     say: `**Yes, when the sets end close to your limit.** In 18 young men, push-ups to the limit built as much chest and arm muscle in 8 weeks as a light bench press.
 
 - **Effort first:** 2 to 3 clean reps left as a beginner, later 1 to 2.
@@ -294,7 +294,7 @@ Wrists, elbows and shoulders take a lot here, so build up slowly and stop if som
 
 What do you have at home: a bar, a band, a heavy bag?`, src: ['home-training-guide:b04', 'home-training-guide:b12', 'home-training-guide:b08', 'calisthenics-ladders:b06', 'calisthenics-ladders:b10'], from: 'a trial of push-ups and bench press in 18 men' },
   // ---- running and cardio ----
-  { id: 'race-plan', ask: 'how to train for 10k|how to train for a 5k|preparing for a half marathon|i want to run a marathon how to start|how many weeks to train for 10 km|half marathon training plan|running plan for first race', hard: true, loads: ['knee', 'ankle'],
+  { id: 'race-plan', ask: 'how do i train for a 5k, 10k or marathon|how to train for 10k|how to train for a 5k|preparing for a half marathon|i want to run a marathon how to start|how many weeks to train for 10 km|half marathon training plan|running plan for first race', hard: true, loads: ['knee', 'ankle'],
     say: `**Give yourself the weeks, and keep most of the running easy.** From our coaching practice:
 
 | Goal | Weeks | What matters |
@@ -309,7 +309,7 @@ What do you have at home: a bar, a band, a heavy bag?`, src: ['home-training-gui
 - **Keep two strength sessions a week.** They made runners more economical.
 
 When is the race, and how far did you run last week?`, src: ['endurance-training:b23', 'endurance-training:b17', 'endurance-training:b05', 'endurance-training:b19', 'running-guide:b17'], from: 'studies in runners, and Levlofit\'s own coaching guidance' },
-  { id: 'taper', ask: 'race is next week how should i train|last week before marathon what to do|how to taper before a race|should i run the day before the race|two weeks to my half marathon', hard: true,
+  { id: 'taper', ask: 'my race is next week, how should i train|race is next week how should i train|last week before marathon what to do|how to taper before a race|should i run the day before the race|two weeks to my half marathon', hard: true,
     say: `**Run less, but keep a little of your faster running.** The best taper in studies lasted about two weeks, with 41 to 60% less distance and the same pace.
 
 - **Two weeks out:** cut your distance, keep the number of runs.
@@ -382,7 +382,7 @@ Stop if your wrists, knuckles or shoulders hurt. Do you have a bag or a rope?`, 
 - **Tabata:** the original study had seven people at an effort far above most gym versions. Treat it as a hard interval session.
 
 For fat loss your food decides more than the format. How many minutes do you have?`, src: ['conditioning:b04', 'conditioning:b07', 'conditioning:b09', 'conditioning:b24', 'conditioning:b06', 'heart-rate-calories:b09'], from: 'the original Tabata study, and Levlofit\'s own coaching guidance' },
-  { id: 'cricket-sport', ask: 'gym training for cricket|how should a football player train in gym|gym for badminton players|strength training for kabaddi|training for my sport along with gym|fitness for cricket fast bowler', hard: true, loads: ALL,
+  { id: 'cricket-sport', ask: 'what gym training helps for cricket, football or badminton|gym training for cricket|how should a football player train in gym|gym for badminton players|strength training for kabaddi|training for my sport along with gym|fitness for cricket fast bowler', hard: true, loads: ALL,
     say: `**Two strength sessions a week, then short sprints like in your game.** Keep the hard ones away from match day.
 
 - **Strength first:** squat, hinge, push, pull. Stronger athletes jump, sprint and turn better.
@@ -400,7 +400,7 @@ In a match week cut the sets, not the days. Which sport is it, and when do you p
 
 Your calorie target already counts your training. What does your weight do since three weeks ago?`, src: ['heart-rate-calories:b13', 'heart-rate-calories:b14', 'heart-rate-calories:b19', 'heart-rate-calories:b20'], from: 'a test of 7 wrist devices and a review of 158 publications' },
   // ---- looks ----
-  { id: 'first-run', ask: 'how do i start running|i just started running and have to stop after a few minutes|i cannot run without stopping|out of breath after 2 minutes of running|how to run longer without stopping|couch to 5k|i get tired very fast when running|running for beginners|daudna kaise shuru kare', hard: true, loads: ['knee', 'ankle'],
+  { id: 'first-run', ask: 'how do i start running or run longer without stopping|how do i start running|i just started running and have to stop after a few minutes|i cannot run without stopping|out of breath after 2 minutes of running|how to run longer without stopping|couch to 5k|i get tired very fast when running|running for beginners|daudna kaise shuru kare', hard: true, loads: ['knee', 'ankle'],
     say: `**Mix running and walking on purpose, before you have to stop.** That is how you run longer: go slower, not harder.
 
 - **Start with** 1 minute of jogging and 2 minutes of walking, 8 times.
@@ -417,7 +417,7 @@ From walking to 30 minutes of running takes most plans 8 to 10 weeks. How long c
 - **Cardio** helps with that and is good for your heart. Take the kind you can do regularly.
 
 So keep your strength sessions, and keep some walking or cardio next to them. Is your goal to lose weight, or only to look firmer?`, src: ['start-here:b19', 'heart-rate-calories:b09', 'start-here:b18'] },
-  { id: 'fried-snack', ask: 'is samosa ok|can i eat samosa and chai|pakora in the evening|fried snacks while training|i eat namkeen and bhujia daily|vada pav on a diet|chai samosa every evening|street food and fitness|chips and biscuits with tea',
+  { id: 'fried-snack', ask: 'are samosa and other fried snacks ok|is samosa ok|can i eat samosa and chai|pakora in the evening|fried snacks while training|i eat namkeen and bhujia daily|vada pav on a diet|chai samosa every evening|street food and fitness|chips and biscuits with tea',
     say: `**Now and then, yes. Every day, it adds up fast.** Deep-fried snacks hold far more calories than roasted or grilled ones, and they bring little protein.
 
 - **Most days,** with your tea instead: chana, peanuts or curd.
@@ -425,7 +425,7 @@ So keep your strength sessions, and keep some walking or cardio next to them. Is
 - **Before training:** leave time after it. A heavy, oily snack sits badly in a hard session.
 
 It does not undo your training. How many days a week do you have it?`, src: ['eating-out:b10', 'fasting-and-festivals:b12', 'veg-protein:b07', 'budget-nutrition:b17'] },
-  { id: 'measure-muscle', ask: 'can i use tape measurements to see muscle growth|how often should i measure my biceps|measure my arms and chest for progress|does chest size show muscle gain|arm size not changing|how to track muscle growth with a tape', 
+  { id: 'measure-muscle', ask: 'can i see muscle growth with a tape measure|can i use tape measurements to see muscle growth|how often should i measure my biceps|measure my arms and chest for progress|does chest size show muscle gain|arm size not changing|how to track muscle growth with a tape', 
     say: `**Yes, as a second sign. Your lifts are the first one:** more reps or more weight on the same moves show it earlier than the tape.
 
 - **Pick one place,** upper arm or chest, and keep your waist as well.
@@ -462,7 +462,7 @@ A joint that hurts while you do it? Then change the kind, and tell me where. Whi
 - **Driving home sleepy is dangerous.** Stop and sleep before you drive on.
 
 Tell me your next shifts, and I put the sessions around them. Which days are the hardest?`, src: ['smoking-alcohol-shifts:b13', 'smoking-alcohol-shifts:b14', 'smoking-alcohol-shifts:b15', 'staying-consistent:b16', 'start-here:b11'] },
-  { id: 'cramps', ask: 'my calves cramp at night|forearm cramps while playing|how to stop muscle cramps|leg cramp during a run what to do|cramps in the foot when i train|pairon me cramp aata hai',
+  { id: 'cramps', ask: 'what helps against muscle cramps|my calves cramp at night|forearm cramps while playing|how to stop muscle cramps|leg cramp during a run what to do|cramps in the foot when i train|pairon me cramp aata hai',
     say: `**When it cramps: stop, stretch that muscle slowly and massage it.** Then go on with less load, or stop for today.
 
 - **Forearm or hand:** hold the racket or bar more loosely between the efforts.
@@ -471,7 +471,7 @@ Tell me your next shifts, and I put the sessions around them. Which days are the
 - **Build up in small steps,** as with all training.
 
 **See a doctor** if cramps disturb your sleep, last longer than 10 minutes, or come with numbness or swelling. When do yours come: during, or hours later?`, src: ['aches-and-sprains:b14', 'warmup-mobility:b18', 'injury-prevention:b09'] },
-  { id: 'plateau', ask: 'my progress has stopped in the gym|no strength gains for weeks|all my lifts are stuck|i hit a plateau what now|not getting stronger anymore|progress ruk gaya hai gym me', hard: true,
+  { id: 'plateau', ask: 'my lifts have stopped going up, what now|my progress has stopped in the gym|no strength gains for weeks|all my lifts are stuck|i hit a plateau what now|not getting stronger anymore|progress ruk gaya hai gym me', hard: true,
     say: `**Look first whether one lift is stuck or most of them. The two need opposite answers.**
 
 - **One lift:** add reps before weight, use smaller plates, and check that your range has not become shorter.
@@ -507,13 +507,14 @@ Look at last time's numbers before each exercise. Which lift do you want to move
 
 - **The richest:** dry soya chunks, about 51.5 g in 100 g. Up to 50 g dry a day is our limit.
 - **Pulses, dry:** masoor and moong about 24 g in 100 g, chana dal about 22 g. Cooked, they hold much water, so take a big bowl.
-- **Mix them with grains:** dal or rajma with roti or rice. Grains are short of a building block that pulses have.
+- **Mix them with grains:** dal or rajma with rice or another grain. Grains are short of a building block that pulses have.
 - **Snacks:** roasted chana, peanuts or sprouts.
 
 Your Food tab shows your target for the day. If you eat fully vegan, aim for the upper end. Which meal of yours has the least protein?`, src: ['veg-protein:b03', 'veg-protein:b04', 'veg-protein:b07', 'veg-protein:b10', 'veg-protein:b15', 'healthy-plate:b24'], from: 'Indian Food Composition Tables' },
   { id: 'cheap-protein', ask: 'cheapest protein food|high protein on a student budget|i cannot afford protein powder|protein in hostel without cooking|mess food has no protein what to add|sasta protein source', not: ['kidney'],
-    say: `**Count what a gram of protein costs, not what a kilo of food costs.** Dry soya chunks and pulses are often the cheapest.
+    say: `**Count what a gram of protein costs, not what a kilo of food costs.** Pulses are among the cheapest.
 
+- **Dry soya chunks** are often the cheapest of all.
 - **Work it out once:** pack price divided by the grams of protein in the pack.
 - **From a mess or canteen:** ask for extra dal or curd, and keep a protein snack in your room.
 - **Without cooking:** roasted chana, peanuts, sattu in water or milk, oats soaked overnight.
@@ -531,7 +532,7 @@ Your target stays the same on a small budget; only the foods change. What can yo
 - **Never alone under a heavy bar.** Use a spotter or safety pins.
 
 Which lift matters most to you, and what do you lift now?`, src: ['get-stronger:b01', 'get-stronger:b04', 'get-stronger:b07', 'get-stronger:b13', 'get-stronger:b14', 'get-stronger:b16', 'get-stronger:b19', 'calisthenics-ladders:b17', 'choosing-a-programme:b35'], from: 'American College of Sports Medicine, strength training' },
-  { id: 'soreness-relief', ask: 'my legs are so sore after leg day what helps|how to get rid of muscle soreness|how long does muscle soreness last|sore muscles home remedy|cannot climb stairs after squats|badan dard after gym',
+  { id: 'soreness-relief', ask: 'what helps when my muscles are sore after training|my legs are so sore after leg day what helps|how to get rid of muscle soreness|how long does muscle soreness last|sore muscles home remedy|cannot climb stairs after squats|badan dard after gym',
     say: `**It fades by itself. Easy movement, sleep and normal food are all you need.** Soreness comes a day or two after new or unusual work.
 
 - **Today:** a walk or some easy cycling. It feels better while you move.
@@ -559,7 +560,7 @@ Which exercise worries you?`, src: ['injury-prevention:b03', 'injury-prevention:
 - **Build up your running slowly,** and ease off early when a knee or shin starts to hurt.
 
 Levlofit has no HYROX plan, so keep your strength days and your easy runs as the base. Check the official rules before a race. When is yours?`, src: ['hyrox-guide:b01', 'hyrox-guide:b02', 'hyrox-guide:b04', 'hyrox-guide:b05', 'hyrox-guide:b11', 'hyrox-guide:b15'] },
-  { id: 'lose-weight', ask: 'how do i lose weight|how to lose fat|weight loss tips|how can a busy mother lose fat|lose weight at home without dieting|where do i start with weight loss|wajan kaise kam kare', hard: true,
+  { id: 'lose-weight', ask: 'how do i lose weight or fat, at home or in the gym|how do i lose weight|how to lose fat|weight loss tips|how can a busy mother lose fat|lose weight at home without dieting|where do i start with weight loss|wajan kaise kam kare', hard: true,
     say: `**Eat a little less than you use, keep the protein, and lift two or three days a week.** That is all of it; the rest is making it easy enough to keep.
 
 - **How much less:** about 10 to 20% under what you use. Your Food tab has it worked out, so eat that number, not less.
@@ -577,7 +578,7 @@ Flat for two weeks or more? Then we change one thing. What is hardest for you: e
 - **Busy hours:** gyms are often fullest from 6 to 8 pm. Go before or after if you can.
 
 Give me your free days and I fit your plan to them. Which evenings are really free?`, src: ['start-here:b11', 'gym-first-weeks:b04'] },
-  { id: 'work-slump', ask: 'i get sleepy at work after lunch|energy crash in the afternoon|how to get more energy during the day|i hit a wall after a few hours of work|healthy energy boost at work|office me neend aati hai',
+  { id: 'work-slump', ask: 'how do i get more energy during the day|i get sleepy at work after lunch|energy crash in the afternoon|how to get more energy during the day|i hit a wall after a few hours of work|healthy energy boost at work|office me neend aati hai',
     say: `**First your night, then your meals, then a short walk.** No food or drink replaces sleep you did not get.
 
 - **Sleep:** if you get under 7 hours, that is the most likely reason.
@@ -596,7 +597,7 @@ Give me your free days and I fit your plan to them. Which evenings are really fr
 - **Stop and ask** if you leak, feel heaviness below, bleed or have pain.
 
 How long ago was the birth?`, src: ['women:b14', 'women:b09', 'women:b17', 'start-here:b11'], from: 'Canadian guideline for the year after birth, 2025' },
-  { id: 'one-part-fat', ask: 'how to lose face fat|get rid of double chin|slim my thighs|reduce arm fat|how to lose chest fat|man boobs how to reduce|inner thigh fat exercises|chehre ki charbi kaise kam kare',
+  { id: 'one-part-fat', ask: 'how do i lose fat in one place like face, arms or thighs|how to lose face fat|get rid of double chin|slim my thighs|reduce arm fat|how to lose chest fat|man boobs how to reduce|inner thigh fat exercises|chehre ki charbi kaise kam kare',
     say: `**You cannot choose where fat goes first, but it goes from everywhere when you lose some.** Exercises for one spot train the muscle there, not the fat over it.
 
 - **Eat a little less than you use,** with protein in every meal. Your Food tab has the number.
@@ -665,7 +666,7 @@ A review of 41 reviews found no agreement that posture causes back pain. If your
 - **Give it time,** and keep your weight steady afterwards.
 
 It depends much on how much you lose and on your age. If folds get sore or infected, see a doctor. How much have you lost so far?`, src: ['body-worries:b06', 'body-worries:b08', 'body-worries:b21', 'body-fat-lean:b03'] },
-  { id: 'cellulite-marks', ask: 'how to remove cellulite|exercise for cellulite on thighs|how to remove stretch marks|stretch marks from gym|stretch marks on shoulders|cellulite home remedy',
+  { id: 'cellulite-marks', ask: 'how do i get rid of cellulite or stretch marks|how to remove cellulite|exercise for cellulite on thighs|how to remove stretch marks|stretch marks from gym|stretch marks on shoulders|cellulite home remedy',
     say: `**Neither can be trained or creamed away, and neither says anything about your training.**
 
 - **Cellulite:** about 80 to 98 of 100 women have it after puberty. It comes from firm strands under the skin, not simply from too much fat.
@@ -761,7 +762,7 @@ How many hours did you get last night?`, src: ['sleep-guide:b14', 'sleep-guide:b
 - **After a short night** you can train. Expect a little less, and leave new lifts for another day.
 
 What keeps you up on weekdays?`, src: ['sleep-guide:b22', 'sleep-guide:b03', 'sleep-guide:b20', 'sleep-guide:b14', 'recovery:b14'], from: 'American Academy of Sleep Medicine' },
-  { id: 'stress', ask: 'work stress is killing my workouts|exam time how to train|too much stress no energy for gym|how to train during exams|very busy month at work should i stop gym|stressed and skipping gym',
+  { id: 'stress', ask: 'what helps against stress, and how do i train with exams or a busy time|work stress is killing my workouts|exam time how to train|too much stress no energy for gym|how to train during exams|very busy month at work should i stop gym|stressed and skipping gym',
     say: `**Cut the sets, keep the days.** What stress really costs you is missed sessions, and the habit protects you.
 
 - **Do the first move or two** of each session, then go home.
@@ -806,13 +807,13 @@ Fat loss is the one result with a pace: about 0.5 to 1% of your weight a week. W
 - **Protein at every meal.**
 
 Thin bones, or a break after a small fall? Then ask your doctor before you lift heavy. Hormone treatment is a question for your doctor too. Have you lifted before?`, src: ['womens-training:b12', 'womens-training:b13', 'strong-for-life:b10', 'strong-for-life:b11', 'strong-for-life:b20', 'strong-for-life:b18'], from: 'a meta-analysis of 75 studies with 5,300 women after menopause' },
-  { id: 'start-older', ask: 'is it too late to start gym at 50|can a 60 year old start lifting weights|my father is 65 what exercises|start exercise after 60|best exercise for old people|gym for senior citizens|started at 45 can i build muscle', hard: true,
+  { id: 'start-older', ask: 'how does an older person (55+) get stronger or start training|is it too late to start gym at 50|can a 60 year old start lifting weights|my father is 65 what exercises|start exercise after 60|best exercise for old people|gym for senior citizens|started at 45 can i build muscle', hard: true,
     say: `**It is never too late: older adults gain strength well.** Lift on two or three days, and add balance.
 
 **A first session:**
 - Stand up from a chair, 3 x 10
 - Push-ups against a wall, 3 x 10
-- Rows with a band, 3 x 12
+- Rows with a band or a dumbbell, 3 x 12
 - Steps onto a low step, 2 x 8 each leg
 
 - **Balance on three days:** stand on one leg near a wall, 20 to 30 seconds each side.
@@ -848,7 +849,7 @@ No change for three weeks? Then write down everything for two to three weeks, an
 - **Do not chase the exact number.** Your average weight over weeks corrects it.
 
 Which dish do you want to log?`, src: ['healthy-plate:b16', 'healthy-plate:b06', 'weight-change-answers:b03', 'weight-change-answers:b06', 'healthy-plate:b03'] },
-  { id: 'eating-out', ask: 'what to order at a restaurant|eating out while dieting|how to eat healthy at a restaurant|office party food what to choose|i eat outside every day how to manage|healthy options in dhaba',
+  { id: 'eating-out', ask: 'what do i order at a restaurant, party or office|what to order at a restaurant|eating out while dieting|how to eat healthy at a restaurant|office party food what to choose|i eat outside every day how to manage|healthy options in dhaba',
     say: `**Find the protein first, then go easy on the oil.** One restaurant meal is only a small part of your week.
 
 - **Protein:** pick the dish with dal, chana, paneer, tofu, curd, eggs, chicken or fish that you eat.
@@ -921,7 +922,7 @@ Your plan's numbers already work this way. Which food would you miss most? Then 
 - **Too much is dangerous:** never drink so much that you weigh more after training than before. Headache, nausea and confusion after lots of water are an emergency.
 
 Heart trouble, or told to limit fluids? Then your doctor's number counts. How much do you drink now?`, src: ['hydration:b18', 'hydration:b19', 'hydration:b20', 'hydration:b07', 'hydration:b12', 'hydration:b27'], from: 'studies of hydration in exercise' },
-  { id: 'electrolytes', ask: 'do i need electrolytes|should i drink electrolyte powder in gym|are sports drinks good|ors after workout|gatorade for gym|salt water before workout', not: ['hypertension', 'kidney'],
+  { id: 'electrolytes', ask: 'do i need electrolytes when i sweat|do i need electrolytes|should i drink electrolyte powder in gym|are sports drinks good|ors after workout|gatorade for gym|salt water before workout', not: ['hypertension', 'kidney'],
     say: `**For a normal gym session, water is enough.**
 
 - **Long session, heavy sweat or real heat:** nimbu paani with a little salt, or an ORS-style drink. That is cheap and does the job.
@@ -949,7 +950,7 @@ It is optional: training, food and sleep do more. With kidney disease, another i
 - **Racing heart, shaking or worry?** Then less, or none.
 
 When do you train?`, src: ['supplements-guide:b11', 'supplements-guide:b12', 'supplements-guide:b13'], from: `${ISSN}, caffeine` },
-  { id: 'other-supplements', ask: 'does ashwagandha work|is ashwagandha good for muscle|do testosterone boosters work|how to increase testosterone naturally|collagen powder worth it|is citrulline useful|is glutamine useful|beta alanine worth buying|shilajit for gym', not: ['pregnancy', 'thyroid', 'kidney'],
+  { id: 'other-supplements', ask: 'do ashwagandha and other herbal supplements work|does ashwagandha work|is ashwagandha good for muscle|do testosterone boosters work|how to increase testosterone naturally|collagen powder worth it|is citrulline useful|is glutamine useful|beta alanine worth buying|shilajit for gym', not: ['pregnancy', 'thyroid', 'kidney'],
     say: `**You need none of them.** This is what the studies show:
 
 - **Ashwagandha:** a little more strength and sleep in small trials. Long use is poorly studied; not in pregnancy, or with thyroid or liver disease unless your doctor agrees.

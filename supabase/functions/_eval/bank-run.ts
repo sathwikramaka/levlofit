@@ -29,7 +29,7 @@ class BankDate extends Real {
   static now() { return Real.now() + shift; }
 }
 (globalThis as any).Date = BankDate;
-const env: Record<string, string> = { LLM_API_KEY: 'bank', LLM_DATA_APPROVED: 'groq', LLM_MAX_RETRIES: '0', LLM_TIMEOUT_MS: '60000', LLM_REQUEST_BUDGET_MS: '120000', ...(process.env.LLM_ROUTE_MODEL ? { LLM_ROUTE_MODEL: process.env.LLM_ROUTE_MODEL } : {}) };
+const env: Record<string, string> = { LLM_API_KEY: 'bank', LLM_DATA_APPROVED: 'groq', LLM_MAX_RETRIES: '0', LLM_TIMEOUT_MS: '60000', LLM_REQUEST_BUDGET_MS: '120000', ...(process.env.LLM_ROUTE_MODEL ? { LLM_ROUTE_MODEL: process.env.LLM_ROUTE_MODEL, LLM_ROUTE_TIMEOUT_MS: '60000' } : {}) };
 (globalThis as any).Deno = { env: { get: (k: string) => env[k] } };
 const handler = (await import('../coach-chat/index.ts')).default.fetch as (req: Request) => Promise<Response>;
 

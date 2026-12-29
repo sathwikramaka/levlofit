@@ -308,7 +308,7 @@ Ask a doctor or pharmacist before you start if you are under 18, have kidney dis
 Stop at once if you feel dizzy. Your doctor should know about the fast if you take regular medicine or have a condition.
 
 What time is iftar for you, and could you train an hour or two after it?`, source: 'Triki, Frontiers in Nutrition, 2024; Trabelsi, Journal of the International Society of Sports Nutrition, 2013' },
-  { id: 'sore-again', ask: (t) => /\b(?:sore|doms)\b[^]*\b(?:again|leg day)\b|\bagain\b[^]*\bsore\b|\bcan'?t (?:walk|sit|climb|move)\b/.test(t) && /\b(?:again|today|leg day|train|go|skip|session)\b/.test(t) && /\b(?:what|should|can|do i|or|kya)\b/.test(t) && !/\b(?:knees?|shoulders?|(?:lower )?back|joints?|throat|elbows?|wrists?|ankles?)\b/.test(t),
+  { id: 'sore-again', ask: (t) => !/\b(?:without|avoid|prevent|not) (?:getting |being |feeling |too )?sore/.test(t) && /\b(?:sore|doms)\b[^]*\b(?:again|leg day)\b|\bagain\b[^]*\bsore\b|\bcan'?t (?:walk|sit|climb|move)\b/.test(t) && /\b(?:again|today|leg day|train|go|skip|session)\b/.test(t) && /\b(?:what|should|can|do i|or|kya)\b/.test(t) && !/\b(?:knees?|shoulders?|(?:lower )?back|joints?|throat|elbows?|wrists?|ankles?)\b/.test(t),
     say: (t) => { const legs = /\blegs?|squat|toilet|stairs\b/.test(t);
       return `**Not ${legs ? 'legs' : 'the same muscles'} again today.** This is the usual soreness after hard or new work. It goes by itself in a few days.
 

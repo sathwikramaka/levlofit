@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { ASKS } from './cards-asks.ts';
 import { CARDS } from './cards-data.ts';
 import { stepsLine } from './health.ts';
-import { decide, didYouMean, MARGIN, nearCards, questionOf, routed, savedFor, SURE, VIA_ASKS } from './cards.ts';
+import { teenAnswer, unfit, decide, didYouMean, MARGIN, nearCards, questionOf, routed, savedFor, SURE, VIA_ASKS } from './cards.ts';
 import { readRoute, ROUTE_RULES, TOPIC_CARDS } from './route.ts';
 import { HANDBOOK } from './handbook.ts';
 
@@ -11,6 +11,20 @@ const book = new Map(HANDBOOK.passages.map((p) => [p.id, p]));
 const WORD: Record<string, number> = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, twelve: 12, half: 0.5, once: 1, twice: 2 };
 /** The figures of a text: digits and small number words, thousands without the comma. */
 const figures = (t: string) => new Set([...t.toLowerCase().replace(/(\d),(?=\d{3})/g, '$1').matchAll(/\d+(?:\.\d+)?|\b(?:one|two|three|four|five|six|seven|eight|nine|ten|twelve|half|once|twice)\b/g)].map((m) => WORD[m[0]] ?? Number(m[0])));
+
+test('a topic that does not suit someone gets the reason and the next step from the engine, never the AI', () => {
+  const card = (id: string) => CARDS.find((c) => c.id === id)!;
+  const p = (o: Record<string, unknown> = {}): any => ({ body: { rules: { equipment: null, injury: { any: false, areas: new Set() } }, sore: false }, conditions: [], health: false, gaining: false, hold: false, names: () => false, ...o });
+  assert.equal(unfit(card('intervals'), p()), null);
+  assert.match(unfit(card('intervals'), p({ light: true, health: true }))!, /^\*\*Easy work first/);
+  assert.match(unfit(card('race-plan'), p({ body: { rules: { equipment: null, injury: { any: true, areas: new Set(['knee']) } }, sore: false } }))!, /^\*\*Your knee comes first/);
+  assert.match(unfit(card('creatine-how'), p({ health: true, conditions: ['kidney'] }))!, /^\*\*Ask your doctor[^]*kidney/);
+  assert.equal(unfit(card('intervals'), p({ light: true, hold: true })), null);
+  for (const m of ["i'm 17, which supplements to bulk", 'I am 15 and want abs']) assert.match(teenAnswer(m)!, /18 and over/);
+  for (const m of ["i'm 17 kg over", "I'm 10 weeks in", "i'm 27"]) assert.equal(teenAnswer(m), null, m);
+  assert.match(routed(card('veg-protein'), 'protein without meat', p({ names: (t: string) => /soya/.test(t) }))!.text, /Pulses(?![^]*soya)/);
+  assert.ok(routed(card('race-plan'), "i'm 20, college kid, 5 km plan?", p()));
+});
 
 test('every coaching card stands on Handbook passages that exist and hold its figures', () => {
   const bad: string[] = [];

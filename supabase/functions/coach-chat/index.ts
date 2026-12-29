@@ -30,7 +30,7 @@ import { buildFood, DAY_LEAD, NO_FIGURES, ideaFigures, dayDraft, dayOnly, compar
 import { aroundPain, injuryCare, isOwnSession, nextNotTomorrow, ownSession, ownWarmUp, spelled, type SessionChanges, shortWeek, splitDay } from '../_shared/session-table.ts';
 import { asksCarbs, commonFacts, nearestAnswer } from '../_shared/common-answers.ts';
 import { type Body, conditionCare, fitRule, shortNight, shortNightLine, shortNightRule, soreAnswer, withFittingMoves, withoutHardWork, withoutInjuryQuestion } from '../_shared/fits.ts';
-import { decide, didYouMean, type Decision, decisionRule, nearCards, routed, takeMark } from '../_shared/cards.ts';
+import { decide, didYouMean, type Decision, decisionRule, nearCards, routed, takeMark, teenAnswer, unfit } from '../_shared/cards.ts';
 import { theirLine, wantsLifts, wantsWeights } from '../_shared/their-line.ts';
 import { movesFor, realLife, reworded, saidPain } from '../_shared/real-life.ts';
 import { momentAnswer } from '../_shared/moments.ts';
@@ -101,7 +101,7 @@ const MEAL_RULES = `Logging a meal: only when FOODS THEY CAN LOG is listed and t
 
 // Room for a full expert answer with tables (gpt-oss also spends some tokens reasoning); the llm default is 1,400.
 const REPLY_TOKENS = 2400;
-const ROUTE_MS = 8000; // picking the topic is one short request; slower than this, the chat answers as before
+const ROUTE_MS = Number(Deno.env.get('LLM_ROUTE_TIMEOUT_MS')) || 8000; // picking the topic is one short request; slower than this, the chat answers as before
 const PAST_CHARS = 1200; // of an old answer, when the provider limits a request's tokens
 const REPLY_CHARS = 4000; // coach_messages.content's limit
 
@@ -859,9 +859,11 @@ export default {
     if (codeOnly) console.log(JSON.stringify({ event: 'no_ai', kind: simple?.kind ?? 'replaced' }));
     // Nothing the app knows answers it, or only the word matcher's guess: the AI says which topic they mean, and the engine's own answer to it goes out.
     const routeModel = Deno.env.get('LLM_ROUTE_MODEL');
-    if (routeModel && !ready && !codeOnly && !health && !pain && !later && !currentTalk && !isLocked && !smallTalk && editFrom === null && !mealOffer && lighterDay === null && !askedPlanChange(message) && !kept && !leftOutFood) {
-      const picked = await completeWithFallback([{ ...cfg, model: routeModel, maxRetries: 0 }], { system: ROUTE_RULES, turns: [{ role: 'user', content: message }], temperature: 0, maxTokens: 400, deadline: Math.min(deadline, Date.now() + ROUTE_MS) });
-      const to = picked.ok ? readRoute(picked.text) : null, answer = !to ? null : 'sore' in to ? painCoach(soreAt(to.sore)) : 'moves' in to ? movesFor(`${message}. Which exercises for my ${to.moves}?`, whoAsks) ?? movesFor(`Which exercises are best for my ${to.moves}?`, whoAsks) : (() => { const d = routed(to.card, message, whoAsks); return d && decided(d); })();
+    const unanswered = !ready && !codeOnly && !health && !pain && !later && !isLocked && !smallTalk && editFrom === null, teen = unanswered ? once(teenAnswer(message)) : null;
+    if (teen) ready = fixed = teen;
+    if (routeModel && unanswered && !teen && !mealOffer && lighterDay === null && !askedPlanChange(message) && !kept && !leftOutFood) {
+      const picked = await completeWithFallback([{ ...cfg, model: routeModel, maxRetries: 0 }], { system: ROUTE_RULES, turns: [{ role: 'user', content: message }], temperature: 0, maxTokens: 800, deadline: Math.min(deadline, Date.now() + ROUTE_MS) });
+      const to = picked.ok ? readRoute(picked.text) : null, answer = !to ? null : 'sore' in to ? painCoach(soreAt(to.sore)) : 'moves' in to ? movesFor(`${message}. Which exercises for my ${to.moves}?`, whoAsks) ?? movesFor(`Which exercises are best for my ${to.moves}?`, whoAsks) : (() => { const d = routed(to.card, message, whoAsks); return d ? decided(d) : unfit(to.card, whoAsks); })();
       if (once(answer)) ready = fixed = answer;
       console.log(JSON.stringify({ event: 'route', ok: picked.ok, hit: !!to, used: !!ready }));
     }

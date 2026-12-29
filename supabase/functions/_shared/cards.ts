@@ -67,7 +67,7 @@ export function nearCards(message: string, skip = -1, known = false): { card: Ca
 // A pain, an illness or a pregnancy in the message belongs to the health rules, except where the card is about just that.
 const HURT = /\b(?:eating disorder|anorexi\w*|bulimi\w*|stiff(?:ness)? (?:\w+ ){0,2}(?:knees?|ankles?|shoulders?|wrists?|elbows?|hips?|neck)|(?:knees?|ankles?|shoulders?|wrists?|elbows?|hips?|neck) (?:\w+ ){0,2}stiff\w*|pain(?!ing? from)\w*|hurt\w*|swollen|swelling|injur\w*|sprain\w*|dizz\w*|faint\w*|pregnan\w*|surgery|operation|fractur\w*|dard|numb\w*|(?:can(?:no|['’]?)t|cannot) feel|steroids?|fever|bukhar|throat|heart (?:condition|disease|problem|attack)|kidneys?|liver|asthma\w*|hit on|(?:sugar|bp) (?:is )?\d+|tingl\w*|medicines?|tablets?|insulin)\b/i;
 // A condition, a medicine or a child makes it another question than the everyday one a saved answer is for.
-const NOT_EVERYDAY = /\b(?:hernia|thyr\w*|diabet\w*|insulin|pcos|pcod|tablets?|medicines?|medication|disease|conditions?|cholesterol|gout|uric|arthritis|migraine|cancer|asthma|epilep\w*|gas|acidity|ibs|allerg\w*|bab(?:y|ies)|child(?:ren)?|kids?|sons?|daughters?|teen\w*|i(?:['’]?m| am) 1[0-7]\b(?! (?:kg|kgs|kilos?|weeks?|days?|months?))|\d{1,2}[- ]?(?:year|yr)s?[- ]old|breastfeed\w*|shaky|shak(?:e|ing)|vomit\w*|blood|starv\w*|caffeine|i (?:just )?(?:ate|will eat|lost)|is left)\b/i;
+const NOT_EVERYDAY = /\b(?:hernia|thyr\w*|diabet\w*|insulin|pcos|pcod|tablets?|medicines?|medication|disease|conditions?|cholesterol|gout|uric|arthritis|migraine|cancer|asthma|epilep\w*|gas|acidity|ibs|allerg\w*|bab(?:y|ies)|child(?:ren)?|(?<!college )kids?|sons?|daughters?|teen\w*|i(?:['’]?m| am) 1[0-7]\b(?! (?:kg|kgs|kilos?|weeks?|days?|months?))|\d{1,2}[- ]?(?:year|yr)s?[- ]old|breastfeed\w*|shaky|shak(?:e|ing)|vomit\w*|blood|starv\w*|caffeine|i (?:just )?(?:ate|will eat|lost)|is left)\b/i;
 /** A saved answer is the whole answer only when nearly every word of the question is one of its own. */
 const covers = (c: Card, message: string) => { const w = [...new Set(words(message).map(typo))], odd = w.filter((x) => !uses.get(c)!.has(x)); return odd.length === 0 || w.length > 3 && odd.length * 3 <= w.length; };
 const OWN = "Levlofit's own coaching guidance";
@@ -75,6 +75,9 @@ const FOODS = 'eggs|chicken|fish|curd|paneer|milk|buttermilk|soya|tofu|peanuts|d
 /** The text without the foods they do not eat, or null when a list would be empty. */
 function theirFoods(text: string, names: (t: string) => boolean): string | null {
   let empty = false;
+  // A bullet that is only about a food they leave out goes; the other points still stand.
+  const lines = text.split('\n'), kept = lines.filter((l) => !/^- /.test(l) || !names(l) || theirFoods(l.slice(2), names) !== null);
+  if (kept.length < lines.length) return kept.filter((l) => /^- /.test(l)).length > 1 ? theirFoods(kept.join('\n'), names) : null;
   const out = text.replace(LIST, (l) => {
     const all = l.split(/,? (?:or|and) |, /), keep = all.filter((f) => !names(f));
     if (!keep.length) empty = true;
@@ -122,6 +125,21 @@ const one = (c: Card, message: string, p: Person): Decision | null => {
 };
 /** The checked answer of a topic the AI picked (route.ts), when it fits this person and nothing in the message makes it another question. */
 export const routed = (c: Card, message: string, p: Person): Decision | null => (message.length > 1000 || NOT_EVERYDAY.test(message) && !c.ask.toLowerCase().includes(NOT_EVERYDAY.exec(message)![0].toLowerCase()) ? null : one(c, message, p));
+const ILLNESS: Record<string, string> = { kidney: 'a kidney problem', hypertension: 'high blood pressure', diabetes: 'diabetes', thyroid: 'a thyroid problem', pregnancy: 'a pregnancy' };
+const JOINT: Record<string, string> = { lowerBack: 'back' };
+/**
+ * The topic is clear, but its answer is not for this person: then the engine says so and what to do now. The AI must not get it
+ * (new questions, 2026-12-29: hard intervals and supplement doses for people the engine had held back).
+ */
+export function unfit(c: Card, p: Person): string | null {
+  const area = c.loads && [...p.body.rules.injury.areas].find((a) => c.loads!.includes(a)), ill = c.not?.find((x) => p.conditions.includes(x)), end = `\n\n*Source: ${OWN}.*`;
+  if (p.hold || suits(c, p)) return null;
+  if (ill) return `**Ask your doctor about this one first.** You told me about ${ILLNESS[ill] ?? 'a health condition'}, and the usual advice on this is written for people without it.\n\n- **Until then:** change nothing in what you eat, drink or take because of a general tip.\n- **Ask them:** "Is this safe for me, and how much?" Take the packet or the exact name with you.\n- **What goes on as normal:** the sessions in your Train tab.\n\nTell me what they say, and we go on from there.${end}`;
+  if (area) return `**Your ${JOINT[area] ?? area} comes first: this loads it, and you told me about an injury there.**\n\n- **Now:** train the rest of your body. Your plan already leaves out the moves that load it.\n- **Ready to try again** when daily life and your normal sessions feel fine. Then start with half of what you did before, and see how the next morning feels.\n- **Still sore after two easier weeks,** or it swells or gives way? See a doctor or physiotherapist.\n\nWhen it is better, tap **My injury is better** in the Train tab. How does it feel today?${end}`;
+  return p.light || p.health ? `**Easy work first: your health answers keep your training light for now.**\n\n- **What you can do today:** your light session in the Train tab, or a walk at a pace where you can still talk.\n- **Make progress there:** a few more minutes, or one more easy day, before anything gets harder.\n- **Stop and get help** with chest pain, dizziness or unusual breathlessness.\n\nWhen your doctor says normal training is fine, tell the app in the Train tab. Then ask me this again and you get the full answer.${end}` : null;
+}
+/** Under 18: the plans are for adults, so no plan, diet or supplement from here (Handbook, Welcome). */
+export const teenAnswer = (message: string): string | null => /\bi(?:['’]?m| am) (?:only |just )?1[0-7]\b(?! ?(?:kg|kgs|kilos?|weeks?|days?|months?|%))/i.test(message) ? `**Levlofit's plans are for adults of 18 and over, so I set you no plan, no diet and no supplement.** Training itself is good for you at your age.\n\n- **Lift with a trained adult watching:** light weights first, good technique, no attempts at a maximum.\n- **It does not stop you growing.** Strength training makes young people stronger.\n- **Thin at your age?** You are still growing. Regular meals and enough sleep do more than any powder.\n- **Losing weight, supplements or worries about your body:** talk to your parents and your doctor first.\n\nIs there a coach or a teacher at your school or gym who can show you the moves?\n\n*Source: a review of youth strength training; Levlofit Handbook.*` : null;
 /** The coach's decision for this message: [sure] is the answer itself, otherwise the AI picks from [near] and words it. */
 export function decide(message: string, p: Person): Decision | null {
   const own = ALL.find((c) => c !== NONE && plainly(questionOf(c)) === plainly(message)); // sent back from didYouMean
