@@ -93,6 +93,7 @@ through the web app. People with medical conditions are told to involve a doctor
   training. The plan then uses their own level. Losing or gaining weight is asked apart and goes at the gentle pace; it stays off with kidney disease.
   Warning signs, unplanned weight loss and a very low weight cannot be lifted this way. A new health answer needs a new yes.
 - **Food on evidence** (2026-12-29, in code, not released; owner request): the food rules were read against 40 or so studies and India's 2024 booklet
+- **Coach answers from a new-user walk** (2026-12-29, in code, not released): the app itself now writes the answers on how the last session went, the way to a calisthenics skill, a saying from home together with today's planned meal, beef and pork, squat heels, make-up sessions, muscle on hostel food and how sure a rule is. A planned meal in an answer always carries the plan's own foods and figures. Pain that stopped a session is asked about the same day, before a food talk. When the AI does not answer in time, a Handbook passage is shown only if it is about the question. Budget choices name only foods the person eats.
   (`docs/content/NUTRITION_AND_COACHING_EVIDENCE.md`). A cut takes at most 500 kcal a day off below a body mass index of 30. Corn flakes and muesli are
   planned only where nobody can cook. The research page in the app shows the food rules too, each with how sure it is.
 - **Training on evidence only** (engine 3.15.0, 2026-12-28, in code, not released; owner request): every training rule was compared with

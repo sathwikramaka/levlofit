@@ -125,6 +125,17 @@ void main() {
     expect(find.text('Calisthenics'), findsOneWidget, reason: 'the level is asked for each');
   });
 
+  testWidgets('a missing level: Continue shows the sport that still needs one, not the top of the page', (t) async {
+    await styles(t, 'Lose fat', dp: const Size(360, 700));
+    await tap(t, tile('Muscle building'));
+    await tap(t, tile('Calisthenics'));
+    await tap(t, find.widgetWithText(FilledButton, 'Continue'));
+    await tap(t, tile('Beginner')); // the first sport only
+    await tap(t, find.widgetWithText(FilledButton, 'Continue'));
+    expect(find.textContaining('Still to answer: your level in Calisthenics'), findsOneWidget);
+    expect(t.getTopLeft(find.text('Calisthenics')).dy, inInclusiveRange(0, 500));
+  });
+
   test('hybrid is lifting and running, running is the runs alone', () {
     expect(isHybrid(['general', 'running']) && isHybrid(['running', 'calisthenics']), isTrue);
     expect(isHybrid(['running']) || isHybrid(['strength']) || runsOnly(['general', 'running']) || runsOnly(['general']), isFalse);

@@ -706,3 +706,8 @@ test('pain that stopped today\'s session comes before a food talk left open, and
   assert.match(sessionReview('how did my training go', { today, workouts: [] })!, /no session logged/);
   assert.equal(sessionReview('how did my training go with my bad knee', f), null);
 });
+
+test('the food talk on Today is not pushed into every chat', () => {
+  assert.doesNotMatch(coachBrief({ facts: base(), due: { kind: 'food_setup', reason: FOOD_START } }), /DUE CHECK-IN/);
+  assert.match(coachBrief({ facts: base(), due: { kind: 'level_test', reason: 'No quick test yet.' } }), /DUE CHECK-IN/);
+});
