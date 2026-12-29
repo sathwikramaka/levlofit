@@ -14,7 +14,7 @@ For beginners and intermediates, as a share of body weight each week: {iraki2019
 Aim for a surplus of 10 to 20% above maintenance. {iraki2019} Levlofit starts at 10%.
 > evidence: Evidence: limited
 > These numbers are the judgement of experts, with few studies of lifters who are gaining. In trained athletes, 500 to 600 extra kcal a day gave 1.7 kg of lean mass against 1.2 kg, which was not a sure difference, and 1.1 kg of fat against 0.2 kg. {iraki2019}
-> A bigger surplus is all right for beginners and for people who move a lot without noticing. {aragon2017}
+> A bigger surplus is all right for beginners and for people who move a lot without noticing. {iraki2019} {aragon2017}
 
 ## How much protein
 > evidence: Evidence: moderate

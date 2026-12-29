@@ -49,7 +49,7 @@ RELEASE_SLUGS = [
     "cardio-intensity", "health-conditions", "fasting-and-festivals", "breaks-and-illness", "smoking-alcohol-shifts",
     "body-worries", "aches-and-sprains", "women", "over-40", "building-a-week", "endurance-training", "periodization", "strong-for-life",
     "womens-training", "training-splits", "power-and-speed", "muscle-toolkit", "conditioning", "yoga-and-pilates",
-    "fitness-benchmarks", "glossary", "sources",
+    "fitness-benchmarks", "technique", "gym-first-weeks", "muscle-soreness", "v-taper", "glossary", "sources",
 ]
 MOVED = {"glossary": (88, 94), "sources": (89, 95)}  # slug: (id before this release, id now)
 # What this release changes and the order to apply it in; written into the migration's header.

@@ -26,7 +26,7 @@ You are usually choosing from someone else's options, so aim for the best availa
 | Watch portions | Sharing, or stopping when comfortable, often works better than deciding beforehand to eat half. |
 | Add volume | A salad, raita or vegetable side can replace some richer food. |
 > tip: Do not arrive starving
-> Skipping meals to "save" calories for an event can backfire and lead to eating more. Eat normally through the day, with protein, then enjoy the event.
+> There is no need to skip meals to "save" calories for an event. Eat normally through the day, with protein, then enjoy the event.
 
 ## Alcohol
 - **It contains calories,** without much fullness, so they are easy to miss. {nhsalcohol}

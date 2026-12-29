@@ -7683,7 +7683,7 @@
     "title": "Evidence: limited",
     "paras": [
      "These numbers are the judgement of experts, with few studies of lifters who are gaining. In trained athletes, 500 to 600 extra kcal a day gave 1.7 kg of lean mass against 1.2 kg, which was not a sure difference, and 1.1 kg of fat against 0.2 kg. {iraki2019}",
-     "A bigger surplus is all right for beginners and for people who move a lot without noticing. {aragon2017}"
+     "A bigger surplus is all right for beginners and for people who move a lot without noticing. {iraki2019} {aragon2017}"
     ]
    },
    {
@@ -9162,7 +9162,7 @@
     "kind": "tip",
     "title": "Do not arrive starving",
     "paras": [
-     "Skipping meals to \"save\" calories for an event can backfire and lead to eating more. Eat normally through the day, with protein, then enjoy the event."
+     "There is no need to skip meals to \"save\" calories for an event. Eat normally through the day, with protein, then enjoy the event."
     ]
    },
    {
@@ -18892,15 +18892,19 @@
   "partTitle": "Reference",
   "volume": "Volume VII · Reference",
   "title": "Training with a health condition",
-  "summary": "Diabetes, blood pressure, asthma, thyroid, PCOS, weak bones, sore knees and back pain: what research says and how your plan reacts.",
-  "minutes": 5,
+  "summary": "Heart disease, diabetes, blood pressure, asthma, thyroid, PCOS, IBS, anaemia, weak bones, sore knees and back pain: what research says and how your plan reacts.",
+  "minutes": 6,
   "sources": {
    "who2020": "Bull FC et al. World Health Organization 2020 guidelines on physical activity and sedentary behaviour. Br J Sports Med 2020;54:1451-1462.",
+   "dibben2021": "Dibben G et al. Exercise-based cardiac rehabilitation for coronary heart disease. Cochrane Database Syst Rev 2021;11:CD001800. doi:10.1002/14651858.cd001800.pub4",
    "xin2026": "Xin X et al. Optimal Exercise Modalities and Dosages for Blood Pressure Reduction in Adults With Prehypertension and Established Hypertension: A Network Meta-Analysis and Dose-Response Relationship Study. J Am Heart Assoc 2026;15(10):e044003. doi:10.1161/jaha.125.044003",
    "nhshypo": "NHS. Low blood sugar (hypoglycaemia). Health A to Z.",
    "delima2023": "de Lima FF et al. Physical training in adults with asthma: An integrative approach on strategies, mechanisms, and benefits. Front Rehabil Sci 2023;4:1115352. doi:10.3389/fresc.2023.1115352",
    "werneck2018": "Werneck FZ et al. Exercise training improves quality of life in women with subclinical hypothyroidism: a randomized clinical trial. Arch Endocrinol Metab 2018;62(5):530-536. doi:10.20945/2359-3997000000073",
    "teede2023": "Teede HJ et al. Recommendations from the 2023 International Evidence-based Guideline for the Assessment and Management of Polycystic Ovary Syndrome. Hum Reprod 2023;38(9):1655-1679. doi:10.1093/humrep/dead156",
+   "nunan2022": "Nunan D et al. Physical activity for treatment of irritable bowel syndrome. Cochrane Database Syst Rev 2022;6:CD011497. doi:10.1002/14651858.cd011497.pub2",
+   "nhsibs": "NHS. Diet, lifestyle and medicines for IBS (irritable bowel syndrome).",
+   "nhsanaemia": "NHS. Iron deficiency anaemia.",
    "brookewavell2022": "Brooke-Wavell K et al. Strong, steady and straight: UK consensus statement on physical activity and exercise for osteoporosis. Br J Sports Med 2022;56(15):837-846. doi:10.1136/bjsports-2021-104634",
    "lawford2024": "Lawford BJ et al. Exercise for osteoarthritis of the knee. Cochrane Database Syst Rev 2024;12:CD004376. doi:10.1002/14651858.cd004376.pub4",
    "hayden2021": "Hayden JA et al. Exercise therapy for chronic low back pain. Cochrane Database Syst Rev 2021;9:CD009790. doi:10.1002/14651858.cd009790.pub2",
@@ -18975,6 +18979,22 @@
    },
    {
     "t": "h3",
+    "text": "Heart disease"
+   },
+   {
+    "t": "note",
+    "kind": "evidence",
+    "title": "Evidence: many trials, in guided programmes",
+    "paras": [
+     "In people with coronary heart disease, exercise-based rehabilitation lowered the risk of a heart attack and of a hospital stay. {dibben2021} Those were programmes planned for heart patients, not training alone with an app."
+    ]
+   },
+   {
+    "t": "p",
+    "text": "So ask your heart doctor for such a programme first. Levlofit keeps your training light until your doctor says yes."
+   },
+   {
+    "t": "h3",
     "text": "High blood pressure"
    },
    {
@@ -19040,6 +19060,30 @@
    {
     "t": "p",
     "text": "So there is no special \"PCOS workout\" or \"PCOS diet\" to buy."
+   },
+   {
+    "t": "h3",
+    "text": "IBS (irritable bowel)"
+   },
+   {
+    "t": "note",
+    "kind": "evidence",
+    "title": "Evidence: very uncertain",
+    "paras": [
+     "A Cochrane review found that activity may ease IBS symptoms, but not the pain, and its authors had little confidence in that. {nunan2022}"
+    ]
+   },
+   {
+    "t": "p",
+    "text": "Food matters more here, and triggers differ. Do not skip meals, eat slowly, and keep a diary of what you eat and how you feel. {nhsibs} Dal, beans, onion and cauliflower can cause gas and cramps, {nhsibs} so swap the ones that trouble you for curd, paneer, tofu or eggs that suit you."
+   },
+   {
+    "t": "h3",
+    "text": "Anaemia (low iron)"
+   },
+   {
+    "t": "p",
+    "text": "Tiredness, breathlessness, a pounding heart and pale skin can be signs of iron deficiency anaemia. A blood test shows it. {nhsanaemia} Do not train harder to get over that tiredness, and do not take iron on your own. Your doctor also has to find the reason. New breathlessness locks your sessions until a doctor has cleared you."
    },
    {
     "t": "h3",
@@ -20185,7 +20229,7 @@
    },
    {
     "t": "p",
-    "text": "Each chapter cites its sources by number where they are used, and lists them at its end. This chapter gathers all 249 of them in alphabetical order, so you can see the whole evidence base in one place."
+    "text": "Each chapter cites its sources by number where they are used, and lists them at its end. This chapter gathers all 253 of them in alphabetical order, so you can see the whole evidence base in one place."
    },
    {
     "t": "p",
@@ -20244,6 +20288,7 @@
      "Davenport MH et al. 2025 Canadian guideline for physical activity, sedentary behaviour and sleep throughout the first year post partum. Br J Sports Med 2025; online first: bjsports-2025-109785. doi:10.1136/bjsports-2025-109785",
      "de Carvalho e Silva GI et al. Acute Neuromuscular, Physiological and Performance Responses After Strength Training in Runners: A Systematic Review and Meta-Analysis. Sports Med - Open 2022;8(1):105. doi:10.1186/s40798-022-00497-w",
      "de Lima FF et al. Physical training in adults with asthma: An integrative approach on strategies, mechanisms, and benefits. Front Rehabil Sci 2023;4:1115352. doi:10.3389/fresc.2023.1115352",
+     "Dibben G et al. Exercise-based cardiac rehabilitation for coronary heart disease. Cochrane Database Syst Rev 2021;11:CD001800. doi:10.1002/14651858.cd001800.pub4",
      "Dobrosielski DA et al. The association between poor sleep and the incidence of sport and physical training-related injuries in adult athletic populations: a systematic review. Sports Med 2021;51(4):777-793. doi:10.1007/s40279-020-01416-3",
      "Drouin-Chartier JP et al. Egg consumption and risk of cardiovascular disease: three large prospective US cohort studies, systematic review, and updated meta-analysis. BMJ 2020;368:m513. doi:10.1136/bmj.m513",
      "Dutra MT et al. The Effects of Strength Training Combined with Vitamin C and E Supplementation on Skeletal Muscle Mass and Strength: A Systematic Review and Meta-Analysis. J Sports Med (Hindawi Publ Corp) 2020;2020:3505209. doi:10.1155/2020/3505209",
@@ -20350,9 +20395,11 @@
      "NHS. Back pain. Health A to Z.",
      "NHS. Calories in alcohol.",
      "NHS. Dehydration. Health A to Z.",
+     "NHS. Diet, lifestyle and medicines for IBS (irritable bowel syndrome).",
      "NHS. DVT (deep vein thrombosis). Health A to Z.",
      "NHS. Hair loss. Health A to Z.",
      "NHS. Heat exhaustion and heatstroke. Health A to Z.",
+     "NHS. Iron deficiency anaemia.",
      "NHS. Leg cramps. Health A to Z.",
      "NHS. Low blood sugar (hypoglycaemia). Health A to Z.",
      "NHS. Sprains and strains. Health A to Z.",
@@ -20364,6 +20411,7 @@
      "NIH Office of Dietary Supplements. Vitamin D: Fact Sheet for Health Professionals.",
      "Nishikori S et al. Resistance training rejuvenates aging skin by reducing circulating inflammatory factors and enhancing dermal extracellular matrices. Sci Rep 2023;13(1):10214. doi:10.1038/s41598-023-37207-9",
      "Noetel M et al. Effect of exercise for depression: systematic review and network meta-analysis of randomised controlled trials. BMJ 2024;384:e075847.",
+     "Nunan D et al. Physical activity for treatment of irritable bowel syndrome. Cochrane Database Syst Rev 2022;6:CD011497. doi:10.1002/14651858.cd011497.pub2",
      "Paluch AE et al. Daily steps and all-cause mortality: a meta-analysis of 15 international cohorts. Lancet Public Health 2022;7(3):e219-e228.",
      "Pancar Z et al. Effects of deload periods in resistance training on muscle hypertrophy and strength endurance in untrained young men using a randomized within subject design. Sci Rep 2026;16:10299. doi:10.1038/s41598-026-40612-5",
      "Paoli A et al. Effect of an Endurance and Strength Mixed Circuit Training on Regional Fat Thickness: The Quest for the \"Spot Reduction\". Int J Environ Res Public Health 2021;18(7):3845. doi:10.3390/ijerph18073845",

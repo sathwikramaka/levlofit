@@ -1,6 +1,6 @@
 slug: health-conditions
 title: Training with a health condition
-summary: Diabetes, blood pressure, asthma, thyroid, PCOS, weak bones, sore knees and back pain: what research says and how your plan reacts.
+summary: Heart disease, diabetes, blood pressure, asthma, thyroid, PCOS, IBS, anaemia, weak bones, sore knees and back pain: what research says and how your plan reacts.
 
 ## Chapter overview
 Most long-term conditions are a reason to train, not a reason to stop. They are also a reason to ask your doctor first. This chapter shows what research says about each one, and what Levlofit does when you tell it.
@@ -20,6 +20,11 @@ A yes to normal training is not a yes to eating less or more. Levlofit asks abou
 > WHO advises adults living with high blood pressure, type 2 diabetes, HIV or after cancer to do 150 to 300 minutes of moderate activity a week if they are able, and strength training on 2 or more days. {who2020} That is the same amount as for everyone else. When you cannot reach it, do what your condition allows. {who2020}
 
 ## Condition by condition
+### Heart disease
+> evidence: Evidence: many trials, in guided programmes
+> In people with coronary heart disease, exercise-based rehabilitation lowered the risk of a heart attack and of a hospital stay. {dibben2021} Those were programmes planned for heart patients, not training alone with an app.
+So ask your heart doctor for such a programme first. Levlofit keeps your training light until your doctor says yes.
+
 ### High blood pressure
 > evidence: Evidence: many trials, exact numbers uncertain
 > A 2026 analysis of 105 trials found that every kind of exercise it tested lowered blood pressure in people with raised or high blood pressure. Strength and cardio together lowered the upper number most, by about 12 points. {xin2026}
@@ -41,6 +46,14 @@ Warm up slowly, because that helps to avoid it. {delima2023} Keep your reliever 
 > evidence: Evidence: international guideline
 > No type of exercise and no diet has been shown to work better than another for PCOS. The guideline advises activity and healthy eating that you like and can keep up. {teede2023}
 So there is no special "PCOS workout" or "PCOS diet" to buy.
+
+### IBS (irritable bowel)
+> evidence: Evidence: very uncertain
+> A Cochrane review found that activity may ease IBS symptoms, but not the pain, and its authors had little confidence in that. {nunan2022}
+Food matters more here, and triggers differ. Do not skip meals, eat slowly, and keep a diary of what you eat and how you feel. {nhsibs} Dal, beans, onion and cauliflower can cause gas and cramps, {nhsibs} so swap the ones that trouble you for curd, paneer, tofu or eggs that suit you.
+
+### Anaemia (low iron)
+Tiredness, breathlessness, a pounding heart and pale skin can be signs of iron deficiency anaemia. A blood test shows it. {nhsanaemia} Do not train harder to get over that tiredness, and do not take iron on your own. Your doctor also has to find the reason. New breathlessness locks your sessions until a doctor has cleared you.
 
 ### Weak bones (osteoporosis)
 > evidence: Evidence: expert consensus

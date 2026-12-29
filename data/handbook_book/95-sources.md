@@ -3,7 +3,7 @@ title: Sources
 summary: Every study, guideline and food table this Handbook cites, gathered in one list.
 
 ## Chapter overview
-Each chapter cites its sources by number where they are used, and lists them at its end. This chapter gathers all 249 of them in alphabetical order, so you can see the whole evidence base in one place.
+Each chapter cites its sources by number where they are used, and lists them at its end. This chapter gathers all 253 of them in alphabetical order, so you can see the whole evidence base in one place.
 Each chapter's evidence notes say how strong the evidence behind a finding is. Levlofit keeps a register that records, for every finding, whether it was matched against a passage in the source's own text. That review was done by an AI reviewer, not by a doctor, so health questions still belong with your doctor.
 
 ## All sources, A to Z
@@ -53,6 +53,7 @@ Each chapter's evidence notes say how strong the evidence behind a finding is. L
 - Davenport MH et al. 2025 Canadian guideline for physical activity, sedentary behaviour and sleep throughout the first year post partum. Br J Sports Med 2025; online first: bjsports-2025-109785. doi:10.1136/bjsports-2025-109785
 - de Carvalho e Silva GI et al. Acute Neuromuscular, Physiological and Performance Responses After Strength Training in Runners: A Systematic Review and Meta-Analysis. Sports Med - Open 2022;8(1):105. doi:10.1186/s40798-022-00497-w
 - de Lima FF et al. Physical training in adults with asthma: An integrative approach on strategies, mechanisms, and benefits. Front Rehabil Sci 2023;4:1115352. doi:10.3389/fresc.2023.1115352
+- Dibben G et al. Exercise-based cardiac rehabilitation for coronary heart disease. Cochrane Database Syst Rev 2021;11:CD001800. doi:10.1002/14651858.cd001800.pub4
 - Dobrosielski DA et al. The association between poor sleep and the incidence of sport and physical training-related injuries in adult athletic populations: a systematic review. Sports Med 2021;51(4):777-793. doi:10.1007/s40279-020-01416-3
 - Drouin-Chartier JP et al. Egg consumption and risk of cardiovascular disease: three large prospective US cohort studies, systematic review, and updated meta-analysis. BMJ 2020;368:m513. doi:10.1136/bmj.m513
 - Dutra MT et al. The Effects of Strength Training Combined with Vitamin C and E Supplementation on Skeletal Muscle Mass and Strength: A Systematic Review and Meta-Analysis. J Sports Med (Hindawi Publ Corp) 2020;2020:3505209. doi:10.1155/2020/3505209
@@ -159,9 +160,11 @@ Each chapter's evidence notes say how strong the evidence behind a finding is. L
 - NHS. Back pain. Health A to Z.
 - NHS. Calories in alcohol.
 - NHS. Dehydration. Health A to Z.
+- NHS. Diet, lifestyle and medicines for IBS (irritable bowel syndrome).
 - NHS. DVT (deep vein thrombosis). Health A to Z.
 - NHS. Hair loss. Health A to Z.
 - NHS. Heat exhaustion and heatstroke. Health A to Z.
+- NHS. Iron deficiency anaemia.
 - NHS. Leg cramps. Health A to Z.
 - NHS. Low blood sugar (hypoglycaemia). Health A to Z.
 - NHS. Sprains and strains. Health A to Z.
@@ -173,6 +176,7 @@ Each chapter's evidence notes say how strong the evidence behind a finding is. L
 - NIH Office of Dietary Supplements. Vitamin D: Fact Sheet for Health Professionals.
 - Nishikori S et al. Resistance training rejuvenates aging skin by reducing circulating inflammatory factors and enhancing dermal extracellular matrices. Sci Rep 2023;13(1):10214. doi:10.1038/s41598-023-37207-9
 - Noetel M et al. Effect of exercise for depression: systematic review and network meta-analysis of randomised controlled trials. BMJ 2024;384:e075847.
+- Nunan D et al. Physical activity for treatment of irritable bowel syndrome. Cochrane Database Syst Rev 2022;6:CD011497. doi:10.1002/14651858.cd011497.pub2
 - Paluch AE et al. Daily steps and all-cause mortality: a meta-analysis of 15 international cohorts. Lancet Public Health 2022;7(3):e219-e228.
 - Pancar Z et al. Effects of deload periods in resistance training on muscle hypertrophy and strength endurance in untrained young men using a randomized within subject design. Sci Rep 2026;16:10299. doi:10.1038/s41598-026-40612-5
 - Paoli A et al. Effect of an Endurance and Strength Mixed Circuit Training on Regional Fat Thickness: The Quest for the "Spot Reduction". Int J Environ Res Public Health 2021;18(7):3845. doi:10.3390/ijerph18073845

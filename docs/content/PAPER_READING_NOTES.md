@@ -1138,3 +1138,21 @@ for every goal; now it says who was studied and that training was not.
 
 ### Only as a summary
 Garthe 2011 (10.1123/ijsnem.21.2.97), Wycherley 2012 (10.3945/ajcn.112.044321), Hall 2008 (10.1038/sj.ijo.0803720), Hevia-Larraín 2021 (10.1007/s40279-021-01434-9), Raj 2025 (10.1016/j.jand.2025.156227), Peos 2021 (10.1249/mss.0000000000002636), Sun 2025 (10.3389/fnut.2025.1646090), Berrazaga 2019, Cardon-Thomas 2017 and Al-Refai 2025. No rule rests on one of them alone.
+
+## Handbook round, 2026-12-29
+
+84 sources were added to the Handbook (169 to 253) for the six new chapters and for lines that had none. Each one is listed in
+`data/handbook_book/sources.json`; the exact passage behind a line, and where it stands in the source, is in `data/handbook_book/claims_register.csv`.
+
+**Read only as a summary:** Ahtiainen 2016, Davenport 2025, Dibben 2021, Drouin-Chartier 2020, Aune 2016, Gardiner 2025, Hackett 2013, Halonen 2024,
+Hayden 2021, Jurgens 2012, Kanellakis 2023, Kohanmoo 2020, Lawford 2024, Nunan 2022, Petersen 2007, Racinais 2015, Relph 2022, Semnani 2025, Snyders 2022,
+Storoschuk 2025, Tipton 2017, Trexler 2015, Vuurberg 2018, Wackerhage 2019, Xin 2026.
+
+**What it changed:**
+- Back pain with numb legs or bladder trouble, and a sprain with a crack, a changed shape or a cold foot, now say: go to a hospital.
+- Exercises for one spot: "do not count on it" instead of "impossible". Two small newer trials found a little.
+- Bones: training does not stop growth, and adult bones can still get thicker, but not longer.
+- Tendons adapt over more than 12 weeks; two chapters disagreed and now say the same.
+- Soreness starts within a day of training. Fat use peaks at moderate effort, which does not make that the best way to lose fat.
+
+**Still without a source of their own:** 34 factual lines, marked `needs_source` in the register. No doctor or dietitian has read the book.

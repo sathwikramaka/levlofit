@@ -86,7 +86,7 @@ supabase/
   tests/             pgTAP database tests
 website/             Next.js marketing site (home, privacy, terms, delete-account)
 data/                builders for foods, handbook and evidence registers (Python)
-  handbook_book/     the 89-chapter book builder, claims and sources registers
+  handbook_book/     the 95-chapter book builder, claims and sources registers
   evidence/          claim extraction and checks
   ifct2017/ fdc/     food data sources
 tools/               verify.sh, production apply/backup scripts, converters
@@ -372,7 +372,7 @@ An 89-chapter book, live in the app since 2026-12-23 (`data/handbook_book/`, one
 | D. Train for your goal | general fitness, muscle, strength, physique, calisthenics, mobility and yoga, kettlebells, running, HYROX |
 | E. Staying with it, for life | soreness and injury, busy weeks, home training, training as a woman, after 40, mood and motivation, your first 12 weeks |
 
-- Built by `data/handbook_book/build.py` (89 chapters) into its migration. Edit the builder, never a migration. The
+- Built by `data/handbook_book/build.py` (95 chapters) into its migration. Edit the builder, never a migration. The
   older v3 and v4 builders were removed on 2026-12-22; their migrations stay as history.
 - Every chapter is mostly visual blocks (stats, steps, compare, bars, scale, week, plate, cycle, table, flow, band),
   ends with key points and up next, and lists numbered references.

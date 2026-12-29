@@ -46,6 +46,7 @@
   "damas2016": "Damas F et al. Resistance training-induced changes in integrated myofibrillar protein synthesis are related to hypertrophy only after attenuation of muscle damage. J Physiol 2016;594(18):5209-5222. doi:10.1113/JP272472",
   "davenport2025": "Davenport MH et al. 2025 Canadian guideline for physical activity, sedentary behaviour and sleep throughout the first year post partum. Br J Sports Med 2025; online first: bjsports-2025-109785. doi:10.1136/bjsports-2025-109785",
   "delima2023": "de Lima FF et al. Physical training in adults with asthma: An integrative approach on strategies, mechanisms, and benefits. Front Rehabil Sci 2023;4:1115352. doi:10.3389/fresc.2023.1115352",
+  "dibben2021": "Dibben G et al. Exercise-based cardiac rehabilitation for coronary heart disease. Cochrane Database Syst Rev 2021;11:CD001800. doi:10.1002/14651858.cd001800.pub4",
   "dobrosielski2021": "Dobrosielski DA et al. The association between poor sleep and the incidence of sport and physical training-related injuries in adult athletic populations: a systematic review. Sports Med 2021;51(4):777-793. doi:10.1007/s40279-020-01416-3",
   "drouin2020": "Drouin-Chartier JP et al. Egg consumption and risk of cardiovascular disease: three large prospective US cohort studies, systematic review, and updated meta-analysis. BMJ 2020;368:m513. doi:10.1136/bmj.m513",
   "dutra2020": "Dutra MT et al. The Effects of Strength Training Combined with Vitamin C and E Supplementation on Skeletal Muscle Mass and Strength: A Systematic Review and Meta-Analysis. J Sports Med (Hindawi Publ Corp) 2020;2020:3505209. doi:10.1155/2020/3505209",
@@ -149,6 +150,7 @@
   "nccihdetox": "National Center for Complementary and Integrative Health. \"Detoxes\" and \"Cleanses\": What You Need To Know.",
   "nccihnatural": "National Center for Complementary and Integrative Health. Natural Doesn't Necessarily Mean Safer, or Better.",
   "nhsalcohol": "NHS. Calories in alcohol.",
+  "nhsanaemia": "NHS. Iron deficiency anaemia.",
   "nhsback": "NHS. Back pain. Health A to Z.",
   "nhscramps": "NHS. Leg cramps. Health A to Z.",
   "nhsdehydration": "NHS. Dehydration. Health A to Z.",
@@ -156,6 +158,7 @@
   "nhshair": "NHS. Hair loss. Health A to Z.",
   "nhsheat": "NHS. Heat exhaustion and heatstroke. Health A to Z.",
   "nhshypo": "NHS. Low blood sugar (hypoglycaemia). Health A to Z.",
+  "nhsibs": "NHS. Diet, lifestyle and medicines for IBS (irritable bowel syndrome).",
   "nhssprains": "NHS. Sprains and strains. Health A to Z.",
   "nhsstretch": "NHS. Stretch marks. Health A to Z.",
   "nielsen2014": "Nielsen RO et al. Excessive progression in weekly running distance and risk of running-related injuries: an association which varies according to type of injury. J Orthop Sports Phys Ther 2014;44(10):739-747.",
@@ -165,6 +168,7 @@
   "nihvitd": "NIH Office of Dietary Supplements. Vitamin D: Fact Sheet for Health Professionals.",
   "nishikori2023": "Nishikori S et al. Resistance training rejuvenates aging skin by reducing circulating inflammatory factors and enhancing dermal extracellular matrices. Sci Rep 2023;13(1):10214. doi:10.1038/s41598-023-37207-9",
   "noetel2024": "Noetel M et al. Effect of exercise for depression: systematic review and network meta-analysis of randomised controlled trials. BMJ 2024;384:e075847.",
+  "nunan2022": "Nunan D et al. Physical activity for treatment of irritable bowel syndrome. Cochrane Database Syst Rev 2022;6:CD011497. doi:10.1002/14651858.cd011497.pub2",
   "openstax2022": "Betts JG et al. Anatomy and Physiology, 2nd edition. Houston: OpenStax, Rice University, 2022.",
   "paluch2022": "Paluch AE et al. Daily steps and all-cause mortality: a meta-analysis of 15 international cohorts. Lancet Public Health 2022;7(3):e219-e228.",
   "pancar2026": "Pancar Z et al. Effects of deload periods in resistance training on muscle hypertrophy and strength endurance in untrained young men using a randomized within subject design. Sci Rep 2026;16:10299. doi:10.1038/s41598-026-40612-5",
@@ -17060,7 +17064,7 @@
    "chapter": "eating-out",
    "chapterTitle": "Eating out, travel and occasions",
    "blockType": "note",
-   "text": "Do not arrive starving. Skipping meals to \"save\" calories for an event can backfire and lead to eating more. Eat normally through the day, with protein, then enjoy the event.",
+   "text": "Do not arrive starving. There is no need to skip meals to \"save\" calories for an event. Eat normally through the day, with protein, then enjoy the event.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -17069,7 +17073,7 @@
     "gardiner2025",
     "parr2014"
    ],
-   "evidence": "unsourced",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "eating-out:b11:title",
@@ -33238,11 +33242,15 @@
    "unknownSources": [],
    "chapterSources": [
     "who2020",
+    "dibben2021",
     "xin2026",
     "nhshypo",
     "delima2023",
     "werneck2018",
     "teede2023",
+    "nunan2022",
+    "nhsibs",
+    "nhsanaemia",
     "brookewavell2022",
     "lawford2024",
     "hayden2021",
@@ -33265,11 +33273,15 @@
    "unknownSources": [],
    "chapterSources": [
     "who2020",
+    "dibben2021",
     "xin2026",
     "nhshypo",
     "delima2023",
     "werneck2018",
     "teede2023",
+    "nunan2022",
+    "nhsibs",
+    "nhsanaemia",
     "brookewavell2022",
     "lawford2024",
     "hayden2021",
@@ -33293,11 +33305,15 @@
    "unknownSources": [],
    "chapterSources": [
     "who2020",
+    "dibben2021",
     "xin2026",
     "nhshypo",
     "delima2023",
     "werneck2018",
     "teede2023",
+    "nunan2022",
+    "nhsibs",
+    "nhsanaemia",
     "brookewavell2022",
     "lawford2024",
     "hayden2021",
@@ -33324,11 +33340,15 @@
    "unknownSources": [],
    "chapterSources": [
     "who2020",
+    "dibben2021",
     "xin2026",
     "nhshypo",
     "delima2023",
     "werneck2018",
     "teede2023",
+    "nunan2022",
+    "nhsibs",
+    "nhsanaemia",
     "brookewavell2022",
     "lawford2024",
     "hayden2021",
@@ -33353,11 +33373,15 @@
    "unknownSources": [],
    "chapterSources": [
     "who2020",
+    "dibben2021",
     "xin2026",
     "nhshypo",
     "delima2023",
     "werneck2018",
     "teede2023",
+    "nunan2022",
+    "nhsibs",
+    "nhsanaemia",
     "brookewavell2022",
     "lawford2024",
     "hayden2021",
@@ -33376,18 +33400,22 @@
    "chapter": "health-conditions",
    "chapterTitle": "Training with a health condition",
    "blockType": "note",
-   "text": "Evidence: many trials, exact numbers uncertain. A 2026 analysis of 105 trials found that every kind of exercise it tested lowered blood pressure in people with raised or high blood pressure. Strength and cardio together lowered the upper number most, by about 12 points.",
+   "text": "Evidence: many trials, in guided programmes. In people with coronary heart disease, exercise-based rehabilitation lowered the risk of a heart attack and of a hospital stay. Those were programmes planned for heart patients, not training alone with an app.",
    "sources": [
-    "xin2026"
+    "dibben2021"
    ],
    "unknownSources": [],
    "chapterSources": [
     "who2020",
+    "dibben2021",
     "xin2026",
     "nhshypo",
     "delima2023",
     "werneck2018",
     "teede2023",
+    "nunan2022",
+    "nhsibs",
+    "nhsanaemia",
     "brookewavell2022",
     "lawford2024",
     "hayden2021",
@@ -33406,16 +33434,85 @@
    "chapter": "health-conditions",
    "chapterTitle": "Training with a health condition",
    "blockType": "p",
-   "text": "Do not hold your breath and strain on a heavy set. Breathe out on the effort. This is careful coaching practice, not a result of that analysis.",
+   "text": "So ask your heart doctor for such a programme first. Levlofit keeps your training light until your doctor says yes.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
     "who2020",
+    "dibben2021",
     "xin2026",
     "nhshypo",
     "delima2023",
     "werneck2018",
     "teede2023",
+    "nunan2022",
+    "nhsibs",
+    "nhsanaemia",
+    "brookewavell2022",
+    "lawford2024",
+    "hayden2021",
+    "nhsback",
+    "mann2014"
+   ],
+   "evidence": "editorial",
+   "clinicalReview": true,
+   "claimIds": [
+    "health-conditions:b11:text"
+   ]
+  },
+  {
+   "id": "health-conditions:b13",
+   "chapter": "health-conditions",
+   "chapterTitle": "Training with a health condition",
+   "blockType": "note",
+   "text": "Evidence: many trials, exact numbers uncertain. A 2026 analysis of 105 trials found that every kind of exercise it tested lowered blood pressure in people with raised or high blood pressure. Strength and cardio together lowered the upper number most, by about 12 points.",
+   "sources": [
+    "xin2026"
+   ],
+   "unknownSources": [],
+   "chapterSources": [
+    "who2020",
+    "dibben2021",
+    "xin2026",
+    "nhshypo",
+    "delima2023",
+    "werneck2018",
+    "teede2023",
+    "nunan2022",
+    "nhsibs",
+    "nhsanaemia",
+    "brookewavell2022",
+    "lawford2024",
+    "hayden2021",
+    "nhsback",
+    "mann2014"
+   ],
+   "evidence": "partly_checked",
+   "clinicalReview": true,
+   "claimIds": [
+    "health-conditions:b13:title",
+    "health-conditions:b13:paras[0]"
+   ]
+  },
+  {
+   "id": "health-conditions:b14",
+   "chapter": "health-conditions",
+   "chapterTitle": "Training with a health condition",
+   "blockType": "p",
+   "text": "Do not hold your breath and strain on a heavy set. Breathe out on the effort. This is careful coaching practice, not a result of that analysis.",
+   "sources": [],
+   "unknownSources": [],
+   "chapterSources": [
+    "who2020",
+    "dibben2021",
+    "xin2026",
+    "nhshypo",
+    "delima2023",
+    "werneck2018",
+    "teede2023",
+    "nunan2022",
+    "nhsibs",
+    "nhsanaemia",
     "brookewavell2022",
     "lawford2024",
     "hayden2021",
@@ -33425,11 +33522,11 @@
    "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
-    "health-conditions:b11:text"
+    "health-conditions:b14:text"
    ]
   },
   {
-   "id": "health-conditions:b13",
+   "id": "health-conditions:b16",
    "chapter": "health-conditions",
    "chapterTitle": "Training with a health condition",
    "blockType": "p",
@@ -33440,70 +33537,15 @@
    "unknownSources": [],
    "chapterSources": [
     "who2020",
+    "dibben2021",
     "xin2026",
     "nhshypo",
     "delima2023",
     "werneck2018",
     "teede2023",
-    "brookewavell2022",
-    "lawford2024",
-    "hayden2021",
-    "nhsback",
-    "mann2014"
-   ],
-   "evidence": "partly_checked",
-   "clinicalReview": true,
-   "claimIds": [
-    "health-conditions:b13:text"
-   ]
-  },
-  {
-   "id": "health-conditions:b15",
-   "chapter": "health-conditions",
-   "chapterTitle": "Training with a health condition",
-   "blockType": "note",
-   "text": "Evidence: moderate, from a review. Physical training improves asthma symptoms, control, mood and sleep quality. The airways of 40 to 90% of people with asthma can narrow during or after exercise.",
-   "sources": [
-    "delima2023"
-   ],
-   "unknownSources": [],
-   "chapterSources": [
-    "who2020",
-    "xin2026",
-    "nhshypo",
-    "delima2023",
-    "werneck2018",
-    "teede2023",
-    "brookewavell2022",
-    "lawford2024",
-    "hayden2021",
-    "nhsback",
-    "mann2014"
-   ],
-   "evidence": "partly_checked",
-   "clinicalReview": false,
-   "claimIds": [
-    "health-conditions:b15:title",
-    "health-conditions:b15:paras[0]"
-   ]
-  },
-  {
-   "id": "health-conditions:b16",
-   "chapter": "health-conditions",
-   "chapterTitle": "Training with a health condition",
-   "blockType": "p",
-   "text": "Warm up slowly, because that helps to avoid it. Keep your reliever inhaler with you, and follow the plan your doctor gave you.",
-   "sources": [
-    "delima2023"
-   ],
-   "unknownSources": [],
-   "chapterSources": [
-    "who2020",
-    "xin2026",
-    "nhshypo",
-    "delima2023",
-    "werneck2018",
-    "teede2023",
+    "nunan2022",
+    "nhsibs",
+    "nhsanaemia",
     "brookewavell2022",
     "lawford2024",
     "hayden2021",
@@ -33521,18 +33563,22 @@
    "chapter": "health-conditions",
    "chapterTitle": "Training with a health condition",
    "blockType": "note",
-   "text": "Evidence: limited, from one small trial. In 20 women with a mildly underactive thyroid, 16 weeks of cycling and treadmill training improved quality of life in the 10 who trained. It did not show that exercise replaces treatment.",
+   "text": "Evidence: moderate, from a review. Physical training improves asthma symptoms, control, mood and sleep quality. The airways of 40 to 90% of people with asthma can narrow during or after exercise.",
    "sources": [
-    "werneck2018"
+    "delima2023"
    ],
    "unknownSources": [],
    "chapterSources": [
     "who2020",
+    "dibben2021",
     "xin2026",
     "nhshypo",
     "delima2023",
     "werneck2018",
     "teede2023",
+    "nunan2022",
+    "nhsibs",
+    "nhsanaemia",
     "brookewavell2022",
     "lawford2024",
     "hayden2021",
@@ -33547,7 +33593,74 @@
    ]
   },
   {
-   "id": "health-conditions:b20",
+   "id": "health-conditions:b19",
+   "chapter": "health-conditions",
+   "chapterTitle": "Training with a health condition",
+   "blockType": "p",
+   "text": "Warm up slowly, because that helps to avoid it. Keep your reliever inhaler with you, and follow the plan your doctor gave you.",
+   "sources": [
+    "delima2023"
+   ],
+   "unknownSources": [],
+   "chapterSources": [
+    "who2020",
+    "dibben2021",
+    "xin2026",
+    "nhshypo",
+    "delima2023",
+    "werneck2018",
+    "teede2023",
+    "nunan2022",
+    "nhsibs",
+    "nhsanaemia",
+    "brookewavell2022",
+    "lawford2024",
+    "hayden2021",
+    "nhsback",
+    "mann2014"
+   ],
+   "evidence": "partly_checked",
+   "clinicalReview": true,
+   "claimIds": [
+    "health-conditions:b19:text"
+   ]
+  },
+  {
+   "id": "health-conditions:b21",
+   "chapter": "health-conditions",
+   "chapterTitle": "Training with a health condition",
+   "blockType": "note",
+   "text": "Evidence: limited, from one small trial. In 20 women with a mildly underactive thyroid, 16 weeks of cycling and treadmill training improved quality of life in the 10 who trained. It did not show that exercise replaces treatment.",
+   "sources": [
+    "werneck2018"
+   ],
+   "unknownSources": [],
+   "chapterSources": [
+    "who2020",
+    "dibben2021",
+    "xin2026",
+    "nhshypo",
+    "delima2023",
+    "werneck2018",
+    "teede2023",
+    "nunan2022",
+    "nhsibs",
+    "nhsanaemia",
+    "brookewavell2022",
+    "lawford2024",
+    "hayden2021",
+    "nhsback",
+    "mann2014"
+   ],
+   "evidence": "partly_checked",
+   "clinicalReview": false,
+   "claimIds": [
+    "health-conditions:b21:title",
+    "health-conditions:b21:paras[0]"
+   ]
+  },
+  {
+   "id": "health-conditions:b23",
    "chapter": "health-conditions",
    "chapterTitle": "Training with a health condition",
    "blockType": "note",
@@ -33558,68 +33671,15 @@
    "unknownSources": [],
    "chapterSources": [
     "who2020",
+    "dibben2021",
     "xin2026",
     "nhshypo",
     "delima2023",
     "werneck2018",
     "teede2023",
-    "brookewavell2022",
-    "lawford2024",
-    "hayden2021",
-    "nhsback",
-    "mann2014"
-   ],
-   "evidence": "partly_checked",
-   "clinicalReview": false,
-   "claimIds": [
-    "health-conditions:b20:title",
-    "health-conditions:b20:paras[0]"
-   ]
-  },
-  {
-   "id": "health-conditions:b21",
-   "chapter": "health-conditions",
-   "chapterTitle": "Training with a health condition",
-   "blockType": "p",
-   "text": "So there is no special \"PCOS workout\" or \"PCOS diet\" to buy.",
-   "sources": [],
-   "unknownSources": [],
-   "chapterSources": [
-    "who2020",
-    "xin2026",
-    "nhshypo",
-    "delima2023",
-    "werneck2018",
-    "teede2023",
-    "brookewavell2022",
-    "lawford2024",
-    "hayden2021",
-    "nhsback",
-    "mann2014"
-   ],
-   "evidence": "partly_checked",
-   "clinicalReview": false,
-   "claimIds": [
-    "health-conditions:b21:text"
-   ]
-  },
-  {
-   "id": "health-conditions:b23",
-   "chapter": "health-conditions",
-   "chapterTitle": "Training with a health condition",
-   "blockType": "note",
-   "text": "Evidence: expert consensus. UK experts advise strength and impact exercise for the bones, balance work against falls, and exercises that strengthen the back. People with osteoporosis should do more, not less.",
-   "sources": [
-    "brookewavell2022"
-   ],
-   "unknownSources": [],
-   "chapterSources": [
-    "who2020",
-    "xin2026",
-    "nhshypo",
-    "delima2023",
-    "werneck2018",
-    "teede2023",
+    "nunan2022",
+    "nhsibs",
+    "nhsanaemia",
     "brookewavell2022",
     "lawford2024",
     "hayden2021",
@@ -33638,18 +33698,20 @@
    "chapter": "health-conditions",
    "chapterTitle": "Training with a health condition",
    "blockType": "p",
-   "text": "Avoid bending the spine far forward, above all with a weight, and that includes sit-ups. If you have had a spine fracture or several fractures, keep impact to brisk walking and ask a physiotherapist.",
-   "sources": [
-    "brookewavell2022"
-   ],
+   "text": "So there is no special \"PCOS workout\" or \"PCOS diet\" to buy.",
+   "sources": [],
    "unknownSources": [],
    "chapterSources": [
     "who2020",
+    "dibben2021",
     "xin2026",
     "nhshypo",
     "delima2023",
     "werneck2018",
     "teede2023",
+    "nunan2022",
+    "nhsibs",
+    "nhsanaemia",
     "brookewavell2022",
     "lawford2024",
     "hayden2021",
@@ -33667,18 +33729,22 @@
    "chapter": "health-conditions",
    "chapterTitle": "Training with a health condition",
    "blockType": "note",
-   "text": "Evidence: low to moderate. A Cochrane review of 139 trials found that exercise probably improves pain and movement in the short term. The gain was modest, and no type of exercise was better than another.",
+   "text": "Evidence: very uncertain. A Cochrane review found that activity may ease IBS symptoms, but not the pain, and its authors had little confidence in that.",
    "sources": [
-    "lawford2024"
+    "nunan2022"
    ],
    "unknownSources": [],
    "chapterSources": [
     "who2020",
+    "dibben2021",
     "xin2026",
     "nhshypo",
     "delima2023",
     "werneck2018",
     "teede2023",
+    "nunan2022",
+    "nhsibs",
+    "nhsanaemia",
     "brookewavell2022",
     "lawford2024",
     "hayden2021",
@@ -33693,7 +33759,174 @@
    ]
   },
   {
-   "id": "health-conditions:b28",
+   "id": "health-conditions:b27",
+   "chapter": "health-conditions",
+   "chapterTitle": "Training with a health condition",
+   "blockType": "p",
+   "text": "Food matters more here, and triggers differ. Do not skip meals, eat slowly, and keep a diary of what you eat and how you feel. Dal, beans, onion and cauliflower can cause gas and cramps, so swap the ones that trouble you for curd, paneer, tofu or eggs that suit you.",
+   "sources": [
+    "nhsibs"
+   ],
+   "unknownSources": [],
+   "chapterSources": [
+    "who2020",
+    "dibben2021",
+    "xin2026",
+    "nhshypo",
+    "delima2023",
+    "werneck2018",
+    "teede2023",
+    "nunan2022",
+    "nhsibs",
+    "nhsanaemia",
+    "brookewavell2022",
+    "lawford2024",
+    "hayden2021",
+    "nhsback",
+    "mann2014"
+   ],
+   "evidence": "partly_checked",
+   "clinicalReview": false,
+   "claimIds": [
+    "health-conditions:b27:text"
+   ]
+  },
+  {
+   "id": "health-conditions:b29",
+   "chapter": "health-conditions",
+   "chapterTitle": "Training with a health condition",
+   "blockType": "p",
+   "text": "Tiredness, breathlessness, a pounding heart and pale skin can be signs of iron deficiency anaemia. A blood test shows it. Do not train harder to get over that tiredness, and do not take iron on your own. Your doctor also has to find the reason. New breathlessness locks your sessions until a doctor has cleared you.",
+   "sources": [
+    "nhsanaemia"
+   ],
+   "unknownSources": [],
+   "chapterSources": [
+    "who2020",
+    "dibben2021",
+    "xin2026",
+    "nhshypo",
+    "delima2023",
+    "werneck2018",
+    "teede2023",
+    "nunan2022",
+    "nhsibs",
+    "nhsanaemia",
+    "brookewavell2022",
+    "lawford2024",
+    "hayden2021",
+    "nhsback",
+    "mann2014"
+   ],
+   "evidence": "partly_checked",
+   "clinicalReview": true,
+   "claimIds": [
+    "health-conditions:b29:text"
+   ]
+  },
+  {
+   "id": "health-conditions:b31",
+   "chapter": "health-conditions",
+   "chapterTitle": "Training with a health condition",
+   "blockType": "note",
+   "text": "Evidence: expert consensus. UK experts advise strength and impact exercise for the bones, balance work against falls, and exercises that strengthen the back. People with osteoporosis should do more, not less.",
+   "sources": [
+    "brookewavell2022"
+   ],
+   "unknownSources": [],
+   "chapterSources": [
+    "who2020",
+    "dibben2021",
+    "xin2026",
+    "nhshypo",
+    "delima2023",
+    "werneck2018",
+    "teede2023",
+    "nunan2022",
+    "nhsibs",
+    "nhsanaemia",
+    "brookewavell2022",
+    "lawford2024",
+    "hayden2021",
+    "nhsback",
+    "mann2014"
+   ],
+   "evidence": "partly_checked",
+   "clinicalReview": false,
+   "claimIds": [
+    "health-conditions:b31:title",
+    "health-conditions:b31:paras[0]"
+   ]
+  },
+  {
+   "id": "health-conditions:b32",
+   "chapter": "health-conditions",
+   "chapterTitle": "Training with a health condition",
+   "blockType": "p",
+   "text": "Avoid bending the spine far forward, above all with a weight, and that includes sit-ups. If you have had a spine fracture or several fractures, keep impact to brisk walking and ask a physiotherapist.",
+   "sources": [
+    "brookewavell2022"
+   ],
+   "unknownSources": [],
+   "chapterSources": [
+    "who2020",
+    "dibben2021",
+    "xin2026",
+    "nhshypo",
+    "delima2023",
+    "werneck2018",
+    "teede2023",
+    "nunan2022",
+    "nhsibs",
+    "nhsanaemia",
+    "brookewavell2022",
+    "lawford2024",
+    "hayden2021",
+    "nhsback",
+    "mann2014"
+   ],
+   "evidence": "partly_checked",
+   "clinicalReview": false,
+   "claimIds": [
+    "health-conditions:b32:text"
+   ]
+  },
+  {
+   "id": "health-conditions:b34",
+   "chapter": "health-conditions",
+   "chapterTitle": "Training with a health condition",
+   "blockType": "note",
+   "text": "Evidence: low to moderate. A Cochrane review of 139 trials found that exercise probably improves pain and movement in the short term. The gain was modest, and no type of exercise was better than another.",
+   "sources": [
+    "lawford2024"
+   ],
+   "unknownSources": [],
+   "chapterSources": [
+    "who2020",
+    "dibben2021",
+    "xin2026",
+    "nhshypo",
+    "delima2023",
+    "werneck2018",
+    "teede2023",
+    "nunan2022",
+    "nhsibs",
+    "nhsanaemia",
+    "brookewavell2022",
+    "lawford2024",
+    "hayden2021",
+    "nhsback",
+    "mann2014"
+   ],
+   "evidence": "partly_checked",
+   "clinicalReview": true,
+   "claimIds": [
+    "health-conditions:b34:title",
+    "health-conditions:b34:paras[0]"
+   ]
+  },
+  {
+   "id": "health-conditions:b36",
    "chapter": "health-conditions",
    "chapterTitle": "Training with a health condition",
    "blockType": "note",
@@ -33704,11 +33937,15 @@
    "unknownSources": [],
    "chapterSources": [
     "who2020",
+    "dibben2021",
     "xin2026",
     "nhshypo",
     "delima2023",
     "werneck2018",
     "teede2023",
+    "nunan2022",
+    "nhsibs",
+    "nhsanaemia",
     "brookewavell2022",
     "lawford2024",
     "hayden2021",
@@ -33718,12 +33955,12 @@
    "evidence": "partly_checked",
    "clinicalReview": true,
    "claimIds": [
-    "health-conditions:b28:title",
-    "health-conditions:b28:paras[0]"
+    "health-conditions:b36:title",
+    "health-conditions:b36:paras[0]"
    ]
   },
   {
-   "id": "health-conditions:b29",
+   "id": "health-conditions:b37",
    "chapter": "health-conditions",
    "chapterTitle": "Training with a health condition",
    "blockType": "note",
@@ -33734,11 +33971,15 @@
    "unknownSources": [],
    "chapterSources": [
     "who2020",
+    "dibben2021",
     "xin2026",
     "nhshypo",
     "delima2023",
     "werneck2018",
     "teede2023",
+    "nunan2022",
+    "nhsibs",
+    "nhsanaemia",
     "brookewavell2022",
     "lawford2024",
     "hayden2021",
@@ -33748,12 +33989,12 @@
    "evidence": "partly_checked",
    "clinicalReview": true,
    "claimIds": [
-    "health-conditions:b29:title",
-    "health-conditions:b29:paras[0]"
+    "health-conditions:b37:title",
+    "health-conditions:b37:paras[0]"
    ]
   },
   {
-   "id": "health-conditions:b30",
+   "id": "health-conditions:b38",
    "chapter": "health-conditions",
    "chapterTitle": "Training with a health condition",
    "blockType": "p",
@@ -33762,11 +34003,15 @@
    "unknownSources": [],
    "chapterSources": [
     "who2020",
+    "dibben2021",
     "xin2026",
     "nhshypo",
     "delima2023",
     "werneck2018",
     "teede2023",
+    "nunan2022",
+    "nhsibs",
+    "nhsanaemia",
     "brookewavell2022",
     "lawford2024",
     "hayden2021",
@@ -33776,11 +34021,11 @@
    "evidence": "partly_checked",
    "clinicalReview": true,
    "claimIds": [
-    "health-conditions:b30:text"
+    "health-conditions:b38:text"
    ]
   },
   {
-   "id": "health-conditions:b32",
+   "id": "health-conditions:b40",
    "chapter": "health-conditions",
    "chapterTitle": "Training with a health condition",
    "blockType": "note",
@@ -33791,11 +34036,15 @@
    "unknownSources": [],
    "chapterSources": [
     "who2020",
+    "dibben2021",
     "xin2026",
     "nhshypo",
     "delima2023",
     "werneck2018",
     "teede2023",
+    "nunan2022",
+    "nhsibs",
+    "nhsanaemia",
     "brookewavell2022",
     "lawford2024",
     "hayden2021",
@@ -33805,12 +34054,12 @@
    "evidence": "partly_checked",
    "clinicalReview": false,
    "claimIds": [
-    "health-conditions:b32:title",
-    "health-conditions:b32:paras[0]"
+    "health-conditions:b40:title",
+    "health-conditions:b40:paras[0]"
    ]
   },
   {
-   "id": "health-conditions:b34",
+   "id": "health-conditions:b42",
    "chapter": "health-conditions",
    "chapterTitle": "Training with a health condition",
    "blockType": "p",
@@ -33819,11 +34068,15 @@
    "unknownSources": [],
    "chapterSources": [
     "who2020",
+    "dibben2021",
     "xin2026",
     "nhshypo",
     "delima2023",
     "werneck2018",
     "teede2023",
+    "nunan2022",
+    "nhsibs",
+    "nhsanaemia",
     "brookewavell2022",
     "lawford2024",
     "hayden2021",
@@ -33833,11 +34086,11 @@
    "evidence": "unsourced",
    "clinicalReview": true,
    "claimIds": [
-    "health-conditions:b34:text"
+    "health-conditions:b42:text"
    ]
   },
   {
-   "id": "health-conditions:b36",
+   "id": "health-conditions:b44",
    "chapter": "health-conditions",
    "chapterTitle": "Training with a health condition",
    "blockType": "list",
@@ -33846,11 +34099,15 @@
    "unknownSources": [],
    "chapterSources": [
     "who2020",
+    "dibben2021",
     "xin2026",
     "nhshypo",
     "delima2023",
     "werneck2018",
     "teede2023",
+    "nunan2022",
+    "nhsibs",
+    "nhsanaemia",
     "brookewavell2022",
     "lawford2024",
     "hayden2021",
@@ -33860,14 +34117,14 @@
    "evidence": "editorial",
    "clinicalReview": true,
    "claimIds": [
-    "health-conditions:b36:items[0]",
-    "health-conditions:b36:items[1]",
-    "health-conditions:b36:items[2]",
-    "health-conditions:b36:items[3]"
+    "health-conditions:b44:items[0]",
+    "health-conditions:b44:items[1]",
+    "health-conditions:b44:items[2]",
+    "health-conditions:b44:items[3]"
    ]
   },
   {
-   "id": "health-conditions:b38",
+   "id": "health-conditions:b46",
    "chapter": "health-conditions",
    "chapterTitle": "Training with a health condition",
    "blockType": "list",
@@ -33876,11 +34133,15 @@
    "unknownSources": [],
    "chapterSources": [
     "who2020",
+    "dibben2021",
     "xin2026",
     "nhshypo",
     "delima2023",
     "werneck2018",
     "teede2023",
+    "nunan2022",
+    "nhsibs",
+    "nhsanaemia",
     "brookewavell2022",
     "lawford2024",
     "hayden2021",
@@ -33890,10 +34151,10 @@
    "evidence": "partly_checked",
    "clinicalReview": true,
    "claimIds": [
-    "health-conditions:b38:items[0]",
-    "health-conditions:b38:items[1]",
-    "health-conditions:b38:items[2]",
-    "health-conditions:b38:items[3]"
+    "health-conditions:b46:items[0]",
+    "health-conditions:b46:items[1]",
+    "health-conditions:b46:items[2]",
+    "health-conditions:b46:items[3]"
    ]
   },
   {

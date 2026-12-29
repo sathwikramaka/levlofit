@@ -108,6 +108,15 @@ India's 2024 guidelines (official booklet, read whole) advise healthy people aga
 
 **Other supplements read this round:** creatine 3 to 5 g a day, no kidney harm in healthy people (Antonio 2021, authors with industry ties); omega-3 builds no muscle in young adults (Jäger 2025); collagen may help bone, with very different results from study to study (Sun 2025, summary); ashwagandha, small gains in small trials, first author paid by a seller (Bonilla 2021); beta-alanine, no safety data beyond a year (Trexler 2015). The fact sheets of the US National Institutes of Health could not be opened this time (the site refused).
 
+### Handbook round, 2026-12-29
+| Line | Verdict | Now says | Read |
+|---|---|---|---|
+| Limits for everyday foods | **Added** to the Handbook | The same limits as section 1, in one table, and which ones are the app's own | WHO, ICMR-NIN 2024, Aune 2016, Drouin-Chartier 2020 |
+| Belly fat from exercises for the belly | **Reworded** | Do not count on it: six weeks of ab exercises did nothing, two small newer trials found a little | Vispute 2011, Brobakken 2023, Paoli 2021 |
+| Hunger | **Added** | Protein lowers hunger for hours; over months it is not clear | Kohanmoo 2020, summary only |
+| Skipping meals before a party "can backfire" | **Reworded** | There is no need to skip meals; we have no source for the old claim | None |
+| Folic acid before and in early pregnancy | **Source added** | A doctor's advice, not a sports supplement | WHO |
+
 ## 4. Health rules
 
 | Rule in the app | Verdict | What the research says | How read |
