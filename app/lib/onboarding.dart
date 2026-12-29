@@ -31,6 +31,8 @@ const _experience = {
   'advanced': ('Advanced', 'Years of structured work'),
 };
 
+/// Room below a box while typing, so its hint is not hidden behind Continue (emulator walk 2026-12-30).
+const _hintRoom = EdgeInsets.fromLTRB(20, 20, 20, 120);
 const _restrictions = {
   'lactose': 'Milk allergy or lactose intolerance',
   'gluten': 'Gluten (coeliac or sensitivity)',
@@ -376,7 +378,8 @@ class _OnboardingState extends State<Onboarding> {
     _Step.experience => _goals.every(_level.containsKey) ? null : (part: 'level-${_goals.firstWhere((g) => !_level.containsKey(g))}', what: _goals.length > 1 ? 'your level in ${_trainingName(_goals.firstWhere((g) => !_level.containsKey(g)))}' : 'how much you have trained'),
     _Step.restrictions => !widget.goalsOnly && _diet == null
         ? (part: 'eat', what: 'how you eat')
-        : _other.any((o) => !inEnglishLetters(o)) ? (part: 'allergies', what: '${_other.firstWhere((o) => !inEnglishLetters(o))} in English. Remove it and add its English name')
+        : !inEnglishLetters(_otherInput.text) ? (part: 'other', what: 'the food you typed, in English')
+        : _other.any((o) => !inEnglishLetters(o)) ? (part: 'other', what: '${_other.firstWhere((o) => !inEnglishLetters(o))} in English. Remove it and add its English name')
         : _noRestrictions || _avoid.isNotEmpty || _other.isNotEmpty ? null : (part: 'allergies', what: 'allergies. Pick None if you have none'),
     _Step.kitchen => _noKitchen || _equip.isNotEmpty || _mess.isNotEmpty ? null : (part: '', what: 'where your food comes from'),
     _Step.diet => _budget == null || (_budget == 'custom' && (int.tryParse(_monthly.text) ?? 0) < 900)
@@ -392,7 +395,7 @@ class _OnboardingState extends State<Onboarding> {
         : _trainTime == null
         ? (part: 'when', what: 'when you usually train')
         : _activityLevel == null ? (part: 'day', what: 'your day outside training') : null,
-    _Step.health => !inEnglishLetters(_injuries.text) ? (part: '', what: 'your injury or pain, in English') : _noHealth || _health.any(_asksHealth) || _cond.isNotEmpty ? null : (part: '', what: 'what applies to you, or None of these'),
+    _Step.health => !inEnglishLetters(_injuries.text) ? (part: 'injury', what: 'your injury or pain, in English') : _noHealth || _health.any(_asksHealth) || _cond.isNotEmpty ? null : (part: '', what: 'what applies to you, or None of these'),
     _Step.equipment => _gear == null
         ? (part: '', what: 'where you train')
         : _gear == 'custom' && _items.isEmpty ? (part: 'items', what: 'what you have') : null,
@@ -405,10 +408,19 @@ class _OnboardingState extends State<Onboarding> {
 
   void _continue() {
     if (_step == _Step.body && !_bodyForm.currentState!.validate()) return _toTop();
+    // An allergy typed without tapping Add still counts; one I do not know stays on this page, with its hint.
+    if (_step == _Step.restrictions && _otherInput.text.trim().length > 1 && inEnglishLetters(_otherInput.text)) {
+      _addOther();
+      if (_other.isNotEmpty && !knownFood(_other.last)) return _show('other');
+    }
     final missing = _missing;
     if (missing == null) return _next();
     setState(() => _asked = true);
-    final at = _parts[missing.part]?.currentContext;
+    _show(missing.part);
+  }
+
+  void _show(String part) {
+    final at = _parts[part]?.currentContext;
     if (at == null) return _toTop();
     Scrollable.ensureVisible(at, alignment: 0.2, duration: motion(context, 300), curve: Curves.easeOut);
   }
@@ -1072,13 +1084,14 @@ class _OnboardingState extends State<Onboarding> {
             gap,
           ],
           const SizedBox(height: 10),
-          const FieldLabel('Something else?'),
+          FieldLabel('Something else?', key: _part('other')),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
                 child: TextField(
                   controller: _otherInput,
+                  scrollPadding: _hintRoom,
                   maxLength: 40,
                   textCapitalization: TextCapitalization.sentences,
                   textInputAction: TextInputAction.done,
@@ -1467,9 +1480,10 @@ class _OnboardingState extends State<Onboarding> {
                 })),
           ]),
           const SizedBox(height: 20),
-          const FieldLabel('Any injury or pain to work around? (optional)'),
+          FieldLabel('Any injury or pain to work around? (optional)', key: _part('injury')),
           TextField(
             controller: _injuries,
+            scrollPadding: _hintRoom,
             maxLength: 300,
             maxLines: 2,
             textCapitalization: TextCapitalization.sentences,

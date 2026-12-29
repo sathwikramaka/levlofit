@@ -247,4 +247,54 @@ void main() {
       expect(t.takeException(), isNull);
     });
   }
+
+  for (final scale in [1.0, 2.0]) {
+    testWidgets('an injury in another script brings its box back, and an allergy typed without Add still counts (emulator walk 2026-12-30), ${scale}x', (t) async {
+      final cont = find.widgetWithText(FilledButton, 'Continue');
+      await styles(t, 'Get fit and healthy', dp: const Size(360, 800), scale: scale);
+      await tap(t, find.widgetWithText(FilledButton, 'Skip'));
+      await tap(t, tile('Beginner'));
+      await tap(t, cont);
+      for (final (i, v) in ['1996', '162', '58'].indexed) {
+        await t.enterText(find.byType(TextFormField).at(i), v);
+        await settle(t); // the page moves to the box being typed in
+      }
+      for (final x in ['Female', 'Continue', '3', '45 min', 'Evening', 'Lightly active', 'Continue', 'None of these conditions']) {
+        await tap(t, find.text(x));
+      }
+      final injury = find.widgetWithText(TextField, 'Write this in English, for example: left knee hurts.');
+      await t.scrollUntilVisible(find.byType(TextField), 150, scrollable: find.byType(Scrollable).first);
+      await t.enterText(find.byType(TextField), 'घुटने में दर्द');
+      await t.drag(find.byType(Scrollable).first, const Offset(0, 300));
+      await settle(t);
+      await t.tap(cont);
+      await settle(t);
+      await settle(t);
+      expect(find.text('Still to answer: your injury or pain, in English.'), findsOneWidget);
+      expect(t.getRect(injury).bottom, lessThan(t.getRect(cont).top), reason: 'the box and its hint are on the screen');
+      await t.enterText(find.byType(TextField), 'left knee hurts');
+      await tap(t, cont);
+      for (final x in ['No equipment', 'Continue', 'Eggitarian', 'North Indian', 'Peanuts']) {
+        await tap(t, find.text(x));
+      }
+      final other = find.byType(TextField);
+      await t.scrollUntilVisible(other, 150, scrollable: find.byType(Scrollable).first);
+      for (final (typed, says) in [('तिल', 'Still to answer: the food you typed, in English.'), ('shengdana', 'I do not know "shengdana"')]) {
+        await t.enterText(other, typed);
+        await t.pump();
+        await t.tap(cont);
+        await settle(t);
+        expect(find.textContaining(says), findsOneWidget);
+        expect(find.text('Something else?'), findsOneWidget, reason: 'still on this page');
+      }
+      await tap(t, find.byTooltip('Remove shengdana'));
+      await t.enterText(other, 'sesame');
+      await t.pump();
+      await t.tap(cont);
+      await settle(t);
+      expect(find.text('Where does your food come from?'), findsOneWidget);
+      await tap(t, find.byTooltip('Back'));
+      await t.scrollUntilVisible(find.widgetWithText(InputChip, 'sesame'), 150, scrollable: find.byType(Scrollable).first);
+    });
+  }
 }
