@@ -3,7 +3,7 @@ title: Sources
 summary: Every study, guideline and food table this Handbook cites, gathered in one list.
 
 ## Chapter overview
-Each chapter cites its sources by number where they are used, and lists them at its end. This chapter gathers all 282 of them in alphabetical order, so you can see the whole evidence base in one place.
+Each chapter cites its sources by number where they are used, and lists them at its end. This chapter gathers all 290 of them in alphabetical order, so you can see the whole evidence base in one place.
 Each chapter's evidence notes say how strong the evidence behind a finding is. Levlofit keeps a register that records, for every finding, whether it was matched against a passage in the source's own text. That review was done by an AI reviewer, not by a doctor, so health questions still belong with your doctor.
 
 ## All sources, A to Z
@@ -63,6 +63,7 @@ Each chapter's evidence notes say how strong the evidence behind a finding is. L
 - Eddens L, van Someren K, Howatson G. The role of intra-session exercise sequence in the interference effect: a systematic review with meta-analysis. Sports Med 2018;48(1):177-188. doi:10.1007/s40279-017-0784-1
 - EFSA Panel on Dietetic Products, Nutrition and Allergies. Scientific Opinion on the safety of caffeine. EFSA Journal 2015;13(5):4102. doi:10.2903/j.efsa.2015.4102
 - EFSA Panel on Dietetic Products, Nutrition and Allergies. Scientific Opinion on the Tolerable Upper Intake Level of EPA, DHA and DPA. EFSA Journal 2012;10(7):2815. doi:10.2903/j.efsa.2012.2815
+- Eisa N, Barood O. Lean mass changes with incretin therapy versus lifestyle intervention: a systematic review and meta-analysis of randomised controlled trials. Diabetes Obes Metab 2026;28(6):4818-4827. doi:10.1111/dom.70666
 - El Hadouchi M et al. Effectiveness of power training compared to strength training in older adults: a systematic review and meta-analysis. Eur Rev Aging Phys Act 2022;19(1):18. doi:10.1186/s11556-022-00297-x
 - Faigenbaum AD et al. Youth resistance training: updated position statement paper from the National Strength and Conditioning Association. J Strength Cond Res 2009;23(5 Suppl):S60-S79.
 - Feito Y, Burrows EK, Tabb LP. A 4-year analysis of the incidence of injuries among CrossFit-trained participants. Orthop J Sports Med 2018;6(10):2325967118803100. doi:10.1177/2325967118803100
@@ -157,6 +158,7 @@ Each chapter's evidence notes say how strong the evidence behind a finding is. L
 - MedlinePlus Medical Encyclopedia, US National Library of Medicine. Low blood sodium.
 - MedlinePlus Medical Encyclopedia, US National Library of Medicine. Rhabdomyolysis.
 - MedlinePlus Medical Encyclopedia, US National Library of Medicine. Urine - abnormal color.
+- MedlinePlus. Semaglutide injection. Drug information. U.S. National Library of Medicine.
 - Meigh NJ et al. Kettlebell training in clinical practice: a scoping review. BMC Sports Sci Med Rehabil 2019;11:19.
 - Merrigan JJ et al. Reliability and validity of contemporary bioelectrical impedance analysis devices for body composition assessment. J Exerc Nutr 2022;5(4). doi:10.53520/jen2022.103133
 - Messina M et al. Neither soyfoods nor isoflavones warrant classification as endocrine disruptors: a technical review of the observational and clinical data. Critical Reviews in Food Science and Nutrition 2022;62(21):5824-5885. doi:10.1080/10408398.2021.1895054
@@ -175,6 +177,7 @@ Each chapter's evidence notes say how strong the evidence behind a finding is. L
 - Naik S, Mahalle N, Bhide V. Identification of vitamin B12 deficiency in vegetarian Indians. Br J Nutr 2018;119(6):629-635. doi:10.1017/s0007114518000090
 - National Center for Complementary and Integrative Health. "Detoxes" and "Cleanses": What You Need To Know.
 - National Center for Complementary and Integrative Health. Natural Doesn't Necessarily Mean Safer, or Better.
+- NHS. Acne. Health A to Z.
 - NHS. Back pain. Health A to Z.
 - NHS. Calories in alcohol.
 - NHS. Dehydration. Health A to Z.
@@ -183,10 +186,13 @@ Each chapter's evidence notes say how strong the evidence behind a finding is. L
 - NHS. Hair loss. Health A to Z.
 - NHS. Heart failure: symptoms.
 - NHS. Heat exhaustion and heatstroke. Health A to Z.
+- NHS. How to read food labels. Live Well.
 - NHS. Iron deficiency anaemia.
 - NHS. Knee pain. Health A to Z.
 - NHS. Leg cramps. Health A to Z.
 - NHS. Low blood sugar (hypoglycaemia). Health A to Z.
+- NHS. Obesity. Health A to Z.
+- NHS. Physical activity guidelines for children and young people. Live Well.
 - NHS. Shoulder pain. Health A to Z.
 - NHS. Sprains and strains. Health A to Z.
 - NHS. Stretch marks. Health A to Z.
@@ -265,6 +271,7 @@ Each chapter's evidence notes say how strong the evidence behind a finding is. L
 - Trommelen J et al. The anabolic response to protein ingestion during recovery from exercise has no upper limit in magnitude and duration in vivo in humans. Cell Rep Med 2023;4(12):101324.
 - U.S. Department of Agriculture, Agricultural Research Service. FoodData Central: Soy flour, defatted (FDC ID 174275, SR Legacy 16117).
 - van Dyk N, Behan FP, Whiteley R. Including the Nordic hamstring exercise in injury prevention programmes halves the rate of hamstring injuries: a systematic review and meta-analysis of 8459 athletes. Br J Sports Med 2019;53(21):1362-1370. doi:10.1136/bjsports-2018-100045
+- Vikaspedia (Government of India). Food labels and healthy food choices, from the Dietary Guidelines for Indians 2024.
 - Vispute SS, Smith JD, LeCheminant JD, Hurley KS. The effect of abdominal exercise on abdominal fat. J Strength Cond Res 2011;25(9):2559-2564.
 - Vuurberg G et al. Diagnosis, treatment and prevention of ankle sprains: update of an evidence-based clinical guideline. Br J Sports Med 2018;52(15):956. doi:10.1136/bjsports-2017-098106
 - Wackerhage H et al. Stimuli and sensors that initiate skeletal muscle hypertrophy following resistance exercise. J Appl Physiol 2019;126(1):30-43. doi:10.1152/japplphysiol.00685.2018
@@ -285,6 +292,7 @@ Each chapter's evidence notes say how strong the evidence behind a finding is. L
 - World Health Organization. Periconceptional folic acid supplementation to prevent neural tube defects. e-Library of Evidence for Nutrition Actions.
 - World Health Organization. Sodium reduction. Fact sheet.
 - World Health Organization. Tobacco. Fact sheet, 2023.
+- World Health Organization. WHO issues global guideline on the use of GLP-1 medicines in treating obesity. 1 December 2025.
 - Xin X et al. Optimal Exercise Modalities and Dosages for Blood Pressure Reduction in Adults With Prehypertension and Established Hypertension: A Network Meta-Analysis and Dose-Response Relationship Study. J Am Heart Assoc 2026;15(10):e044003. doi:10.1161/jaha.125.044003
 - Zhang X et al. Superset Versus Traditional Resistance Training Prescriptions: A Systematic Review and Meta-analysis Exploring Acute and Chronic Effects on Mechanical, Metabolic, and Perceptual Variables. Sports Med 2025;55(4):953-975. doi:10.1007/s40279-025-02176-8
 - Zourdos MC et al. Novel resistance training-specific rating of perceived exertion scale measuring repetitions in reserve. J Strength Cond Res 2016;30(1):267-275.

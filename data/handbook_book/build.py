@@ -39,15 +39,15 @@ MIGRATION = HERE.parents[1] / "supabase" / "migrations" / "20261228110000_handbo
 # handbook_chapters on delete cascade (game layer, 20261129100000), so a delete-and-reinsert release like the earlier ones
 # would erase every person's read history. Ids are reading order: a new chapter goes in before the glossary, and MOVED
 # says which closing chapters step back for it, so their readers' history goes with them.
-MOVED = {"glossary": (88, 94), "sources": (89, 95)}  # slug: (id before this release, id now)
+MOVED = {"glossary": (88, 98), "sources": (89, 99)}  # slug: (id before this release, id now)
 # What this release changes and the order to apply it in; written into the migration's header.
 RELEASE_NOTE = """corrections after reading the cited studies in full (2026-12-28, docs/content/PAPER_READING_NOTES.md):
 -- how long habits take, how sure the stretching findings are, who the injury trials studied, two new trials on lighter
 -- weeks, training a muscle once or twice a week, falls and balance work, telling others a goal, lifting for the young,
 -- links that are not proof of cause; then the whole book (2026-12-29): how several goals train together, food and
 -- weight change, supplement figures and limits, sleep, steps, running, kettlebells, body weight, training after 40;
--- and six new chapters (health conditions, fasting and food traditions, breaks and illness, smoking, alcohol and night
--- shifts, body worries, aches and sprains) with the glossary and sources moved behind them.
+-- and ten new chapters (health conditions, fasting and food traditions, breaks and illness, smoking, alcohol and night
+-- shifts, body worries, aches and sprains, the gym floor, food labels, weight-loss medicines, beginner questions) with the glossary and sources moved behind them.
 -- Every chapter now starts with the words a beginner needs, and study results are said without statistics (2026-12-29).
 -- Order at release: any time after 20261227400000; needs the coach-chat deploy for the coach to quote the new text."""
 ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII"]
@@ -220,13 +220,13 @@ def build():
             "sources": {k: sources[k] for k in keys},
             "blocks": blocks,
         })
-    back = HERE / "95-sources.md"
+    back = HERE / "99-sources.md"
     if back.exists():
         spec = importlib.util.spec_from_file_location("make_sources_chapter", HERE / "make_sources_chapter.py")
         maker = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(maker)
         assert back.read_text(encoding="utf-8") == maker.chapter_text(), (
-            "95-sources.md is out of step with sources.json: run python3 -I data/handbook_book/make_sources_chapter.py")
+            "99-sources.md is out of step with sources.json: run python3 -I data/handbook_book/make_sources_chapter.py")
     slugs = {c["slug"] for c in chapters}
     link = re.compile(r"\[\[([a-z0-9-]+)\|([^\]]+)\]\]")
     def resolve(s):

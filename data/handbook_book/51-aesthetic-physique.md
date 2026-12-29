@@ -39,7 +39,7 @@ This whole table is convention, not measurement. It would change with the viewer
 ## Training for one part of a muscle
 > warn: Thin evidence
 > Claims that an exercise builds the upper chest or outer thigh rest on very little. In this Handbook, the direct evidence is one trial in 30 people, on the lower body only. {burke2025}
-> Varying your exercises and angles is reasonable, low-cost and possibly useful. Building a whole plan around sculpting one region claims something nobody has shown.
+> Changing exercises and angles is fine, costs little and may help. Building a whole plan to shape one small area promises something that nobody has shown.
 
 ## When physique focus becomes a problem
 > evidence: Evidence: emerging, from a small literature

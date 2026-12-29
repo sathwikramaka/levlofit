@@ -33,7 +33,7 @@ Over days to weeks, body weight often swings by 1 to 2 kg. {bhutani2017} Most of
 Weight also cannot separate muscle from fat. In 114 trials with people carrying extra weight, strength training alone took off about 1 kg of fat and added 0.8 kg of lean mass, while the scale hardly moved. {lopez2022} So a flat scale can hide fat loss. Track it along with your lifts, measurements, photos in consistent conditions, and how your clothes fit.
 
 ## Pace of change
-Use a percentage of your body weight, because the same kilograms mean very different things at different sizes.
+Use a percentage of your body weight. One kilo means something else for a person of 50 kg than for a person of 100 kg.
 | Goal | Pace | How firm this is |
 | Fat loss | About 0.5 to 1% of body weight a week, slower as you get leaner | Moderate. One review found this pace may be better for keeping lean mass in lean, resistance-trained people. {helms2014} |
 | Muscle gain | About 0.25 to 0.5% of body weight a week, the low end if you are advanced | Limited. It is expert advice based on few studies. {iraki2019} |

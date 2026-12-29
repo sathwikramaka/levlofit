@@ -57,7 +57,7 @@ The last row decides the others.
 
 ## Scope and limits
 > warn: What this Handbook is not
-> This is general information for healthy adults. It does not diagnose conditions, read medical or lab results, or give individual medical, psychological or clinical nutrition advice.
+> This is general information for healthy adults. It does not tell you what illness you have, it does not read medical or lab results, and it does not replace advice made for you by a doctor.
 > See a qualified health professional before you start or go on if any of these is true: you have a diagnosed condition, you are pregnant or gave birth recently, you have an injury, exercise hurts, or you have had an eating disorder. Nothing here should delay care you would otherwise seek.
 Much of the research behind this Handbook studied young adults, more often men, over weeks to months. The further you are from that description, the more carefully you should apply it. Food examples are written for Indian kitchens and budgets. That shapes the examples, not the science.
 

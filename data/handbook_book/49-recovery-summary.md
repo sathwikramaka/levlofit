@@ -32,7 +32,7 @@ Two things carried real weight: sleep, and how much training you schedule in the
 - Water, without any ceremony.
 - The sessions you planned, at the volume you planned.
 - Movement on non-training days, if you want it.
-This list does not include a gadget, a supplement or a stretching routine, because this volume could not justify any of them as daily requirements.
+There is no gadget, supplement or stretching routine on this list, because this volume found no good reason to need one every day.
 
 ## If you want a structure
 Pick one habit from that list, the one you would actually keep, and give it two to five months. Thirty-day challenges with fixed lists end around when the median person is only halfway to a habit. Self-selected habits also generally do better than assigned ones. {smith2024}

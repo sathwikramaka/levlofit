@@ -9,7 +9,7 @@ Muscle, power and balance fade with age unless you train them, and that loss mak
 > evidence: Evidence: a joint statement of experts
 > European experts describe sarcopenia, the loss of muscle strength and mass, as a muscle disease that builds up across a lifetime. They say that good food and exercise seem to slow it or turn it back. {cruzjentoft2019}
 > evidence: Evidence: position statement
-> The National Strength and Conditioning Association calls resistance training a powerful way to combat the loss of muscle strength and mass that comes with disuse and ageing. {fragala2019}
+> The National Strength and Conditioning Association (NSCA) looked at muscle that is lost with age and with sitting still. It calls strength training a powerful way to fight that loss. {fragala2019}
 
 A simple sign from the same experts: if five rises from a chair, arms crossed, take you more than 15 seconds, your legs may be weak. Tell your doctor, and train them. {cruzjentoft2019}
 
@@ -21,7 +21,7 @@ Power matters for daily life: with less of it, getting up from a chair and climb
 
 ## Balance and falls
 > evidence: Evidence: strong
-> WHO advises people of 65 and over to do varied activity that emphasises balance and strength on 3 or more days a week, to improve function and prevent falls. {who2020}
+> WHO advises people of 65 and over to train balance and strength, in different ways, on 3 or more days a week. It helps them to move better and to avoid falls. {who2020}
 > A Cochrane review found that exercise reduced the rate of falls in older people living at home by 23%. Practising balance and everyday movements cut falls, and the same with strength training added probably does too. For strength training alone the effect is not known. {sherrington2019}
 :: steps A simple balance routine, three days a week
 Stand on one leg | Hold near a wall or a sturdy chair, 20 to 30 seconds each side.

@@ -4,7 +4,7 @@ summary: Training creates the signal. Recovery decides what happens to it.
 
 ## Chapter overview
 Rest is one input to recovery. Recovery is the outcome: fatigue clears, and the signal from training turns into adaptation.
-This chapter covers what has real evidence, says where the evidence is thinner than the fitness industry suggests, and gives you signals you can actually watch.
+This chapter covers what is well proven. It says where the proof is thinner than the fitness industry makes you believe, and it gives you signs that you can watch yourself.
 
 ## What recovery is
 A hard session creates a signal to adapt, and it creates fatigue. That fatigue can last from hours to days. {pareja2019} Recovery depends on sleep, on eating enough, and on not stacking another big demand too soon.
@@ -13,7 +13,7 @@ Without a real training signal, sleep and protein have nothing to act on. Recove
 ## Sleep
 Sleep has clear evidence behind it for training performance, and it is often the first thing people trade away.
 > evidence: Evidence: moderate
-> A review of 69 publications found sleep loss lowered exercise performance by about 7.6% on average, across every category tested. Performance fell about 0.4% for each extra hour awake before exercise. The effects were consistent for going without sleep or waking earlier than normal, and less consistent for going to bed late. Results varied widely between studies and 89% of the people were men, so the size for any one person is uncertain. {craven2022}
+> A review of 69 publications found that people who lost sleep did about 7.6% worse in exercise on average, in every kind of test. They got about 0.4% worse for each extra hour awake before training. The effect was clear after no sleep or after waking too early, and less clear after going to bed late. The studies differed a lot and 89% of the people were men, so nobody can say how big it is for you. {craven2022}
 One finding helps with planning: afternoon and evening sessions after a poor night consistently suffered, while morning sessions were largely unaffected. If a bad night is unavoidable, train earlier if you can. {craven2022}
 > evidence: Evidence: insufficient on sleep and injury
 > You will often hear that poor sleep raises injury risk. A review of 12 studies that followed adult athletes over time did not find that poor sleep by itself leads to more injuries. It also noted that the studies were too mixed to settle the question. {dobrosielski2021}
@@ -61,7 +61,7 @@ One bad session is noise. A week of them across several exercises, plus two or m
 > Ordinary fatigue responds to less training. These do not. See a qualified clinician:
 > Sharp, localised or lasting pain, especially at rest or at night.
 > Numbness, tingling or weakness in a specific pattern.
-> Fatigue, unexplained weight loss or falling performance that continues after several weeks of truly reduced training.
+> You stay tired, lose weight without a reason or keep getting weaker, even after several weeks of really training less.
 > Missed periods, frequent illness or bone pain while you eat little. These may mean that you eat too little for your training, which is a medical concern.
 > Distress about food, weight or missed sessions that affects daily life.
 > This Handbook does not diagnose and does not replace individual care.
@@ -71,5 +71,5 @@ One bad session is noise. A week of them across several exercises, plus two or m
 - Sleep loss lowers performance, more so for afternoon and evening sessions.
 - It is not established that poor sleep alone raises injury risk.
 - Your biggest recovery lever is how much you asked for in training.
-- Soreness and readiness scores are weak signals. Logged performance across exercises is stronger.
+- How sore or ready you feel is a weak sign. What you lift in several exercises, written down, is a stronger one.
 - Lasting pain, nerve symptoms or fatigue that survives real rest are medical questions.

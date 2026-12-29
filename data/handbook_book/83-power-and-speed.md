@@ -7,7 +7,7 @@ Power is strength used quickly. It is built by moving with full intent while fre
 
 ## Strength comes first
 > evidence: Evidence: an overview of studies the authors chose themselves
-> A review concluded that greater muscular strength can improve general sport skills such as jumping, sprinting and changing direction, and that stronger athletes perform better in sport-specific tasks. {suchomel2016}
+> One review says that stronger muscles can make you better at jumping, sprinting and changing direction, and that stronger athletes do better in the tasks of their sport. {suchomel2016}
 So for most people the fastest route to more power is getting stronger, then learning to use that strength quickly.
 
 ## Keep power work fresh
@@ -30,7 +30,7 @@ This is common coaching practice. Sprint 10 to 40 metres at full speed, rest abo
 
 ## Protect your hamstrings
 > evidence: Evidence: strong, in male footballers
-> In studies with 8,459 athletes, almost all of them male footballers, prevention programmes that include the Nordic hamstring exercise went with about half as many hamstring injuries. The two studies in women showed no clear effect. {vandyk2019}
+> Studies followed 8,459 athletes, almost all of them male footballers. Programmes with the Nordic hamstring exercise went with about half as many hamstring injuries. The two studies in women showed no clear effect. {vandyk2019}
 To do a Nordic curl: kneel with your ankles held, keep your body straight from knees to head, and lower yourself forward as slowly as you can, catching yourself with your hands. Start with a few slow reps once or twice a week.
 
 ## The Olympic lifts
@@ -52,5 +52,5 @@ Sprints | 6 x 20 metres, walking back plus a minute's rest.
 - Get stronger first; strength underpins jumping, sprinting and changing direction.
 - Train power fresh, in short sets, away from long cardio.
 - Programmes of over 10 weeks with varied jumps gave the largest jump gains.
-- In male footballers, programmes with the Nordic hamstring exercise had about half the hamstring injuries.
+- Male footballers who did the Nordic hamstring exercise had about half the hamstring injuries.
 - Learn Olympic lifts with a coach; swings and throws are a simpler start.

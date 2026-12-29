@@ -7,12 +7,12 @@ Millions of people fast for their faith, and many of them train. You do not have
 
 ## Who should ask a doctor first
 > warn: Fasting is not safe for everyone
-> Ask your doctor before you fast if you have diabetes or kidney disease, take regular medicine, are pregnant or breastfeeding, are underweight, or have had an eating disorder.
-> With insulin or some diabetes tablets, hard activity during a fast can make the blood sugar fall too low, above all before the evening meal. {ibrahim2020}
+> Ask your doctor before you fast if you have diabetes or kidney disease or take medicine every day. Ask too if you are pregnant, breastfeeding or underweight, or have had an eating disorder.
+> If you take insulin or some diabetes tablets, hard training during a fast can make your blood sugar fall too low. The risk is highest before the evening meal. {ibrahim2020}
 
 ## Ramadan and other dry fasts
 > evidence: Evidence: limited, from small trials in men
-> Sixteen bodybuilders kept their weight and body fat through Ramadan, whether they trained fasted in the afternoon or fed in the evening. {trabelsi2013}
+> Sixteen bodybuilders kept their weight and body fat through Ramadan. It made no difference whether they trained in the afternoon without food or in the evening after eating. {trabelsi2013}
 > In a trial with 40 active men, those who lifted after the evening meal gained strength in the squat and deadlift during the month. Those who lifted while fasting did not gain clearly. {triki2024}
 So you can keep what you have, and lifting after the evening meal is the better bet. We found no such trials in women.
 :: steps A training day in Ramadan
@@ -48,5 +48,5 @@ Go back to your normal meals the next day. A higher weight in the morning is mos
 ## Key takeaways
 - You can hold muscle and strength through a fasting month.
 - Lift after the evening meal if you can, and hold your weights steady.
-- With diabetes, kidney disease, pregnancy or regular medicine, ask your doctor before you fast.
+- Ask your doctor before you fast if you have diabetes or kidney disease, are pregnant or take medicine every day.
 - Fasting has no special fat-loss effect over ordinary dieting.

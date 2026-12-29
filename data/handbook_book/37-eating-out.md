@@ -51,7 +51,7 @@ Indian festival seasons can be long and full of food. Treating each one as a thr
 - Return to your usual pattern at the **next meal**, not next Monday.
 - Do not punish yourself with extra exercise or restriction afterwards.
 > warn: Compensation is the pattern to watch
-> Skipping meals before an event, exercising to "cancel" food, restricting hard the next day, or feeling a lot of guilt about a meal can turn an ordinary occasion into a problem.
+> A normal party turns into a problem when you skip meals before it or exercise to "cancel" the food. The same goes for eating almost nothing the next day, or feeling very guilty.
 > These can also be early signs of a difficult relationship with food. If the pattern continues, feels hard to control or affects your daily life, talk to a qualified clinician or dietitian. This Handbook does not diagnose or treat eating disorders.
 
 ## When choices are limited

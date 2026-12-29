@@ -9,8 +9,8 @@ It also draws an important line between low motivation, which can be a training 
 ## Your reasons matter
 Motivation is often set against discipline. Research on this has looked at something else: whether your reasons come from you, or feel pushed on you.
 > evidence: Evidence: moderate
-> A review of 66 studies found consistent support for a link between more autonomous motivation and exercise. Valuing the outcome tended to predict starting more strongly, while enjoying or finding the activity itself worthwhile better predicted long-term exercise. {teixeira2012}
-> Feeling competent and having more intrinsic motives also predicted exercise across many groups. {teixeira2012}
+> A review of 66 studies found again and again that people exercise more when they do it by their own choice. Wanting the result went with starting. Enjoying the activity itself went with keeping it up for a long time. {teixeira2012}
+> Feeling that you are good at it, and doing it for its own sake, also went with more exercise in many groups. {teixeira2012}
 > Most of the studies were non-experimental, so this shows association, not proven cause. {teixeira2012}
 So the question is not only whether you can summon willpower on a bad day. It is whether your reason for training tends to last through bad days.
 

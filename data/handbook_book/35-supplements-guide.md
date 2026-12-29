@@ -14,7 +14,7 @@ Ask yourself four questions. If any answer is no, your money is probably better 
 
 ## Creatine monohydrate
 > evidence: Evidence: strong
-> The ISSN calls creatine monohydrate "the most effective ergogenic nutritional supplement currently available to athletes" for increasing high-intensity exercise capacity and lean body mass during training. {issncreatine}
+> The ISSN calls creatine monohydrate the best supplement that athletes can buy today. It helps them to do more hard, short work and to gain lean mass while they train. {issncreatine}
 > **Dose:** once muscles are saturated, 3 to 5 g a day generally maintains stores. Some studies suggest larger athletes may need 5 to 10 g a day. The fastest way to raise stores is 5 g four times a day for 5 to 7 days, but you do not have to do this. {issncreatine}
 > **Safety:** the paper reports that short and long-term use, up to 30 g a day for 5 years, is safe and well tolerated in healthy people. It found no sign that creatine causes cramps, dehydration or injuries in athletes. {issncreatine} Several of the authors work with makers of creatine, and only training benefits are well shown, so take no other health promise from it.
 What follows in practice:
@@ -93,7 +93,7 @@ These have no strong case behind them in this Handbook's sources. That is not pr
 > Supplements are checked less strictly than medicines. Labels may be wrong, and a product may contain things it does not name. In a test of 34 protein powders sold in India, 15 of the 18 sold as medical nutrition were more than 5% off their label. Heavy metals turned up in 25% of the sports powders and 38% of the medical ones. Finding a metal is not the same as an unsafe amount, and only one batch of each was tested. {philips2025}
 > Prefer products with independent third-party testing, where available.
 > Prefer single ingredients with clear doses over blends.
-> Be sceptical of promises of fast or dramatic results, and of unofficial sellers.
+> Do not trust promises of fast or dramatic results, or sellers that are not official.
 > If you are a tested athlete, use only certified products.
 
 ## Myths

@@ -7,7 +7,7 @@ Many people stop training. What distinguishes those who do not? The evidence has
 
 ## Your reasons
 > evidence: Evidence: moderate
-> A review of 66 studies found consistent support for a link between more autonomous motivation and exercise. Valuing the outcome tended to predict starting, while intrinsic motivation better predicted long-term exercise. Feeling competent also predicted exercise. Most studies were non-experimental, so this shows association, not proven cause. {teixeira2012}
+> A review of 66 studies found again and again that people exercise more when they do it by their own choice. Wanting the result went with starting, while enjoying it went with keeping it up. Feeling that you are good at it helped too. Most of these studies only watched people, so they show what goes together, not what causes what. {teixeira2012}
 In practice, the reason that gets you started may not be the one that keeps you going. It helps if training becomes something you would do anyway.
 
 ## How long before it takes less effort

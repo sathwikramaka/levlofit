@@ -11,7 +11,7 @@ Few people train only one thing forever. A runner may want strength, and a lifte
 > What did suffer a little was explosive strength, such as jumping. It suffered more when both were done in the same session than when the sessions were at least 3 hours apart. {schumann2022}
 > evidence: Evidence: mixed, from three other reviews
 > The newest and largest, with 59 trials, found that leg strength grew a little less in men who added cardio, but not in women. Upper-body strength held up in both. There were far fewer studies of women. {huiberts2024}
-> Across 21 studies, running but not cycling went with lower muscle growth and strength, and more frequent or longer endurance training went with smaller gains in size, strength and power. {wilson2012}
+> In 21 studies, adding running went with less muscle growth and strength, but adding cycling did not. The more often or the longer people did endurance training, the smaller their gains in size, strength and power. {wilson2012}
 > Across 15 studies, the single fibres inside a muscle grew slightly less with added cardio. In the slow fibres, which work in long easy efforts, this showed up for running but not for cycling. {lundberg2022}
 Put together: adding cardio costs little or nothing, perhaps a little leg strength in men and in trained lifters. The reviews disagree on whether running costs more than cycling, so no Levlofit rule depends on it. If explosive work matters to you, keep it apart from cardio when you can.
 
@@ -24,15 +24,15 @@ If you are newer to lifting, the cost to your strength looks small or absent. Th
 ## Order and spacing
 > evidence: Evidence: moderate for lifting before a run or other cardio
 > In 10 studies of at least 5 weeks, people lifted before or after a run or other cardio (cycling or water-based) in the same session. Lifting before cardio gave about 7% more leg strength than lifting after it. Muscle size and endurance did not differ. {eddens2018}
-> A second review agreed on strength: people could lift about 4 kg more with the legs when lifting came before the run or ride, not after it, and the true gain could be anywhere from 1 to 7 kg. How fit people got for endurance did not depend on the order. {murlasits2018}
+> A second review agreed on strength. Lifting before the run or ride, not after it, let people lift about 4 kg more with the legs. The true gain could be anywhere from 1 to 7 kg. How fit people got for endurance did not depend on the order. {murlasits2018}
 > A third, with 19 trials, found the same direction but only a small effect, so treat the order as a preference, not a strict rule. {gao2023}
 > evidence: Evidence: limited for the hours between
 > The loss in explosive strength showed up when both were in one session, not when they were 3 hours or more apart. {schumann2022} A review of runners advises more than 3 hours between a hard run and lifting, and at least 24 hours between lifting and the next hard run. {blagrove2018}
 > The day after lifting, legs are weaker and a run feels harder. An easy run costs no more oxygen than usual, but hard running was shorter in 3 of 4 studies. {carvalho2022}
 > In one 7-week trial of 58 amateur rugby players, strength gains were lower with no gap between the two kinds of session than with 6 or 24 hours between them. The authors advise leaving at least 6 hours. {robineau2016}
 :: steps Order and spacing, in practice
-Lift first | If both fall in one session, lift first and run after. If you are new, one session with both is fine.
-Space them out | Once you lift heavy, leave at least 3 hours between a hard run and leg work, or use different days.
+Weights first | If both fall in one session, begin with the weights. If you are new, one session with both is fine.
+Space them out | Once the weights are heavy, leave at least 3 hours between a hard run and leg work, or use different days.
 Keep hard days apart | Leave at least a day between heavy legs and a hard run, such as intervals. An easy run the next day is fine, and it will feel harder than usual. These steps are Levlofit rules, drawn from the reviews above.
 ::
 
@@ -41,7 +41,7 @@ This is a Levlofit example, not a research finding. Your plan places your own se
 | Day | Session | Why |
 | Monday | Strength | You lift while fresh |
 | Tuesday | Easy run, 20 to 30 minutes | A light day between lifting days |
-| Wednesday | Strength | The run the day before was easy |
+| Wednesday | Strength | Yesterday was easy |
 | Thursday | Rest or a walk | Recovery |
 | Friday | Strength | The third lifting day |
 | Saturday | Easy run, a little longer | Keeps your aerobic base growing |
@@ -49,7 +49,7 @@ This is a Levlofit example, not a research finding. Your plan places your own se
 
 ## How hard to run
 > evidence: Evidence: no clear winner
-> A 2025 analysis of 13 studies in endurance-trained athletes found no difference in maximal oxygen uptake or time-trial performance between a polarised and a pyramidal split of easy and hard running. It also suggested that recreational athletes may improve more with the pyramidal split. {rosenblat2025}
+> A 2025 analysis of 13 studies in endurance-trained athletes compared two ways to mix easy and hard running, polarised and pyramidal. Fitness and race times came out the same. It also suggested that people who run for fun may gain more with the pyramidal mix: mostly easy, some medium, very little hard. {rosenblat2025}
 Those athletes were already endurance trained, so the analysis does not settle how a beginner should split a week. This is a Levlofit tip, not a research finding: while strength leads your week, make most runs easy and keep to one harder run at most. [[running-guide|Running]] describes the session types, and [[cardio-intensity|Easy, moderate and hard cardio]] shows how to judge effort.
 
 ## Strength helps your running
@@ -80,8 +80,8 @@ Most hybrid research was done in other countries. Heat, humidity and air quality
 - **Food.** Plan protein from dal, chana, paneer, curd, eggs or soya as in [[veg-protein|Vegetarian and vegan protein]].
 
 ## What nobody has tested
-- Levlofit's search found no trial of concurrent training in Indian adults, so the numbers above come from other populations.
-- It found no trial that starts a complete beginner on lifting and running together, so the first weeks of your plan keep the running to one easy session.
+- We found no trial of lifting and cardio together in Indian adults, so the numbers above come from other countries.
+- We found no trial in which complete beginners start lifting and running at the same time. So the first weeks of your plan keep the running to one easy session.
 
 ## Health minimums
 Whatever your goal, WHO recommends all adults do 150 to 300 minutes a week of moderate cardio, 75 to 150 minutes of hard cardio, or a mix. Add regular strength training. {who2020}

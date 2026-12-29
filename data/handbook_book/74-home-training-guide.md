@@ -25,7 +25,7 @@ If a movement needs equipment you lack, use the swap test from [[push-sessions|B
 
 ## Limits of bodyweight training
 - Adding load is harder, so use reps, slower progressions and harder positions.
-- Using only body mass did not significantly improve range of motion in one review, so you may want separate mobility work. {alizadeh2023}
+- In one review, training with only body weight gave no sure gain in range of motion, so you may want to add mobility work. {alizadeh2023}
 - Pulling work is hard to do without a bar. Inverted rows under a sturdy table can work if it will safely hold you, and a bar or bands are a good first purchase.
 
 ## Key takeaways

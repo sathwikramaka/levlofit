@@ -7,7 +7,7 @@ One common claim says drink constantly and hit a fixed daily target. Another say
 
 ## The number that matters
 > evidence: Evidence: moderate
-> Dehydration of 2% of body mass or more is associated with poorer temperature control, more strain on the heart and, in many conditions, poorer aerobic performance. These conditions include warmer, longer and more intense exercise. In 34 endurance studies with 60 observations, 68% showed significantly impaired performance at this level. {kenefick2018}
+> When people lost water worth 2% of their body weight or more, they got hotter, their heart worked harder and, in many conditions, their endurance got worse. This was so when it was warmer, longer and harder. In 34 endurance studies with 60 tests, 68% showed clearly worse performance at this level. {kenefick2018}
 > Many of these studies were done in a laboratory, which may not match real conditions. {kenefick2018}
 Two per cent of body mass is 1.4 kg for a 70 kg person. Body mass losses this large take time to build up. {kenefick2018} This figure concerns aerobic work. It is **not established** that the same threshold applies to resistance training.
 
@@ -50,7 +50,7 @@ Needs vary with your body size, climate, activity and the water in your food, so
 **Urine colour** is a rough check. Pale yellow suggests you are drinking enough, and consistently dark suggests otherwise. {nhsdehydration} Some vitamins and medicines can change it. {medlineurine}
 
 ## Electrolytes
-Electrolytes are minerals in your body fluids, involved in fluid balance and in nerve and muscle function. {openstax2022}
+Electrolytes are salts in your body fluids. They keep the right amount of water in the right place, and your nerves and muscles need them to work. {openstax2022}
 | Electrolyte | Why it matters for training |
 | Sodium | The main one lost in sweat, and the one involved in hyponatremia. {openstax2022} |
 | Potassium | Sweat holds much less of it than of sodium. {baker2019} Fruit, vegetables, dal and milk supply it. |

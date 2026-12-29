@@ -12,7 +12,7 @@ Fruit | 0.1 | whole fruit rather than juice
 Grains, mostly whole | 0.25 | roti, brown or hand-pounded rice, millets, oats
 Protein | 0.25 | dal, paneer, curd, eggs, chicken, fish, soya, chana
 ::
-Add a small amount of healthy oil for cooking (groundnut, mustard, sesame, rice bran), and drink water, buttermilk, or tea and coffee with little or no sugar. {harvardplate}
+Add a little healthy oil for cooking: groundnut, mustard, sesame or rice bran. Drink water or buttermilk, or tea and coffee with little or no sugar. {harvardplate}
 
 ## A day on ICMR's plate
 :: bars A day's food for about 2,000 kcal | g or ml a day | {icmrdg2024}

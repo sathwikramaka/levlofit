@@ -30,7 +30,7 @@ Let your training move with your life. Cutting sets for a demanding month and re
 | Trying to do every exercise | Do your first, most important exercise, and let the smaller ones go. |
 | Chasing personal records | Aim for repeatable sessions. |
 | Waiting to feel motivated | Shorten the session rather than cancelling it. |
-If performance is falling across several exercises, add stress to your checklist, alongside sleep and food.
+If you get weaker in several exercises, think of stress too, next to sleep and food.
 
 ## Practical measures
 These are ordinary, low-cost habits, not tested training methods.

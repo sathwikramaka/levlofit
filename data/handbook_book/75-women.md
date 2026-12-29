@@ -18,7 +18,7 @@ Women build muscle much as men do: across studies, muscle grew by a similar perc
 - **Keep going.** No phase needs you to stop training.
 
 ## Pregnancy
-The Canadian guideline points to 150 minutes a week of moderate activity during a healthy pregnancy. {mottola2018}
+The advice in Canada for a healthy pregnancy is 150 minutes of moderate activity a week. {mottola2018}
 > evidence: Evidence: guideline
 > WHO advises women to stay active through pregnancy and after birth, unless a doctor has told them not to. Aim for at least 150 minutes of moderate activity a week, and mix cardio with strength training. Women who were active before pregnancy can usually continue. {who2020}
 The Canadian guideline adds: avoid great heat, contact sports, scuba diving and activities with a risk of falling. If you feel dizzy, sick or unwell lying flat on your back, change position. {mottola2018}

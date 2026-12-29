@@ -1,4 +1,4 @@
-"""Writes 95-sources.md, the Handbook's closing list of every source in sources.json, in alphabetical order.
+"""Writes 99-sources.md, the Handbook's closing list of every source in sources.json, in alphabetical order.
 
 Run after adding a source: python3 -I data/handbook_book/make_sources_chapter.py, then build.py. build.py refuses to
 build while the list and sources.json differ, so the back of the book never falls out of step with the citations.
@@ -31,5 +31,5 @@ def chapter_text() -> str:
 
 
 if __name__ == "__main__":
-    (HERE / "95-sources.md").write_text(chapter_text(), encoding="utf-8")
-    print("wrote 95-sources.md")
+    (HERE / "99-sources.md").write_text(chapter_text(), encoding="utf-8")
+    print("wrote 99-sources.md")

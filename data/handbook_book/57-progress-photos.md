@@ -25,7 +25,7 @@ This chapter is practical guidance. No study here sets the best method or interv
 | Morning, before eating | Food and fluid |
 | Not straight after training | Pump |
 | Front, both sides and back, every time | Choosing flattering angles |
-If you enjoy flexed poses, keep them separately, and compare relaxed with relaxed.
+If you like to flex in photos, keep those apart, and always compare relaxed photos with relaxed photos.
 
 ## How often to take them, and how often to look
 | Action | Interval | Why |

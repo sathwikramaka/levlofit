@@ -7,7 +7,7 @@ Variation is not required, as [[push-variation|Changing push exercises]] explain
 
 ## Reasons specific to legs
 - **Spine loading.** A barbell back squat loads your spine in a way a hack squat or leg press does not. A lower-back limit is a concrete reason to change your main lift.
-- **Coverage.** Different exercises developed different parts of the quadriceps in a study of exactly these muscles. {burke2025}
+- **Covering the whole muscle.** In a study of exactly these muscles, different exercises grew different parts of the quadriceps. {burke2025}
 - **Equipment.** Leg training depends heavily on what your gym has.
 Without a reason, keep the exercise you are still progressing on.
 

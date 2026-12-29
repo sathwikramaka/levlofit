@@ -14,7 +14,7 @@ Cardio guidelines count minutes of moderate or vigorous activity. You can judge 
 > WHO uses a scale from 0 (sitting still) to 10 (the hardest you can go). Light activity is 2 to 4, moderate is 5 or 6 and hard is 7 or 8. It is about how hard it feels for you, not for someone else. {who2020}
 
 ## Three ways to meet the weekly minimum
-WHO treats 75 vigorous minutes as matching 150 moderate minutes, so one vigorous minute does the work of about two moderate ones. {who2020}
+WHO counts 75 hard minutes as the same as 150 moderate ones, so one hard minute does the work of about two moderate ones. {who2020}
 | Your week | Minutes |
 | All moderate | 150 |
 | All vigorous | 75 |
@@ -29,7 +29,7 @@ Running uses a talk test for the same idea; see [[running-guide|Running]]. Lifti
 ## Which kind of cardio?
 The one you will do. For general health, no kind has to be running.
 > evidence: Evidence: a link, not proof of cause
-> In long-term studies, people who walked or cycled about as much as WHO asks for had a risk of early death about 10% lower than people who did not. {kelly2014}
+> In long-term studies, people who walked or cycled about as much as WHO asks for were about 10% less likely to die early than people who did not. {kelly2014}
 | Kind | Good for | Keep in mind |
 | Brisk walking | Everyone, and rest days | Go fast enough to breathe harder |
 | Cycling | Days when you want less impact, because the seat carries you | Raise the seat until the knee is almost straight at the bottom |

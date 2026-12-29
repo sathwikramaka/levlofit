@@ -15,7 +15,7 @@ Only the first responds to more training. Muscle shape and limb length are indiv
 > evidence: Evidence: moderate
 > Muscle growth rises with weekly sets for that muscle, with diminishing returns as sets rise. {pelland2025}
 > warn: Extra sets are not free
-> Recovery has a cost. Adding work without removing any is a recovery decision disguised as a physique decision.
+> Recovery has a cost. If you add work and take nothing away, you ask your body to recover from more.
 > In practice, make it a **trade**: raise sets for the target muscle and lower them somewhere you are happy to hold steady for a while. Because returns shrink at higher volumes, a well-trained muscle may lose little from giving up a few sets. That is reasoning, not a tested result.
 
 ## The usual advice, graded

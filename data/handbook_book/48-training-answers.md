@@ -56,5 +56,5 @@ Creatine monohydrate (3 to 5 g a day) has strong evidence; caffeine helps perfor
 - Do not count on spot reduction; "toned" is muscle plus low fat.
 - You will not get big by accident; legs are not optional.
 - Flat weeks need sleep, food and maybe a lighter week. If tiredness lasts despite rest, see a doctor.
-- Full-range lifting improves flexibility; lifting with a trained adult watching is relatively safe for young people.
+- Lifting through the full range makes you more flexible. For young people, lifting is quite safe when a trained adult watches.
 - Total daily protein matters more than timing or serving size.

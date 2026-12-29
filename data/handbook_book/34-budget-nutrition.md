@@ -5,7 +5,7 @@ summary: Hitting your targets for the least money.
 ## Chapter overview
 A small budget changes which foods you use, not what your body needs. Total energy, protein and sticking with it still decide your result.
 > tip: Practical guidance
-> Prices and availability vary by city, season and household, so most of this chapter is practical advice rather than research. The protein figures come from food composition tables.
+> Prices differ by city, season and home, so most of this chapter is practical advice and not research. The protein figures come from food tables.
 
 ## The number to compare
 When money is tight, compare **cost per gram of protein**, not price per kilogram. Protein is usually the expensive part of your food, and carbohydrate is usually cheap.

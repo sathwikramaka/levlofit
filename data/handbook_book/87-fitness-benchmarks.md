@@ -53,4 +53,4 @@ A trained tester can compare your results with the standards for your age. This 
 - Test each quality every 8 to 12 weeks, the same way each time.
 - Train the quality that lags furthest behind.
 - The adult targets are coaching goals, not research norms; compare yourself with yourself first.
-- After 60, the Senior Fitness Test checks the strength, endurance, balance and flexibility that keep you independent.
+- After 60, the Senior Fitness Test checks what you need to live on your own: strength, endurance, balance and flexibility.

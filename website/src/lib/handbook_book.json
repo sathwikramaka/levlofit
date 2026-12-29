@@ -155,7 +155,7 @@
     "kind": "evidence",
     "title": "Evidence: strong",
     "paras": [
-     "WHO gives separate physical activity recommendations for children and adolescents aged 5 to 17, so this adult book does not apply to them. {who2020}"
+     "WHO has its own advice on activity for children and teenagers aged 5 to 17, so this book for adults does not apply to them. {who2020}"
     ]
    },
    {
@@ -173,7 +173,7 @@
    {
     "t": "list",
     "items": [
-     "The book has six main volumes, Training, Nutrition, Recovery, Physique, Tracking and Disciplines, and a seventh for reference.",
+     "The book has six main parts, called volumes. A seventh is there to look things up.",
      "Evidence notes say how strong the research is. Levlofit rules are starting points, not findings.",
      "It is written for adults, and it does not replace your doctor."
     ]
@@ -459,7 +459,7 @@
    {
     "t": "list",
     "items": [
-     "Training hard enough, progressing, eating for your goal, recovering and staying consistent decide almost everything.",
+     "Five things decide almost everything: train hard enough, do a little more over time, eat for your goal, rest, and keep going.",
      "Start with one or two changes you can keep, then build.",
      "Muscle comes slowly; give any plan 2 to 3 months before judging it.",
      "Strength training helps everyone, and cardio helps your lifting."
@@ -1050,7 +1050,7 @@
     "kind": "warn",
     "title": "What this Handbook is not",
     "paras": [
-     "This is general information for healthy adults. It does not diagnose conditions, read medical or lab results, or give individual medical, psychological or clinical nutrition advice.",
+     "This is general information for healthy adults. It does not tell you what illness you have, it does not read medical or lab results, and it does not replace advice made for you by a doctor.",
      "See a qualified health professional before you start or go on if any of these is true: you have a diagnosed condition, you are pregnant or gave birth recently, you have an injury, exercise hurts, or you have had an eating disorder. Nothing here should delay care you would otherwise seek."
     ]
    },
@@ -1289,7 +1289,7 @@
     "paras": [
      "A review of 15 studies found no sure gain in muscle from training until not one more rep was possible, compared with stopping short. When a looser meaning of failure was used, the gain was tiny. The authors think that getting closer may help up to a point, and not in a straight line. {refalo2023}",
      "A later analysis found muscles grew more as sets ended closer to failure, while strength barely changed. Its authors call it a first look, because they had to estimate how many reps were left. {robinson2024}",
-     "The ACSM reports that training to momentary fatigue did not consistently affect outcomes, and its main recommendation is to train with high effort. {acsm2026}"
+     "The ACSM found that going to the point of failure did not reliably give better results. Its main advice is to train with high effort. {acsm2026}"
     ]
    },
    {
@@ -1866,7 +1866,7 @@
    },
    {
     "t": "p",
-    "text": "WHO treats 75 vigorous minutes as matching 150 moderate minutes, so one vigorous minute does the work of about two moderate ones. {who2020}"
+    "text": "WHO counts 75 hard minutes as the same as 150 moderate ones, so one hard minute does the work of about two moderate ones. {who2020}"
    },
    {
     "t": "rows",
@@ -1918,7 +1918,7 @@
     "kind": "evidence",
     "title": "Evidence: a link, not proof of cause",
     "paras": [
-     "In long-term studies, people who walked or cycled about as much as WHO asks for had a risk of early death about 10% lower than people who did not. {kelly2014}"
+     "In long-term studies, people who walked or cycled about as much as WHO asks for were about 10% less likely to die early than people who did not. {kelly2014}"
     ]
    },
    {
@@ -3304,7 +3304,7 @@
     "title": "Evidence: limited, two trials of 8 weeks",
     "paras": [
      "In 55 women, adding weight at the top of the range grew the arm muscle about 21%, against about 11% when the weight never changed. {kassiano2026}",
-     "In 38 trained people, adding repetitions with the same weight built as much muscle in most places as adding weight, so extra repetitions count when heavier weights are not at hand. {plotkin2022}"
+     "In 38 trained people, adding reps with the same weight built as much muscle in most places as adding weight. So extra reps count when you have no heavier weights. {plotkin2022}"
     ]
    },
    {
@@ -4172,7 +4172,7 @@
    },
    {
     "t": "p",
-    "text": "This chapter covers what has real evidence, says where the evidence is thinner than the fitness industry suggests, and gives you signals you can actually watch."
+    "text": "This chapter covers what is well proven. It says where the proof is thinner than the fitness industry makes you believe, and it gives you signs that you can watch yourself."
    },
    {
     "t": "h2",
@@ -4242,7 +4242,7 @@
     "kind": "evidence",
     "title": "Evidence: moderate",
     "paras": [
-     "A review of 69 publications found sleep loss lowered exercise performance by about 7.6% on average, across every category tested. Performance fell about 0.4% for each extra hour awake before exercise. The effects were consistent for going without sleep or waking earlier than normal, and less consistent for going to bed late. Results varied widely between studies and 89% of the people were men, so the size for any one person is uncertain. {craven2022}"
+     "A review of 69 publications found that people who lost sleep did about 7.6% worse in exercise on average, in every kind of test. They got about 0.4% worse for each extra hour awake before training. The effect was clear after no sleep or after waking too early, and less clear after going to bed late. The studies differed a lot and 89% of the people were men, so nobody can say how big it is for you. {craven2022}"
     ]
    },
    {
@@ -4403,7 +4403,7 @@
      "Ordinary fatigue responds to less training. These do not. See a qualified clinician:",
      "Sharp, localised or lasting pain, especially at rest or at night.",
      "Numbness, tingling or weakness in a specific pattern.",
-     "Fatigue, unexplained weight loss or falling performance that continues after several weeks of truly reduced training.",
+     "You stay tired, lose weight without a reason or keep getting weaker, even after several weeks of really training less.",
      "Missed periods, frequent illness or bone pain while you eat little. These may mean that you eat too little for your training, which is a medical concern.",
      "Distress about food, weight or missed sessions that affects daily life.",
      "This Handbook does not diagnose and does not replace individual care."
@@ -4420,7 +4420,7 @@
      "Sleep loss lowers performance, more so for afternoon and evening sessions.",
      "It is not established that poor sleep alone raises injury risk.",
      "Your biggest recovery lever is how much you asked for in training.",
-     "Soreness and readiness scores are weak signals. Logged performance across exercises is stronger.",
+     "How sore or ready you feel is a weak sign. What you lift in several exercises, written down, is a stronger one.",
      "Lasting pain, nerve symptoms or fatigue that survives real rest are medical questions."
     ]
    }
@@ -4970,7 +4970,7 @@
    },
    {
     "t": "p",
-    "text": "A pull session shares recovery with anything that loads your biceps, forearms or the back of your body, including heavy Romanian deadlifts on leg day. Plan by the muscles you actually trained, using the signals in [[recovery|Recovery]], not a fixed number of hours."
+    "text": "A pull session shares recovery with anything that loads your biceps, forearms or the back of your body. That includes heavy Romanian deadlifts on leg day. Plan by the muscles you really trained, using the signals in [[recovery|Recovery]], not by a fixed number of hours."
    },
    {
     "t": "h2",
@@ -5446,10 +5446,6 @@
       "A plan that changes your training over weeks and months, for example first lighter, then heavier"
      ],
      [
-      "Progressive overload",
-      "Asking a little more of your muscles over time: more reps, more weight or more sets"
-     ],
-     [
       "Volume",
       "How much training you do, usually counted as hard sets for each muscle in a week"
      ],
@@ -5481,7 +5477,7 @@
     "kind": "evidence",
     "title": "Evidence: moderate",
     "paras": [
-     "The ACSM found periodised programmes were not significantly better than non-periodised ones for healthy adults, given good progressive overload, and concluded periodisation is less important than once thought. It found not enough data to say whether varied exercise selection affects growth, and concluded that many forms of resistance training work. {acsm2026}"
+     "The ACSM found that periodised plans were not clearly better than plans that stay the same for healthy adults, as long as people did a little more over time. It says that such planning matters less than people once thought. It found too little data to say whether changing exercises helps growth, and says that many forms of strength training work. {acsm2026}"
     ]
    },
    {
@@ -5952,7 +5948,7 @@
     "t": "list",
     "items": [
      "**Spine loading.** A barbell back squat loads your spine in a way a hack squat or leg press does not. A lower-back limit is a concrete reason to change your main lift.",
-     "**Coverage.** Different exercises developed different parts of the quadriceps in a study of exactly these muscles. {burke2025}",
+     "**Covering the whole muscle.** In a study of exactly these muscles, different exercises grew different parts of the quadriceps. {burke2025}",
      "**Equipment.** Leg training depends heavily on what your gym has."
     ]
    },
@@ -6139,7 +6135,7 @@
     "kind": "evidence",
     "title": "Evidence: insufficient that deloading is required",
     "paras": [
-     "An international panel of strength and physique coaches calls deloading \"ubiquitous yet under-researched\", and says how to fit it into training for the best results is unknown. The authors also say it is unclear whether deloading is a necessary part of training to avoid the harmful effects of overtraining. Most of what follows is expert opinion and practical experience, not trial results. {bell2023}",
+     "An international group of strength and physique coaches says that lighter weeks are used everywhere but hardly studied, and that nobody knows how best to fit them in. The authors also say it is not clear whether you need them to avoid training too much. Most of what follows is the opinion and experience of experts, not the result of trials. {bell2023}",
      "Two small trials have looked since. In 39 trained people, a full week off in the middle of nine weeks gave the same growth and possibly a little less strength. {coleman2024}",
      "In 19 beginners, two lighter weeks out of eight made no clear difference to size or to strength over ten repetitions, with 18% fewer sets. {pancar2026} Neither trial tested a lighter week taken only when you are worn out."
     ]
@@ -6193,7 +6189,7 @@
    },
    {
     "t": "p",
-    "text": "The experts describe it as a time with less training, planned to let tiredness of body and mind fade, so that you recover and are ready for the training that follows. {bell2023}"
+    "text": "The experts describe it as a time with less training. It is planned to let tiredness of body and mind fade, so that you are fresh for the training that follows. {bell2023}"
    },
    {
     "t": "p",
@@ -7077,8 +7073,8 @@
     "kind": "evidence",
     "title": "Evidence: strong",
     "paras": [
-     "The International Society of Sports Nutrition (ISSN) states that you lose fat by eating less energy than you use, over a long time. Many kinds of diet, from low-fat to low-carbohydrate and ketogenic (almost no carbohydrate), can work about equally well. {aragon2017}",
-     "The same paper says the apparent advantage of low-carbohydrate and ketogenic diets comes from their higher protein content. Intermittent fasting showed no significant advantage over daily calorie restriction. {aragon2017}",
+     "The International Society of Sports Nutrition (ISSN) says that you lose fat by eating less energy than you use, over a long time. Many kinds of diet can work about equally well: low in fat, low in carbs, or keto (almost no carbs). {aragon2017}",
+     "The same paper says that low-carb and keto diets only seem better because they contain more protein. Fasting for part of the day or week was not clearly better than eating a little less every day. {aragon2017}",
      "Its authors note a shortage of research in women and older people. {aragon2017}",
      "A newer review of 99 trials agrees on fasting: eating within a few hours a day did no better than ordinary dieting, and the small lead of fasting every other day was gone in trials of 24 weeks and longer. {semnani2025}"
     ]
@@ -7194,7 +7190,7 @@
     "title": "Get qualified support",
     "paras": [
      "This Handbook does not diagnose, prescribe clinical diets or interpret medical results. See a qualified clinician or dietitian if any of these apply:",
-     "A condition affected by diet, such as diabetes, kidney or liver disease, coeliac disease, thyroid disorders, PCOS or heart disease.",
+     "You have a condition that food affects, such as diabetes, kidney, liver or heart disease, coeliac disease (no gluten), a thyroid problem or PCOS.",
      "Pregnancy or breastfeeding.",
      "A suspected deficiency, or abnormal blood results.",
      "Unintended weight loss, missed periods, frequent illness or bone pain. These may point to low energy availability, a medical concern.",
@@ -7306,7 +7302,7 @@
    },
    {
     "t": "p",
-    "text": "Add a small amount of healthy oil for cooking (groundnut, mustard, sesame, rice bran), and drink water, buttermilk, or tea and coffee with little or no sugar. {harvardplate}"
+    "text": "Add a little healthy oil for cooking: groundnut, mustard, sesame or rice bran. Drink water or buttermilk, or tea and coffee with little or no sugar. {harvardplate}"
    },
    {
     "t": "h2",
@@ -7655,7 +7651,7 @@
     "kind": "evidence",
     "title": "Evidence: advice from an expert society",
     "paras": [
-     "The International Society of Sports Nutrition states that **1.4 to 2.0 g of protein per kg of body weight per day is sufficient for most exercising people** for building and keeping muscle. {issnprotein}",
+     "The International Society of Sports Nutrition gives this range: **1.4 to 2.0 g of protein per kg of body weight a day is enough for most people who train.** It covers building muscle and keeping it. {issnprotein}",
      "The same paper calls the evidence for intakes above 3.0 g per kg novel. It may help body composition in resistance-trained people, but it is not established. {issnprotein}"
     ]
    },
@@ -8273,7 +8269,7 @@
    },
    {
     "t": "p",
-    "text": "Use a percentage of your body weight, because the same kilograms mean very different things at different sizes."
+    "text": "Use a percentage of your body weight. One kilo means something else for a person of 50 kg than for a person of 100 kg."
    },
    {
     "t": "rows",
@@ -9006,7 +9002,7 @@
     "kind": "evidence",
     "title": "Evidence: moderate",
     "paras": [
-     "In lean athletes, low energy availability is linked to lower testosterone in men and is the proposed cause of missed periods, called athletic amenorrhea, in women. {helms2014}",
+     "In lean athletes, eating too little for the training they do goes with lower testosterone in men. In women it is the likely cause of missed periods. {helms2014}",
      "The Olympic committee's experts say that too little food for the training can harm hormones, bones, immunity, mood, sleep, iron and performance, in women and men. A short, mild shortfall can be harmless; a long or severe one is not. {mountjoy2023} Most studies were of trained athletes, and there is no single calorie line that is safe for everyone.",
      "The remedy is more food, less training or both {ghazzawi2026}, with a doctor's help."
     ]
@@ -9051,7 +9047,7 @@
    {
     "t": "list",
     "items": [
-     "Levlofit never sets calories below your BMR, and keeps underweight users at maintenance.",
+     "Levlofit never sets calories below your BMR, and nobody who is underweight gets a plan to lose weight.",
      "Slow the diet if weight falls faster than planned or strength keeps dropping.",
      "Missed periods, a stress fracture, fainting or a loss of control around food mean talk to a doctor."
     ]
@@ -9198,7 +9194,7 @@
    },
    {
     "t": "p",
-    "text": "Indian options include curd with fruit, poha or upma, oats with milk, a banana with milk, rice with dal, toast with peanut butter, and roti with paneer."
+    "text": "Indian options are curd with fruit, poha, upma, oats with milk, a banana with milk, rice with dal, toast with peanut butter, or roti with paneer."
    },
    {
     "t": "p",
@@ -9229,8 +9225,8 @@
     "kind": "warn",
     "title": "When carbohydrate timing really matters",
     "paras": [
-     "Fast glycogen refuelling plans are for when you need rapid recovery, such as training twice in one day or competing on back-to-back days. {kerksick2017}",
-     "The ISSN paper says that outside such situations, when daily carbohydrate matches your needs, the importance of timed carbohydrate is \"notably decreased\". {kerksick2017}",
+     "Plans to refill glycogen fast are for when you must recover quickly, such as training twice in one day or competing two days in a row. {kerksick2017}",
+     "In all other cases, the ISSN paper says, the timing of carbohydrate matters much less, as long as you eat enough of it over the day. {kerksick2017}",
      "If you train once a day, eat enough carbohydrate across the day and leave it there."
     ]
    },
@@ -9244,7 +9240,7 @@
    },
    {
     "t": "p",
-    "text": "The number of meals is largely a practical choice. Changing meal frequency has shown limited effect on weight loss and body composition when not exercising, with stronger evidence for appetite and fullness. {kerksick2017}"
+    "text": "How many meals you eat is mostly up to you. When people did not exercise, more or fewer meals hardly changed their weight or body fat. It does more for hunger and for feeling full. {kerksick2017}"
    },
    {
     "t": "rows",
@@ -9336,7 +9332,7 @@
     "kind": "tip",
     "title": "Practical guidance",
     "paras": [
-     "Prices and availability vary by city, season and household, so most of this chapter is practical advice rather than research. The protein figures come from food composition tables."
+     "Prices differ by city, season and home, so most of this chapter is practical advice and not research. The protein figures come from food tables."
     ]
    },
    {
@@ -9694,7 +9690,7 @@
     "kind": "evidence",
     "title": "Evidence: strong",
     "paras": [
-     "The ISSN calls creatine monohydrate \"the most effective ergogenic nutritional supplement currently available to athletes\" for increasing high-intensity exercise capacity and lean body mass during training. {issncreatine}",
+     "The ISSN calls creatine monohydrate the best supplement that athletes can buy today. It helps them to do more hard, short work and to gain lean mass while they train. {issncreatine}",
      "**Dose:** once muscles are saturated, 3 to 5 g a day generally maintains stores. Some studies suggest larger athletes may need 5 to 10 g a day. The fastest way to raise stores is 5 g four times a day for 5 to 7 days, but you do not have to do this. {issncreatine}",
      "**Safety:** the paper reports that short and long-term use, up to 30 g a day for 5 years, is safe and well tolerated in healthy people. It found no sign that creatine causes cramps, dehydration or injuries in athletes. {issncreatine} Several of the authors work with makers of creatine, and only training benefits are well shown, so take no other health promise from it."
     ]
@@ -10004,7 +10000,7 @@
      "Supplements are checked less strictly than medicines. Labels may be wrong, and a product may contain things it does not name. In a test of 34 protein powders sold in India, 15 of the 18 sold as medical nutrition were more than 5% off their label. Heavy metals turned up in 25% of the sports powders and 38% of the medical ones. Finding a metal is not the same as an unsafe amount, and only one batch of each was tested. {philips2025}",
      "Prefer products with independent third-party testing, where available.",
      "Prefer single ingredients with clear doses over blends.",
-     "Be sceptical of promises of fast or dramatic results, and of unofficial sellers.",
+     "Do not trust promises of fast or dramatic results, or sellers that are not official.",
      "If you are a tested athlete, use only certified products."
     ]
    },
@@ -10106,10 +10102,6 @@
      [
       "Aerobic",
       "Steady activity that makes you breathe harder but that you can keep up for a long time, such as fast walking, cycling or easy running"
-     ],
-     [
-      "Electrolytes",
-      "Salts in your body fluids, such as sodium and potassium. You lose some in sweat"
      ]
     ],
     "auto": true
@@ -10123,7 +10115,7 @@
     "kind": "evidence",
     "title": "Evidence: moderate",
     "paras": [
-     "Dehydration of 2% of body mass or more is associated with poorer temperature control, more strain on the heart and, in many conditions, poorer aerobic performance. These conditions include warmer, longer and more intense exercise. In 34 endurance studies with 60 observations, 68% showed significantly impaired performance at this level. {kenefick2018}",
+     "When people lost water worth 2% of their body weight or more, they got hotter, their heart worked harder and, in many conditions, their endurance got worse. This was so when it was warmer, longer and harder. In 34 endurance studies with 60 tests, 68% showed clearly worse performance at this level. {kenefick2018}",
      "Many of these studies were done in a laboratory, which may not match real conditions. {kenefick2018}"
     ]
    },
@@ -10247,7 +10239,7 @@
    },
    {
     "t": "p",
-    "text": "Electrolytes are minerals in your body fluids, involved in fluid balance and in nerve and muscle function. {openstax2022}"
+    "text": "Electrolytes are salts in your body fluids. They keep the right amount of water in the right place, and your nerves and muscles need them to work. {openstax2022}"
    },
    {
     "t": "rows",
@@ -10550,7 +10542,7 @@
     "kind": "warn",
     "title": "Compensation is the pattern to watch",
     "paras": [
-     "Skipping meals before an event, exercising to \"cancel\" food, restricting hard the next day, or feeling a lot of guilt about a meal can turn an ordinary occasion into a problem.",
+     "A normal party turns into a problem when you skip meals before it or exercise to \"cancel\" the food. The same goes for eating almost nothing the next day, or feeling very guilty.",
      "These can also be early signs of a difficult relationship with food. If the pattern continues, feels hard to control or affects your daily life, talk to a qualified clinician or dietitian. This Handbook does not diagnose or treat eating disorders."
     ]
    },
@@ -10988,7 +10980,7 @@
     "kind": "evidence",
     "title": "Evidence: strong, experts agree",
     "paras": [
-     "A joint statement from the American Academy of Sleep Medicine and the Sleep Research Society supports 7 or more hours a night, regularly, for adults aged 18 to 60. {aasm2015}"
+     "Two American societies of sleep doctors and scientists advise adults of 18 to 60 to sleep 7 or more hours a night, every night. {aasm2015}"
     ]
    },
    {
@@ -11303,7 +11295,7 @@
    },
    {
     "t": "p",
-    "text": "If performance is falling across several exercises, add stress to your checklist, alongside sleep and food."
+    "text": "If you get weaker in several exercises, think of stress too, next to sleep and food."
    },
    {
     "t": "h2",
@@ -11486,7 +11478,7 @@
    {
     "t": "list",
     "items": [
-     "**A position you cannot reach limits an exercise you want,** such as squat depth or a comfortable overhead position.",
+     "**You cannot reach a position that an exercise needs,** such as a deep squat or a comfortable position with the arms overhead.",
      "**You cannot yet load the range at all.** You may need to open it first.",
      "**You train only with bodyweight.** The result above may not apply to you. {alizadeh2023}",
      "**You want range for something outside lifting.** A sport, an activity or comfort. That is a fair personal reason."
@@ -11608,7 +11600,7 @@
    },
    {
     "t": "p",
-    "text": "If your depth has not moved after a couple of months, ask a qualified professional whether something structural is limiting you."
+    "text": "If your depth has not changed after two months, ask a doctor or physiotherapist whether something in the joint itself holds you back."
    },
    {
     "t": "h2",
@@ -11711,10 +11703,6 @@
      [
       "Volume",
       "How much training you do, usually counted as hard sets for each muscle in a week"
-     ],
-     [
-      "Rep and set",
-      "A rep is one full movement, such as one squat down and up. A set is a group of reps without a rest. \"3 sets of 10\" means 10 reps, rest, 10 reps, rest, 10 reps"
      ]
     ],
     "auto": true
@@ -11880,7 +11868,7 @@
     "kind": "warn",
     "title": "Urgent: when soreness is not soreness",
     "paras": [
-     "Rarely, severe muscle damage after extreme or unaccustomed exercise causes rhabdomyolysis. Muscle contents enter the blood and can damage the kidneys. It is a medical emergency. {medlinerhabdo}",
+     "Very hard exercise that you are not used to can, rarely, damage muscles so badly that what is inside them leaks into the blood. This can harm the kidneys. It is called rhabdomyolysis, and it is a medical emergency. {medlinerhabdo}",
      "Get urgent medical care if severe muscle pain comes with:",
      "**Dark, cola or tea-coloured urine.**",
      "Swelling in one area together with weakness or strong pain. {rout2025}",
@@ -11925,7 +11913,7 @@
    {
     "t": "list",
     "items": [
-     "Soreness reflects unfamiliar work more than productive work, and it fades with repetition.",
+     "Soreness shows that the work was new, not that it was good, and it fades as you repeat it.",
      "Cooling, massage, contrast therapy, phototherapy and kinesiotaping showed effects on soreness.",
      "Evidence for stretching, exercise and electrical stimulation is weak.",
      "Most of the underlying reviews were low quality, so hold this loosely.",
@@ -12159,7 +12147,7 @@
      "**Cold immersion** carries risks from sudden cold and from staying in too long. If you have a heart condition, ask a clinician first. Do not immerse alone in open water. {tipton2017}",
      "**Saunas and hot baths:** in Finland and Sweden, about half or more of the rare sauna deaths involved alcohol, and being alone was a common risk. {hussain2018} Ask your doctor first if you are pregnant or have a medical condition.",
      "**Massage guns and deep pressure** should not be used over wounds, bruises or a recent fracture, on the neck, head, chest or spine, or where you have less feeling. With a blood clot or a clotting problem, do not use them at all. {ferreira2023}",
-     "**Compression** is not right for everyone, especially with circulation problems or a history of blood clots.",
+     "**Compression** (tight socks or sleeves) is not right for everyone, above all with poor blood flow or if you have had a blood clot.",
      "If you have a diagnosed condition, ask a clinician before trying any of these."
     ]
    },
@@ -12254,8 +12242,8 @@
     "kind": "evidence",
     "title": "Evidence: moderate",
     "paras": [
-     "A review of 66 studies found consistent support for a link between more autonomous motivation and exercise. Valuing the outcome tended to predict starting more strongly, while enjoying or finding the activity itself worthwhile better predicted long-term exercise. {teixeira2012}",
-     "Feeling competent and having more intrinsic motives also predicted exercise across many groups. {teixeira2012}",
+     "A review of 66 studies found again and again that people exercise more when they do it by their own choice. Wanting the result went with starting. Enjoying the activity itself went with keeping it up for a long time. {teixeira2012}",
+     "Feeling that you are good at it, and doing it for its own sake, also went with more exercise in many groups. {teixeira2012}",
      "Most of the studies were non-experimental, so this shows association, not proven cause. {teixeira2012}"
     ]
    },
@@ -12437,7 +12425,7 @@
    },
    {
     "t": "p",
-    "text": "Habit formation has been measured, and the findings are less tidy than the popular version and more useful. It takes longer than you may have heard, people differ enormously, and missing a day matters less than the all-or-nothing story claims."
+    "text": "Scientists have measured how habits form. It takes longer than you may have heard, and people differ a lot. Missing one day matters less than many people fear."
    },
    {
     "t": "h2",
@@ -12468,7 +12456,7 @@
     "title": "Evidence: moderate, with results that vary a lot",
     "paras": [
      "A review of 20 studies with 2,601 people looked at health habits. Four studies reported timing: median times of 59 to 66 days, mean times of 106 to 154 days, and individuals ranging from 4 to 335 days. In one of the four, fewer than one person in four got there at all. {smith2024}",
-     "People in these studies clearly built stronger habits, most of all for flossing their teeth, and about equally for moving more and eating better. {smith2024}",
+     "People in these studies clearly built stronger habits. The change was biggest for flossing their teeth, and about the same for moving more and for eating better. {smith2024}",
      "Most studies had a high risk of bias, and the authors note the number of studies was small. {smith2024}"
     ]
    },
@@ -12791,7 +12779,7 @@
     "kind": "evidence",
     "title": "\"Ice baths speed up recovery, so they must help.\"",
     "paras": [
-     "People who trained and often sat in water of 15 °C or colder gained clearly less strength, while their endurance did not seem to suffer. {malta2021}",
+     "People who trained and often sat in water of 15 °C or colder gained clearly less strength. Their endurance did not seem to suffer. {malta2021}",
      "Eight articles is a small base. But this is the only recovery tool in this volume with evidence of making a training result worse."
     ]
    },
@@ -13174,7 +13162,7 @@
      "Do not count on spot reduction; \"toned\" is muscle plus low fat.",
      "You will not get big by accident; legs are not optional.",
      "Flat weeks need sleep, food and maybe a lighter week. If tiredness lasts despite rest, see a doctor.",
-     "Full-range lifting improves flexibility; lifting with a trained adult watching is relatively safe for young people.",
+     "Lifting through the full range makes you more flexible. For young people, lifting is quite safe when a trained adult watches.",
      "Total daily protein matters more than timing or serving size."
     ]
    }
@@ -13338,7 +13326,7 @@
    },
    {
     "t": "p",
-    "text": "This list does not include a gadget, a supplement or a stretching routine, because this volume could not justify any of them as daily requirements."
+    "text": "There is no gadget, supplement or stretching routine on this list, because this volume found no good reason to need one every day."
    },
    {
     "t": "h2",
@@ -13830,7 +13818,7 @@
     "title": "Thin evidence",
     "paras": [
      "Claims that an exercise builds the upper chest or outer thigh rest on very little. In this Handbook, the direct evidence is one trial in 30 people, on the lower body only. {burke2025}",
-     "Varying your exercises and angles is reasonable, low-cost and possibly useful. Building a whole plan around sculpting one region claims something nobody has shown."
+     "Changing exercises and angles is fine, costs little and may help. Building a whole plan to shape one small area promises something that nobody has shown."
     ]
    },
    {
@@ -14233,7 +14221,7 @@
     "kind": "warn",
     "title": "Extra sets are not free",
     "paras": [
-     "Recovery has a cost. Adding work without removing any is a recovery decision disguised as a physique decision.",
+     "Recovery has a cost. If you add work and take nothing away, you ask your body to recover from more.",
      "In practice, make it a **trade**: raise sets for the target muscle and lower them somewhere you are happy to hold steady for a while. Because returns shrink at higher volumes, a well-trained muscle may lose little from giving up a few sets. That is reasoning, not a tested result."
     ]
    },
@@ -15211,7 +15199,7 @@
    },
    {
     "t": "p",
-    "text": "If you enjoy flexed poses, keep them separately, and compare relaxed with relaxed."
+    "text": "If you like to flex in photos, keep those apart, and always compare relaxed photos with relaxed photos."
    },
    {
     "t": "h2",
@@ -15665,7 +15653,7 @@
     "kind": "evidence",
     "title": "Evidence: moderate",
     "paras": [
-     "In the self-weighing review, daily and weekly weighing showed no significant difference in weight loss. {madigan2015}",
+     "In the review on weighing yourself, people lost about the same whether they weighed daily or weekly. {madigan2015}",
      "Weighing yourself alone was not shown to work: 0.5 kg less, which could be chance. It helped as part of a programme. {madigan2015}"
     ]
    },
@@ -16703,7 +16691,7 @@
     "kind": "evidence",
     "title": "Evidence: moderate",
     "paras": [
-     "A review of 66 studies found consistent support for a link between more autonomous motivation and exercise. Valuing the outcome tended to predict starting, while intrinsic motivation better predicted long-term exercise. Feeling competent also predicted exercise. Most studies were non-experimental, so this shows association, not proven cause. {teixeira2012}"
+     "A review of 66 studies found again and again that people exercise more when they do it by their own choice. Wanting the result went with starting, while enjoying it went with keeping it up. Feeling that you are good at it helped too. Most of these studies only watched people, so they show what goes together, not what causes what. {teixeira2012}"
     ]
    },
    {
@@ -17322,7 +17310,7 @@
   "volume": "Volume VI · Disciplines",
   "title": "Hybrid training: strength and cardio together",
   "summary": "How to lift and run in the same week, what research says it costs, how to order and space your sessions, and what is still unknown.",
-  "minutes": 8,
+  "minutes": 9,
   "sources": {
    "schumann2022": "Schumann M et al. Compatibility of concurrent aerobic and strength training for skeletal muscle size and function: an updated systematic review and meta-analysis. Sports Med 2022;52(3):601-612. doi:10.1007/s40279-021-01587-7",
    "huiberts2024": "Huiberts RO, Wüst RCI, van der Zwaard S. Concurrent Strength and Endurance Training: A Systematic Review and Meta-Analysis on the Impact of Sex and Training Status. Sports Med 2024;54(2):485-503. doi:10.1007/s40279-023-01943-9",
@@ -17393,7 +17381,7 @@
     "title": "Evidence: mixed, from three other reviews",
     "paras": [
      "The newest and largest, with 59 trials, found that leg strength grew a little less in men who added cardio, but not in women. Upper-body strength held up in both. There were far fewer studies of women. {huiberts2024}",
-     "Across 21 studies, running but not cycling went with lower muscle growth and strength, and more frequent or longer endurance training went with smaller gains in size, strength and power. {wilson2012}",
+     "In 21 studies, adding running went with less muscle growth and strength, but adding cycling did not. The more often or the longer people did endurance training, the smaller their gains in size, strength and power. {wilson2012}",
      "Across 15 studies, the single fibres inside a muscle grew slightly less with added cardio. In the slow fibres, which work in long easy efforts, this showed up for running but not for cycling. {lundberg2022}"
     ]
    },
@@ -17428,7 +17416,7 @@
     "title": "Evidence: moderate for lifting before a run or other cardio",
     "paras": [
      "In 10 studies of at least 5 weeks, people lifted before or after a run or other cardio (cycling or water-based) in the same session. Lifting before cardio gave about 7% more leg strength than lifting after it. Muscle size and endurance did not differ. {eddens2018}",
-     "A second review agreed on strength: people could lift about 4 kg more with the legs when lifting came before the run or ride, not after it, and the true gain could be anywhere from 1 to 7 kg. How fit people got for endurance did not depend on the order. {murlasits2018}",
+     "A second review agreed on strength. Lifting before the run or ride, not after it, let people lift about 4 kg more with the legs. The true gain could be anywhere from 1 to 7 kg. How fit people got for endurance did not depend on the order. {murlasits2018}",
      "A third, with 19 trials, found the same direction but only a small effect, so treat the order as a preference, not a strict rule. {gao2023}"
     ]
    },
@@ -17447,12 +17435,12 @@
     "title": "Order and spacing, in practice",
     "items": [
      {
-      "title": "Lift first",
-      "text": "If both fall in one session, lift first and run after. If you are new, one session with both is fine."
+      "title": "Weights first",
+      "text": "If both fall in one session, begin with the weights. If you are new, one session with both is fine."
      },
      {
       "title": "Space them out",
-      "text": "Once you lift heavy, leave at least 3 hours between a hard run and leg work, or use different days."
+      "text": "Once the weights are heavy, leave at least 3 hours between a hard run and leg work, or use different days."
      },
      {
       "title": "Keep hard days apart",
@@ -17489,7 +17477,7 @@
      [
       "Wednesday",
       "Strength",
-      "The run the day before was easy"
+      "Yesterday was easy"
      ],
      [
       "Thursday",
@@ -17522,7 +17510,7 @@
     "kind": "evidence",
     "title": "Evidence: no clear winner",
     "paras": [
-     "A 2025 analysis of 13 studies in endurance-trained athletes found no difference in maximal oxygen uptake or time-trial performance between a polarised and a pyramidal split of easy and hard running. It also suggested that recreational athletes may improve more with the pyramidal split. {rosenblat2025}"
+     "A 2025 analysis of 13 studies in endurance-trained athletes compared two ways to mix easy and hard running, polarised and pyramidal. Fitness and race times came out the same. It also suggested that people who run for fun may gain more with the pyramidal mix: mostly easy, some medium, very little hard. {rosenblat2025}"
     ]
    },
    {
@@ -17610,8 +17598,8 @@
    {
     "t": "list",
     "items": [
-     "Levlofit's search found no trial of concurrent training in Indian adults, so the numbers above come from other populations.",
-     "It found no trial that starts a complete beginner on lifting and running together, so the first weeks of your plan keep the running to one easy session."
+     "We found no trial of lifting and cardio together in Indian adults, so the numbers above come from other countries.",
+     "We found no trial in which complete beginners start lifting and running at the same time. So the first weeks of your plan keep the running to one easy session."
     ]
    },
    {
@@ -17972,7 +17960,7 @@
     "kind": "evidence",
     "title": "Evidence: strong, for health",
     "paras": [
-     "WHO recommends adults do 150 to 300 minutes of moderate aerobic activity a week, or 75 to 150 minutes of vigorous activity, or a mix. {who2020}"
+     "WHO recommends 150 to 300 minutes of moderate activity a week for adults, or 75 to 150 minutes of hard activity, or a mix. {who2020}"
     ]
    },
    {
@@ -18004,7 +17992,7 @@
     "kind": "evidence",
     "title": "Evidence: uncertain, from one early study",
     "paras": [
-     "A one-year study followed 874 novice runners. Overall, injury rates did not differ significantly between those increasing weekly distance by under 10%, 10 to 30%, or over 30%. {nielsen2014}",
+     "One study followed 874 new runners for a year. About as many got hurt whether they added under 10%, 10 to 30% or over 30% to their distance in a week. {nielsen2014}",
      "For injuries that come from distance, runners who added more than 30% were hurt more often than those who added less than 10%, but the difference could be chance. Those increases were counted over two weeks. {nielsen2014}"
     ]
    },
@@ -18700,7 +18688,7 @@
     "t": "list",
     "items": [
      "Adding load is harder, so use reps, slower progressions and harder positions.",
-     "Using only body mass did not significantly improve range of motion in one review, so you may want separate mobility work. {alizadeh2023}",
+     "In one review, training with only body weight gave no sure gain in range of motion, so you may want to add mobility work. {alizadeh2023}",
      "Pulling work is hard to do without a bar. Inverted rows under a sturdy table can work if it will safely hold you, and a bar or bands are a good first purchase."
     ]
    },
@@ -18815,7 +18803,7 @@
    },
    {
     "t": "p",
-    "text": "The Canadian guideline points to 150 minutes a week of moderate activity during a healthy pregnancy. {mottola2018}"
+    "text": "The advice in Canada for a healthy pregnancy is 150 minutes of moderate activity a week. {mottola2018}"
    },
    {
     "t": "note",
@@ -19366,7 +19354,7 @@
     "kind": "evidence",
     "title": "Evidence: strong, for health",
     "paras": [
-     "WHO recommends adults do 150 to 300 minutes of moderate aerobic activity a week, or 75 to 150 minutes of vigorous activity, or an equivalent combination. {who2020}"
+     "WHO recommends 150 to 300 minutes of moderate activity a week for adults, or 75 to 150 minutes of hard activity, or a mix. {who2020}"
     ]
    },
    {
@@ -19378,7 +19366,7 @@
     "kind": "evidence",
     "title": "Evidence: moderate",
     "paras": [
-     "In trials pooled together, high-intensity interval training (HIT) raised VO2max, the most oxygen the body can use, a little more than steady endurance training. {milanovic2015}"
+     "Trials pooled together looked at VO2max, the most oxygen the body can use. High-intensity interval training (HIT) raised it a little more than steady endurance training did. {milanovic2015}"
     ]
    },
    {
@@ -19842,7 +19830,7 @@
     "kind": "evidence",
     "title": "Evidence: position statement",
     "paras": [
-     "The National Strength and Conditioning Association calls resistance training a powerful way to combat the loss of muscle strength and mass that comes with disuse and ageing. {fragala2019}"
+     "The National Strength and Conditioning Association (NSCA) looked at muscle that is lost with age and with sitting still. It calls strength training a powerful way to fight that loss. {fragala2019}"
     ]
    },
    {
@@ -19875,7 +19863,7 @@
     "kind": "evidence",
     "title": "Evidence: strong",
     "paras": [
-     "WHO advises people of 65 and over to do varied activity that emphasises balance and strength on 3 or more days a week, to improve function and prevent falls. {who2020}",
+     "WHO advises people of 65 and over to train balance and strength, in different ways, on 3 or more days a week. It helps them to move better and to avoid falls. {who2020}",
      "A Cochrane review found that exercise reduced the rate of falls in older people living at home by 23%. Practising balance and everyday movements cut falls, and the same with strength training added probably does too. For strength training alone the effect is not known. {sherrington2019}"
     ]
    },
@@ -20027,8 +20015,8 @@
     "kind": "evidence",
     "title": "Evidence: moderate, from an umbrella review",
     "paras": [
-     "A review of the evidence concluded that, so far, short-term changes in reproductive hormones across the menstrual cycle have not been shown to affect strength performance, muscle growth or strength gains appreciably. {colenso2023}",
-     "The authors state that building resistance training plans around cyclical hormone changes is not an evidence-based approach. {colenso2023}"
+     "One review looked at the hormones that rise and fall during the cycle. So far, nobody has shown that these short changes make a real difference to strength, muscle growth or gains in strength. {colenso2023}",
+     "The authors say that there is no good evidence for planning strength training around the changes in your hormones. {colenso2023}"
     ]
    },
    {
@@ -20064,7 +20052,7 @@
     "kind": "evidence",
     "title": "Evidence: from a review of clinical guidelines",
     "paras": [
-     "Heavy periods can drain the body's iron stores and lead to iron deficiency, and in severe cases to iron-deficiency anaemia. When there are symptoms, they commonly include tiredness, weakness and shortness of breath. {mansour2020}",
+     "Heavy periods can empty the body's store of iron. In severe cases this leads to anaemia, too little healthy blood to carry oxygen. Common signs are tiredness, weakness and being short of breath. {mansour2020}",
      "Most of the 22 guidelines compared want a blood count for everyone with heavy periods. They disagree on also testing the iron stores (ferritin). A maker of iron medicine paid for the review. {mansour2020}"
     ]
    },
@@ -20170,7 +20158,7 @@
     "kind": "evidence",
     "title": "Evidence: moderate, from many studies pooled together",
     "paras": [
-     "In 14 studies with 392 people, split and full-body routines gave similar gains in strength and in muscle size, as long as the total amount of training was the same. {ramoscampo2024}"
+     "In 14 studies with 392 people, split and full-body plans gave about the same strength and muscle size, as long as the total amount of training was the same. {ramoscampo2024}"
     ]
    },
    {
@@ -20391,7 +20379,7 @@
     "kind": "evidence",
     "title": "Evidence: an overview of studies the authors chose themselves",
     "paras": [
-     "A review concluded that greater muscular strength can improve general sport skills such as jumping, sprinting and changing direction, and that stronger athletes perform better in sport-specific tasks. {suchomel2016}"
+     "One review says that stronger muscles can make you better at jumping, sprinting and changing direction, and that stronger athletes do better in the tasks of their sport. {suchomel2016}"
     ]
    },
    {
@@ -20473,7 +20461,7 @@
     "kind": "evidence",
     "title": "Evidence: strong, in male footballers",
     "paras": [
-     "In studies with 8,459 athletes, almost all of them male footballers, prevention programmes that include the Nordic hamstring exercise went with about half as many hamstring injuries. The two studies in women showed no clear effect. {vandyk2019}"
+     "Studies followed 8,459 athletes, almost all of them male footballers. Programmes with the Nordic hamstring exercise went with about half as many hamstring injuries. The two studies in women showed no clear effect. {vandyk2019}"
     ]
    },
    {
@@ -20540,7 +20528,7 @@
      "Get stronger first; strength underpins jumping, sprinting and changing direction.",
      "Train power fresh, in short sets, away from long cardio.",
      "Programmes of over 10 weeks with varied jumps gave the largest jump gains.",
-     "In male footballers, programmes with the Nordic hamstring exercise had about half the hamstring injuries.",
+     "Male footballers who did the Nordic hamstring exercise had about half the hamstring injuries.",
      "Learn Olympic lifts with a coach; swings and throws are a simpler start."
     ]
    }
@@ -20698,7 +20686,7 @@
     "kind": "evidence",
     "title": "Evidence: early, from six small studies",
     "paras": [
-     "Studies pooled together found no sure difference in muscle growth between drop sets and normal sets, and some drop-set methods took a half to a third of the time. {sodal2023}",
+     "Studies pooled together found no sure difference in muscle growth between drop sets and normal sets. Some ways of doing drop sets took a half to a third of the time. {sodal2023}",
      "Supersets, two exercises back to back, made sessions about 37% shorter, with no clear loss of strength or size. Only three studies followed people for weeks, and supersets feel harder. Pair opposite muscles: the same muscle twice loses repetitions. {zhang2025}"
     ]
    },
@@ -20937,7 +20925,7 @@
    },
    {
     "t": "p",
-    "text": "CrossFit-style sessions mix Olympic lifts, gymnastics such as pull-ups and handstands, and conditioning, in varied, hard workouts."
+    "text": "CrossFit-style sessions mix hard and changing work: Olympic lifts, moves such as pull-ups and handstands, and conditioning."
    },
    {
     "t": "note",
@@ -20945,7 +20933,7 @@
     "title": "Evidence: limited, from one large survey",
     "paras": [
      "A four-year survey of CrossFit gym members estimated between 0.27 and 0.74 injuries per 1,000 hours of training, depending on how many hours a week members trained. Shoulders, back and knees were the areas injured most often. In the past year, 30.5% of members had an injury that needed care and a change of training. {feito2018}",
-     "The authors described CrossFit as relatively safe compared with more traditional training, and found higher risk in people in their first year and those training fewer than three days a week. Members reported their injuries from memory, and people who had left were not asked. {feito2018}"
+     "The authors call CrossFit relatively safe compared with other training. The risk was higher in the first year and in people who trained fewer than three days a week. Members told their injuries from memory, and people who had left were not asked. {feito2018}"
     ]
    },
    {
@@ -21081,7 +21069,7 @@
     "kind": "evidence",
     "title": "Evidence: moderate, from many studies pooled together",
     "paras": [
-     "In 12 studies of older adults, yoga moderately improved muscle strength, balance, mobility and how flexible the legs were. {shin2021}",
+     "In 12 studies of older people, yoga made the muscles somewhat stronger and the legs more flexible. Balance and mobility got better too. {shin2021}",
      "The same analysis found no significant effect on cardiorespiratory endurance. {shin2021}"
     ]
    },
@@ -21179,7 +21167,7 @@
    {
     "t": "list",
     "items": [
-     "Yoga improved strength, balance and flexibility in older adults, but not cardio fitness.",
+     "Yoga made older people stronger, steadier and more flexible, but it did not train heart and lungs.",
      "Pilates gave similar results to other exercise; pick it if you enjoy it.",
      "Foam rolling gives a small, short-term gain in flexibility and feels good; the effects are minor.",
      "Keep progressive strength training and cardio as the base, with these as extras."
@@ -21452,7 +21440,7 @@
      "Test each quality every 8 to 12 weeks, the same way each time.",
      "Train the quality that lags furthest behind.",
      "The adult targets are coaching goals, not research norms; compare yourself with yourself first.",
-     "After 60, the Senior Fitness Test checks the strength, endurance, balance and flexibility that keep you independent."
+     "After 60, the Senior Fitness Test checks what you need to live on your own: strength, endurance, balance and flexibility."
     ]
    }
   ]
@@ -21578,7 +21566,7 @@
     "kind": "evidence",
     "title": "Evidence: many trials, in guided programmes",
     "paras": [
-     "In people with coronary heart disease, exercise-based rehabilitation lowered the risk of a heart attack and of a hospital stay. {dibben2021} Those were programmes planned for heart patients, not training alone with an app."
+     "People with heart disease who did a training programme made for heart patients had fewer heart attacks and fewer hospital stays. {dibben2021} That was not training alone with an app."
     ]
    },
    {
@@ -21829,8 +21817,8 @@
     "kind": "warn",
     "title": "Fasting is not safe for everyone",
     "paras": [
-     "Ask your doctor before you fast if you have diabetes or kidney disease, take regular medicine, are pregnant or breastfeeding, are underweight, or have had an eating disorder.",
-     "With insulin or some diabetes tablets, hard activity during a fast can make the blood sugar fall too low, above all before the evening meal. {ibrahim2020}"
+     "Ask your doctor before you fast if you have diabetes or kidney disease or take medicine every day. Ask too if you are pregnant, breastfeeding or underweight, or have had an eating disorder.",
+     "If you take insulin or some diabetes tablets, hard training during a fast can make your blood sugar fall too low. The risk is highest before the evening meal. {ibrahim2020}"
     ]
    },
    {
@@ -21842,7 +21830,7 @@
     "kind": "evidence",
     "title": "Evidence: limited, from small trials in men",
     "paras": [
-     "Sixteen bodybuilders kept their weight and body fat through Ramadan, whether they trained fasted in the afternoon or fed in the evening. {trabelsi2013}",
+     "Sixteen bodybuilders kept their weight and body fat through Ramadan. It made no difference whether they trained in the afternoon without food or in the evening after eating. {trabelsi2013}",
      "In a trial with 40 active men, those who lifted after the evening meal gained strength in the squat and deadlift during the month. Those who lifted while fasting did not gain clearly. {triki2024}"
     ]
    },
@@ -21962,7 +21950,7 @@
     "items": [
      "You can hold muscle and strength through a fasting month.",
      "Lift after the evening meal if you can, and hold your weights steady.",
-     "With diabetes, kidney disease, pregnancy or regular medicine, ask your doctor before you fast.",
+     "Ask your doctor before you fast if you have diabetes or kidney disease, are pregnant or take medicine every day.",
      "Fasting has no special fat-loss effect over ordinary dieting."
     ]
    }
@@ -22624,8 +22612,1077 @@
   ]
  },
  {
-  "slug": "glossary",
+  "slug": "gym-equipment",
   "number": 94,
+  "part": "VII",
+  "partTitle": "Reference",
+  "volume": "Volume VII · Reference",
+  "title": "The gym floor, explained",
+  "summary": "What each machine and weight is for, how heavy it is, how to read a workout, and what to wear.",
+  "minutes": 6,
+  "sources": {},
+  "blocks": [
+   {
+    "t": "h2",
+    "text": "Chapter overview"
+   },
+   {
+    "t": "p",
+    "text": "A gym looks confusing on day one because nobody explains it. This chapter does. It tells you what each thing is, what it trains, how to set it up and how to read the plan on your phone. Everything here is practical gym knowledge, not research."
+   },
+   {
+    "t": "h2",
+    "text": "Words to know first",
+    "auto": true
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Word",
+     "What it means"
+    ],
+    "rows": [
+     [
+      "Rep and set",
+      "A rep is one full movement, such as one squat down and up. A set is a group of reps without a rest. \"3 sets of 10\" means 10 reps, rest, 10 reps, rest, 10 reps"
+     ],
+     [
+      "Glutes",
+      "The muscles of your bottom"
+     ],
+     [
+      "Triceps",
+      "The muscle at the back of your upper arm, which straightens your elbow"
+     ],
+     [
+      "Lats",
+      "The big muscles at the sides of your back, which pull your arms down and back"
+     ],
+     [
+      "Hinge",
+      "Bending at the hips with a flat back and pushing your bottom back, as in a deadlift"
+     ]
+    ],
+    "auto": true
+   },
+   {
+    "t": "h2",
+    "text": "How to read a workout"
+   },
+   {
+    "t": "p",
+    "text": "Your plan writes each exercise in a short form. Take **Goblet squat, 3 x 10, 12 kg, rest 90 sec**."
+   },
+   {
+    "t": "steps",
+    "title": "What each part means",
+    "items": [
+     {
+      "title": "Goblet squat",
+      "text": "The exercise. Tap it in the app to see the move."
+     },
+     {
+      "title": "3",
+      "text": "The number of sets. You do the exercise in 3 rounds."
+     },
+     {
+      "title": "10",
+      "text": "The number of reps. In each round you squat down and stand up 10 times."
+     },
+     {
+      "title": "12 kg",
+      "text": "The weight you hold. With dumbbells, it is usually the weight of one dumbbell."
+     },
+     {
+      "title": "Rest 90 sec",
+      "text": "Sit or walk for a minute and a half, then start the next round."
+     }
+    ]
+   },
+   {
+    "t": "p",
+    "text": "\"8 to 12\" means any number from 8 to 12 is right. Start with a weight you can lift 8 times. When you reach 12 in every set, take a little more weight. See [[progressive-overload|Progressive overload]]."
+   },
+   {
+    "t": "p",
+    "text": "\"Each side\" means you do all the reps with one arm or leg, then the same with the other."
+   },
+   {
+    "t": "h2",
+    "text": "Free weights"
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Name",
+     "What it is",
+     "Good to know"
+    ],
+    "rows": [
+     [
+      "Barbell",
+      "A long bar for both hands, with plates on the ends",
+      "The common long bar weighs 20 kg. Many gyms also have one of 15 kg. Ask, because some bars differ."
+     ],
+     [
+      "Plates",
+      "Round weights that slide onto the bar",
+      "The number is the weight of one plate. Put the same on both sides."
+     ],
+     [
+      "Collars or clips",
+      "Clamps that stop the plates from sliding off",
+      "Use them on every set."
+     ],
+     [
+      "Dumbbells",
+      "Short weights, one for each hand",
+      "The number on it is the weight of one."
+     ],
+     [
+      "Kettlebell",
+      "A ball of iron with a handle",
+      "See [[kettlebells|Kettlebell training]]."
+     ],
+     [
+      "EZ bar",
+      "A short bar with bends",
+      "Easier on the wrists for curls. It is lighter than the long bar."
+     ]
+    ]
+   },
+   {
+    "t": "p",
+    "text": "**The weight on the bar includes the bar.** A 20 kg bar with a 10 kg plate on each side is 40 kg. That is the number to write in your log."
+   },
+   {
+    "t": "h2",
+    "text": "Racks and benches"
+   },
+   {
+    "t": "list",
+    "items": [
+     "**Rack.** A frame that holds the bar at the height you need for squats and presses. Set the hooks a little below your shoulders, so that you lift the bar up and out, not on your toes.",
+     "**Safety bars.** Two strong bars on the rack that catch the weight if you cannot stand up. Set them just below your lowest position, and try them with an empty bar.",
+     "**Bench.** Flat for a bench press. Raised at the head end, it is an incline bench, which moves work to the upper chest and shoulders.",
+     "**Smith machine.** A bar that runs on rails, so it cannot tip. It is steady and easy to learn. The rails carry part of the balance, so your numbers there differ from a free bar."
+    ]
+   },
+   {
+    "t": "note",
+    "kind": "warn",
+    "title": "Bench press alone",
+    "paras": [
+     "Do not press a heavy bar alone without safety bars or a helper. If you must, use dumbbells or a machine, which you can put down."
+    ]
+   },
+   {
+    "t": "h2",
+    "text": "Machines, and what they train"
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Machine",
+     "What you do",
+     "Trains"
+    ],
+    "rows": [
+     [
+      "Leg press",
+      "Push a plate away with your feet",
+      "Thighs and glutes"
+     ],
+     [
+      "Leg extension",
+      "Straighten the knees while you sit",
+      "Front of the thigh"
+     ],
+     [
+      "Leg curl",
+      "Bend the knees against a pad",
+      "Back of the thigh"
+     ],
+     [
+      "Chest press",
+      "Push handles away from the chest",
+      "Chest, shoulders, triceps"
+     ],
+     [
+      "Shoulder press",
+      "Push handles up",
+      "Shoulders, triceps"
+     ],
+     [
+      "Lat pulldown",
+      "Pull a bar down to the upper chest",
+      "Back, biceps"
+     ],
+     [
+      "Seated row",
+      "Pull a handle to the belly",
+      "Middle of the back, biceps"
+     ],
+     [
+      "Cable station",
+      "Pull a handle on a rope or cable, from any height",
+      "Many muscles, such as triceps and the back of the shoulders"
+     ],
+     [
+      "Pec deck",
+      "Bring two arms together in front of you",
+      "Chest"
+     ],
+     [
+      "Assisted pull-up",
+      "Kneel on a pad that pushes you up",
+      "Back, biceps. More weight on the stack makes it **easier**."
+     ]
+    ]
+   },
+   {
+    "t": "h2",
+    "text": "Setting up any machine"
+   },
+   {
+    "t": "steps",
+    "title": "The same five steps every time",
+    "items": [
+     {
+      "title": "Read the picture",
+      "text": "Most machines show the move and the muscles on a sticker."
+     },
+     {
+      "title": "Set the seat",
+      "text": "The joint that moves should be in line with the round hinge of the machine."
+     },
+     {
+      "title": "Move the pin",
+      "text": "The pin goes into the stack of weights. Everything above it gets lifted."
+     },
+     {
+      "title": "Try one light set",
+      "text": "Ten easy reps. Nothing should pinch or rub."
+     },
+     {
+      "title": "Write it down",
+      "text": "Note the seat number and the weight, so next time takes no thinking."
+     }
+    ]
+   },
+   {
+    "t": "p",
+    "text": "The same number feels different on two machines, because they are built differently. Compare only with yourself on the same machine."
+   },
+   {
+    "t": "h2",
+    "text": "Cardio machines"
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Machine",
+     "Feels like",
+     "Start with"
+    ],
+    "rows": [
+     [
+      "Treadmill",
+      "Walking or running",
+      "A walk at 4 to 5 km/h. Clip the red safety cord to your shirt."
+     ],
+     [
+      "Exercise bike",
+      "Cycling, easy on the knees",
+      "Seat as high as your hip when you stand next to it, light resistance"
+     ],
+     [
+      "Cross trainer",
+      "Walking with skis",
+      "Low resistance, and do not lean on the handles"
+     ],
+     [
+      "Rowing machine",
+      "Pulling a boat",
+      "Push with the legs first, then pull with the arms"
+     ],
+     [
+      "Stair climber",
+      "Endless stairs",
+      "The slowest speed"
+     ]
+    ]
+   },
+   {
+    "t": "p",
+    "text": "Step on when the belt is still or very slow. Stand on the sides before you stop it."
+   },
+   {
+    "t": "h2",
+    "text": "Breathing while you lift"
+   },
+   {
+    "t": "p",
+    "text": "Breathe out as you push or pull the weight, and breathe in as you let it back. If you lose track, just do not hold your breath. Holding the breath for a moment helps strong lifters with heavy weights, but it raises blood pressure for that moment. Leave it out as a beginner, and always with high blood pressure or a heart problem. See [[technique|Learning a lift]]."
+   },
+   {
+    "t": "h2",
+    "text": "What to wear and bring"
+   },
+   {
+    "t": "list",
+    "items": [
+     "**Clothes** you can squat in and do not mind sweating in. Nothing special is needed.",
+     "**Shoes** with a firm, flat sole for lifting. Soft running shoes are for running.",
+     "**Water, a small towel, and your phone** with the plan.",
+     "**A lock,** if the gym has lockers.",
+     "**Not needed at first:** gloves, a belt, straps, knee sleeves or supplements."
+    ]
+   },
+   {
+    "t": "h2",
+    "text": "Training at home instead"
+   },
+   {
+    "t": "p",
+    "text": "You can start with your own body weight. If you want to buy one thing, take resistance bands: long rubber bands that get harder the more you stretch them. Next comes a pair of dumbbells you can change the weight of. Check a band for cracks before each use, and fix it to something that cannot move. See [[home-training-guide|Home and bodyweight training]]."
+   },
+   {
+    "t": "h2",
+    "text": "Key takeaways"
+   },
+   {
+    "t": "list",
+    "items": [
+     "\"3 x 10\" means 3 rounds of 10 repetitions.",
+     "The bar counts too: the common long bar is 20 kg.",
+     "Machines are easy to learn. Set the seat, move the pin, try one light set.",
+     "Use clips and safety bars, and breathe out as you push or pull."
+    ]
+   }
+  ]
+ },
+ {
+  "slug": "food-labels",
+  "number": 95,
+  "part": "VII",
+  "partTitle": "Reference",
+  "volume": "Volume VII · Reference",
+  "title": "Reading labels and measuring food",
+  "summary": "How to read the back of a pack, how to weigh and measure what you eat, and what to do without a scale.",
+  "minutes": 4,
+  "sources": {
+   "vikaslabels": "Vikaspedia (Government of India). Food labels and healthy food choices, from the Dietary Guidelines for Indians 2024.",
+   "nhslabels": "NHS. How to read food labels. Live Well."
+  },
+  "blocks": [
+   {
+    "t": "h2",
+    "text": "Chapter overview"
+   },
+   {
+    "t": "p",
+    "text": "Two small skills make every food chapter in this book easier: reading the table on a pack, and knowing how much is on your plate. You learn both in a week, and you do not need them forever."
+   },
+   {
+    "t": "h2",
+    "text": "Words to know first",
+    "auto": true
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Word",
+     "What it means"
+    ],
+    "rows": [
+     [
+      "kcal",
+      "Kilocalories, the unit for energy in food. In daily life people just say calories"
+     ]
+    ],
+    "auto": true
+   },
+   {
+    "t": "h2",
+    "text": "The back of the pack, line by line"
+   },
+   {
+    "t": "p",
+    "text": "Indian packs list what is inside and a table of nutrients. The table is given for 100 g or 100 ml, or for one serving. {vikaslabels}"
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Line",
+     "What it means",
+     "What to look for"
+    ],
+    "rows": [
+     [
+      "Energy (kcal)",
+      "The calories in that amount",
+      "Compare it with your day, not with zero"
+     ],
+     [
+      "Protein",
+      "Builds and repairs muscle",
+      "More is useful, above all for the calories you pay"
+     ],
+     [
+      "Carbohydrate",
+      "Starch and sugar together",
+      "Look at the sugar line under it"
+     ],
+     [
+      "Added sugar",
+      "Sugar put in by the maker",
+      "Less is better"
+     ],
+     [
+      "Total fat",
+      "All kinds of fat together",
+      "Fat has the most calories per gram"
+     ],
+     [
+      "Saturated fat and trans fat",
+      "The kinds to limit",
+      "Trans fat should be 0"
+     ],
+     [
+      "Sodium",
+      "The part of salt that matters for blood pressure",
+      "Multiply by 2.5 to get salt"
+     ]
+    ]
+   },
+   {
+    "t": "h2",
+    "text": "The three traps"
+   },
+   {
+    "t": "list",
+    "items": [
+     "**The serving is small.** A pack can hold more than one serving. {vikaslabels} If the table says 150 kcal for 30 g and you eat 90 g, you ate 450 kcal.",
+     "**The front is an advertisement.** Many foods sold as low in fat still have a lot of calories, and often extra sugar or starch for the taste. {vikaslabels} Turn the pack around.",
+     "**The first ingredient is the main one.** Ingredients are listed from the most to the least. {vikaslabels} If sugar or maida (white flour) comes first, that is mostly what you buy."
+    ]
+   },
+   {
+    "t": "h2",
+    "text": "Is it a lot or a little?"
+   },
+   {
+    "t": "note",
+    "kind": "evidence",
+    "title": "Evidence: a public health guide from the United Kingdom",
+    "paras": [
+     "These limits are for 100 g of a food. {nhslabels}"
+    ]
+   },
+   {
+    "t": "rows",
+    "head": [
+     "In 100 g",
+     "A lot",
+     "A little"
+    ],
+    "rows": [
+     [
+      "Total fat",
+      "More than 17.5 g",
+      "3 g or less"
+     ],
+     [
+      "Saturated fat",
+      "More than 5 g",
+      "1.5 g or less"
+     ],
+     [
+      "Sugar",
+      "More than 22.5 g",
+      "5 g or less"
+     ],
+     [
+      "Salt",
+      "More than 1.5 g",
+      "0.3 g or less"
+     ]
+    ]
+   },
+   {
+    "t": "p",
+    "text": "Nuts, seeds and peanut butter show \"a lot\" of fat and still belong in a good diet. Eat them in small amounts."
+   },
+   {
+    "t": "h2",
+    "text": "Is it a good protein food?"
+   },
+   {
+    "t": "p",
+    "text": "Divide the calories by the grams of protein. This is a quick Levlofit check, not a research rule."
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Calories for each gram of protein",
+     "Read it as"
+    ],
+    "rows": [
+     [
+      "Under 10",
+      "A strong protein food"
+     ],
+     [
+      "10 to 20",
+      "Some protein, plus other energy"
+     ],
+     [
+      "Over 20",
+      "Not a protein food, whatever the front says"
+     ]
+    ]
+   },
+   {
+    "t": "p",
+    "text": "Example: a \"protein bar\" with 220 kcal and 10 g of protein gives 22 kcal for each gram. That is a sweet with some protein in it."
+   },
+   {
+    "t": "h2",
+    "text": "Signs on Indian packs"
+   },
+   {
+    "t": "list",
+    "items": [
+     "**A green dot in a green square** means vegetarian. A brown triangle means non-vegetarian. {vikaslabels}",
+     "**The FSSAI logo with a number** means the maker has a licence. {vikaslabels} It does not mean the food is healthy.",
+     "**\"Contains\"** names what can cause an allergy, such as milk, nuts, peanuts, egg, fish, soya or wheat. {vikaslabels} If you have an allergy, read it every time, even on a pack you know."
+    ]
+   },
+   {
+    "t": "h2",
+    "text": "Weighing food"
+   },
+   {
+    "t": "p",
+    "text": "A kitchen scale costs little and teaches your eye fast. Use it for two weeks, then only now and then."
+   },
+   {
+    "t": "steps",
+    "title": "How to weigh a meal",
+    "items": [
+     {
+      "title": "Put the empty plate on the scale",
+      "text": "Press \"tare\" or \"zero\". The scale now ignores the plate."
+     },
+     {
+      "title": "Add one food",
+      "text": "Read the grams and log it."
+     },
+     {
+      "title": "Press zero again",
+      "text": "Add the next food. Repeat until the plate is full."
+     },
+     {
+      "title": "Do not forget the oil",
+      "text": "Weigh the bottle before and after cooking. The difference is what you used."
+     }
+    ]
+   },
+   {
+    "t": "h2",
+    "text": "Raw or cooked?"
+   },
+   {
+    "t": "p",
+    "text": "Food changes weight when you cook it, but not its calories. Rice and dal soak up water and get heavier. Chicken and vegetables lose water and get lighter. So 100 g of dry rice and 100 g of cooked rice are very different amounts of food."
+   },
+   {
+    "t": "p",
+    "text": "**Rule:** if you weighed it raw, log it as raw. If you weighed it cooked, log it as cooked."
+   },
+   {
+    "t": "h2",
+    "text": "Measuring without a scale"
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Measure",
+     "About",
+     "Use it for"
+    ],
+    "rows": [
+     [
+      "1 teaspoon",
+      "5 ml",
+      "Oil, ghee, sugar"
+     ],
+     [
+      "1 tablespoon",
+      "15 ml, the same as 3 teaspoons",
+      "Peanut butter, chutney"
+     ],
+     [
+      "Your palm, without fingers",
+      "One serving",
+      "Paneer, chicken, fish"
+     ],
+     [
+      "Your fist",
+      "One serving",
+      "Rice, sabzi"
+     ],
+     [
+      "Your cupped hand",
+      "One serving",
+      "Nuts, chana, namkeen"
+     ],
+     [
+      "Your thumb",
+      "One serving",
+      "Oil, ghee, butter"
+     ]
+    ]
+   },
+   {
+    "t": "p",
+    "text": "Katoris, cups and glasses differ from home to home. Fill yours with water once and weigh the water: 1 g of water is 1 ml. Now you know your own katori."
+   },
+   {
+    "t": "h2",
+    "text": "How exact must it be?"
+   },
+   {
+    "t": "p",
+    "text": "Not very. The label, the scale and your memory all have small errors. What counts is that you measure in the same way each week and look at your weight over two to four weeks. See [[body-weight|Body weight tracking]]."
+   },
+   {
+    "t": "note",
+    "kind": "warn",
+    "title": "When counting does harm",
+    "paras": [
+     "Stop weighing food if it makes you anxious, if you avoid eating with others, or if one unweighed meal spoils your day. Use the plate instead: see [[healthy-plate|The healthy plate]]. If food worries fill your days, talk to a doctor."
+    ]
+   },
+   {
+    "t": "h2",
+    "text": "Key takeaways"
+   },
+   {
+    "t": "list",
+    "items": [
+     "Look at the serving size first, then at calories, protein, added sugar and salt.",
+     "The first ingredient is what you mostly buy.",
+     "Raw food goes with raw numbers, cooked food with cooked numbers.",
+     "Your hand is good enough for most days."
+    ]
+   }
+  ]
+ },
+ {
+  "slug": "weight-loss-medicines",
+  "number": 96,
+  "part": "VII",
+  "partTitle": "Reference",
+  "volume": "Volume VII · Reference",
+  "title": "Weight-loss medicines and training",
+  "summary": "What the new injections do, what they do not do, and why lifting and protein matter while you use them.",
+  "minutes": 3,
+  "sources": {
+   "medsemaglutide": "MedlinePlus. Semaglutide injection. Drug information. U.S. National Library of Medicine.",
+   "whoglp1": "World Health Organization. WHO issues global guideline on the use of GLP-1 medicines in treating obesity. 1 December 2025.",
+   "eisa2026": "Eisa N, Barood O. Lean mass changes with incretin therapy versus lifestyle intervention: a systematic review and meta-analysis of randomised controlled trials. Diabetes Obes Metab 2026;28(6):4818-4827. doi:10.1111/dom.70666",
+   "nhsobesity": "NHS. Obesity. Health A to Z."
+  },
+  "blocks": [
+   {
+    "t": "h2",
+    "text": "Chapter overview"
+   },
+   {
+    "t": "p",
+    "text": "You have probably heard of semaglutide and tirzepatide. This chapter explains in plain words what they are and how training fits with them. It does not tell you to take them or to stop. That is between you and your doctor."
+   },
+   {
+    "t": "note",
+    "kind": "warn",
+    "title": "Only with a doctor",
+    "paras": [
+     "These are prescription medicines. Do not buy them from a gym, a friend or a website that asks for no prescription. Do not use someone else's pen, and do not change your dose by yourself."
+    ]
+   },
+   {
+    "t": "h2",
+    "text": "Words to know first",
+    "auto": true
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Word",
+     "What it means"
+    ],
+    "rows": [
+     [
+      "Lean mass",
+      "Everything in your body that is not fat: muscle with its water, bone and organs"
+     ]
+    ],
+    "auto": true
+   },
+   {
+    "t": "h2",
+    "text": "What they are"
+   },
+   {
+    "t": "p",
+    "text": "GLP-1 is a signal that your own gut sends after a meal. It tells the brain that you are full. The medicines copy that signal, so people feel less hungry and eat less. Semaglutide, liraglutide and tirzepatide belong to this group. Most are injected under the skin. They also make the stomach empty more slowly. {medsemaglutide}"
+   },
+   {
+    "t": "h2",
+    "text": "Who they are for"
+   },
+   {
+    "t": "note",
+    "kind": "evidence",
+    "title": "Evidence: world health guideline, with limits",
+    "paras": [
+     "WHO says these medicines may be used by adults for the long-term treatment of obesity, but not by pregnant women. It calls this a conditional recommendation, because there is little long-term data on how well and how safely they work, and on what happens when people stop. {whoglp1}",
+     "WHO also says that medicines alone will not solve the problem. {whoglp1}"
+    ]
+   },
+   {
+    "t": "p",
+    "text": "They are not made for losing the last few kilos before a wedding."
+   },
+   {
+    "t": "h2",
+    "text": "What happens to your muscles"
+   },
+   {
+    "t": "note",
+    "kind": "evidence",
+    "title": "Evidence: moderate, from trials pooled together",
+    "paras": [
+     "People lose fat and also some lean mass, which includes muscle. In 20 trials with 15,782 people, 25 to 39% of the lost weight was lean mass with these medicines. With diet and activity alone it was about 26%. With diet, activity and strength training it was about 17.5%, the best result. {eisa2026}"
+    ]
+   },
+   {
+    "t": "p",
+    "text": "So the medicines cost about as much lean mass as other ways to lose weight. {eisa2026} Strength training was the part that helped most."
+   },
+   {
+    "t": "h2",
+    "text": "If your doctor has prescribed one"
+   },
+   {
+    "t": "steps",
+    "title": "What to do in training and food",
+    "items": [
+     {
+      "title": "Lift two or three times a week",
+      "text": "Train the whole body. This is the strongest thing you can do for your muscles."
+     },
+     {
+      "title": "Eat protein first",
+      "text": "You get full early, so start the meal with dal, curd, paneer, eggs, chicken, fish or soya."
+     },
+     {
+      "title": "Eat small meals more often",
+      "text": "Big or oily meals can feel bad when the stomach empties slowly."
+     },
+     {
+      "title": "Drink through the day",
+      "text": "Less food also means less water from food."
+     },
+     {
+      "title": "Go easy when you feel sick",
+      "text": "Walk or rest on days with nausea or vomiting. Do not train hard on almost no food."
+     },
+     {
+      "title": "Weigh yourself once a week",
+      "text": "If you lose weight very fast or feel weak, tell your doctor."
+     }
+    ]
+   },
+   {
+    "t": "p",
+    "text": "These steps are Levlofit's own advice, built on the trials above and on [[protein|Protein]]."
+   },
+   {
+    "t": "note",
+    "kind": "warn",
+    "title": "Call your doctor",
+    "paras": [
+     "Call at once for belly pain that does not stop, above all if it moves to your back, for fainting, or for swelling of the face or throat. {medsemaglutide} Call the same day if vomiting does not stop. If you also take insulin or tablets for diabetes, ask how to avoid low blood sugar when you train."
+    ]
+   },
+   {
+    "t": "h2",
+    "text": "When you stop"
+   },
+   {
+    "t": "p",
+    "text": "There is little long-term data on what happens after people stop. {whoglp1} So plan as if your hunger will come back. Use the months with less hunger to build habits that stay: regular meals, steps and two strength sessions a week. The National Health Service in the United Kingdom says people should be offered support to stay at a healthy weight after they stop. {nhsobesity} Never stop because an app or a friend says so."
+   },
+   {
+    "t": "h2",
+    "text": "Pills, teas and \"fat burners\""
+   },
+   {
+    "t": "p",
+    "text": "Things sold without a prescription are not the same as these medicines. See [[supplements-guide|Supplements]]."
+   },
+   {
+    "t": "h2",
+    "text": "Key takeaways"
+   },
+   {
+    "t": "list",
+    "items": [
+     "These are real medicines for obesity, given by a doctor, not a shortcut for a few kilos.",
+     "Some of the lost weight is lean mass, as with every diet.",
+     "Strength training kept the most lean mass in the trials.",
+     "Never start, change or stop them without your doctor."
+    ]
+   }
+  ]
+ },
+ {
+  "slug": "beginner-questions",
+  "number": 97,
+  "part": "VII",
+  "partTitle": "Reference",
+  "volume": "Volume VII · Reference",
+  "title": "Beginner questions, answered in a line",
+  "summary": "The questions people are too shy to ask, with a short answer and the chapter that explains it.",
+  "minutes": 4,
+  "sources": {
+   "nhsyoung": "NHS. Physical activity guidelines for children and young people. Live Well.",
+   "nhsacne": "NHS. Acne. Health A to Z."
+  },
+  "blocks": [
+   {
+    "t": "h2",
+    "text": "Chapter overview"
+   },
+   {
+    "t": "p",
+    "text": "Nobody is born knowing this. Here are the questions most beginners have, each with a short answer. The link after it takes you to the full story and its sources."
+   },
+   {
+    "t": "h2",
+    "text": "Words to know first",
+    "auto": true
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Word",
+     "What it means"
+    ],
+    "rows": [
+     [
+      "Rep and set",
+      "A rep is one full movement, such as one squat down and up. A set is a group of reps without a rest. \"3 sets of 10\" means 10 reps, rest, 10 reps, rest, 10 reps"
+     ],
+     [
+      "Drop set",
+      "A hard set that you continue at once with a lighter weight"
+     ]
+    ],
+    "auto": true
+   },
+   {
+    "t": "h2",
+    "text": "Before you start"
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Question",
+     "Short answer"
+    ],
+    "rows": [
+     [
+      "Am I too unfit to start?",
+      "No. You start where you are, and the plan starts light. See [[start-here|Start here]]."
+     ],
+     [
+      "Must I lose weight before I join a gym?",
+      "No. Lifting while you lose weight helps you keep muscle. See [[calories-body-composition|Calories and body composition]]."
+     ],
+     [
+      "Do I need a doctor first?",
+      "Only if one of the warning signs fits you. See [[safety-first|Safe to start]]."
+     ],
+     [
+      "Gym or home?",
+      "The one you will really do. Both work. See [[home-training-guide|Home and bodyweight training]]."
+     ],
+     [
+      "How many days a week?",
+      "Two or three good days are a strong start. See [[choosing-a-programme|Choosing a programme]]."
+     ],
+     [
+      "Morning or evening?",
+      "The time you can keep. See [[training-answers|Training questions, answered]]."
+     ]
+    ]
+   },
+   {
+    "t": "h2",
+    "text": "In the gym"
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Question",
+     "Short answer"
+    ],
+    "rows": [
+     [
+      "How heavy should I start?",
+      "So light that the last reps are still tidy and you could do a few more. See [[technique|Learning a lift]]."
+     ],
+     [
+      "What does 3 x 10 mean?",
+      "Three rounds of ten repetitions. See [[gym-equipment|The gym floor, explained]]."
+     ],
+     [
+      "How long do I rest?",
+      "One to three minutes. Longer for big, heavy moves. See [[exercise-science|Exercise science]]."
+     ],
+     [
+      "When do I add weight?",
+      "When you reach the top number of reps in all sets with good form. See [[progressive-overload|Progressive overload]]."
+     ],
+     [
+      "Why does the weight feel heavier today?",
+      "Sleep, food, stress and heat change from day to day. One bad day means nothing. See [[gym-first-weeks|Your first weeks at the gym]]."
+     ],
+     [
+      "Should I be sore afterwards?",
+      "It can happen after new work. It is not the goal. See [[muscle-soreness|Muscle soreness]]."
+     ],
+     [
+      "Is it normal to shake?",
+      "Yes, in new or hard moves. Stop if you feel faint."
+     ]
+    ]
+   },
+   {
+    "t": "h2",
+    "text": "About your body"
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Question",
+     "Short answer"
+    ],
+    "rows": [
+     [
+      "Will lifting make me bulky?",
+      "Not by accident. Big muscles take years of hard work and a lot of food. See [[physique-myths|Physique myths and questions]]."
+     ],
+     [
+      "Can I lose only belly fat?",
+      "No exercise lets you choose the place. See [[body-fat-lean|Body fat and getting lean]]."
+     ],
+     [
+      "Can fat turn into muscle?",
+      "No. They are two different tissues. You can lose one and build the other."
+     ],
+     [
+      "What is my body type?",
+      "You do not need one. Your plan follows your level, your goal and your results. See [[weight-change-answers|Losing and gaining weight]]."
+     ],
+     [
+      "When will I see a change?",
+      "Strength in weeks, looks in months. See [[progress-photos|Progress photos]]."
+     ],
+     [
+      "Why did my weight go up in a week?",
+      "Mostly water, salt and food in the belly. Look at several weeks. See [[body-weight|Body weight tracking]]."
+     ]
+    ]
+   },
+   {
+    "t": "h2",
+    "text": "About food"
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Question",
+     "Short answer"
+    ],
+    "rows": [
+     [
+      "Must I give up rice and roti?",
+      "No. The amount counts, not the name. See [[nutrition-myths|Nutrition myths and questions]]."
+     ],
+     [
+      "Do I need protein powder?",
+      "No. It is food in a handy form. See [[supplements-guide|Supplements]]."
+     ],
+     [
+      "Can I build muscle as a vegetarian?",
+      "Yes, with enough protein over the day. See [[veg-protein|Vegetarian and vegan protein]]."
+     ],
+     [
+      "Should I train on an empty stomach?",
+      "You may, if you feel well. See [[nutrient-timing|Meal timing]]."
+     ],
+     [
+      "How do I count what my mother cooks?",
+      "Use your hand as the measure. See [[food-labels|Reading labels and measuring food]]."
+     ]
+    ]
+   },
+   {
+    "t": "h2",
+    "text": "If you are under 18"
+   },
+   {
+    "t": "p",
+    "text": "This book and the numbers in it are for adults. Young people should be active for about 60 minutes a day on average, and that can include sit-ups, press-ups, bands and weight machines. {nhsyoung} Learn lifts with a trained adult, use light weights, and do not diet to lose weight without a doctor."
+   },
+   {
+    "t": "h2",
+    "text": "Spots and pimples"
+   },
+   {
+    "t": "p",
+    "text": "Pimples (acne) come from things such as changing hormones and some medicines. {nhsacne} To help your skin, wash with a mild cleanser twice a day. Do not scrub or squeeze. {nhsacne} Shower after training and change out of sweaty clothes. That last tip is common sense, not a study result. If the spots are deep or painful, see a doctor. {nhsacne} Tell the doctor if you take anything to build muscle."
+   },
+   {
+    "t": "h2",
+    "text": "Words you do not know"
+   },
+   {
+    "t": "p",
+    "text": "Every chapter starts with the words it uses. For all of them in one place, see [[glossary|Glossary, A to Z]]. You can also ask the coach \"what is a drop set?\"."
+   },
+   {
+    "t": "h2",
+    "text": "Key takeaways"
+   },
+   {
+    "t": "list",
+    "items": [
+     "There are no silly questions, and most have a short answer.",
+     "Start light, keep going, and change one thing at a time.",
+     "Follow the link when you want the reason behind the answer."
+    ]
+   }
+  ]
+ },
+ {
+  "slug": "glossary",
+  "number": 98,
   "part": "VII",
   "partTitle": "Reference",
   "volume": "Volume VII · Reference",
@@ -23047,7 +24104,7 @@
  },
  {
   "slug": "sources",
-  "number": 95,
+  "number": 99,
   "part": "VII",
   "partTitle": "Reference",
   "volume": "Volume VII · Reference",
@@ -23062,7 +24119,7 @@
    },
    {
     "t": "p",
-    "text": "Each chapter cites its sources by number where they are used, and lists them at its end. This chapter gathers all 282 of them in alphabetical order, so you can see the whole evidence base in one place."
+    "text": "Each chapter cites its sources by number where they are used, and lists them at its end. This chapter gathers all 290 of them in alphabetical order, so you can see the whole evidence base in one place."
    },
    {
     "t": "p",
@@ -23131,6 +24188,7 @@
      "Eddens L, van Someren K, Howatson G. The role of intra-session exercise sequence in the interference effect: a systematic review with meta-analysis. Sports Med 2018;48(1):177-188. doi:10.1007/s40279-017-0784-1",
      "EFSA Panel on Dietetic Products, Nutrition and Allergies. Scientific Opinion on the safety of caffeine. EFSA Journal 2015;13(5):4102. doi:10.2903/j.efsa.2015.4102",
      "EFSA Panel on Dietetic Products, Nutrition and Allergies. Scientific Opinion on the Tolerable Upper Intake Level of EPA, DHA and DPA. EFSA Journal 2012;10(7):2815. doi:10.2903/j.efsa.2012.2815",
+     "Eisa N, Barood O. Lean mass changes with incretin therapy versus lifestyle intervention: a systematic review and meta-analysis of randomised controlled trials. Diabetes Obes Metab 2026;28(6):4818-4827. doi:10.1111/dom.70666",
      "El Hadouchi M et al. Effectiveness of power training compared to strength training in older adults: a systematic review and meta-analysis. Eur Rev Aging Phys Act 2022;19(1):18. doi:10.1186/s11556-022-00297-x",
      "Faigenbaum AD et al. Youth resistance training: updated position statement paper from the National Strength and Conditioning Association. J Strength Cond Res 2009;23(5 Suppl):S60-S79.",
      "Feito Y, Burrows EK, Tabb LP. A 4-year analysis of the incidence of injuries among CrossFit-trained participants. Orthop J Sports Med 2018;6(10):2325967118803100. doi:10.1177/2325967118803100",
@@ -23225,6 +24283,7 @@
      "MedlinePlus Medical Encyclopedia, US National Library of Medicine. Low blood sodium.",
      "MedlinePlus Medical Encyclopedia, US National Library of Medicine. Rhabdomyolysis.",
      "MedlinePlus Medical Encyclopedia, US National Library of Medicine. Urine - abnormal color.",
+     "MedlinePlus. Semaglutide injection. Drug information. U.S. National Library of Medicine.",
      "Meigh NJ et al. Kettlebell training in clinical practice: a scoping review. BMC Sports Sci Med Rehabil 2019;11:19.",
      "Merrigan JJ et al. Reliability and validity of contemporary bioelectrical impedance analysis devices for body composition assessment. J Exerc Nutr 2022;5(4). doi:10.53520/jen2022.103133",
      "Messina M et al. Neither soyfoods nor isoflavones warrant classification as endocrine disruptors: a technical review of the observational and clinical data. Critical Reviews in Food Science and Nutrition 2022;62(21):5824-5885. doi:10.1080/10408398.2021.1895054",
@@ -23243,6 +24302,7 @@
      "Naik S, Mahalle N, Bhide V. Identification of vitamin B12 deficiency in vegetarian Indians. Br J Nutr 2018;119(6):629-635. doi:10.1017/s0007114518000090",
      "National Center for Complementary and Integrative Health. \"Detoxes\" and \"Cleanses\": What You Need To Know.",
      "National Center for Complementary and Integrative Health. Natural Doesn't Necessarily Mean Safer, or Better.",
+     "NHS. Acne. Health A to Z.",
      "NHS. Back pain. Health A to Z.",
      "NHS. Calories in alcohol.",
      "NHS. Dehydration. Health A to Z.",
@@ -23251,10 +24311,13 @@
      "NHS. Hair loss. Health A to Z.",
      "NHS. Heart failure: symptoms.",
      "NHS. Heat exhaustion and heatstroke. Health A to Z.",
+     "NHS. How to read food labels. Live Well.",
      "NHS. Iron deficiency anaemia.",
      "NHS. Knee pain. Health A to Z.",
      "NHS. Leg cramps. Health A to Z.",
      "NHS. Low blood sugar (hypoglycaemia). Health A to Z.",
+     "NHS. Obesity. Health A to Z.",
+     "NHS. Physical activity guidelines for children and young people. Live Well.",
      "NHS. Shoulder pain. Health A to Z.",
      "NHS. Sprains and strains. Health A to Z.",
      "NHS. Stretch marks. Health A to Z.",
@@ -23333,6 +24396,7 @@
      "Trommelen J et al. The anabolic response to protein ingestion during recovery from exercise has no upper limit in magnitude and duration in vivo in humans. Cell Rep Med 2023;4(12):101324.",
      "U.S. Department of Agriculture, Agricultural Research Service. FoodData Central: Soy flour, defatted (FDC ID 174275, SR Legacy 16117).",
      "van Dyk N, Behan FP, Whiteley R. Including the Nordic hamstring exercise in injury prevention programmes halves the rate of hamstring injuries: a systematic review and meta-analysis of 8459 athletes. Br J Sports Med 2019;53(21):1362-1370. doi:10.1136/bjsports-2018-100045",
+     "Vikaspedia (Government of India). Food labels and healthy food choices, from the Dietary Guidelines for Indians 2024.",
      "Vispute SS, Smith JD, LeCheminant JD, Hurley KS. The effect of abdominal exercise on abdominal fat. J Strength Cond Res 2011;25(9):2559-2564.",
      "Vuurberg G et al. Diagnosis, treatment and prevention of ankle sprains: update of an evidence-based clinical guideline. Br J Sports Med 2018;52(15):956. doi:10.1136/bjsports-2017-098106",
      "Wackerhage H et al. Stimuli and sensors that initiate skeletal muscle hypertrophy following resistance exercise. J Appl Physiol 2019;126(1):30-43. doi:10.1152/japplphysiol.00685.2018",
@@ -23353,6 +24417,7 @@
      "World Health Organization. Periconceptional folic acid supplementation to prevent neural tube defects. e-Library of Evidence for Nutrition Actions.",
      "World Health Organization. Sodium reduction. Fact sheet.",
      "World Health Organization. Tobacco. Fact sheet, 2023.",
+     "World Health Organization. WHO issues global guideline on the use of GLP-1 medicines in treating obesity. 1 December 2025.",
      "Xin X et al. Optimal Exercise Modalities and Dosages for Blood Pressure Reduction in Adults With Prehypertension and Established Hypertension: A Network Meta-Analysis and Dose-Response Relationship Study. J Am Heart Assoc 2026;15(10):e044003. doi:10.1161/jaha.125.044003",
      "Zhang X et al. Superset Versus Traditional Resistance Training Prescriptions: A Systematic Review and Meta-analysis Exploring Acute and Chronic Effects on Mechanical, Metabolic, and Perceptual Variables. Sports Med 2025;55(4):953-975. doi:10.1007/s40279-025-02176-8",
      "Zourdos MC et al. Novel resistance training-specific rating of perceived exertion scale measuring repetitions in reserve. J Strength Cond Res 2016;30(1):267-275.",

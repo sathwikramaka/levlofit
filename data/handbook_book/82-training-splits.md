@@ -7,7 +7,7 @@ A split is how you divide your muscles across the week. When the total number of
 
 ## What the research shows
 > evidence: Evidence: moderate, from many studies pooled together
-> In 14 studies with 392 people, split and full-body routines gave similar gains in strength and in muscle size, as long as the total amount of training was the same. {ramoscampo2024}
+> In 14 studies with 392 people, split and full-body plans gave about the same strength and muscle size, as long as the total amount of training was the same. {ramoscampo2024}
 > evidence: Evidence: strong, from an overview of reviews
 > The American College of Sports Medicine looked at many reviews. With the same amount of training, muscles grew the same whether they were trained once or more than five times a week. Strength improved with training at least twice a week. {acsm2026}
 So pick the split that fits your week. For strength, practising each main lift at least twice a week helps.

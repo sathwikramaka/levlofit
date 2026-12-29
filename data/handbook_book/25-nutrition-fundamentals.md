@@ -26,8 +26,8 @@ Calories are units of energy. Eating less than you use over time lowers your bod
 | Staying the same | Eating about what you use. |
 | Muscle gain | Eating a little above what you use, with enough protein and resistance training. |
 > evidence: Evidence: strong
-> The International Society of Sports Nutrition (ISSN) states that you lose fat by eating less energy than you use, over a long time. Many kinds of diet, from low-fat to low-carbohydrate and ketogenic (almost no carbohydrate), can work about equally well. {aragon2017}
-> The same paper says the apparent advantage of low-carbohydrate and ketogenic diets comes from their higher protein content. Intermittent fasting showed no significant advantage over daily calorie restriction. {aragon2017}
+> The International Society of Sports Nutrition (ISSN) says that you lose fat by eating less energy than you use, over a long time. Many kinds of diet can work about equally well: low in fat, low in carbs, or keto (almost no carbs). {aragon2017}
+> The same paper says that low-carb and keto diets only seem better because they contain more protein. Fasting for part of the day or week was not clearly better than eating a little less every day. {aragon2017}
 > Its authors note a shortage of research in women and older people. {aragon2017}
 > A newer review of 99 trials agrees on fasting: eating within a few hours a day did no better than ordinary dieting, and the small lead of fasting every other day was gone in trials of 24 weeks and longer. {semnani2025}
 So use the eating pattern you can sustain. The pattern delivers the calories and protein. It does not do anything special by itself.
@@ -69,7 +69,7 @@ One meal does not undo your progress, and one meal does not create it. Your body
 ## When nutrition becomes a medical question
 > warn: Get qualified support
 > This Handbook does not diagnose, prescribe clinical diets or interpret medical results. See a qualified clinician or dietitian if any of these apply:
-> A condition affected by diet, such as diabetes, kidney or liver disease, coeliac disease, thyroid disorders, PCOS or heart disease.
+> You have a condition that food affects, such as diabetes, kidney, liver or heart disease, coeliac disease (no gluten), a thyroid problem or PCOS.
 > Pregnancy or breastfeeding.
 > A suspected deficiency, or abnormal blood results.
 > Unintended weight loss, missed periods, frequent illness or bone pain. These may point to low energy availability, a medical concern.

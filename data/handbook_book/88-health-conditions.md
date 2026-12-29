@@ -22,7 +22,7 @@ A yes to normal training is not a yes to eating less or more. Levlofit asks abou
 ## Condition by condition
 ### Heart disease
 > evidence: Evidence: many trials, in guided programmes
-> In people with coronary heart disease, exercise-based rehabilitation lowered the risk of a heart attack and of a hospital stay. {dibben2021} Those were programmes planned for heart patients, not training alone with an app.
+> People with heart disease who did a training programme made for heart patients had fewer heart attacks and fewer hospital stays. {dibben2021} That was not training alone with an app.
 So ask your heart doctor for such a programme first. Levlofit keeps your training light until your doctor says yes.
 
 ### High blood pressure

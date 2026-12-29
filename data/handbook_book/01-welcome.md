@@ -42,11 +42,11 @@ These are the words with a special meaning in this book and the app. [[glossary|
 | Built on cited guidelines and research, with numbers named to their source | Written for children or teenagers, who have their own activity guidelines |
 | A companion to your plan in the app | A plan for pregnancy or a medical condition without your doctor's input |
 > evidence: Evidence: strong
-> WHO gives separate physical activity recommendations for children and adolescents aged 5 to 17, so this adult book does not apply to them. {who2020}
+> WHO has its own advice on activity for children and teenagers aged 5 to 17, so this book for adults does not apply to them. {who2020}
 > tip: Start here
 > Read the next chapter, [[safety-first|Safe to start]]. If any of its questions apply to you, see a doctor before you train.
 
 ## Key takeaways
-- The book has six main volumes, Training, Nutrition, Recovery, Physique, Tracking and Disciplines, and a seventh for reference.
+- The book has six main parts, called volumes. A seventh is there to look things up.
 - Evidence notes say how strong the research is. Levlofit rules are starting points, not findings.
 - It is written for adults, and it does not replace your doctor.

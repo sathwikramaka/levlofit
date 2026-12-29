@@ -3,12 +3,12 @@ title: Building habits that last
 summary: How long it takes, and what actually helps.
 
 ## Chapter overview
-Habit formation has been measured, and the findings are less tidy than the popular version and more useful. It takes longer than you may have heard, people differ enormously, and missing a day matters less than the all-or-nothing story claims.
+Scientists have measured how habits form. It takes longer than you may have heard, and people differ a lot. Missing one day matters less than many people fear.
 
 ## How long it takes
 > evidence: Evidence: moderate, with results that vary a lot
 > A review of 20 studies with 2,601 people looked at health habits. Four studies reported timing: median times of 59 to 66 days, mean times of 106 to 154 days, and individuals ranging from 4 to 335 days. In one of the four, fewer than one person in four got there at all. {smith2024}
-> People in these studies clearly built stronger habits, most of all for flossing their teeth, and about equally for moving more and eating better. {smith2024}
+> People in these studies clearly built stronger habits. The change was biggest for flossing their teeth, and about the same for moving more and for eating better. {smith2024}
 > Most studies had a high risk of bias, and the authors note the number of studies was small. {smith2024}
 You may have heard "21 days". These results point to much longer. Two to five months of deliberate repetition before training feels automatic is a normal result. It does not mean you are bad at this.
 

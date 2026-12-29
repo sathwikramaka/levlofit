@@ -16,7 +16,7 @@ If you are new, start by mixing running and walking at a pace where you can stil
 
 ## Why easy running comes first
 > evidence: Evidence: strong, for health
-> WHO recommends adults do 150 to 300 minutes of moderate aerobic activity a week, or 75 to 150 minutes of vigorous activity, or a mix. {who2020}
+> WHO recommends 150 to 300 minutes of moderate activity a week for adults, or 75 to 150 minutes of hard activity, or a mix. {who2020}
 That is about health. Easy running first is common coaching practice: a week of only hard running is hard to sustain at that volume. A week of mostly easy running is much easier to keep up.
 
 ## Adding distance
@@ -25,7 +25,7 @@ That is about health. Easy running first is common coaching practice: a week of 
 > evidence: Evidence: limited, in new runners
 > In 532 new runners, building up slowly by 10% a week did not lower injuries: about 1 in 5 got hurt with either plan, mostly at the knee and lower leg. {buist2008}
 > evidence: Evidence: uncertain, from one early study
-> A one-year study followed 874 novice runners. Overall, injury rates did not differ significantly between those increasing weekly distance by under 10%, 10 to 30%, or over 30%. {nielsen2014}
+> One study followed 874 new runners for a year. About as many got hurt whether they added under 10%, 10 to 30% or over 30% to their distance in a week. {nielsen2014}
 > For injuries that come from distance, runners who added more than 30% were hurt more often than those who added less than 10%, but the difference could be chance. Those increases were counted over two weeks. {nielsen2014}
 So no percentage is proven safe, including the popular "10% rule". Watch your longest single run most, and change one thing at a time: distance, number of sessions or intensity. Take knee and shin pain seriously early: ease off at once, and get pain checked if it continues or gets worse.
 > warn: Stop when quality drops

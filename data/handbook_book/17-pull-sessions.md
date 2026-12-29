@@ -37,7 +37,7 @@ The three models from the push chapter apply. Pulling adds one wrinkle: bodyweig
 Use the same three parts, aimed at your shoulders, upper back and grip. Warm-up sets matter most.
 
 ## Across the week
-A pull session shares recovery with anything that loads your biceps, forearms or the back of your body, including heavy Romanian deadlifts on leg day. Plan by the muscles you actually trained, using the signals in [[recovery|Recovery]], not a fixed number of hours.
+A pull session shares recovery with anything that loads your biceps, forearms or the back of your body. That includes heavy Romanian deadlifts on leg day. Plan by the muscles you really trained, using the signals in [[recovery|Recovery]], not by a fixed number of hours.
 
 ## Worked example
 This is one example, not a prescription.

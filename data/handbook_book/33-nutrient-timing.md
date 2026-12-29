@@ -27,7 +27,7 @@ So think in hours, not minutes, and remember the meal before training counts as 
 The goal is to feel fuelled and comfortable. Two patterns work:
 - **A normal meal a few hours before.** Protein and carbohydrate, with moderate fat and fibre so you are comfortable when you start.
 - **A lighter snack closer to training.** Mostly carbohydrate, with some protein, and low in fat and fibre.
-Indian options include curd with fruit, poha or upma, oats with milk, a banana with milk, rice with dal, toast with peanut butter, and roti with paneer.
+Indian options are curd with fruit, poha, upma, oats with milk, a banana with milk, rice with dal, toast with peanut butter, or roti with paneer.
 No exact timing is established. What feels comfortable varies with the person and the meal, so try it and see.
 ### Training early, or without eating
 Training without food is a scheduling choice. In practice it suits some people and not others. If eating first makes you uncomfortable, train and eat afterwards. If you feel weak or light-headed, eat something small first. If that continues, or if you have diabetes or another medical condition, ask your doctor.
@@ -36,13 +36,13 @@ Training without food is a scheduling choice. In practice it suits some people a
 Have a meal with protein and carbohydrate within the next few hours. That is the whole recommendation.
 You do not need a shake before leaving the gym. It is also fine if that is the easiest way to reach your daily protein.
 > warn: When carbohydrate timing really matters
-> Fast glycogen refuelling plans are for when you need rapid recovery, such as training twice in one day or competing on back-to-back days. {kerksick2017}
-> The ISSN paper says that outside such situations, when daily carbohydrate matches your needs, the importance of timed carbohydrate is "notably decreased". {kerksick2017}
+> Plans to refill glycogen fast are for when you must recover quickly, such as training twice in one day or competing two days in a row. {kerksick2017}
+> In all other cases, the ISSN paper says, the timing of carbohydrate matters much less, as long as you eat enough of it over the day. {kerksick2017}
 > If you train once a day, eat enough carbohydrate across the day and leave it there.
 During exercise, carbohydrate helps reliably from about 90 minutes on. Under about 70 minutes the results are mixed, and lifting gains little from it. {kerksick2017}
 
 ## How many meals
-The number of meals is largely a practical choice. Changing meal frequency has shown limited effect on weight loss and body composition when not exercising, with stronger evidence for appetite and fullness. {kerksick2017}
+How many meals you eat is mostly up to you. When people did not exercise, more or fewer meals hardly changed their weight or body fat. It does more for hunger and for feeling full. {kerksick2017}
 | Pattern | Suits |
 | Three main meals | Most people. Fits typical Indian eating. |
 | Three meals plus one or two protein snacks | Anyone struggling to reach a protein target. |

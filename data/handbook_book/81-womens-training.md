@@ -7,8 +7,8 @@ Women gain strength and muscle from the same training as men, and most training 
 
 ## Training across your cycle
 > evidence: Evidence: moderate, from an umbrella review
-> A review of the evidence concluded that, so far, short-term changes in reproductive hormones across the menstrual cycle have not been shown to affect strength performance, muscle growth or strength gains appreciably. {colenso2023}
-> The authors state that building resistance training plans around cyclical hormone changes is not an evidence-based approach. {colenso2023}
+> One review looked at the hormones that rise and fall during the cycle. So far, nobody has shown that these short changes make a real difference to strength, muscle growth or gains in strength. {colenso2023}
+> The authors say that there is no good evidence for planning strength training around the changes in your hormones. {colenso2023}
 > evidence: Evidence: moderate, from many studies pooled together
 > Studies pooled together found that performance might be a tiny bit lower in the first days of the cycle, around your period. The authors advise each woman to go by her own response. {mcnulty2020}
 So there is no need to plan your training around cycle phases. This is a Levlofit tip: train by how you feel, and on days with heavy symptoms take less weight or choose a lighter session.
@@ -19,7 +19,7 @@ So there is no need to plan your training around cycle phases. This is a Levlofi
 
 ## Iron
 > evidence: Evidence: from a review of clinical guidelines
-> Heavy periods can drain the body's iron stores and lead to iron deficiency, and in severe cases to iron-deficiency anaemia. When there are symptoms, they commonly include tiredness, weakness and shortness of breath. {mansour2020}
+> Heavy periods can empty the body's store of iron. In severe cases this leads to anaemia, too little healthy blood to carry oxygen. Common signs are tiredness, weakness and being short of breath. {mansour2020}
 > Most of the 22 guidelines compared want a blood count for everyone with heavy periods. They disagree on also testing the iron stores (ferritin). A maker of iron medicine paid for the review. {mansour2020}
 If your periods are heavy and you feel unusually tired, weak or out of breath, ask your doctor for a blood test rather than taking iron on your own; [[supplements-guide|Supplements]] explains why. This is Levlofit guidance.
 

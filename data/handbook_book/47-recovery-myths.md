@@ -7,7 +7,7 @@ This chapter adds no new evidence. Each answer repeats a finding from this volum
 
 ## The myth that costs the most
 > evidence: "Ice baths speed up recovery, so they must help."
-> People who trained and often sat in water of 15 °C or colder gained clearly less strength, while their endurance did not seem to suffer. {malta2021}
+> People who trained and often sat in water of 15 °C or colder gained clearly less strength. Their endurance did not seem to suffer. {malta2021}
 > Eight articles is a small base. But this is the only recovery tool in this volume with evidence of making a training result worse.
 
 ## Recovery myths

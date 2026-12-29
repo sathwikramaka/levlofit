@@ -8,7 +8,7 @@ summary: What sleep does, and which sleep advice holds up when tested.
 
 ## How much sleep
 > evidence: Evidence: strong, experts agree
-> A joint statement from the American Academy of Sleep Medicine and the Sleep Research Society supports 7 or more hours a night, regularly, for adults aged 18 to 60. {aasm2015}
+> Two American societies of sleep doctors and scientists advise adults of 18 to 60 to sleep 7 or more hours a night, every night. {aasm2015}
 Notice that this is a floor, not a range. Seven hours is the minimum to aim for. If you often wake unrested after seven, try more.
 
 ## Sleeping more on purpose

@@ -87,3 +87,19 @@ to "session" in busy-weeks and soreness-pain-injury (HYROX keeps its official wo
 
 ## Review gates (explicit, none resolved silently)
 See the summary in docs/PROGRESS.md (Batch U) and `review_needs` in `data/handbook_v4/claims_register.csv`.
+
+## Beginner round (2026-12-29)
+Owner request: a complete beginner must understand every chapter. Rules, checked by `data/handbook_book/plain_check.py`:
+1. Every training or food term is explained. `build.py` puts "Words to know first" at the top of each chapter, from the glossary.
+2. No statistics words. Say what was found and how sure it is.
+3. No sentence over 32 words, no paragraph above school class 13 (Flesch-Kincaid).
+4. Blocks in an existing chapter keep their number and order: the coach's cards point at them.
+
+| Part | State |
+|---|---|
+| Word box, all chapters but glossary and sources | done, 97 of 97 pass the check |
+| Lines too hard or too technical | about 220 reworded, each compared with its old text and quoted passage |
+| Glossary | rewritten in plain words |
+| New chapters | gym-equipment, food-labels, weight-loss-medicines, beginner-questions |
+| Every sentence of every chapter rewritten | no; the other sentences already passed the check and were left |
+| Reviewed by a qualified professional | no |

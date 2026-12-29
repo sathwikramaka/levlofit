@@ -45,7 +45,7 @@ In practice, frequency is mainly a way to deliver volume. Spreading many sets ac
 > evidence: Evidence: moderate that hard training is enough; insufficient that failure adds anything
 > A review of 15 studies found no sure gain in muscle from training until not one more rep was possible, compared with stopping short. When a looser meaning of failure was used, the gain was tiny. The authors think that getting closer may help up to a point, and not in a straight line. {refalo2023}
 > A later analysis found muscles grew more as sets ended closer to failure, while strength barely changed. Its authors call it a first look, because they had to estimate how many reps were left. {robinson2024}
-> The ACSM reports that training to momentary fatigue did not consistently affect outcomes, and its main recommendation is to train with high effort. {acsm2026}
+> The ACSM found that going to the point of failure did not reliably give better results. Its main advice is to train with high effort. {acsm2026}
 These fit together if benefit grows as a set becomes truly hard, then flattens before failure. That is a hypothesis, not a proven curve.
 | Goal | Reasonable default | Why |
 | Muscle | About 1 to 3 repetitions left | A practical default. Growth may suffer if you stop far short, and failure has not been shown to add more. |

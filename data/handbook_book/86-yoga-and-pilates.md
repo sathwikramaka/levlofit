@@ -7,7 +7,7 @@ Yoga, Pilates and foam rolling are popular ways to move better and feel better. 
 
 ## Yoga
 > evidence: Evidence: moderate, from many studies pooled together
-> In 12 studies of older adults, yoga moderately improved muscle strength, balance, mobility and how flexible the legs were. {shin2021}
+> In 12 studies of older people, yoga made the muscles somewhat stronger and the legs more flexible. Balance and mobility got better too. {shin2021}
 > The same analysis found no significant effect on cardiorespiratory endurance. {shin2021}
 Styles range from gentle, such as hatha and yin, to demanding, such as ashtanga and power yoga. This is a Levlofit tip: yoga is a good extra for balance and flexibility, but pair it with progressive strength training and cardio, because it does not train your heart and lungs much.
 
@@ -38,7 +38,7 @@ Wall slides | 10 reps.
 ::
 
 ## Key takeaways
-- Yoga improved strength, balance and flexibility in older adults, but not cardio fitness.
+- Yoga made older people stronger, steadier and more flexible, but it did not train heart and lungs.
 - Pilates gave similar results to other exercise; pick it if you enjoy it.
 - Foam rolling gives a small, short-term gain in flexibility and feels good; the effects are minor.
 - Keep progressive strength training and cardio as the base, with these as extras.

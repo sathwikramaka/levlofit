@@ -74,7 +74,7 @@ Motivation comes and goes. Habits and a plan carry you on the days it does not s
 - **Expect bad weeks.** Miss a day, return the next. One missed week changes nothing; quitting changes everything.
 
 ## Key takeaways
-- Training hard enough, progressing, eating for your goal, recovering and staying consistent decide almost everything.
+- Five things decide almost everything: train hard enough, do a little more over time, eat for your goal, rest, and keep going.
 - Start with one or two changes you can keep, then build.
 - Muscle comes slowly; give any plan 2 to 3 months before judging it.
 - Strength training helps everyone, and cardio helps your lifting.

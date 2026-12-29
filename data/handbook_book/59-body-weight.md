@@ -22,7 +22,7 @@ What you want to measure moves over weeks. Other parts move within a day, someti
 
 ## Daily or weekly?
 > evidence: Evidence: moderate
-> In the self-weighing review, daily and weekly weighing showed no significant difference in weight loss. {madigan2015}
+> In the review on weighing yourself, people lost about the same whether they weighed daily or weekly. {madigan2015}
 > Weighing yourself alone was not shown to work: 0.5 kg less, which could be chance. It helped as part of a programme. {madigan2015}
 | Question | Answer |
 | Does daily weighing beat weekly? | No significant difference. {madigan2015} |

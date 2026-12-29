@@ -3,10 +3,11 @@
   python -I -X utf8 data/handbook_book/plain_check.py            fails when a chapter breaks a rule below
   python -I -X utf8 data/handbook_book/plain_check.py --list     every place, chapter by chapter
 
-1. Every training or food term a chapter uses has a plain meaning in the glossary (94-glossary.md). build.py puts the terms a
+1. Every training or food term a chapter uses has a plain meaning in the glossary (98-glossary.md). build.py puts the terms a
    chapter does not explain itself into its box "Words to know first", because people open chapters singly.
 2. No statistics words (confidence interval, effect size, p value): the finding is said in plain words.
 3. No sentence over 32 words.
+4. No paragraph above school class 13 (Flesch-Kincaid), a rough count of sentence and word length.
 The glossary and the list of sources are left out.
 """
 import re
@@ -100,6 +101,7 @@ NOT_HERE = {
 CASED = {"kcal", "RIR", "BMR", "BMI", "NEAT", "HIIT", "ACSM", "ISSN", "NSCA", "ICMR-NIN", "WHO", "DOMS"}
 STATS = re.compile(r"\bconfidence intervals?\b|\bCI\b|\beffect sizes?\b|\bp ?[<=>] ?0|\bstandard(?:i[sz]ed)? mean difference\b|\bSMD\b|\bstandard deviations?\b|\bstatistically\b|\bheterogene\w+|\bcredible interval\w*|\bintervals? cross\w+|\bmeta-regression\w*|\bodds ratios?\b|\brelative risk\b|\bhazard ratios?\b|\(r (?:about|=)|\bg = |\bdose-response\b|-0\.\d+ to|\bcorrelat\w+|\bmeta-analy\w+|\brandomi[sz]ed\b|\(-?\d?\.\d+|\(-?\d\.\d+(?:, -?\d| to -?\d\.\d+\))|\d(?:\.\d+)?, -?\d\.\d+ to -?\d\.\d+|\bprospective\b|\bcohort\b|\bnon-?linear\b|\bblinded\b|\bcontrolled trials?\b|\bdeleterious\b|\battenuat\w+|\bantagonist\w*|\bproprioc\w+|\bneuromuscular\b|\bhypox\w+|\bmyofib\w+|\bthermic\b|\bbioavailab\w+|\bexploratory\b|\bobservational\b|\bsystematic\b|\bmoderate-certainty\b|\bpercentile\w*|\bintervention\w*|\bparticipants?\b|\bmechanis\w+|\bplacebo\b|\bconfound\w*|\bposition stand\b|\bconsensus\b|\bphysiolog\w+|\bmetaboli[ct]\w*\b|\bepidemiolog\w+|\basymmetr\w+|\bintake\b", re.I)
 LONG = 32
+HARD = 13
 
 
 def body(path):
@@ -115,7 +117,7 @@ def plain(line):
 
 
 def glossary():
-    text = (HERE / "94-glossary.md").read_text(encoding="utf-8")
+    text = (HERE / "98-glossary.md").read_text(encoding="utf-8")
     return dict(re.findall(r"^\| ([^|]+?) \| ([^|]+?) \|$", text, re.M))
 
 
@@ -140,6 +142,17 @@ def unexplained(text):
     return out
 
 
+def level(t):
+    """Flesch-Kincaid school class."""
+    words = t.split()
+    def syllables(w):
+        w = re.sub("[^a-z]", "", w.lower())
+        n = len(re.findall("[aeiouy]+", w))
+        return max(1, n - (w.endswith("e") and not w.endswith("le") and n > 1))
+    sentences = [s for s in re.split(r"[.!?:;]\s+", t) if s.strip()]
+    return 0.39 * len(words) / len(sentences) + 11.8 * sum(map(syllables, words)) / len(words) - 15.59
+
+
 def problems(text):
     lines, known = text.splitlines(), glossary()
     start = next(i for i, l in enumerate(lines) if not l.strip())
@@ -148,6 +161,9 @@ def problems(text):
         line = plain(raw)
         for m in STATS.finditer(line):
             out.append((n, "stats", m[0]))
+        body_ = re.sub(r"^[>\-#\s]+", "", line)
+        if " | " not in raw and not re.match(r"> (?:evidence|warn|tip):|#|\|", raw) and len(body_.split()) > 12 and level(body_) > HARD:
+            out.append((n, "hard", f"class {level(body_):.0f}"))
         cells = line.split("|") if " | " in raw else [re.sub(r"^[>\-#\s]+", "", line)]
         for c in cells:
             for s in re.split(r"(?<=[.!?:;])\s+", c):
@@ -157,7 +173,7 @@ def problems(text):
 
 
 def main():
-    total, per = {"term": 0, "stats": 0, "long": 0}, []
+    total, per = {"term": 0, "stats": 0, "long": 0, "hard": 0}, []
     for path in sorted(HERE.glob("[0-9][0-9]-*.md")):
         slug, text = body(path)
         if slug in SKIP:
@@ -172,7 +188,7 @@ def main():
             for n, kind, what in found:
                 print(f"  {n}: {kind}: {what}")
     clean = sum(not f for _, f in per)
-    print(f"{clean} of {len(per)} chapters plain; terms without a meaning {total['term']}, statistics words {total['stats']}, long sentences {total['long']}")
+    print(f"{clean} of {len(per)} chapters plain; terms without a meaning {total['term']}, statistics words {total['stats']}, long sentences {total['long']}, hard paragraphs {total['hard']}")
     return 0 if clean == len(per) else 1
 
 

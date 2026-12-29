@@ -23,10 +23,10 @@ That effort is far above what most gym "Tabata" sessions ask for, and the study 
 This is Levlofit guidance. Start a little slower than you think you should; the aim is steady work to the end, not a crash after two minutes. Choose exercises you can still do well when tired, and keep heavy, technical lifts out of the late, tired part of a circuit.
 
 ## CrossFit-style training
-CrossFit-style sessions mix Olympic lifts, gymnastics such as pull-ups and handstands, and conditioning, in varied, hard workouts.
+CrossFit-style sessions mix hard and changing work: Olympic lifts, moves such as pull-ups and handstands, and conditioning.
 > evidence: Evidence: limited, from one large survey
 > A four-year survey of CrossFit gym members estimated between 0.27 and 0.74 injuries per 1,000 hours of training, depending on how many hours a week members trained. Shoulders, back and knees were the areas injured most often. In the past year, 30.5% of members had an injury that needed care and a change of training. {feito2018}
-> The authors described CrossFit as relatively safe compared with more traditional training, and found higher risk in people in their first year and those training fewer than three days a week. Members reported their injuries from memory, and people who had left were not asked. {feito2018}
+> The authors call CrossFit relatively safe compared with other training. The risk was higher in the first year and in people who trained fewer than three days a week. Members told their injuries from memory, and people who had left were not asked. {feito2018}
 This is a Levlofit tip: if you train this way, balance the random workouts with planned strength and easy cardio, learn the lifts and gymnastics before you do them fast, and build up over your first year.
 
 ## Carries and strongman

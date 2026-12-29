@@ -48,7 +48,7 @@ These are practical signs, not a diagnosis.
 | Both sides, if both were trained | One side or one specific point |
 | Stiff but able to move | Limited movement, joint involved or swelling |
 > warn: Urgent: when soreness is not soreness
-> Rarely, severe muscle damage after extreme or unaccustomed exercise causes rhabdomyolysis. Muscle contents enter the blood and can damage the kidneys. It is a medical emergency. {medlinerhabdo}
+> Very hard exercise that you are not used to can, rarely, damage muscles so badly that what is inside them leaks into the blood. This can harm the kidneys. It is called rhabdomyolysis, and it is a medical emergency. {medlinerhabdo}
 > Get urgent medical care if severe muscle pain comes with:
 > **Dark, cola or tea-coloured urine.**
 > Swelling in one area together with weakness or strong pain. {rout2025}
@@ -72,7 +72,7 @@ These are practical signs, not a diagnosis.
 - **Raising volume so quickly you are badly sore again and again.** Slow down.
 
 ## Key takeaways
-- Soreness reflects unfamiliar work more than productive work, and it fades with repetition.
+- Soreness shows that the work was new, not that it was good, and it fades as you repeat it.
 - Cooling, massage, contrast therapy, phototherapy and kinesiotaping showed effects on soreness.
 - Evidence for stretching, exercise and electrical stimulation is weak.
 - Most of the underlying reviews were low quality, so hold this loosely.

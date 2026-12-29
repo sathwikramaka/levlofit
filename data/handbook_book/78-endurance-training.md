@@ -17,11 +17,11 @@ These numbers come from trained athletes. This is a Levlofit tip, not a research
 ## Zone 2 and easy cardio
 "Zone 2" is a popular name for steady, easy cardio: a pace at which you can still talk in full sentences. A 2025 review found that it is not the best intensity for the general public: when you have little time, harder work improves fitness more. {storoschuk2025} Its value is that it lets you do a lot of training without much fatigue. That last part is Levlofit guidance.
 > evidence: Evidence: strong, for health
-> WHO recommends adults do 150 to 300 minutes of moderate aerobic activity a week, or 75 to 150 minutes of vigorous activity, or an equivalent combination. {who2020}
+> WHO recommends 150 to 300 minutes of moderate activity a week for adults, or 75 to 150 minutes of hard activity, or a mix. {who2020}
 
 ## Intervals
 > evidence: Evidence: moderate
-> In trials pooled together, high-intensity interval training (HIT) raised VO2max, the most oxygen the body can use, a little more than steady endurance training. {milanovic2015}
+> Trials pooled together looked at VO2max, the most oxygen the body can use. High-intensity interval training (HIT) raised it a little more than steady endurance training did. {milanovic2015}
 The formats below are common coaching practice, not tested prescriptions. Pick one at a time.
 | Type | Example | What it trains |
 | Long intervals | 4 x 4 minutes hard, 3 minutes easy between | Top-end aerobic fitness |

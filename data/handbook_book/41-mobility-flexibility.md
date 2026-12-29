@@ -19,7 +19,7 @@ Stretching does not make muscles longer. Fascicle length did not change after on
 > If you train with external load through a full range, a separate stretching routine may add little. Full range on your working sets can also be part of your mobility work, so cutting depth to add load costs you twice.
 
 ## When dedicated mobility work is worth it
-- **A position you cannot reach limits an exercise you want,** such as squat depth or a comfortable overhead position.
+- **You cannot reach a position that an exercise needs,** such as a deep squat or a comfortable position with the arms overhead.
 - **You cannot yet load the range at all.** You may need to open it first.
 - **You train only with bodyweight.** The result above may not apply to you. {alizadeh2023}
 - **You want range for something outside lifting.** A sport, an activity or comfort. That is a fair personal reason.
@@ -52,7 +52,7 @@ Here is a practical example, if your squat depth is limited and nothing hurts:
 | Load what you have | Squat under load to your full available depth, every session. |
 | Add targeted work if needed | Add ankle and hip work before the session if it lets you reach further that day. |
 | Retest | After six to eight weeks, not weekly. |
-If your depth has not moved after a couple of months, ask a qualified professional whether something structural is limiting you.
+If your depth has not changed after two months, ask a doctor or physiotherapist whether something in the joint itself holds you back.
 
 ## What this chapter does not claim
 > warn: Mobility and injury

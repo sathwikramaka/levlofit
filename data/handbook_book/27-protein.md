@@ -8,7 +8,7 @@ Protein does not build muscle on its own. Training asks your body to adapt, and 
 
 ## How much
 > evidence: Evidence: advice from an expert society
-> The International Society of Sports Nutrition states that **1.4 to 2.0 g of protein per kg of body weight per day is sufficient for most exercising people** for building and keeping muscle. {issnprotein}
+> The International Society of Sports Nutrition gives this range: **1.4 to 2.0 g of protein per kg of body weight a day is enough for most people who train.** It covers building muscle and keeping it. {issnprotein}
 > The same paper calls the evidence for intakes above 3.0 g per kg novel. It may help body composition in resistance-trained people, but it is not established. {issnprotein}
 | Situation | Protein a day | How sure |
 | Healthy, inactive Indian adult | 0.83 g per kg | The Indian RDA. It covers daily needs, not training. {icmr2020} |

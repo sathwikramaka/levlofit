@@ -7,7 +7,7 @@ Variation is a tool for specific problems, not something your plan needs on a sc
 
 ## What the evidence says
 > evidence: Evidence: moderate
-> The ACSM found periodised programmes were not significantly better than non-periodised ones for healthy adults, given good progressive overload, and concluded periodisation is less important than once thought. It found not enough data to say whether varied exercise selection affects growth, and concluded that many forms of resistance training work. {acsm2026}
+> The ACSM found that periodised plans were not clearly better than plans that stay the same for healthy adults, as long as people did a little more over time. It says that such planning matters less than people once thought. It found too little data to say whether changing exercises helps growth, and says that many forms of strength training work. {acsm2026}
 So if variation is not needed, changing an exercise should have a real reason. "It has been a while" is not one.
 Two other popular reasons are also weak. It is **not established** that repeating a movement harms your joints when technique and recovery are sound, or that variation protects them. Feeling fresher is a real reason, as a preference. A plan you will follow beats a slightly better one you abandon.
 

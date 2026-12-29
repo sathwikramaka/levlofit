@@ -5,12 +5,12 @@ summary: Reducing training stress, and how little we actually know about it.
 ## Chapter overview
 A deload is a planned or chosen period of less training stress. The idea is near-universal among coaches: build up fatigue, pull back, return fresher. It is also under-researched, and this chapter keeps what is reasoned, what coaches agree on and what has been measured apart.
 > evidence: Evidence: insufficient that deloading is required
-> An international panel of strength and physique coaches calls deloading "ubiquitous yet under-researched", and says how to fit it into training for the best results is unknown. The authors also say it is unclear whether deloading is a necessary part of training to avoid the harmful effects of overtraining. Most of what follows is expert opinion and practical experience, not trial results. {bell2023}
+> An international group of strength and physique coaches says that lighter weeks are used everywhere but hardly studied, and that nobody knows how best to fit them in. The authors also say it is not clear whether you need them to avoid training too much. Most of what follows is the opinion and experience of experts, not the result of trials. {bell2023}
 > Two small trials have looked since. In 39 trained people, a full week off in the middle of nine weeks gave the same growth and possibly a little less strength. {coleman2024}
 > In 19 beginners, two lighter weeks out of eight made no clear difference to size or to strength over ten repetitions, with 18% fewer sets. {pancar2026} Neither trial tested a lighter week taken only when you are worn out.
 
 ## What a deload is
-The experts describe it as a time with less training, planned to let tiredness of body and mind fade, so that you recover and are ready for the training that follows. {bell2023}
+The experts describe it as a time with less training. It is planned to let tiredness of body and mind fade, so that you are fresh for the training that follows. {bell2023}
 So you keep training, with less stress. Its purpose is to prepare you for what comes next. It does not build anything by itself. It is also different from a **taper**, which peaks you for a competition.
 
 ## Why deload, claim by claim
