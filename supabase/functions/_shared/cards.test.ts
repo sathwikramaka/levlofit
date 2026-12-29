@@ -26,6 +26,8 @@ test('a topic that does not suit someone gets the reason and the next step from 
   assert.deepEqual(readRoute(String(TOPIC_CARDS.findIndex((c) => c.id === 'week-plan') + 1), 'a simple home routine?'), { moves: 'full body' });
   assert.deepEqual(readRoute(String(TOPIC_CARDS.findIndex((c) => c.id === 'home-progress') + 1), 'only a band, can i do abs?'), { moves: 'abs' });
   assert.deepEqual(readRoute(String(TOPIC_CARDS.findIndex((c) => c.id === 'home-progress') + 1), 'no gym, what exercisys i shud do?'), { moves: 'full body' });
+  assert.deepEqual(readRoute('0', 'only 15 mins, koi routine batao?'), { moves: 'full body' });
+  assert.equal(readRoute('0', 'how do i fix my sleep routine?'), null);
   assert.equal((readRoute('S calf') as any).card.id, 'soreness-relief');
   const all = new Set(TOPIC_CARDS.map((c) => c.via));
   for (const k of Object.keys(LABELS)) assert.ok(all.has(k), k);

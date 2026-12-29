@@ -31,6 +31,8 @@ Reply with the code only.`;
 
 // "Which exercises" and "a routine" are a table of moves; the small model answers them with the topic on weekdays (set 3, 2026-12-29).
 const WEEK = ['week-plan', 'which-split', 'how-many-days'], TABLE = /\b(?:ex[ae]r[sc]?i[sc]\w*|routines?|(?:full|poora|whole)[- ]body|work-?out plan)\b|एक्सरसाइज|व्यायाम/i;
+const ROUTINE = /\b(?:(?:workout|exercise|training|gym|easy|quick|home|full[- ]body|daily|mins?|minutes?)\b[^.?!\n]{0,12}\broutine|routine\b[^.?!\n]{0,12}\b(?:batao|bataye|bata|do))\b/i;
+const OTHER_ROUTINE = /\b(?:sleep|skin|bed ?time|morning|food|meals?|yoga|stretch\w*|warm|cardio|running|my (?:current|usual|old))\b/i;
 /** The topic or the sore part in the AI's reply, or null. */
 export function readRoute(text: string, message = ''): { card: Card } | { sore: string } | { moves: string } | null {
   const t = text.trim().replace(/[*"'`.]/g, ''), sore = /^S[: ]+([a-z]+)$/i.exec(t)?.[1].toLowerCase();
@@ -44,5 +46,7 @@ export function readRoute(text: string, message = ''): { card: Card } | { sore: 
   // Abs or arms at home: the moves for it, not whether home training works.
   const named = MUSCLES.find((m) => new RegExp(`\\b${m}\\b(?! pain)`, 'i').test(message));
   if (TOPIC_CARDS[n - 1]?.id === 'home-progress' && (named || TABLE.test(message))) return { moves: named ?? 'full body' };
+  // No topic, but they ask for a workout: the engine's table, not the AI's own (set 7, 2026-12-29).
+  if (t === '0' && ROUTINE.test(message) && !OTHER_ROUTINE.test(message)) return { moves: named ?? 'full body' };
   return n > 0 && n <= TOPIC_CARDS.length ? { card: TOPIC_CARDS[n - 1] } : null;
 }

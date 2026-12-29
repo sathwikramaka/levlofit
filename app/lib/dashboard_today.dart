@@ -258,7 +258,7 @@ String _count(int n) => n < _countWords.length ? _countWords[n] : '$n';
 
 /// Today from a plan without Supabase, for tests. [now] fixes the day.
 @visibleForTesting
-Widget todayForTest(Map<String, dynamic> plan, {Map<String, String>? meals, Set<DateTime> logged = const {}, Set<(DateTime, String)> habits = const {}, Map<String, dynamic> profile = const {}, DateTime? planSince, DateTime? now, DayFacts? facts, List<(int, int)> moves = const [], ValueChanged<String>? onHabit, ValueChanged<String>? onAskCoach, Future<bool> Function(String goal, int? minutes)? onToggleToday, Widget? banner, List<Map<String, dynamic>> talks = const [], List<DateTime>? weighed}) => _Today(
+Widget todayForTest(Map<String, dynamic> plan, {Map<String, String>? meals, Set<DateTime> logged = const {}, Set<(DateTime, String)> habits = const {}, Map<String, dynamic> profile = const {}, DateTime? planSince, DateTime? now, DayFacts? facts, List<(int, int)> moves = const [], ValueChanged<String>? onHabit, ValueChanged<String>? onAskCoach, Future<bool> Function(String goal, int? minutes)? onToggleToday, Widget? banner, List<Map<String, dynamic>> talks = const [], List<DateTime>? weighed, CoachCheckinApi? checkins, VoidCallback? onPlanChanged}) => _Today(
       data: (name: 'Asha Rao', profile: profile, plan: plan, input: const {'sessionMinutes': 45}, levels: const {}, proteins: const [], tier: Tier.home, assessed: const {}, water: const {}, habits: const {}, swaps: const {}, lighter: false, moves: moves),
       logged: logged,
       habits: habits,
@@ -268,7 +268,8 @@ Widget todayForTest(Map<String, dynamic> plan, {Map<String, String>? meals, Set<
       onAskCoach: onAskCoach ?? (_) {},
       onOpen: (_) {},
       planSince: planSince,
-      onPlanChanged: () {},
+      onPlanChanged: onPlanChanged ?? () {},
+      checkins: checkins,
       now: now,
       loadFacts: (_, _) async => (facts ?? (today: null, yesterday: null, last: null, eaten: const <String>{}), true),
       meals: meals,
@@ -415,12 +416,14 @@ class _TodayState extends State<_Today> {
     if (mounted && weighed != null) setState(() => _weighed = weighed);
   }
 
+  int _sessionsDone = 0; // finished from this page: the coach's card asks the server again after each
+
   static String get _shortKey => 'short_session:${_iso(DateTime.now())}';
 
   void _start(_TodayPlan p, {bool short = false, bool full = false}) {
     if (_locked(widget.data)) return; // no way in, whatever asked for it
     if (full) prefs.setBool(_fullKey, true);
-    final name = (p.goal['name'] ?? p.goal['goal']) as String;
+    final name = (p.goal['name'] ?? p.goal['goal']) as String, wasDone = widget.logged.contains(_day(_now));
     if (sessionOpen(openSessionStart, DateTime.now())) {
       short = prefs.getBool(_shortKey) ?? false; // Continue opens the session as it was started
     } else {
@@ -452,7 +455,10 @@ class _TodayState extends State<_Today> {
         ),
       ),
     ).then((_) {
-      if (mounted) setState(() {}); // back from the session: Start or Continue
+      if (!mounted) return;
+      final justDone = !wasDone && widget.logged.contains(_day(_now));
+      setState(() => _sessionsDone += justDone ? 1 : 0); // back from the session: Start or Continue
+      if (justDone) widget.onPlanChanged(); // how it went is saved by now, and pain in it changes this page
     });
   }
 
@@ -692,9 +698,9 @@ class _TodayState extends State<_Today> {
           detail: checkedIn ? checkInReply(_facts?.today, light: _keepLight(data), nap: now.hour < 15, open: trains && !moved, next: locked ? null : coming, week: locked ? null : (done: done, of: target), ownMeals: review.any((f) => f['id'] == 'kidney_protein')) ?? 'Saved. Tap to change it.' : 'Energy, sleep, soreness, food. A few taps.',
           onTap: _checkIn,
         ),
-        // The coach's question for today, when the person's logs give one (coach_checkin.dart).
+        // The coach's question for today, when the person's logs give one (coach_checkin.dart). Asked again after a session: pain in it comes first.
         if (widget.checkins case final api?)
-          CoachCheckinCard(api: api, onPlanChanged: widget.onPlanChanged, onEditGoals: widget.onEditGoals, onLogWorkout: () => widget.onOpen(_Tab.calendar), onPhotos: () {
+          CoachCheckinCard(key: ValueKey(_sessionsDone), api: api, onPlanChanged: widget.onPlanChanged, onEditGoals: widget.onEditGoals, onLogWorkout: () => widget.onOpen(_Tab.calendar), onPhotos: () {
             _openPhotos = true;
             widget.onOpen(_Tab.progress);
           }),

@@ -133,7 +133,7 @@ const IN_PLATE = new Set(['diabetes', 'thyroid', 'hypertension', 'pregnancy', 'p
 // Whose it is: "I have", "I'm", "my mother has", "mujhe". Without it the question is general ("is rice bad for diabetes?").
 const HAS = "\\b(?:have|has|had|having|got|suffer\\w*|diagnosed|my|i'?m|i am|i was|i take|mujhe|mere|meri)\\b";
 // "Avoid back pain", "without hurting my knee", "risk of diabetes": prevention, not a problem they have.
-const PREVENT = /\b(without|avoid\w*|prevent\w*|don'?t want|risks?|chances?|protect\w*|causes?|causing|lowers?|never|no longer)\b[^.,;!?\n]{0,25}$/i;
+const PREVENT = /(?<=^|\W)(without|w\/o|avoid\w*|prevent\w*|don'?t want|risks?|chances?|protect\w*|causes?|causing|lowers?|never|no longer)\b[^.,;!?\n]{0,25}$/i;
 const GONE = /\b(no|not|never|doesn'?t|don'?t|isn'?t|aren'?t|won'?t|without|nahi|nahin)\b/i;
 const OWN = /\b(i|i'?m|i'?ve|me|my|mujhe|mere|mera|meri)\b/i;
 const ASKS_IN_GENERAL = /^\W*(does|do|is|are|can|could|will|why|what|which|how)\b/i;

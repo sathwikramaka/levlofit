@@ -66,6 +66,30 @@ void main() {
     }
   });
 
+  testWidgets('back from a finished session: the coach is asked again and the plan is read again (pain is saved after the session)', (tester) async {
+    var asked = 0, read = 0;
+    Widget today(Set<DateTime> logged) => todayForTest(_plan(), logged: logged, planSince: _old, now: _wed, onPlanChanged: () => read++, checkins: (
+          due: () async {
+            asked++;
+            return null;
+          },
+          answer: (_, _) async => throw StateError('not asked'),
+          dismiss: (_) async {},
+          rebuild: () async {},
+        ));
+    for (final finished in [false, true]) {
+      await show(tester, today({_mon}));
+      final before = asked;
+      await tester.tap(find.textContaining(RegExp(r'^(Start workout|Continue)$')));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1)); // the session's picture placeholder never settles
+      await tester.pumpWidget(MaterialApp(theme: lightTheme, builder: (context, child) => MediaQuery(data: MediaQuery.of(context).copyWith(textScaler: TextScaler.noScaling), child: child!), home: Scaffold(body: today({_mon, if (finished) DateTime(2026, 12, 23)}))));
+      tester.state<NavigatorState>(find.byType(Navigator).first).pop();
+      await tester.pumpAndSettle();
+      expect((asked - before, read), finished ? (1, 1) : (0, 0));
+    }
+  });
+
   testWidgets('each step ticks what is logged; Recover offers more than a good night', (tester) async {
     final habits = <String>[], minutes = <int?>[];
     await show(tester, todayForTest(_plan(), logged: {_mon}, planSince: _old, now: _wed, onHabit: habits.add, onToggleToday: (g, m) async {

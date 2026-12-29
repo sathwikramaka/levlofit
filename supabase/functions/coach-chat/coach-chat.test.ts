@@ -2312,7 +2312,7 @@ test('supplements: the AI gets the basics (optional, food first, doctor first), 
 test('red flags: urgent signs get the fixed emergency reply; soreness and denials do not', async () => {
   const { urgentReply } = await import('../_shared/red-flags.ts');
   for (const m of ['I get chest pain when I train', 'There is pressure in my chest during squats', 'I fainted after my run', 'I passed out at the gym',
-    'I could not breathe properly after sprints', 'My left side went weak and numb', 'Sudden severe headache while deadlifting', 'My heart is racing even at rest', 'Dark brown urine after leg day']) {
+    'I could not breathe properly after sprints', 'My left side went weak and numb', 'Sudden severe headache while deadlifting', 'My heart is racing even at rest', 'running 5km, but sometimes my heart beats too fast, should i lower pace?', 'Dark brown urine after leg day']) {
     const r = urgentReply(m);
     assert.ok(r, m);
     assert.match(r!, /^\*\*Stop now and get emergency care: call 112 in India\*\*/);
