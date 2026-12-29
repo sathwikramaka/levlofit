@@ -963,6 +963,17 @@ typedef WarmUpStep = ({String move, String dose, String how});
 /// Warning signs, or a doctor's own rule: a doctor before any training, light too (DOCTOR_FIRST in plan-engine.ts, Riebe 2015).
 bool doctorFirst(List<dynamic>? healthFlags) => (healthFlags ?? const []).any(const {'chest_pain', 'dizziness', 'breathless', 'supervised_only'}.contains);
 
+/// What a session page and Today say while sessions are locked (owner choice 2026-12-29).
+const lockedNotice = 'Your sessions are locked until a doctor has seen you about the warning signs you told us, light ones too. '
+    'With chest pain, fainting or trouble breathing right now, call your local emergency number (112 in India).';
+
+/// The health answers once a doctor has cleared someone: the warning signs go. [lightOnly] leaves a long-term condition in
+/// their place, which keeps the plan light.
+List<String> clearedFlags(List<dynamic>? healthFlags, {required bool lightOnly}) => {
+      for (final f in healthFlags ?? const []) if (!doctorFirst([f])) '$f',
+      if (lightOnly) 'other_medical',
+    }.toList();
+
 /// Balance drills are for 65 and over, but not for someone who told us about dizziness, fainting or losing their balance.
 bool balanceDrills(int age, List<dynamic>? healthFlags) => age >= 65 && !(healthFlags ?? const []).contains('dizziness');
 

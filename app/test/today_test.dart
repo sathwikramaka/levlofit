@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:levlo/dashboard.dart';
 import 'package:levlo/level.dart';
 import 'package:levlo/main.dart' show prefs;
+import 'package:levlo/session.dart' show clearedFlags, doctorFirst, lockedNotice;
 import 'package:levlo/theme.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -196,6 +197,48 @@ void main() {
     expect(find.textContaining('slipped'), findsNothing);
     expect(find.textContaining('40 kg'), findsNothing);
     expect(tester.getTopLeft(find.text('See a doctor first. Tap for why.')).dy, lessThan(tester.getTopLeft(find.text('Move')).dy));
+  });
+
+  testWidgets('warning signs lock every session, on Today and on Train, until a doctor has cleared them', (tester) async {
+    for (final flag in ['chest_pain', 'dizziness', 'breathless', 'supervised_only']) {
+      for (final day in [_wed, _thu]) { // a training day and a rest day
+        await tester.pumpWidget(const SizedBox());
+        await show(tester, todayForTest(_plan(hold: true), logged: {_mon}, planSince: _old, now: day, profile: {'health_flags': [flag]}));
+        expect(find.text(lockedNotice), findsOneWidget, reason: flag);
+        expect(find.text('A doctor has cleared me'), findsOneWidget);
+        for (final way in ['Start workout', 'Continue', 'Only 25 min?', 'Start 25 minutes', 'I feel like moving']) {
+          expect(find.text(way), findsNothing, reason: '$flag: $way');
+        }
+        expect(find.bySemanticsLabel('Mark Move done'), findsNothing);
+      }
+      await tester.pumpWidget(const SizedBox());
+      // Seven sessions a week: today is a training day whatever day the test runs. Its pictures keep loading, so no settle.
+      await tester.pumpWidget(MaterialApp(home: Scaffold(body: tabForTest('workout', {..._plan(hold: true), 'trainingDaysPerWeek': 7, 'goals': [{...(_plan()['goals'] as List).first as Map<String, dynamic>, 'sessionsPerWeek': 7}]}, flags: [flag]))));
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('View session'), findsOneWidget, reason: 'to read and show the doctor');
+      expect(find.text(lockedNotice), findsOneWidget);
+      expect(find.text('A doctor has cleared me'), findsOneWidget);
+      expect(find.text('Start workout'), findsNothing);
+    }
+    // A long-term condition keeps its light sessions.
+    await tester.pumpWidget(const SizedBox());
+    await show(tester, todayForTest(_plan(hold: true), logged: {_mon}, planSince: _old, now: _wed, profile: const {'health_flags': ['diabetes']}));
+    expect(find.text('Start workout'), findsOneWidget);
+    expect(find.text('A doctor has cleared me'), findsNothing);
+  });
+
+  testWidgets('"not yet" changes nothing; what the doctor allowed decides which answers stay', (tester) async {
+    await show(tester, todayForTest(_plan(hold: true), logged: {_mon}, planSince: _old, now: _wed, profile: const {'health_flags': ['chest_pain']}));
+    await tester.tap(find.text('A doctor has cleared me'));
+    await tester.pumpAndSettle();
+    expect(find.text('Light training only'), findsOneWidget);
+    await tester.tap(find.text('I have not been yet'));
+    await tester.pumpAndSettle();
+    expect(find.text(lockedNotice), findsOneWidget);
+    expect(clearedFlags(['chest_pain', 'diabetes', 'dizziness'], lightOnly: false), ['diabetes']);
+    expect(clearedFlags(['chest_pain'], lightOnly: true), ['other_medical']);
+    expect(clearedFlags(['breathless', 'other_medical'], lightOnly: true), ['other_medical']);
+    expect(doctorFirst(clearedFlags(['supervised_only'], lightOnly: true)), isFalse);
   });
 
   testWidgets('a rest day offers no moving and no walk to someone with warning signs', (tester) async {

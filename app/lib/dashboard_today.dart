@@ -15,6 +15,40 @@ typedef _TodayPlan = ({
   ({String day, List<String> ids, List<String> restDays})? forCoach, // what the coach may swap or move
 });
 
+/// Warning signs lock every session until the person says a doctor has cleared them (owner choice 2026-12-29).
+bool _locked(_Data d) => doctorFirst(d.profile['health_flags'] as List?);
+
+/// Asks what the doctor allowed, saves the new health answers and builds the plan again. If the rebuild fails, the old
+/// plan stays light (planForHealth).
+Future<void> _askCleared(BuildContext context, _Data data, VoidCallback onChanged) async {
+  final messenger = ScaffoldMessenger.of(context), navigator = Navigator.of(context, rootNavigator: true);
+  final lightOnly = await showDialog<bool>(
+    context: context,
+    builder: (d) => AlertDialog(
+      title: const Text('What did the doctor allow?'),
+      content: const Text('Answer only if a doctor has checked the warning signs you told us about. Your plan is built again from this. If the signs come back, stop and see the doctor again.'),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(d), child: const Text('I have not been yet')),
+        TextButton(onPressed: () => Navigator.pop(d, true), child: const Text('Light training only')),
+        FilledButton(onPressed: () => Navigator.pop(d, false), child: const Text('Normal training')),
+      ],
+    ),
+  );
+  if (lightOnly == null || !context.mounted) return;
+  showDialog<void>(context: context, barrierDismissible: false, builder: (_) => const PopScope(canPop: false, child: Center(child: CircularProgressIndicator())));
+  var saved = false;
+  try {
+    await supabase.from('profiles').update({'health_flags': clearedFlags(data.profile['health_flags'] as List?, lightOnly: lightOnly)}).eq('id', supabase.auth.currentUser!.id);
+    saved = true;
+    await supabase.functions.invoke('generate-plan');
+  } catch (_) {
+    messenger.showSnackBar(SnackBar(content: Text(saved ? 'Saved, but your plan could not be built again yet. It stays light until then.' : 'Could not save that. Check your connection and try again.')));
+  } finally {
+    navigator.pop();
+  }
+  if (saved) onChanged();
+}
+
 _TodayPlan _todayPlan(_Data data, WeekPlan week, DateTime now) {
   final goals = (data.plan['goals'] as List).cast<_Json>();
   final kit = kitOf(data.profile);
@@ -312,6 +346,7 @@ class _TodayState extends State<_Today> {
   static String get _shortKey => 'short_session:${_iso(DateTime.now())}';
 
   void _start(_TodayPlan p, {bool short = false, bool full = false}) {
+    if (_locked(widget.data)) return; // no way in, whatever asked for it
     if (full) prefs.setBool(_fullKey, true);
     final name = (p.goal['name'] ?? p.goal['goal']) as String;
     if (sessionOpen(openSessionStart, DateTime.now())) {
@@ -399,6 +434,7 @@ class _TodayState extends State<_Today> {
     final now = _now, today = _day(now), monday = _monday(now);
     final week = _week();
     final p = _todayPlan(data, week, now);
+    final locked = _locked(data), trains = p.training && !locked;
     final perWeek = (plan['trainingDaysPerWeek'] as int).clamp(1, 7);
     final flags = ((data.profile['health_flags'] as List?) ?? const []);
     final hold = plan['medicalHold'] == true, hurt = data.profile['recent_pain'] == true;
@@ -408,7 +444,7 @@ class _TodayState extends State<_Today> {
     bool ticked(String habit) => widget.habits.contains((today, habit));
     final checkedIn = _facts?.today?.values.any((v) => v != null) ?? false;
     final eat = ticked('protein'), recover = ticked('sleep') || ticked('mobility') || checkedIn;
-    final move = moved || !p.training;
+    final move = moved || !trains;
     final left = [move, eat, recover].where((d) => !d).length;
 
     // The last few days: a missed one gets a smaller start, never a scolding.
@@ -447,9 +483,12 @@ class _TodayState extends State<_Today> {
     final first = moveGuide[_firstMove(p)]?.name;
     final advice = dayAfterAdvice(comeback ? ({...?_facts?.yesterday}..remove('workout')) : _facts?.yesterday, training: p.training && !moved && !hold && !hurt && !flags.contains('pregnancy'));
     final String title, line;
-    if (left == 0) {
+    if (left == 0 && !locked) {
       title = 'Level. That is today done.';
       line = ['Nothing left to do here.', ?next].join(' ');
+    } else if (locked && !moved) {
+      title = 'See a doctor first';
+      line = lockedNotice;
     } else if (moved) {
       title = p.training ? 'Session done' : 'Extra session done';
       line = p.training ? 'Now eat and recover: that is where it pays off.' : 'Today was a rest day on your plan. Keep tomorrow easy if you are sore.';
@@ -487,7 +526,7 @@ class _TodayState extends State<_Today> {
                                   ? '$first comes first.'
                                   : 'Your plan for ${_weekdayNames[now.weekday - 1]}.');
     }
-    final tone = p.training ? LevelTone.today : LevelTone.food;
+    final tone = trains ? LevelTone.today : LevelTone.food;
     final short = p.training && (data.input['sessionMinutes'] as int? ?? 60) > starterMinutes;
 
     final review = ((plan['review'] as List?) ?? const []).cast<_Json>();
@@ -513,7 +552,9 @@ class _TodayState extends State<_Today> {
       actions: moved
           ? const []
           : [
-              if (open)
+              if (locked)
+                LevelButton('A doctor has cleared me', tone: tone, onPressed: () => _askCleared(context, data, widget.onPlanChanged))
+              else if (open)
                 ...[
                   LevelButton('Continue', tone: tone, onPressed: () => _start(p)),
                   // Opening it is not doing it: the choice stays until it is taken.
@@ -522,7 +563,7 @@ class _TodayState extends State<_Today> {
               else if (firstDay)
                 LevelButton('Start $starterMinutes minutes', tone: tone, onPressed: () => _start(p, short: true))
               else if (!p.training) ...[
-                if (!doctorFirst(flags)) LevelLink('I feel like moving', tone: tone, onPressed: () => _start(p, short: true)),
+                LevelLink('I feel like moving', tone: tone, onPressed: () => _start(p, short: true)),
               ]
               else if (comeback) ...[
                 LevelButton(short ? 'Start $starterMinutes minutes' : 'Start workout', tone: tone, onPressed: () => _start(p, short: short)),
@@ -543,11 +584,11 @@ class _TodayState extends State<_Today> {
         // A safety note comes before anything to do.
         if (stop) ...[_ReviewRow(review: review, important: important), const SizedBox(height: 6)],
         LevelStep(
-          title: p.training ? 'Move' : 'Rest',
+          title: trains ? 'Move' : 'Rest',
           // The same number as the button above.
-          detail: p.training ? [name, if (comeback && short) '$starterMinutes minutes is enough' else if (p.minutes != null) '${p.minutes} minutes'].join(', ') : doctorFirst(flags) ? 'Take it easy until a doctor has seen you' : 'Or an easy walk of 20 to 30 minutes',
+          detail: trains ? [name, if (comeback && short) '$starterMinutes minutes is enough' else if (p.minutes != null) '${p.minutes} minutes'].join(', ') : locked ? 'Take it easy until a doctor has seen you' : 'Or an easy walk of 20 to 30 minutes',
           done: move,
-          onTick: (p.training || moved) && !widget.saving ? () => _tickMove(p, moved) : null,
+          onTick: (trains || moved) && !widget.saving ? () => _tickMove(p, moved) : null,
           onOpen: () => widget.onOpen(_Tab.workout),
         ),
         LevelStep(title: 'Eat', detail: review.any((f) => f['id'] == 'kidney_protein') ? 'The meals your doctor or dietitian gave you' : (_facts == null ? null : eatAdvice(widget.meals ?? _nudgeMeals(plan)[now.weekday] ?? const {}, _facts!.eaten, now, trained: moved, preUntil: p.training ? switch (plan['schedule']) { {'trainingTime': 'early_morning'} => 6, {'trainingTime': 'midday'} => 13, _ => null } : null)) ?? 'Your planned meals, with protein in each', done: eat, onTick: () => widget.onHabit('protein'), onOpen: () => widget.onOpen(_Tab.diet)),
@@ -559,7 +600,7 @@ class _TodayState extends State<_Today> {
                   ? 'Stretched today'
                   : checkedIn
                       ? 'Told the coach how today went'
-                      : recoverAdvice(now, light: _keepLight(data), trainsTomorrow: coming?.days == 1),
+                      : recoverAdvice(now, light: _keepLight(data), trainsTomorrow: !locked && coming?.days == 1),
           done: recover,
           onTick: _recover,
           onOpen: _recover,
@@ -576,7 +617,7 @@ class _TodayState extends State<_Today> {
         _LinkRow(
           title: checkedIn ? 'Your coach on today' : 'How is today going?',
           // An answer, not "Saved" (docs/design/COACH_JOURNEY_2027.md).
-          detail: checkedIn ? checkInReply(_facts?.today, light: _keepLight(data), nap: now.hour < 15, open: p.training && !moved, next: coming, week: (done: done, of: target), ownMeals: review.any((f) => f['id'] == 'kidney_protein')) ?? 'Saved. Tap to change it.' : 'Energy, sleep, soreness, food. A few taps.',
+          detail: checkedIn ? checkInReply(_facts?.today, light: _keepLight(data), nap: now.hour < 15, open: trains && !moved, next: locked ? null : coming, week: (done: done, of: target), ownMeals: review.any((f) => f['id'] == 'kidney_protein')) ?? 'Saved. Tap to change it.' : 'Energy, sleep, soreness, food. A few taps.',
           onTap: _checkIn,
         ),
         // The coach's question for today, when the person's logs give one (coach_checkin.dart).

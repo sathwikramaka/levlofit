@@ -4,9 +4,18 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'home_widget.dart';
 import 'kept_logs.dart';
+import 'level_up.dart' show challengeStartKey;
 import 'main.dart';
 import 'offline_cache.dart';
 import 'reminders.dart';
+
+/// What one person chose on this phone and no server keeps: the goal weight, the supplements they hid and the 66-day
+/// challenge. The next person on this phone must not see them (owner choice 2026-12-29).
+Future<void> forgetPersonalChoices() async {
+  for (final key in const ['goal_weight_kg', 'supp_not_for_me', challengeStartKey]) {
+    await prefs.remove(key);
+  }
+}
 
 /// Signs out after cancelling this account's reminders on the phone (best effort; sign-out always happens).
 Future<void> signOutAndClearReminders() async {

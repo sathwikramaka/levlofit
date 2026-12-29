@@ -1706,6 +1706,9 @@ class _FindingCardState extends State<FindingCard> {
   }
 }
 
+/// The plan was built with a warning sign on the health screen, so no session opens yet (plan-engine.ts, DOCTOR_FIRST).
+bool _lockedPlan(Map plan) => ((plan['review'] as List?) ?? const []).any((f) => f is Map && f['id'] == 'medical_clearance' && f['title'] == 'See a doctor before you train');
+
 /// The plan in a coach's words: the goal, what they burn and what they eat, and what to do this week. Every number is the
 /// plan's own. Null for a plan without the energy working (before engine 3.5).
 String? planInWords(Map<String, dynamic> plan) {
@@ -1717,7 +1720,9 @@ String? planInWords(Map<String, dynamic> plan) {
       : 'You use about ${burn.round()} kcal a day. I set your food to ${eat.round()}, which is ${off.abs()} ${off > 0 ? 'more, so you gain' : 'less, so the fat goes and the muscle stays'}.';
   // Kidney disease: the Food page plans no meals, so nothing here may send them to eat more.
   if (((plan['review'] as List?) ?? const []).any((f) => f is Map && f['id'] == 'kidney_protein')) return '$what Ask your kidney doctor or a renal dietitian before you change what you eat.';
-  final week = plan['medicalHold'] == true
+  final week = _lockedPlan(plan)
+      ? 'See a doctor before you train. Your sessions open once you tell me, on Today, that a doctor has cleared you. Until then, eat your meals. That is enough to start.'
+      : plan['medicalHold'] == true
       ? 'If you have not seen a doctor yet, do that before you train. Keep every session light until they have cleared you, and eat your meals. That is enough to start.'
       : !const {'cut', 'bulk', 'gain'}.contains(goal)
       ? 'This week, do the sessions and eat your meals. That is enough to start.'
@@ -1843,7 +1848,9 @@ class PlanAhead extends StatelessWidget {
       if (step != null) ...[
         Text('Your first step', style: t.titleMedium),
         const SizedBox(height: 8),
-        if (plan['medicalHold'] == true)
+        if (_lockedPlan(plan))
+          line('See a doctor and show them this plan. Your sessions open once you tell me, on Today, that a doctor has cleared you.')
+        else if (plan['medicalHold'] == true)
           line('Ask your doctor which training is safe for you, and show them your meals. Until then keep to these light sessions and add nothing.')
         else ...[
           line('${step['focus']}'),

@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -204,6 +206,10 @@ void main() {
     expect(sheet, isNot(contains('6 to 8 times')));
     expect(sheet, contains('Run | '));
     expect(weekSheetForTest(plan(hold: true)), contains('repeat 6 to 8 times'), reason: 'no ladder on a hold');
+    final locked = weekSheetForTest(plan(hold: true), flags: ['chest_pain']);
+    expect(locked, startsWith('Sessions are locked'));
+    expect(locked, isNot(contains('Run | ')), reason: 'no session to read out');
+    expect(File('../supabase/functions/_shared/health.ts').readAsStringSync(), contains(locked), reason: 'the coach has the same line');
   });
 
   testWidgets('Today names the run and how long it really takes', (t) async {

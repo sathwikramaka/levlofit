@@ -5,13 +5,13 @@ part of 'dashboard.dart';
 /// Renders a tab from a plan without Supabase calls succeeding, so layouts can be tested at phone size.
 @visibleForTesting
 Widget tabForTest(String tab, Map<String, dynamic> plan,
-        {VoidCallback? onBack, List<(int, int)> moves = const [], Set<DateTime> logged = const {}, Map<DateTime, String> goalByDay = const {}, void Function(List<String> goals)? onSwitch, VoidCallback? onOpenHybrid}) =>
-    _BackScope(onBack: onBack, child: _tabForTest(tab, plan, moves, logged, goalByDay, onSwitch, onOpenHybrid));
+        {VoidCallback? onBack, List<(int, int)> moves = const [], Set<DateTime> logged = const {}, Map<DateTime, String> goalByDay = const {}, void Function(List<String> goals)? onSwitch, VoidCallback? onOpenHybrid, List<String> flags = const []}) =>
+    _BackScope(onBack: onBack, child: _tabForTest(tab, plan, moves, logged, goalByDay, onSwitch, onOpenHybrid, flags));
 
-Widget _tabForTest(String tab, Map<String, dynamic> plan, List<(int, int)> moves, Set<DateTime> logged, Map<DateTime, String> goalByDay, void Function(List<String> goals)? onSwitch, VoidCallback? onOpenHybrid) {
+Widget _tabForTest(String tab, Map<String, dynamic> plan, List<(int, int)> moves, Set<DateTime> logged, Map<DateTime, String> goalByDay, void Function(List<String> goals)? onSwitch, VoidCallback? onOpenHybrid, List<String> flags) {
   final d = (
     name: 'Asha Rao',
-    profile: const <String, dynamic>{'sex': 'female', 'birth_year': 1995, 'height_cm': 160, 'weight_kg': 58, 'days_per_week': 3, 'session_minutes': 45, 'equipment': 'home'},
+    profile: <String, dynamic>{'health_flags': flags, 'sex': 'female', 'birth_year': 1995, 'height_cm': 160, 'weight_kg': 58, 'days_per_week': 3, 'session_minutes': 45, 'equipment': 'home'},
     plan: plan,
     input: const <String, dynamic>{'sessionMinutes': 45},
     levels: const <String, _Json>{},

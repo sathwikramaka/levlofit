@@ -480,13 +480,14 @@ class _DashboardState extends State<Dashboard> {
     final perWeek = (d.plan['trainingDaysPerWeek'] as int).clamp(1, 7);
     final week = weekPlan(d.plan, sessionMinutes: d.input['sessionMinutes'] as int?, estimate: _estimatorOf(d));
     final p = _todayPlan(d, week, now);
-    todaySession = p.forCoach;
+    final locked = _locked(d);
+    todaySession = locked ? null : p.forCoach;
     final weeksKept = weekStreak(_logged, monday, perWeek).weeks;
     final done = _logged.where((x) => !x.isBefore(monday) && x.isBefore(monday.add(const Duration(days: 7)))).length;
     unawaited(updateHomeWidget(weeksKept: weeksKept, widgetLines(
-      session: p.training ? (p.goal['name'] ?? p.goal['goal']) as String : null,
-      done: _logged.contains(_day(now)),
-      minutes: p.minutes,
+      session: locked ? 'See a doctor first' : p.training ? (p.goal['name'] ?? p.goal['goal']) as String : null,
+      done: !locked && _logged.contains(_day(now)),
+      minutes: locked ? null : p.minutes,
       doneThisWeek: done,
       target: firstWeekTarget(perWeek, done, week.days.keys, monday, joinedDay()), // the same count as Today
       weeksKept: weeksKept,
@@ -530,7 +531,7 @@ class _DashboardState extends State<Dashboard> {
     final lifts = liftFacts(sets.cast<_Json>(), _iso(today));
     final week = weekPlan(d.plan, sessionMinutes: d.input['sessionMinutes'] as int?, estimate: _estimatorOf(d));
     final sessions = <DateTime, NudgeSession>{};
-    for (var i = -7; i < 14; i++) {
+    for (var i = -7; i < 14 && !_locked(d); i++) { // locked: no message asks for a session
       final day = DateTime(monday.year, monday.month, monday.day + i);
       final s = _sessionOn(d, week, day.weekday, i >= 0 && i < 7 ? d.moves : const []);
       if (s == null) continue;
@@ -948,8 +949,8 @@ class _DashboardState extends State<Dashboard> {
 
 /// The week sheet Levlofit AI receives, from a plan without Supabase.
 @visibleForTesting
-String weekSheetForTest(Map<String, dynamic> plan) => _weekSheet(
-    (name: 'Asha Rao', profile: const {}, plan: plan, input: const {'sessionMinutes': 45}, levels: const {}, proteins: const [], tier: Tier.gym, assessed: const {}, water: const {}, habits: const {}, swaps: const {}, lighter: false, moves: const []));
+String weekSheetForTest(Map<String, dynamic> plan, {List<String> flags = const []}) => _weekSheet(
+    (name: 'Asha Rao', profile: {'health_flags': flags}, plan: plan, input: const {'sessionMinutes': 45}, levels: const {}, proteins: const [], tier: Tier.gym, assessed: const {}, water: const {}, habits: const {}, swaps: const {}, lighter: false, moves: const []));
 
 
 /// The 66-day challenge: which days had the whole daily goal.

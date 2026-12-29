@@ -1,6 +1,7 @@
 // Emergency and mental-health numbers by country, and which health messages get only "please see a doctor" (owner
 // decision 2026-12-23: no doctor on the team). Emergencies are red-flags.ts and always come first. Pure functions.
 import { denied } from './red-flags.ts';
+import { DOCTOR_FIRST } from './plan-engine.ts';
 import { type Area, injuryAreas } from './swap.ts';
 
 export type Help = { place: string; call: string; line?: string };
@@ -24,6 +25,24 @@ export const HELP: Record<string, Help> = {
 export function helpFor(country: unknown): Help | null {
   const code = typeof country === 'string' ? country.trim().toUpperCase() : '';
   return /^[A-Z]{2}$/.test(code) ? HELP[code] ?? null : HELP.IN;
+}
+
+/** What the coach has in place of the week while sessions are locked. The app sends the same line (dashboard_menu.dart). */
+export const LOCKED_WEEK = 'Sessions are locked: they reported warning signs and must see a doctor before any training, light too. Once a doctor has cleared them, they tap "A doctor has cleared me" on Today.';
+const TRAINS = /\b(?:train(?:ing)?|work(?:ing)? ?-?outs?|exercis\w*|sessions?|gym|runs?|running|jog\w*|cardio|lift(?:ing)?|routine|push-?ups?|pull-?ups?|squats?|deadlifts?|bench|planks?|yoga|stretch\w*|warm-?up|hiit|walk(?:ing|s)?|cycl\w+|swim\w*|sore|comeback|back after|vyayam|kasrat)\b/i;
+
+/** Someone with a warning sign on the health screen (DOCTOR_FIRST) asks about training: no session, move or comeback
+ * plan until a doctor has cleared them (owner choice 2026-12-29). Null for everything else. */
+export function lockedAnswer(message: string, flags: string[], food: boolean, country?: unknown): string | null {
+  if (food || !flags.some((f) => DOCTOR_FIRST.includes(f)) || !TRAINS.test(message)) return null;
+  const help = helpFor(country);
+  return `Please see a doctor before you train, light sessions too. You told me about a warning sign on the health questions, so your sessions are locked for now.
+
+- **At the doctor:** say what you feel, when it comes and what you were doing. The Train tab shows your plan, so you can ask what is safe for you.
+- **After that:** tap **A doctor has cleared me** on the Today tab, and your plan is built again from what they allowed.
+- **Until then:** your meals, water and sleep still count, and I can help with those.
+
+If you have chest pain, faint or cannot catch your breath now, call ${help ? `**${help.call}** (${help.place}) or ` : ''}your local emergency number.`;
 }
 
 export const DOCTOR_REPLY = 'Please see a doctor about this. I am a fitness coach, so I cannot give advice on health problems.';

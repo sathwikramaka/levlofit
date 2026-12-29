@@ -6,7 +6,7 @@ import 'package:flutter/services.dart' show MethodChannel, SystemUiOverlayStyle,
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import 'account.dart' show signOutEverywhereOrLocally;
+import 'account.dart' show forgetPersonalChoices, signOutEverywhereOrLocally;
 import 'app_version.dart' show appBuild;
 import 'auth_screen.dart';
 import 'dashboard.dart';
@@ -402,6 +402,7 @@ class _GateState extends State<Gate> {
       if (id == null) Reminders.clearAll().catchError((Object _) {});
       // Steps and the choice to share them belong to the person who made them: forget both on any account change.
       forgetSteps().catchError((Object _) {});
+      forgetPersonalChoices().catchError((Object _) {});
       // The offline copy holds this account's health data: drop it on sign-out, session loss or a switch of account.
       clearOfflineRows();
       clearKept();

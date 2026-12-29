@@ -42,9 +42,9 @@ import { ASSESS_RULES, assessContext, type LadderRow, parseAssess, parseLevels, 
 import { checkPlanChange, isPlanChangeTalk, askedKcal, askedPlanChange, kcalAnswer, PROTEIN_OUTDATED, proteinOutdated, PLAN_LINE, PLAN_REFUSAL, planChangeBlock, type PlanField, settingWrite } from '../_shared/plan-change.ts';
 import { citeResearch, isResearchTalk, researchBlock, researchQuery, RESEARCH_RULES, searchResearch, type ResearchHit } from '../_shared/research.ts';
 import { COACH_RULES, coachBrief, dayAdvice, FOOD_CHAT, FOOD_PICKS, foodAnswers, monthReview, sessionShare, withLogFacts, withoutDayLines } from '../_shared/checkins.ts';
-import { onlySore, medicineReply, doctorReply, emergencyOpen, healthFollowUp, afterFever, healthTopic, helpFor, LOADS, painAsk, painLine, painNow, painRule, WELL_LINE, WELL_RULE, withoutIllness, withoutPain } from '../_shared/health.ts';
+import { onlySore, medicineReply, doctorReply, emergencyOpen, healthFollowUp, afterFever, healthTopic, helpFor, lockedAnswer, LOCKED_WEEK, LOADS, painAsk, painLine, painNow, painRule, WELL_LINE, WELL_RULE, withoutIllness, withoutPain } from '../_shared/health.ts';
 import { answerAction, dismissAction, dueAction, openDue, readCheckinFacts } from '../_shared/checkin-io.ts';
-import { foodInputs, weightDirection } from '../_shared/plan-engine.ts';
+import { DOCTOR_FIRST, foodInputs, weightDirection } from '../_shared/plan-engine.ts';
 import { citeWeb, isCurrentTalk, searchWeb, WEB_RULES, WEB_UNAVAILABLE, webBlock, webQuery, type PostLike, type WebHit } from '../_shared/websearch.ts';
 
 // Failures that mean no provider can answer now (limit reached, provider down); a timeout or a bad key is not one.
@@ -458,7 +458,7 @@ export default {
       ])
       : Promise.resolve(null);
     const [profile, plan, history, thread, facts, diet, logs, handbook, food, sets, progressRows, foodRows] = await Promise.all([
-      ctx.supabase.from('profiles').select('display_name, equipment, equipment_items, days_per_week, session_minutes, daily_activity, sleep_hours, injuries, water_target_ml, training_days, training_time').eq('id', uid).maybeSingle(),
+      ctx.supabase.from('profiles').select('display_name, equipment, equipment_items, days_per_week, session_minutes, daily_activity, sleep_hours, injuries, water_target_ml, training_days, training_time, health_flags').eq('id', uid).maybeSingle(),
       ctx.supabase.from('generated_plans').select('plan, input, created_at').eq('user_id', uid).order('created_at', { ascending: false }).limit(1).maybeSingle(),
       // Newest first: the recent window plus older messages the summary does not cover yet.
       threadId
@@ -498,6 +498,9 @@ export default {
     // A plan from before engine 3.14 holds no budget and kitchen: with today's, the previews and the "older rules" line match a rebuild.
     if (plan.data.input) plan.data.input = { ...(plan.data.input as object), ...foodInputs(diet.data as Record<string, unknown> | null) };
     const planInput = (plan.data.input ?? {}) as { healthFlags?: unknown; conditions?: unknown };
+    // Today's health answers, which a doctor's yes may have changed since the plan was built. Taken out of the profile: it goes to the AI.
+    const { health_flags: flagsRow, ...shared } = (profile.data ?? {}) as Record<string, unknown>, flagsNow = listOf(flagsRow);
+    if (profile.data) profile.data = shared as typeof profile.data;
     const saved = {
       conditions: [...listOf(planInput.healthFlags), ...listOf(planInput.conditions), ...listOf(diet.data?.health_conditions)],
       injuries: [profile.data?.injuries, ...known.filter((f) => f.status === 'confirmed' && f.category === 'injury').map((f) => f.fact)],
@@ -519,6 +522,10 @@ export default {
     const later = health?.ask === 'later'; // food for when they are well again
     const figuresOf = health?.ask === 'later' && health.about || message; // "how much protein is in that?" with the food named
     const aboutPain = pain && painAsk(message, pain);
+    // Warning signs on the health screen lock every session (health.ts). The app's own answers (where is what) still come first.
+    if (flagsNow.some((f) => DOCTOR_FIRST.includes(f))) sheet.week = LOCKED_WEEK;
+    const locked = isProgressTalk(message) || appHelp(message) ? null : lockedAnswer(message, flagsNow, isFoodTalk(message), body.country);
+    if (locked) return urgentTurn(ctx as never, body, locked, true);
     if (pain && aboutPain !== 'other') {
       const safe = aboutPain === 'train' && pain.area ? aroundPain(message, sheet.week, localDay, pain.area, pain.part, LOADS[pain.area]) : null;
       return urgentTurn(ctx as never, body, safe ? `${safe}\n\n${painLine(pain)}` : doctorReply(undefined, true, pain), true);

@@ -5203,3 +5203,29 @@ test('gain weight: the coach judges the scale by the plan\'s own range, offers t
   assert.ok(planOptions({ ...thin, weightGoal: 'gain' }).some((o) => o.field === 'pace' && o.value === 'hard'), 'pace works for a gain');
   assert.equal((checkPlanChange({ ...thin, healthFlags: ['unplanned_loss'] }, 'weight_goal', 'gain') as { reason: string }).reason, 'engine_overrides');
 });
+
+// ---- warning signs lock every session (owner choice 2026-12-29) ------------------------------------------------
+const { lockedAnswer, LOCKED_WEEK } = await import('../_shared/health.ts');
+test('warning signs: no session, move or comeback plan from the coach; food is still answered', async () => {
+  const withFlags = (health_flags: string[]) => useDb(tables({ 'rpc:coach_commit_turn': committed, profiles: { data: { display_name: 'Ravi', sex: 'male', days_per_week: 3, session_minutes: 45, injuries: null, health_flags } } }));
+  for (const q of ['What is my workout today?', 'Give me a hotel workout', 'I am back after 2 weeks, how do I start?', 'Can I go for a light run?', 'How many push-ups should I do?']) {
+    withFlags(['dizziness']);
+    fakeLlm('ok');
+    const { reply } = await (await post({ message: q, threadId: THREAD })).json();
+    assert.match(reply, /^Please see a doctor before you train/, q);
+    assert.doesNotMatch(reply, /\| Sets|reps/, q);
+    assert.equal(calls.length, 0, 'no model call');
+  }
+  // Cleared, or a condition without a warning sign: no lock. The health answers never reach the AI.
+  withFlags(['diabetes']);
+  fakeLlm('ok');
+  const { reply } = await (await post({ message: 'How many sets should I do?', threadId: THREAD })).json();
+  assert.doesNotMatch(reply, /sessions are locked/);
+  assert.ok(!JSON.stringify(calls).includes('health_flags'));
+  withFlags(['chest_pain']);
+  fakeLlm('ok');
+  const food = await (await post({ message: 'How much protein should I eat after my workout?', threadId: THREAD })).json();
+  assert.doesNotMatch(food.reply, /sessions are locked/);
+  assert.ok(lockedAnswer('Can I train?', ['breathless'], false, 'US')!.includes('**911** (the US)'));
+  assert.ok(LOCKED_WEEK.startsWith('Sessions are locked'));
+});

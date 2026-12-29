@@ -423,7 +423,7 @@ class _WorkoutScreenState extends State<_WorkoutScreen> {
     final goals = (plan['goals'] as List).cast<_Json>();
     final phase = plan['phase'] as _Json?;
     final roadmap = plan['roadmap'] as _Json?;
-    final light = plan['medicalHold'] == true;
+    final light = plan['medicalHold'] == true, locked = _locked(data);
     final injury = data.profile['injuries'] as String?;
 
     // The week, and the day picked in it.
@@ -451,7 +451,7 @@ class _WorkoutScreenState extends State<_WorkoutScreen> {
               level: s.level,
               blocks: s.blocks,
               done: done,
-              preview: !isToday,
+              preview: !isToday || locked, // locked: to read, and to show the doctor
               injury: injury,
               sessionMinutes: minutes,
               lighter: isToday && (data.lighter || _easySession()),
@@ -460,7 +460,7 @@ class _WorkoutScreenState extends State<_WorkoutScreen> {
               kind: kind,
               gym: data.tier == Tier.gym,
               older: _balance(data),
-              onFinish: isToday && !done
+              onFinish: isToday && !done && !locked
                   ? (spent) async {
                       final saved = await widget.onToggleToday(s.goal['goal'] as String, spent);
                       if (saved && mounted) setState(() => _logged = {..._logged, today});
@@ -495,14 +495,17 @@ class _WorkoutScreenState extends State<_WorkoutScreen> {
               : 'Rest and recover',
       subtitle: s == null
           ? (movedTo != null ? null : 'Walk, stretch, sleep well and eat your plan.')
+          : locked
+          ? lockedNotice
           : [
               if (done) 'Done.',
               s.goal['levelAssessed'] == false ? 'Level not checked yet, so the lightest dose.' : 'Level ${s.level} of 5${switch (data.levels[s.goal['goal']]?['title']) { final String l => ', ${l.toLowerCase()}', _ => '' }}.',
               ?switch (trainingTimeLabel(plan)) { final l? => 'You train ${l == 'Night' || l == 'Midday' ? 'at' : 'in the'} ${l.toLowerCase()}.', _ => null },
             ].join(' '),
       actions: [
+        if (locked) LevelButton('A doctor has cleared me', tone: LevelTone.train, onPressed: () => _askCleared(context, data, widget.onPlanChanged)),
         if (s != null)
-          isToday && !done
+          isToday && !done && !locked
               ? LevelButton(sessionOpen(openSessionStart, now) ? 'Continue' : 'Start workout', tone: LevelTone.train, onPressed: open)
               : LevelLink('View session', tone: LevelTone.train, onPressed: open),
       ],
@@ -519,7 +522,7 @@ class _WorkoutScreenState extends State<_WorkoutScreen> {
         ),
         const SizedBox(height: 14),
         if (s != null) ...[
-          Text(light ? medicalHoldNotice : kind == 'endurance' ? 'Easy means you can talk in full sentences. When you cannot, slow down or walk. Only the fast parts of the plan are faster. Never run through pain.' : 'Lower each rep under control and lift with intent. Stop every set with the reps in reserve shown; never train through pain.', style: muted),
+          Text(locked ? 'You can read the session and show it to your doctor.' : light ? medicalHoldNotice : kind == 'endurance' ? 'Easy means you can talk in full sentences. When you cannot, slow down or walk. Only the fast parts of the plan are faster. Never run through pain.' : 'Lower each rep under control and lift with intent. Stop every set with the reps in reserve shown; never train through pain.', style: muted),
           // A run day's strength add-on goes first: lift first, then run (liftFirstBlocks).
           for (final b in lead) block(b),
           const SizedBox(height: 18),
@@ -561,7 +564,7 @@ class _WorkoutScreenState extends State<_WorkoutScreen> {
             levelRow: data.levels[g['goal']],
             assessed: data.assessed.contains(g['goal']),
             onOpen: data.levels[g['goal']] == null ? null : () => _showLevel(context, (g['name'] ?? g['goal']) as String, data.levels[g['goal']]!),
-            onCheck: data.levels.containsKey(g['goal']) && g['status'] != 'queued' ? () => _checkLevel(g) : null,
+            onCheck: data.levels.containsKey(g['goal']) && g['status'] != 'queued' && !locked ? () => _checkLevel(g) : null,
           ),
         if (roadmap != null || phase != null) ...[
           const SizedBox(height: 16),
@@ -677,6 +680,8 @@ int? Function(_Json session, int nth) _estimatorOf(_Data data) {
 }
 
 String _weekSheet(_Data data) {
+  // No moves to read out: the coach has only this line, so it cannot hand over a session the app keeps locked.
+  if (_locked(data)) return 'Sessions are locked: they reported warning signs and must see a doctor before any training, light too. Once a doctor has cleared them, they tap "A doctor has cleared me" on Today.';
   final plan = data.plan;
   final now = DateTime.now();
   final monday = _monday(now), today = _day(now);

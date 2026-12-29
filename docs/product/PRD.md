@@ -115,10 +115,13 @@ through the web app. People with medical conditions are told to involve a doctor
   - **Diabetes with warning signs, heart or kidney disease, a pregnancy or a recent birth:** the coach sends the person to the doctor first and names no weekly minutes, for the usual ways
     of asking.
   - **Warning signs on the health screen** (chest pain, dizziness or fainting, breathlessness, "supervised only"): plan, Today and session say to see a doctor before any training, light too;
-    with heart disease, diabetes or another long illness the same for someone who is not active yet. The light sessions still show;
-    on rest days with such a sign Today offers neither "I feel like moving" nor a walk.
+    with heart disease, diabetes or another long illness the same for someone who is not active yet.
+    A warning sign **locks every session** (owner choice 2026-12-29): Today and Train offer no start, only "A doctor has cleared me"; the session can be read and shown
+    to the doctor. That button asks what the doctor allowed: normal training removes the warning signs from the health answers, light training only leaves "another long-term
+    condition" in their place; then the plan is built again. The coach gives no session, move or comeback plan meanwhile, no message asks for a session, and the
+    home-screen widget says to see a doctor. The other health answers keep their light sessions. It rests on what the person says: nobody checks the doctor's yes.
   - **"How do my goals fit together?"** is answered from the person's own plan. With several goals, the level question names the goal that still needs a level.
-  - **Signing out** clears an open workout from the phone, so the next person does not see "Continue".
+  - **Signing out** clears an open workout, the goal weight, hidden supplements and the 66-day challenge from the phone (steps were cleared before), so the next person sees none of them.
   - **Handbook** (owner request 2026-12-29): every chapter read against the studies, 72 of 89 changed or re-sourced (migration `20261228110000_handbook_paper_reading`,
     file only). All 3,449 statements in the evidence register have a verdict: 641 rest on a quoted passage; the rest say whether they are our own guidance or
     still need a source of their own. Read by the AI, not by a qualified person.
