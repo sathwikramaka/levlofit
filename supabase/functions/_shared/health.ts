@@ -57,7 +57,7 @@ export function withoutSessions(reply: string, message: string): string {
 }
 
 /** In every answer of the coach about a sore joint (painCoach, painNext). Like DOCTOR_REPLY it marks the turn, so the next message is read with the pain in mind. */
-const PAIN_MARK = 'No study has tested these steps, and I cannot tell you what it is.';
+export const PAIN_MARK = 'No study has tested these steps, and I cannot tell you what it is.';
 export const DOCTOR_REPLY = 'Please see a doctor about this. I am a fitness coach, so I cannot give advice on health problems.';
 const IN_APP = 'If a doctor has already diagnosed it, add it under Build my plate in the Food tab, and I can plan your food and training around it.';
 
@@ -135,7 +135,7 @@ const IN_PLATE = new Set(['diabetes', 'thyroid', 'hypertension', 'pregnancy', 'p
 // Whose it is: "I have", "I'm", "my mother has", "mujhe". Without it the question is general ("is rice bad for diabetes?").
 const HAS = "\\b(?:have|has|had|having|got|suffer\\w*|diagnosed|my|i'?m|i am|i was|i take|mujhe|mere|meri)\\b";
 // "Avoid back pain", "without hurting my knee", "risk of diabetes": prevention, not a problem they have.
-const PREVENT = /(?<=^|\W)(without|w\/o|avoid\w*|prevent\w*|don'?t want|risks?|chances?|protect\w*|causes?|causing|lowers?|never|no longer)\b[^.,;!?\n]{0,25}$/i;
+const PREVENT = /(?<=^|\W)(without|w\/o|avoid\w*|prevent\w*|don'?t want|risks?|chances?|protect\w*|(?<!\b(?:worr\w+|scared|afraid|nervous|anxious|train|stop\w*|today) )causes?|causing|lowers?|never|no longer)\b[^.,;!?\n]{0,25}$/i;
 const GONE = /\b(no|not|never|doesn'?t|don'?t|isn'?t|aren'?t|won'?t|without|nahi|nahin)\b/i;
 const OWN = /\b(i|i'?m|i'?ve|me|my|mujhe|mere|mera|meri)\b/i;
 const ASKS_IN_GENERAL = /^\W*(does|do|is|are|can|could|will|why|what|which|how)\b/i;
@@ -156,8 +156,8 @@ export type Saved = { conditions: string[]; injuries: (string | null | undefined
  * something they saved: the coach answers and the doctor line is added), or null (not a health problem).
  */
 export function healthTopic(message: string, saved: Saved): { ask: 'doctor' | 'plan'; condition?: string } | null {
-  const text = message.replace(/[’‘]/g, "'");
-  const planning = PLANNING.test(text);
+  const text = worryOf(message, saved)?.rest ?? message.replace(/[’‘]/g, "'");
+  const planning = PLANNING.test(message);
   if (MEDICINE.test(text) || READING.test(text) || (INSULIN.test(text) && OWN.test(text))) return { ask: 'doctor' };
   let plan = false;
   const noted = saved.injuries.join(' ').toLowerCase(), mine = injuryAreas(saved.injuries).areas;
@@ -257,6 +257,33 @@ const LIMBS: [string, RegExp][] = [
   ['back', /\bback\b|\bkamar\b|कमर/i], ['elbow', /\belbows?\b/i], ['hip', /\bhips?\b|\bgroin\b/i], ['neck', /\bneck\b|\bgardan\b|गर्दन/i],
   ['foot', /\b(?:foot|feet|heels?|toes?|shins?)\b/i], ['hand', /\bfingers?\b/i], ['joints', /\bjoints?\b|\bjod\w*|जोड़/i],
 ];
+// A worry is not pain (owner decision 2026-12-29): "worried about shoulder pain", "will squats hurt my knees?" and "I don't want to
+// injure my back" got the steps for a joint that hurts. Joints only, never the chest or head, and whatever sounds like pain they have stays pain.
+const JOINT = '(?:(?:left|right|lower|upper) )?(?:knees?|shoulders?|back|elbows?|wrists?|hips?|ankles?|neck|joints?|feet|foot|heels?|ghutn\\w*|kandh\\w*|kamar|gardan)';
+const FEAR = "(?:worr(?:y|ied|ying)|scared|afraid|nervous|anxious|concerned|fear(?:ful)?|terrified)", HARM = '(?:hurt|injure|damage|harm|ruin|wreck|mess up|spoil)', GAP = "(?:(?!\\b(?:if|when|because|since|as|that|which|and|after|but|cause|cuz|coz)\\b)[^.,;!?\\n])";
+const FEARED = new RegExp([
+  // "scared of hurting my back", "afraid I will injure my knee", "worried my knees will hurt". "I might have hurt it" is no worry.
+  `\\b${FEAR}\\b[^.;!?\\n]{0,30}\\b(?:(?:of|about) (?:\\w+ ){0,2}?(?:getting|hurting|injuring|damaging|causing|ruining)|(?:will|might|may|could|would|i'?ll|it'?ll|to) (?:(?!have\\b)\\w+ )?(?:${HARM}|get|cause|give me))\\b(?! hurt| injured)[^.,;!?\\n]{0,20}\\b${JOINT}\\b(?: (?:pain|injur\\w*|problems?|issues?))?`,
+  `\\b${FEAR}\\b[^.;!?\\n]{0,20}\\b${JOINT} (?:will|might|may|could|would) (?:\\w+ )?(?:hurt|pain|get|ache)\\w*(?: (?:hurt|injured|damaged))?`,
+  `(?:^|[.,;!?] ?|\\b(?:and|but|so) )(?:will|would|can|could|does|do|is|are)(?! i\\b(?! ${HARM})) ${GAP}{0,40}\\b${HARM} (?:my |your |the )?${JOINT}\\b`,
+  `\\b(?:do ?n['’]?t|do not|never) (?:want|wanna)(?: to)? (?:${HARM}|get|end up with) (?:my |any |a )?${JOINT}\\b(?: (?:pain|injur\\w*))?`,
+  `\\b${JOINT}\\b[^.,;!?\\n]{0,12}\\b(?:dard|chot|injury|pain|kharab)\\b[^.,;!?\\n]{0,12}\\b(?:dar+|tension)\\b(?: \\w+){0,3}`,
+  `\\bse ${JOINT}\\b[^.,;!?\\n]{0,10}\\b(?:(?:dard|kharab)\\b (?:to |toh )?(?:nahi )?(?:hoga|honge|ho ja[ay]\\w*|ho sakt\\w*)|kharab (?:ho (?:jat\\w*|raha)|hot[aei]))\\b`,
+].join('|'), 'gi');
+// "Worried about shoulder pain" can be the pain they have; "about my shoulder pain" is. So this one gives way to more signs.
+const FEARED_NAME = new RegExp(`\\b${FEAR}(?: (?:about|of|for))? (?:a |any |some |future |possible )?${JOINT}\\b[ -](?:pain|injur\\w*|problems?|issues?|ache)|\\b(?:avoid|prevent)(?:ing)? (?:getting )?(?:any |a )?${JOINT} (?:pain|injur\\w*|problems?)`, 'gi');
+const REALLY = /\b(?:again|still|already|worse|keeps?|since|every ?time|always|phir|fir se|abhi|clicks?|clicking|pops?|popp\w+|crack\w*|swell\w*|swollen|numb\w*|tingl\w*|lock(?:s|ed|ing)?|stiff\w*|sore\w*|sharp|twist\w*|sprain\w*|fell|surgery|operation|torn|tore|gives? way|(?:have|had|got|has) (?:a |an |some |bad |mild )*(?:injur\w*|pain\w*)|(?:injur\w*|pain|problems?) (?:that |which )?(?:i|i'?ve) (?:have|had|got))\b/i;
+const MAYBE = /\b(?:for|from) (?:the )?(?:last |past )?(?:a |an |\d+ ?|few |some |one |two |three |many |couple )(?:of )?(?:days?|weeks?|months?|years?)\b|\b(?:when(?:ever)?|while|after|if) (?:i|doing)\b|\b(?:yesterday|today|now|last (?:night|week|month))\b|\b(?:it|pain|this|which|that) (?:has |have )?(?:started|begins?|began|comes?|came|gets?|hurts?|feels?)\b|\b(?:i|i'?ve) (?:\w+ )?(?:have|had|get|got|feel|felt) (?:it|this|pain|\w+ pain)\b/i;
+/** The joint they only fear for, and the message without that worry; null when it may be pain they have, or the joint they saved an injury of. */
+export function worryOf(message: string, saved: Saved = { conditions: [], injuries: [] }): { part: string; rest: string } | null {
+  const t = message.replace(/[’‘]/g, "'");
+  if (REALLY.test(t)) return null;
+  const found = [...t.matchAll(FEARED), ...(MAYBE.test(t) ? [] : t.matchAll(FEARED_NAME))].map((m) => m[0]);
+  if (!found.length) return null;
+  const rest = found.reduce((s, f) => s.replace(f, ' '), t), part = LIMBS.find(([, re]) => found.some((f) => re.test(f)))?.[0];
+  if (!part || injuryAreas(saved.injuries).any && (part === 'joints' || [...injuryAreas([part]).areas].some((a) => injuryAreas(saved.injuries).areas.has(a)) || saved.injuries.some((x) => x?.toLowerCase().includes(part)))) return null;
+  return { part, rest };
+}
 const NOT_ONLY_SORE = /\b(?:bladder|bowels?|urine|pee|calf|calves|stomach|tummy|belly|abdomen|head|ears?|tooth|teeth|eyes?|throat|jaw|ribs?|spine|chest|breath\w*|heart|fell|fall|accident|crash\w*|twist\w*|t[eo]re|torn|crack\w*|broke\w*|lock\w*|burning|weak\w*|can(?:no|['’])t (?:move|walk|stand|lift|bend|feel)|bruis\w*|red|hot|night|weeks|months|ibuprofen|paracetamol|pain ?killers?|tablets?|pills?|medicines?|injections?)\b/i;
 export type Pain = { part: string; area: Area | null; /** A sprain they name themselves. */ sprain?: true };
 /** A sore part by its name, for the coaching steps. */
@@ -312,6 +339,20 @@ const AROUND: Record<Area, [string, string, string]> = {
   shoulder: ['overhead presses, dips and pull-ups', 'rows close to your body, and push-ups with your hands on a table, if they do not hurt', 'your legs and core'],
   lowerBack: ['deadlifts, swings, barbell rows and heavy squats', 'short walks, glute bridges and lighter moves with your back supported', 'your chest, shoulders and arms, seated or lying'],
 };
+/** The answer to a worry about a joint that does not hurt: how to start, what is easy on it, when to stop. */
+export function worryCoach(part: string, message: string): string {
+  const a = soreAt(part).area, many = part === 'joints', easy = a && AROUND[a][1].replace(/,? (?:if they do not hurt|only as deep as it does not hurt)/g, '').replace(/ ,/g, ','), run = /\b(?:run\w*|jog\w*|sprint\w*|marathon|\d+ ?k)\b/i.test(message);
+  const asks = /(?:^|[.,;!?] ?)(?:will|would|can|could|does|do|is|are|kya)\b/i.test(message.trim()) && !/\b(?:safe|sets?|reps?)\b/i.test(message);
+  return `${asks ? `**${many ? 'Joints that do' : `A ${part} that does`} not hurt ${many ? 'are' : 'is'} no reason to stay away from it.** ` : ''}${run ? '**Start with short runs with walking in between, on three days a week, and take one small step up a week.**' : '**Start with 2 sets of 8 to 12 reps, and stop each set with about 3 reps left.**'} That is a careful start for ${many ? 'joints that do' : `a ${part} that does`} not hurt.
+
+${run ? '- **Step up:** a few more minutes of running a week, never more distance and more speed together.' : '- **Weight:** light enough that every rep looks the same. When all sets reach 12, take the smallest step up, and never add weight and sets in the same week.'}
+${easy && !run ? `- **Easy on your ${part}:** ${easy}. Begin with these if the move you want still scares you.\n` : ''}- **Stop the move** at a sharp pain in the joint, or a pain that grows as you go on. Burning muscles are normal.
+- **Skipping it is not safer:** ${run ? 'nobody has proven a plan that prevents running injuries, but stopping altogether costs you your fitness.' : 'in six trials with footballers and soldiers, regular strength training cut sports injuries clearly.'}
+
+If your ${part} already ${many ? 'hurt' : 'hurts'}, tell me. Then I change the moves for you.
+
+*Source: ${run ? 'the Handbook chapter Injury prevention.' : 'a review of six trials (Lauersen 2018), in the Handbook chapter Injury prevention.'} The exact start and steps are Levlofit's own careful rule; no study has tested them on gym members.*`;
+}
 const SEE = '**See a doctor or physiotherapist** if it is not better after two easier weeks, hurts at rest or at night, gives way, or swells. **The same day** if you cannot put weight on it, or the pain is strong and growing. **Go to a hospital now** after a crack, or if anything looks out of shape, numb, cold or blue.';
 const PAIN_SOURCE = `*Source: Levlofit's own careful rule, in the Handbook chapter Aches, sprains and cramps. ${PAIN_MARK}*`;
 /** The coach's steps for a sore joint and nothing worse (onlySore): what to do, what to leave out, when to have it seen (owner decision 2026-12-29). */

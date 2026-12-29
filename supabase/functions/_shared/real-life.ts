@@ -3,6 +3,7 @@
 // (messy questions 2026-12-29), so the moves, the doses and the evidence of these come from here. The moves are the app's own (MOVES), fitted to
 // this person's kit and joints (fits.ts). Studies are those of the Handbook. Pure functions, no I/O; null leaves it to the AI.
 import { type Body, shortNight } from './fits.ts';
+import { worryOf } from './health.ts';
 import { AREA_NAME, CARE } from './session-table.ts';
 import { MOVES } from './swap.ts';
 
@@ -614,7 +615,7 @@ export function realLife(message: string, p: Person): string | null {
   return e && !(p.pain && NAMES_MOVES.test(e.id)) ? finished(e, t, p) : null;
 }
 /** A pain they told in this chat: which moves fit then is not for the table. */
-export const saidPain = (earlier: string[]) => earlier.some((m) => /\bach(?:e|es|ed|ing)\b|\bsprain\w*|\binjur\w*/i.test(m) || HURT.test(m.toLowerCase()));
+export const saidPain = (earlier: string[]) => earlier.map((m) => worryOf(m)?.rest ?? m).some((m) => /\bach(?:e|es|ed|ing)\b|\bsprain\w*|\binjur\w*/i.test(m) || HURT.test(m.toLowerCase()));
 /** Moves for the part they want to train, from the app and fitted to them, or null. */
 export function movesFor(message: string, p: Person): string | null {
   const t = plainly(message);

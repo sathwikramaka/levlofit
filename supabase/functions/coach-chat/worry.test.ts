@@ -1,0 +1,37 @@
+// A worry about a joint is not pain (owner decision 2026-12-29), and pain is never taken for a worry.
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { healthTopic, PAIN_MARK, painNow, worryCoach, worryOf } from '../_shared/health.ts';
+import { saidPain } from '../_shared/real-life.ts';
+
+const none = { conditions: [], injuries: [] };
+const WORRY: [string, string][] = [
+  ['i’m 45, have kids, i want to do shoulder presses, but i’m worried about shoulder pain, any safe set rep suggestion?', 'shoulder'],
+  ['will squats hurt my knees?', 'knee'], ['i am scared of hurting my back with deadlifts', 'back'], ["i don't want to injure my wrist, how should i do push ups", 'wrist'],
+  ['how do i avoid knee pain when running', 'knee'], ['my friend says running will ruin my knees, is it true? does running damage knees', 'knee'],
+  ['afraid i will hurt my lower back if i lift heavy', 'back'], ['worried my knees will hurt with lunges', 'knee'], ['kya squat karne se ghutne kharab ho jate hai?', 'knee'],
+  ['ghutne me dard ka dar lagta hai squat se', 'knee'], ['nervous about getting elbow pain from curls', 'elbow'], ['is deadlift going to hurt my back', 'back'],
+];
+const PAIN = [
+  'I am worried about my shoulder pain', 'worried about this knee pain, can i squat', 'scared because my knee hurts', 'i am scared, my knee hurts when i squat', "i'm worried, i hurt my back yesterday",
+  'worried about shoulder pain for 2 weeks', 'worried about knee pain when i squat', 'scared of hurting my knee again', 'my back still hurts and i am afraid of deadlifts', 'worried i might have hurt my knee',
+  'can i run if squats hurt my knee', 'worried about shoulder pain, it started last week', 'worried about knee pain, it clicks and swells', 'afraid of deadlifts because my lower back hurts', 'does it get better? my knee hurts',
+  'squat karne se ghutne me dard hota hai', 'i dont want to stop but my knee hurts', 'worried about knee injury i have', 'my shoulder hurts, will push ups hurt my wrists?', 'scared of squats, knee pain since monday',
+  'nervous about my knee pain', 'knees hurt, scared of running', 'worried cause lunges hurt my knee', 'lunges hurt my knee', 'do i rest? squats hurt my knee',
+];
+test('a worry about a joint is no pain', () => {
+  for (const [m, part] of WORRY) {
+    assert.equal(worryOf(m)?.part, part, m);
+    assert.equal(healthTopic(m, none), null, m);
+    assert.equal(saidPain([m]), false, m);
+    const a = worryCoach(part, m);
+    assert.ok(!a.includes(PAIN_MARK) && !/leave out|do not train/i.test(a), m);
+    assert.equal(painNow('how many sets then?', [{ role: 'assistant', content: a }, { role: 'user', content: m }], none), null);
+  }
+});
+test('pain is never taken for a worry', () => {
+  for (const m of PAIN) { assert.equal(healthTopic(m, none)?.ask, 'doctor', m); }
+  // A joint they saved an injury of, and what is no joint, stay as they were.
+  assert.notEqual(healthTopic('worried about knee pain, can i squat', { conditions: [], injuries: ['left knee injury'] }), null);
+  for (const m of ['worried about chest pain when training', 'scared of getting chest pain', 'afraid my heart will hurt', 'worried about numb fingers']) assert.equal(worryOf(m), null, m);
+});

@@ -48,7 +48,7 @@ import { ASSESS_RULES, assessContext, type LadderRow, parseAssess, parseLevels, 
 import { checkPlanChange, isPlanChangeTalk, askedKcal, askedPlanChange, kcalAnswer, PROTEIN_OUTDATED, proteinOutdated, PLAN_LINE, PLAN_REFUSAL, planChangeBlock, type PlanField, settingWrite } from '../_shared/plan-change.ts';
 import { citeResearch, isResearchTalk, researchBlock, researchQuery, RESEARCH_RULES, searchResearch, type ResearchHit } from '../_shared/research.ts';
 import { COACH_RULES, coachBrief, dayAdvice, FOOD_CHAT, FOOD_PICKS, foodAnswers, monthReview, painLately, sessionReview, sessionShare, stuckFromLog, withLogFacts, withoutDayLines } from '../_shared/checkins.ts';
-import { ILL, onlySore, soreAt, medicineReply, doctorReply, emergencyOpen, healthFollowUp, shinLine, stepsLine, untilThen, afterFever, healthTopic, helpFor, lockedAnswer, LOCKED_RULE, LOCKED_WEEK, withoutSessions, LOADS, painAsk, painCoach, painLine, painNext, painNow, painRule, WELL_LINE, WELL_RULE, withoutIllness, withoutPain } from '../_shared/health.ts';
+import { ILL, onlySore, soreAt, medicineReply, doctorReply, emergencyOpen, healthFollowUp, shinLine, stepsLine, untilThen, afterFever, healthTopic, helpFor, lockedAnswer, LOCKED_RULE, LOCKED_WEEK, withoutSessions, LOADS, painAsk, painCoach, painLine, painNext, painNow, painRule, WELL_LINE, WELL_RULE, withoutIllness, withoutPain, worryCoach, worryOf } from '../_shared/health.ts';
 import { answerAction, dismissAction, dueAction, openDue, readCheckinFacts } from '../_shared/checkin-io.ts';
 import { DOCTOR_FIRST, foodInputs, weightDirection } from '../_shared/plan-engine.ts';
 import { citeWeb, isCurrentTalk, searchWeb, WEB_RULES, WEB_UNAVAILABLE, webBlock, webQuery, type PostLike, type WebHit } from '../_shared/websearch.ts';
@@ -797,7 +797,9 @@ export default {
     const chatty = busyWithReal ? null : reworded(message);
     const card = busyWithReal ? null : decide(spelled(message), whoAsks) ?? decide(message, whoAsks);
     const asksMoves = !card?.sure || /\b(?:exercis\w*|moves?|grow|build|bigger)\b/i.test(message); // "ppl or full body" wants a decision, not a table of moves
-    let fixed = moment ?? leftOutFood ?? movesNow ?? real ?? once(kept) ?? (busyWithReal ? null : (asksMoves ? once(movesFor(message, whoAsks)) : null) ?? once(chatty ? savedAnswer(chatty, [], them) : null));
+    // A worry about a joint that does not hurt: how to start safely, never the steps for pain.
+    const feared = busyWithReal || careful || loadedCheckins?.facts.medicalHold || loadedCheckins?.facts.pregnant ? null : worryOf(message, saved), worry = feared && !isFoodTalk(feared.rest) ? worryCoach(feared.part, message) : null;
+    let fixed = moment ?? leftOutFood ?? once(worry) ?? movesNow ?? real ?? once(kept) ?? (busyWithReal ? null : (asksMoves ? once(movesFor(message, whoAsks)) : null) ?? once(chatty ? savedAnswer(chatty, [], them) : null));
     // An answer the code writes needs no AI: it works when every provider is out, and leaves the free limit to other questions.
     // Their own meals for today, from the app. A sore shoulder or an earlier worry does not change what is on the plate.
     const theirFood = smallTalk ? null : foodToday(message, sheet.meals, saved.conditions, them)
@@ -865,7 +867,7 @@ export default {
     if (teen) ready = fixed = teen;
     if (routeModel && (unanswered || guessed) && !teen && !mealOffer && lighterDay === null && !askedPlanChange(message) && !kept && !leftOutFood) {
       const picked = await completeWithFallback([{ ...cfg, model: routeModel, maxRetries: 0 }], { system: ROUTE_RULES, turns: [{ role: 'user', content: message }], temperature: 0, maxTokens: 800, deadline: Math.min(deadline, Date.now() + ROUTE_MS) });
-      const to = picked.ok ? readRoute(picked.text, message) : null, answer = !to ? null : 'sore' in to ? painCoach(soreAt(to.sore)) : 'moves' in to ? movesFor(`${message}. Which exercises for my ${to.moves}?`, whoAsks) ?? movesFor(`Which exercises are best for my ${to.moves}?`, whoAsks) : (() => { const d = routed(to.card, message, whoAsks); return d ? decided(d) : unfit(to.card, whoAsks); })();
+      const to = picked.ok ? readRoute(picked.text, message) : null, answer = !to ? null : 'sore' in to ? feared ? worry : painCoach(soreAt(to.sore)) : 'moves' in to ? movesFor(`${message}. Which exercises for my ${to.moves}?`, whoAsks) ?? movesFor(`Which exercises are best for my ${to.moves}?`, whoAsks) : (() => { const d = routed(to.card, message, whoAsks); return d ? decided(d) : unfit(to.card, whoAsks); })();
       if (once(answer)) ready = fixed = answer;
       console.log(JSON.stringify({ event: 'route', ok: picked.ok, hit: !!to, used: !!ready }));
     }
