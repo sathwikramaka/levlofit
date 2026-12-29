@@ -33,7 +33,7 @@ const PARTS: [RegExp, string, string[]][] = [
   [/\bleg(?:s| day)\b|\bthighs?\b|\bquads?\b|\bcalves\b/, 'your legs', ['quads', 'hamstrings', 'glutes', 'calves']],
   [/\babs?\b|\bcore\b|\bsix[- ]?packs?\b/, 'your core', ['core']],
 ];
-const WHOLE = /\bfull[- ]?body\b|\bat home\b|\b(?:only|just)\b[^.?!]{0,20}\b\d{1,2} ?min\w*\b|\bhostel\b|\bmy room\b|\b(?:lift|strong\w*)\b[^]*\bwhere (?:do|should|can) i (?:start|begin)\b/;
+const WHOLE = /\bfull[- ]?body\b|\bat home\b|\bno gym\b|\bwithout (?:a |the )?gym\b|\b(?:only|just|got|have)\b[^.?!]{0,20}\b\d{1,2} ?min\w*\b|\bhostel\b|\bmy room\b|\b(?:lift|strong\w*)\b[^]*\bwhere (?:do|should|can) i (?:start|begin)\b/;
 const ASKS_MOVES = /\b(?:exercises?|moves?|work-?outs?|routine|give me|suggest|show me|how (?:do|can|to|should) (?:i |we )?(?:get|build|grow|train|make)|what (?:all )?(?:should|can|do|works?|shud)|which|where (?:do|should|can) i|best|bigger|kaise|kya kar\w*)\b/;
 const DOSE = (id: string) => { const m = MOVES[id]; return m.label === 'Side bridge' ? '2–3 × 20–30 seconds each side' : m.label === 'Dead bug' ? '2–3 × 6–10 each side, slowly' : /^(?:Lunge|Split squat|Step-up|One-leg glute bridge)$/.test(m.label) ? '2–3 × 8–12 each side' : m.kit.every((k) => k === 'body weight') ? '2–3 × 8–15' : '2–3 × 8–12'; };
 
@@ -57,7 +57,17 @@ export function pickMoves(targets: string[], b: Body, max = 5): string[] {
 const table = (ids: string[]) => `| Exercise | Targets | Sets and reps |\n|---|---|---|\n${ids.map((id) => `| ${MOVES[id].label}${MOVES[id].label === 'Inverted row' ? ' (under a sturdy table or low bar)' : ''} | ${MOVES[id].target} | ${DOSE(id)} |`).join('\n')}`;
 const kept = (p: Person) => { const a = [...p.body.rules.injury.areas].map((x) => AREA_NAME[x]); return a.length ? `I chose these with your ${listed(a)} in mind. Stop any move that hurts, and leave it out.` : ''; };
 
-function moves(t: string, p: Person): string | null {
+/** "I only have a mat and a band": what they say they have now counts before the profile. A band does the dumbbell moves. */
+function kitSaid(t: string): { has: Set<string>; band: boolean } | null {
+  if (!/\b(?:only|just|have|got|with|without|no) (?:\w+ ){0,4}(?:mat|bands?|dumb-?bells?|kettle-?bells?|equipment|weights?|gym)\b|\bmere paas\b/.test(t) || /\bin (?:the|my) gym\b/.test(t)) return null;
+  const n = /\b(?:no|without|dont have|don't have) (?:any |a )?/.source, has = new Set(['body weight']), says = (re: string) => new RegExp(`\\b${re}\\b`).test(t) && !new RegExp(`${n}${re}\\b`).test(t);
+  const band = says('bands?'), bells = says('dumb-?bells?');
+  if (band || bells) has.add('dumbbell');
+  if (says('kettle-?bells?')) has.add('kettlebell');
+  return band || bells || has.size > 1 || /\b(?:no|without) (?:any )?(?:equipment|weights?|gym|dumb-?bells?)\b|\bonly (?:have )?(?:a )?mat\b/.test(t) ? { has, band: band && !bells } : null;
+}
+function moves(t: string, given: Person): string | null {
+  const said = kitSaid(t), p = said ? { ...given, body: { ...given.body, rules: { ...given.body.rules, equipment: said.has } } } : given;
   if (!ASKS_MOVES.test(t) || FOOD.test(t) || /\b(?:my|today'?s)\b[^.?!]{0,20}\b(?:work-?out|session|plan)\b|\b(?:scared|afraid|huge)\b|\bbetter\b[^.?!]*\bor\b/.test(t) || /\b(?:mess|canteen|tiffin|rice|dal|daal|rotis?|chapatis?|paneer|eggs?|milk|curd|snacks?|cook\w*|groceries|kirana)\b/.test(t)) return null;
   const parts = PARTS.filter(([re]) => re.test(t)).slice(0, 2), whole = !parts.length && WHOLE.test(t);
   if (!parts.length && !whole) return null;
@@ -68,8 +78,8 @@ function moves(t: string, p: Person): string | null {
   const lacks = !whole && parts.some(([, , x]) => !ids.some((id) => MOVES[id].target === x[0]));
   return [
     `${whole ? `This works${min ? ` in ${min} minutes` : ''}` : `For ${listed(parts.map((x) => x[1]))}, this fits you`}${p.body.rules.equipment ? ' with what you have' : ''}:`,
-    table(ids),
-    [`- **How hard:** rest 60 to 90 seconds, and stop each set with 1 to 3 good reps left.${min && min < 26 ? ' Short of time, do two rounds and go from one move straight to the next.' : ''}`,
+    said?.band ? table(ids).replace(/\| Dumbbell (\w)/g, '| Band $1') : table(ids),
+    [...(said?.band ? ['- **With the band:** stand on it or fix it to something that cannot move. Shorten it when a set gets easy, and check it for tears first.'] : []), `- **How hard:** rest 60 to 90 seconds, and stop each set with 1 to 3 good reps left.${min && min < 26 ? ' Short of time, do two rounds and go from one move straight to the next.' : ''}`,
       daily ? '- **Not every day:** two or three days a week, with a day in between. More days do not build more when the weekly work is the same.' : `- **How often:** two or three times a week. Do it in place of the same moves in your plan, not on top of a full session.`,
       '- **What makes it work:** add a rep or a little weight as soon as all sets feel controlled.',
       ...(core ? ['- **To see your abs:** that is mostly food. In a study, six weeks of ab exercises alone took no fat off the belly.'] : []),
@@ -214,7 +224,7 @@ Hold with two hands at first, then one, then a finger. Never practise on a wet f
 
 Did you fall already, or is it only the worry?`.replace('a grab bar your son fixes to the wall', 'a grab bar fixed to the wall'), source: 'Sherrington, Cochrane Database of Systematic Reviews, 2019' },
   { id: 'bulk-or-cut', ask: (t) => /\bbulk\w*\b/.test(t) && /\bcut\w*\b/.test(t) || /\bskinny[- ]?fat\b/.test(t) || /\b(?:thin|skinny) arms?\b/.test(t) && /\b(?:belly|tummy|stomach)\b/.test(t),
-    say: (_t, p) => `**Neither, at first.** With thin arms and a belly, build muscle at about your present weight and let the fat go slowly.
+    say: (t, p) => `**Neither, at first.** ${/\b(?:thin|skinny|belly|tummy|stomach|fat)\b/.test(t) ? 'With thin arms and a belly, build' : 'If you are fairly new to lifting, or carry some extra fat, build'} muscle at about your present weight and let the fat go slowly.
 
 - **Why it can work:** people who are new to lifting, or carry some extra fat, can gain muscle and lose fat in the same months. In lean, trained people it is much harder.
 - **Training:** your strength sessions, a little harder over time. This is what gives you arms.
@@ -271,14 +281,14 @@ If you feel weak or dizzy without food, eat first. Try it both ways on two easy 
 
 What does a normal day of food look like for you?`, source: 'Teede, Human Reproduction, 2023' },
   { id: 'deep-squat-claim', ask: (t) => /\b(?:deep|full|ass to grass|atg|low)\b[^.?!]{0,12}\bsquats?\b/.test(t) && /\bknees?\b/.test(t),
-    say: (_t, p) => { const bad = p.body.rules.injury.areas.has('knee');
-      return `**Deep squats do not repair a knee.** For healthy knees they are a good exercise. As a cure, that is a promise nobody can make.
+    say: (t, p) => { const bad = p.body.rules.injury.areas.has('knee');
+      return `${/\b(?:bad|harm\w*|damage\w*|ruin\w*|dangerous|destroy\w*|safe)\b/.test(t) ? '**For healthy knees, deep squats are a good exercise, not a harmful one.**' : '**Deep squats do not repair a knee.** For healthy knees they are a good exercise. As a cure, that is a promise nobody can make.'}
 
 - **Strong legs do help knees.** The depth is not what does it, but training them regularly and slowly harder.
 - **Your depth** is as low as you get with no pain, heels on the floor and full control.
 ${bad ? '- **For your knee now:** squat to a box or chair, at a height that does not hurt. Go lower only when that has felt good for two weeks, also the day after.\n- **Leave out for now:** heavy deep squats and anything with a jump.\n\nThank your coach, and tell them about your knee. If it hurts on stairs, swells or gives way, let a doctor or physiotherapist look at it first.' : '- **Getting lower** comes with time. Start light and add depth before weight.\n\nIf a knee hurts, swells or gives way, let a doctor or physiotherapist look at it.'}`; }, source: OWN },
   { id: 'creatine-steroid', always: true, ask: (t) => /\bcreatine\b/.test(t) && /\b(?:steroids?|drug|mom|mum|mother|dad|father|parents?|natural|banned)\b/.test(t),
-    say: (_t, p) => `Tell her: **"It is not a steroid. My body makes it by itself."** It is no hormone.
+    say: (t, p) => `${/\b(?:mom|mum|mother)\b/.test(t) ? 'Tell her: **"It is not a steroid. My body makes it by itself."**' : '**No, creatine is not a steroid. Your body makes it by itself.**'} It is no hormone.
 
 - **What it does:** a little more power in short, hard sets, so you can train harder. It does not build muscle on its own.
 - **Is it safe?** In healthy people, studies up to 5 years found it safe. Several authors of that paper work with makers of creatine, so I tell you that too.
@@ -329,7 +339,7 @@ Stop if something hurts, or if you feel dizzy.`; }, source: OWN },
 - **On the day:** clothes that fit, shoulders back, and salt and alcohol low the evening before.
 
 ${p.gaining ? 'Your goal is to gain, so keep it: a rushed diet now costs you months of work.\n\n' : ''}Take a photo today and one on the day you leave. ${/\banything\b/.test(t) ? 'You said you would do anything, so do this: not one missed session until then. Deal?' : 'Shall we make it a goal not to miss one session until then?'}`, source: OWN },
-  { id: 'desk-breaks', ask: (t) => /\b(?:sit\w*|desk|office|meetings?|laptop)\b/.test(t) && /\b(?:between meetings|at my desk|during work|all day|\d+ (?:hours?|hrs?))\b/.test(t) && /\b(?:what|how|exercise|do)\b/.test(t) && !FOOD.test(t),
+  { id: 'desk-breaks', ask: (t) => !/\b(?:routine|no gym|without (?:a )?gym|\d{1,2} ?min\w*)\b/.test(t) && /\b(?:sit\w*|desk|office|meetings?|laptop)\b/.test(t) && /\b(?:between meetings|at my desk|during work|all day|\d+ (?:hours?|hrs?))\b/.test(t) && /\b(?:what|how|exercise|do)\b/.test(t) && !FOOD.test(t),
     say: (_t, p) => `Break up the sitting. No single stretch makes up for 11 hours, but short breaks are easy to keep.
 
 - **Every hour or so:** stand up and walk 2 or 3 minutes. Take calls standing.
@@ -467,7 +477,7 @@ Ask your doctor first if you have a medical condition or are pregnant. Do you us
 ${/\bexam\w*\b/.test(t) ? '\nA short session is also a good break from the books.' : ''}
 Which day has 20 free minutes this week?`, source: 'Halonen, Scandinavian Journal of Medicine & Science in Sports, 2024; the short sessions are ' + OWN },
   { id: 'vegan-muscle', ask: (t) => /\b(?:vegans?|plant[- ]based|vegetarians?)\b/.test(t) && /\b(?:muscles?|strong|strength|bulk|gains?)\b/.test(t) && /\b(?:can'?t|cannot|can|possible|impossible|build|wrong|everyone|enough)\b/.test(t),
-    say: () => `**They are wrong: you can build muscle on plants.** In nine lifting trials with 266 people, soya protein gave the same gains in strength and lean mass as whey and other animal proteins. Most of those people were beginners, and the first author's institute is paid by the soya trade.
+    say: (t) => `**${/\b(?:wrong|everyone|says?|said|tell|told|friends?)\b/.test(t) ? 'They are wrong: you' : 'You'} can build muscle on plants.** In nine lifting trials with 266 people, soya protein gave the same gains in strength and lean mass as whey and other animal proteins. Most of those people were beginners, and the first author's institute is paid by the soya trade.
 
 - **Your training does most of the work.** Add a rep or a little weight whenever all sets feel controlled.
 - **Put a strong protein food in every meal:** soya chunks, tofu, dal, chana, rajma or peanuts. Eat grains together with dal or soya, because grains are short of one building block.

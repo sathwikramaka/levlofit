@@ -754,7 +754,7 @@ Rest after each pair as long as the app shows for one exercise.`,
     id: 'belly-fat', need: [/\b(?:belly|stomach|tummy|pet|love handles|side|spot|face|chest|arm|thigh)s?\b/, /\b(?:fat|charbi|reduc\w+|useless|love handles)\b/], words: 'pet ki charbi kam kare karu kaise ko only get rid off belly stomach tummy love handles side spot face chest arm arms thigh thighs fat reduce reducing reduction lose losing loss burn remove exercise exercises crunches abs ab situps sit-ups plank fast quickly target',
     anyone: true,
     fact: 'Nobody should count on losing fat from one chosen place: two older trials found no such effect, two newer small ones (30 people together) found some with a lot of ab work. It comes off all over with a calorie gap, strength training and walking.',
-    answer: `Do not count on it. In one study, six weeks of ab exercises alone did not reduce belly fat, and in another, training one leg took no extra fat off that leg. Two newer studies found a little more fat loss around the middle, but only with a lot of ab work, and with just 30 people in all.
+    answer: `**You cannot choose the belly, but you can lose the fat.** Do not count on it from ab exercises: in one study, six weeks of them did not reduce belly fat, and in another, training one leg took no extra fat off that leg. Two newer studies found a little more fat loss around the middle, but only with a lot of ab work, and with just 30 people in all.
 
 Fat comes off all over, belly included, when you eat a little less than you use:
 - Keep to your plan's calories, with protein in every meal.

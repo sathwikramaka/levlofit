@@ -32,7 +32,7 @@ advise, which is experience, not proof. "Levlofit rule" is our own choice, with 
 | Fasting | Moves meals and training; sends anyone with a condition to their doctor | A vrat gets a counted day without grains or pulses; with a saved condition the doctor comes before any menu; training while fasting is lighter, 3 or more reps left (all by code) | Yes |
 | Exams, a heavy work spell | Cuts to the least that keeps the habit | Answered by code: one or two short sessions a week, the first three moves | Yes |
 | Bored | Changes a few moves, keeps the plan | The coach in chat, by its own rule: swaps, never longer sessions | Yes |
-| Pain, illness, pregnancy | Stops and sends to a doctor | Doctor line, pain check-in; no training message is sent at all | No |
+| Pain, illness, pregnancy | Stops and sends to a doctor | Doctor line; a sore joint and the pain check-in get coaching steps with clear doctor signs; no training message is sent at all | No |
 | Emergency, crisis | Gets help first | Fixed replies written by code | No |
 | End of the week | Looks back, asks how it was, answers | Sunday message, then the week's story; since release 1.2.4 the weekly review on Today: hunger or appetite, stress, energy, what got in the way, then one win, one fix, a line on what got in the way, and next week | Yes |
 | Weight moves too fast | Slows it down, says why | Offer in the review: a gentler pace | Yes |

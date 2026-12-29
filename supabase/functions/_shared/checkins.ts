@@ -11,6 +11,7 @@
 // - Questions are written here, never by the model. Answers are checked here before anything is saved.
 // All thresholds are Levlofit coaching rules (Encyclopedia doc 01, sections 1, 3 and 7), not sourced cut-offs.
 import { MOVES, UNWELL as UNWELL_TALK } from './swap.ts';
+import { painNote } from './health.ts';
 import { DOCTOR_FIRST, HEALTH_FLAGS, type HealthFlag, weightDirection } from './plan-engine.ts';
 import { restrictedMentions, restrictedTerms, weeklyTrendPct } from './coach-context.ts';
 import { dueReview, FOOD_WAIT_DAYS, isReview, lastFoodOffer, reviewCard, reviewResult, startedOn } from './reviews.ts';
@@ -718,7 +719,7 @@ export function cardFor(kind: CheckinKind, f: CardFacts, reason?: string): Check
       };
     case 'pain':
       return {
-        kind, title: 'Let’s look at that pain', intro: 'So I can note it for your plan. The pain itself is for a doctor or physiotherapist.',
+        kind, title: 'Let’s look at that pain', intro: 'Two answers, and I tell you what to leave out, what still works and when to have it seen.',
         questions: [
           { id: 'area', text: 'Where does it hurt?', type: 'choice', options: [yes('shoulder', 'Shoulder'), yes('elbow_wrist', 'Elbow or wrist'), yes('back', 'Back'), yes('hip', 'Hip'), yes('knee', 'Knee'), yes('ankle_foot', 'Ankle or foot'), yes('other', 'Somewhere else')], optional: true },
           { id: 'when', text: 'When?', type: 'choice', options: [yes('one_move', 'On one move'), yes('during', 'During most sessions'), yes('after', 'After training'), yes('daily', 'In daily life too')], optional: true },
@@ -1016,9 +1017,7 @@ export function applyAnswers(
         if (!prev.toLowerCase().includes(area)) e.profile.injuries = (prev ? `${prev}; ${line}` : line).slice(0, 300);
       }
       // The app leaves every move that loads the area out while the note says so (readInjury in session.dart).
-      e.note = a.when === 'during' || a.when === 'daily'
-        ? `Noted. Please see a doctor or physiotherapist about it before you train that area again.${area ? ' Until then I leave its moves out. When it is better, tap My injury is better on the Train tab.' : ''}`
-        : 'Noted. Leave out the move that hurts, and see a doctor or physiotherapist if it is still there in a few days.';
+      e.note = painNote(area && String(a.area), a.when === 'during' || a.when === 'daily');
       break;
     }
     case 'low_recovery': {
@@ -1048,7 +1047,7 @@ export function applyAnswers(
       if (a.change === 'fewer_days') e.profile.days_per_week = days(-1);
       if (a.change === 'shorter') e.profile.session_minutes = minutes(-1);
       e.note = newWeek() ?? (a.change === 'keep' ? 'Then we keep the plan, and I look at it with you again.' : a.change ? SMALLEST : e.note);
-      if (a.why === 'pain') e.note = ['Pain comes first: please see a doctor or physiotherapist about it before you train that area again.', newWeek()].filter(Boolean).join(' ');
+      if (a.why === 'pain') e.note = [painNote(null, false).replace('Noted.', 'Pain comes first.'), newWeek()].filter(Boolean).join(' ');
       break;
     case 'stopped_logging':
       if (ctx.healthFlags.some((f) => DOCTOR_FIRST.includes(f))) { e.note = LOCKED_NOTE; break; }

@@ -47,7 +47,7 @@ import { ASSESS_RULES, assessContext, type LadderRow, parseAssess, parseLevels, 
 import { checkPlanChange, isPlanChangeTalk, askedKcal, askedPlanChange, kcalAnswer, PROTEIN_OUTDATED, proteinOutdated, PLAN_LINE, PLAN_REFUSAL, planChangeBlock, type PlanField, settingWrite } from '../_shared/plan-change.ts';
 import { citeResearch, isResearchTalk, researchBlock, researchQuery, RESEARCH_RULES, searchResearch, type ResearchHit } from '../_shared/research.ts';
 import { COACH_RULES, coachBrief, dayAdvice, FOOD_CHAT, FOOD_PICKS, foodAnswers, monthReview, painLately, sessionReview, sessionShare, stuckFromLog, withLogFacts, withoutDayLines } from '../_shared/checkins.ts';
-import { ILL, onlySore, medicineReply, doctorReply, emergencyOpen, healthFollowUp, shinLine, afterFever, healthTopic, helpFor, lockedAnswer, LOCKED_RULE, LOCKED_WEEK, withoutSessions, LOADS, painAsk, painCoach, painLine, painNext, painNow, painRule, WELL_LINE, WELL_RULE, withoutIllness, withoutPain } from '../_shared/health.ts';
+import { ILL, onlySore, medicineReply, doctorReply, emergencyOpen, healthFollowUp, shinLine, stepsLine, afterFever, healthTopic, helpFor, lockedAnswer, LOCKED_RULE, LOCKED_WEEK, withoutSessions, LOADS, painAsk, painCoach, painLine, painNext, painNow, painRule, WELL_LINE, WELL_RULE, withoutIllness, withoutPain } from '../_shared/health.ts';
 import { answerAction, dismissAction, dueAction, openDue, readCheckinFacts } from '../_shared/checkin-io.ts';
 import { DOCTOR_FIRST, foodInputs, weightDirection } from '../_shared/plan-engine.ts';
 import { citeWeb, isCurrentTalk, searchWeb, WEB_RULES, WEB_UNAVAILABLE, webBlock, webQuery, type PostLike, type WebHit } from '../_shared/websearch.ts';
@@ -545,7 +545,7 @@ export default {
     const onlyJoint = health?.ask === 'doctor' && newTopic && !health.condition ? onlySore(message) : pain, now = onlyJoint && !saved.conditions.length ? (await checkinRead)?.facts : null;
     const coached = !!now && !now.medicalHold && !now.pregnant && !flagsNow.some((f) => DOCTOR_FIRST.includes(f));
     if (health?.ask === 'doctor' && coached && onlyJoint) return urgentTurn(ctx as never, body, painCoach(onlyJoint) + shinLine(message), true);
-    if (health?.ask === 'doctor') return urgentTurn(ctx as never, body, doctorReply(health.condition, !newTopic, newTopic && !health.condition ? onlySore(message) : null, !!newTopic && !health.condition && ILL.test(message)) + shinLine(message), true);
+    if (health?.ask === 'doctor') return urgentTurn(ctx as never, body, doctorReply(health.condition, !newTopic, newTopic && !health.condition ? onlySore(message) : null, !!newTopic && !health.condition && ILL.test(message)) + shinLine(message) + stepsLine(message), true);
     const later = health?.ask === 'later'; // food for when they are well again
     const figuresOf = health?.ask === 'later' && health.about || message; // "how much protein is in that?" with the food named
     const aboutPain = pain && painAsk(message, pain);

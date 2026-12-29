@@ -199,11 +199,11 @@ const AWAY = /(?:\b(?:not|never|no)|(?:have|had|did)n['’]?t)\b[^.?!]{0,20}\b(?
 function comebackAnswer(message: string, sheet: string | null, today: string, changes: SessionChanges): string | null {
   if (!AWAY.test(message) || unwell(message) || /\b(?:eat|food|protein|creatine|whey|supplements?|vitamins?|tablets?|pills?|medicines?|log\w*|diet|weigh|surgery|operation|fracture\w*|covid|dengue|typhoid|malaria|hospital\w*|pregnan\w*|baby|why|lose|lost)\b/i.test(message)) return null;
   const days = withChanges(parseWeek(sheet), changes), at = days.findIndex((d) => d.date === today.slice(5)), next = at < 0 ? -1 : days.findIndex((d, i) => i >= at && d.moves.length > 0);
-  return `Welcome back. Keep your plan and make the first two weeks lighter: strength returns fast, but muscles and joints need a few sessions to get used to it.
+  return `Welcome back. Keep your plan and start lighter: strength returns fast, but muscles and joints need a few sessions to get used to it.
 
-- **First week:** your own sessions with one set fewer on each move, clearly lighter weights than last time, and 3 or more reps left in every set.
-- **Second week:** all your sets again, still with lighter weights.
-- **Third week:** back to your usual weights, if you are not unusually sore.
+- **Your weights, by the time away:** up to 2 weeks, the same as before; 2 to 4 weeks, about 10% less; up to 6 months, about 30% less; longer, about half.
+- **First week after more than 2 weeks away:** one set fewer on each move, and 3 or more reps left in every set.
+- **From the second week:** all your sets again, and more weight when every set reaches the top of its reps.
 
 Do not make up for the sessions you missed. If you stopped because of an illness or an injury, ask your doctor before you start again.${next < 0 ? '\n\nYour next session is in the Train tab.' : `\n\n${next === at ? 'Start today with this:' : `Your next one is on ${days[next].label}:`}\n\n${dayTable(days[next], next === at ? "Today's session" : `${days[next].label}'s session`, true)}`}`;
 }

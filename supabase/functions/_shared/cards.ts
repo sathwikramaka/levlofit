@@ -3,41 +3,54 @@
 // maintain: a new topic is one more card. Pure functions, no I/O.
 import { ASKS, OTHER } from './cards-asks.ts';
 import { type Card, CARDS } from './cards-data.ts';
-import type { Person } from './real-life.ts';
+import { SAVED } from './cards-saved.ts';
+import { commonAnswer } from './common-answers.ts';
+import { type Person, realLife } from './real-life.ts';
 
-const STOP = new Set(`a an the i im ive id me my we our you your he she it its is are am be been was were do does did done can could should shall will would may might must to of for in on at by with from as and or but if so than then that this these those there here have has had
+const STOP = new Set(`wrong student college engineer worker mother a an the i im ive id me my we our you your he she it its is are am be been was were do does did done can could should shall will would may might must to of for in on at by with from as and or but if so than then that this these those there here have has had
  get got getting really very just also any some please tell bro bhai sir hey hi hello coach ok okay kya hai hu hoon ho ka ki ke ko se me mein mai main kar karu karna chahiye kaise kitna kitne kitni mujhe mera meri aur ya par tak jau jana what how which when why who know about need want like good best better right properly correctly correct think feel much many lot explain explained meaning mean today tomorrow yesterday now aaj kal use using take taking day days thing`.split(/\s+/));
 const SAME: [RegExp, string][] = [
   [/\b(push|pull|chin|sit) ?-? ?ups?\b/g, '$1up'], [/\bsetting\b/g, 'aim'], [/\bmuscle ?-?ups?\b/g, 'muscleup'], [/\bv ?-?o ?2 ?-?max\b/g, 'vo2max'],
   [/\bwork(?:ing)? ?-?outs?\b|\bexerci[sc]\w*\b|\btraining\b|\btrain(?:ed|s)?\b/g, 'train'], [/\bprogram(?:me)?s?\b|\broutines?\b/g, 'plan'],
   [/\b(?:lose|losing|lost|reduce|drop) (?:some |my |the |\d+ ?)?(?:kgs? |kilos? )?(?:weight|fat|kgs?|kilos?)\b|\b(?:weight|fat)[- ]loss\b|\bburns? fat\b/g, 'fatloss'],
+  [/\bfast(?:ing|ed)\b|\bupvaas\b|\bvrat\b/g, 'upvas'], [/\b\d{3,4} (?:k?cals?|calories)\b/g, 'littlefood'], [/\b(?:not|no|never|nt) (?:getting |feeling |be |any )?sore(?:ness)?\b/g, 'unsore'],
   [/\bheavier\b|\bincrease (?:the |my )?weights?\b/g, 'heavier'], [/\btired\b|\bexhausted\b|\bfatigued?\b/g, 'tired'], [/\bpictures?\b|\bpics?\b/g, 'photo'], [/\btravell?ing\b|\btravels?\b|\btrip\b/g, 'travel'],
   [/\brestaurants?\b|\bhotel\b|\bdhaba\b|\beat(?:ing)? (?:out|outside)\b/g, 'restaurant'], [/\bmarriage\b|\bshaadi\b|\bweddings?\b/g, 'wedding'], [/\bpaani\b|\bpani\b/g, 'water'], [/\bshould(?:er)s?\b/g, 'shoulder'], [/\bstomach\b|\btummy\b|\bpet\b|\bbelly\b/g, 'belly'],
 ];
-const stem = (w: string) => (w.length < 5 ? w.replace(/(?<=[a-z]{2}[^s])s$/, '') : w.replace(/ies$/, 'y').replace(/(?:ings?|ers?|ed|es|s|ly)$/, ''));
+const stem = (w: string) => (w.length < 5 ? w.replace(/(?<=[a-z]{2}[^s])s$/, '') : w.replace(/ies$/, 'y').replace(/(?:ings?|ers?|ed|es|s|ly)$/, '').replace(/([bdgmnprt])\1$/, '$1'));
 export const words = (s: string): string[] => {
   let t = s.toLowerCase().replace(/[’‘]/g, "'").replace(/n't\b/g, 'nt').replace(/'\w+/g, '');
   for (const [re, to] of SAME) t = t.replace(re, to);
   return t.replace(/[^a-z0-9 ]+/g, ' ').split(/\s+/).filter((w) => w && !STOP.has(w)).map(stem);
 };
 
-type Said = { card: Card; bag: Set<string> };
+type Said = { card: Card; ask: string; bag: Set<string> };
 /** Holds the questions other parts of the app answer: nearest to it means no card. */
 const NONE: Card = { id: 'none', ask: OTHER.replace(/\n/g, ''), say: '', src: [] };
-const ALL = [...CARDS, NONE];
-const SAID: Said[] = ALL.flatMap((card) => `${card.ask}|${ASKS[card.id] ?? ''}`.split('|').filter(Boolean).map((a) => ({ card, bag: new Set(words(a)) })));
+const VIA: Card[] = SAVED.trim().split('\n').map((ask) => { const via = ask.split('|')[0]; return { id: `saved-${words(via).join('-')}`, ask, say: '', src: [], via }; });
+export const VIA_ASKS = VIA.map((c) => c.via!);
+const ALL = [...CARDS, ...VIA, NONE];
+export const SAID: Said[] = ALL.flatMap((card) => `${card.ask}|${ASKS[card.id] ?? ''}`.split('|').filter(Boolean).map((a) => ({ card, ask: a, bag: new Set(words(a)) })));
 /** How many phrasings of each card hold a word. */
 const uses = new Map<Card, Map<string, number>>(ALL.map((c) => [c, new Map()]));
 for (const { card, bag } of SAID) for (const w of bag) uses.get(card)!.set(w, (uses.get(card)!.get(w) ?? 0) + 1);
 const seenIn = new Map<string, number>();
 for (const m of uses.values()) for (const w of m.keys()) seenIn.set(w, (seenIn.get(w) ?? 0) + 1);
+/** A word no card knows, one letter away from a single one they do ("cutt", "excercise"): that word. */
+const near1 = (a: string, b: string): boolean => {
+  if (Math.abs(a.length - b.length) > 1 || a[0] !== b[0]) return false;
+  let i = 0; while (i < a.length && a[i] === b[i]) i++;
+  const x = a.slice(i), y = b.slice(i);
+  return x.slice(1) === y || x === y.slice(1) || x.slice(1) === y.slice(1) || x.length > 1 && x[0] === y[1] && x[1] === y[0] && x.slice(2) === y.slice(2);
+};
+const typo = (w: string): string => { if (w.length < 4 || seenIn.has(w) || /\d/.test(w)) return w; const once = w.replace(/(.)\1/g, '$1'); if (seenIn.has(once)) return once; const k = [...seenIn.keys()].filter((x) => x.length > 2 && near1(w, x)); return k.length === 1 ? k[0] : w; };
 /** Rare words decide; a word no card knows counts as much as the rarest, so an unknown subject pulls the match down. */
-const weight = (w: string) => Math.log(1 + CARDS.length / (seenIn.get(w) ?? 1));
+const weight = (w: string) => Math.log(1 + ALL.length / (seenIn.get(w) ?? 1));
 const size = (b: Set<string>) => Math.sqrt([...b].reduce((n, w) => n + weight(w) ** 2, 0));
 
 /** The cards nearest to a message, best first: half the nearest phrasing, half how much of the message the whole card covers. [skip] leaves one phrasing out, for the test; [known]: words no card knows do not count. */
 export function nearCards(message: string, skip = -1, known = false): { card: Card; score: number }[] {
-  const q = new Set(words(message).filter((w) => !known || seenIn.has(w))), len = size(q), best = new Map<Card, number>();
+  const q = new Set(words(message).map(typo).filter((w) => !known || seenIn.has(w))), len = size(q), best = new Map<Card, number>();
   if (!len) return [];
   SAID.forEach(({ card, bag }, i) => {
     if (i === skip) return;
@@ -52,7 +65,11 @@ export function nearCards(message: string, skip = -1, known = false): { card: Ca
 }
 
 // A pain, an illness or a pregnancy in the message belongs to the health rules, except where the card is about just that.
-const HURT = /\b(?:pain(?!ing? from)\w*|hurt\w*|swollen|swelling|injur\w*|sprain\w*|dizz\w*|faint\w*|pregnan\w*|surgery|operation|fractur\w*|dard|numb\w*|(?:can(?:no|['’]?)t|cannot) feel|steroids?|fever|bukhar|throat|heart (?:condition|disease|problem|attack)|kidneys?|liver|asthma\w*|hit on|(?:sugar|bp) (?:is )?\d+|tingl\w*|medicines?|tablets?|insulin)\b/i;
+const HURT = /\b(?:eating disorder|anorexi\w*|bulimi\w*|stiff(?:ness)? (?:\w+ ){0,2}(?:knees?|ankles?|shoulders?|wrists?|elbows?|hips?|neck)|(?:knees?|ankles?|shoulders?|wrists?|elbows?|hips?|neck) (?:\w+ ){0,2}stiff\w*|pain(?!ing? from)\w*|hurt\w*|swollen|swelling|injur\w*|sprain\w*|dizz\w*|faint\w*|pregnan\w*|surgery|operation|fractur\w*|dard|numb\w*|(?:can(?:no|['’]?)t|cannot) feel|steroids?|fever|bukhar|throat|heart (?:condition|disease|problem|attack)|kidneys?|liver|asthma\w*|hit on|(?:sugar|bp) (?:is )?\d+|tingl\w*|medicines?|tablets?|insulin)\b/i;
+// A condition, a medicine or a child makes it another question than the everyday one a saved answer is for.
+const NOT_EVERYDAY = /\b(?:hernia|thyr\w*|diabet\w*|insulin|pcos|pcod|tablets?|medicines?|medication|disease|conditions?|cholesterol|gout|uric|arthritis|migraine|cancer|asthma|epilep\w*|gas|acidity|ibs|allerg\w*|bab(?:y|ies)|child(?:ren)?|kids?|sons?|daughters?|teen\w*|\d{1,2}[- ]?(?:year|yr)s?[- ]old|breastfeed\w*|shaky|shak(?:e|ing)|vomit\w*|blood|starv\w*|caffeine|i (?:just )?(?:ate|will eat|lost)|is left)\b/i;
+/** A saved answer is the whole answer only when nearly every word of the question is one of its own. */
+const covers = (c: Card, message: string) => { const w = [...new Set(words(message).map(typo))], odd = w.filter((x) => !uses.get(c)!.has(x)); return odd.length === 0 || w.length > 3 && odd.length * 3 <= w.length; };
 const OWN = "Levlofit's own coaching guidance";
 const FOODS = 'eggs|chicken|fish|curd|paneer|milk|buttermilk|soya|tofu|peanuts|dal|chana|ghee', LIST = new RegExp(`\\b(?:${FOODS})(?:, (?:${FOODS}))*(?:,? (?:or|and) (?:${FOODS}))?\\b`, 'g');
 /** The text without the foods they do not eat, or null when a list would be empty. */
@@ -67,7 +84,9 @@ function theirFoods(text: string, names: (t: string) => boolean): string | null 
 }
 /** Whether a card suits this person: joints, conditions, a light plan, a hold. */
 export const suits = (c: Card, p: Person): boolean => !p.hold && !(c.hard && (p.light || p.health && !p.conditions.length)) && !(p.pain && c.loads) && !(c.loads && (p.body.rules.injury.any && !p.body.rules.injury.areas.size || c.loads.some((a) => p.body.rules.injury.areas.has(a)))) && !(c.not?.some((x) => p.conditions.includes(x)));
-const written = (c: Card, p: Person) => { const t = theirFoods(c.say, p.names); return t && `${t}\n\n*Source: ${c.from ? `${c.from}; Levlofit Handbook` : OWN}.*`; };
+/** What the app itself answers to [q], for this person. */
+export const savedFor = (q: string, p: Person): string | null => { const a = p.body.rules.injury.areas; return realLife(q, p) ?? commonAnswer(q, { health: p.health, conditions: p.conditions, badBack: a.has('lowerBack'), injured: a.size > 0, names: p.names }); };
+const written = (c: Card, p: Person) => { if (c.via) return savedFor(c.via, p); const t = theirFoods(c.say, p.names); return t && `${t}\n\n*Source: ${c.from ? `${c.from}; Levlofit Handbook` : OWN}.*`; };
 
 // Measured on every phrasing left out in turn (cards.test.ts): at these marks about 94 of 100 sure answers are the right card.
 export const SURE = 0.45, NEAR = 0.3, MARGIN = 0.15, LOOSE = 0.35;
@@ -82,16 +101,39 @@ function loosely(message: string): { card: Card; score: number }[] {
   }
   return [...best].map(([card, score]) => ({ card, score })).sort((a, b) => b.score - a.score);
 }
+/** "I am 28, office worker, how to lose belly fat?": the one part that asks, when it names its card clearly and no other part does. */
+function asked(message: string): Card | null {
+  const parts = message.split(/[.?!,;\n]+| (?:but|because|and|so|or|lekin|aur|kyunki) /i).filter((x) => words(x).length);
+  if (parts.length < 2) return null;
+  const clear = new Set<Card>();
+  for (const part of parts) {
+    const [a, b] = nearCards(part), known = a ? words(part).map(typo).filter((w) => uses.get(a.card)!.has(w)).length : 0;
+    if (a && known > 1 && a.score >= SURE && a.score - (b?.score ?? 0) >= MARGIN && (!a.card.via || covers(a.card, part))) clear.add(a.card);
+  }
+  const [c] = clear;
+  // "Slept 4 hours. Something to wake my body up": they want something made, not the answer to the first part.
+  if (parts.some((x) => /\b(?:something|give me|make me|suggest|show me|plan (?:a|an|my|me|the))\b/i.test(x) && !clear.has(nearCards(x)[0]?.card))) return null;
+  return clear.size === 1 && c !== NONE ? c : null;
+}
+const one = (c: Card, message: string, p: Person): Decision | null => {
+  const other = NOT_EVERYDAY.exec(message)?.[0].toLowerCase(), text = suits(c, p) && !(c.via && other && !c.ask.toLowerCase().includes(other)) ? written(c, p) : null;
+  return text ? { id: c.id, sure: true, firm: true, text, src: c.src, near: [{ id: c.id, text }] } : null;
+};
 /** The coach's decision for this message: [sure] is the answer itself, otherwise the AI picks from [near] and words it. */
 export function decide(message: string, p: Person): Decision | null {
   if (message.length > 600 || HURT.test(message)) return null;
   const all = nearCards(message), [a, b] = all, own = a ? words(message).filter((w) => uses.get(a.card)!.has(w)) : [];
   // One shared word is a subject only when it is nearly the whole message ("detox?") and belongs to that card.
   const sole = own.length < 2 && ((seenIn.get(own[0]) ?? 9) > 2 || a.score < SURE), firm = !!a && a.card !== NONE && a.score >= NEAR && !sole;
-  const sure = firm && a.score >= SURE && a.score - (b?.score ?? 0) >= MARGIN;
+  const sure = firm && a.score >= SURE && a.score - (b?.score ?? 0) >= MARGIN && (own.length > 1 || words(message).length < 2) && (!a.card.via || covers(a.card, message));
   if (a?.card === NONE && a.score >= SURE) return null;
+  // The very words of one phrasing need no margin.
+  const mine = new Set(words(message)), same = mine.size > 1 ? new Set(SAID.filter(({ bag }) => bag.size === mine.size && [...mine].every((w) => bag.has(w))).map((x) => x.card)) : new Set<Card>();
+  const part = sure ? null : same.size === 1 && !same.has(NONE) ? [...same][0] : asked(message);
+  if (part) return one(part, message, p);
   const list = sure ? [a] : [...(firm ? all.filter((x) => x.score >= Math.max(NEAR, a.score - MARGIN)) : []), ...loosely(message)];
-  const fit = [...new Set(list.map((x) => x.card))].filter((c) => c !== NONE && suits(c, p)).map((c) => ({ card: c, text: written(c, p) })).filter((x): x is { card: Card; text: string } => !!x.text).slice(0, 3);
+  const other = NOT_EVERYDAY.exec(message)?.[0].toLowerCase();
+  const fit = [...new Set(list.map((x) => x.card))].filter((c) => c !== NONE && suits(c, p) && !(c.via && other && !c.ask.toLowerCase().includes(other))).map((c) => ({ card: c, text: written(c, p) })).filter((x): x is { card: Card; text: string } => !!x.text).slice(0, 3);
   if (!fit.length) return null;
   return { id: fit[0].card.id, sure, firm: firm && fit[0].card === a.card, text: fit[0].text, src: fit[0].card.src, near: fit.map((x) => ({ id: x.card.id, text: x.text })) };
 }

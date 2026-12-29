@@ -9,6 +9,7 @@ export type Card = {
   /** Hard work, a race or less food: not while the plan stays light, on a hold or with a saved condition. */ hard?: true;
   /** Joints it loads: with one of these noted, the card is not given. */ loads?: Area[];
   /** With one of these conditions it is a question for their doctor. */ not?: string[];
+  /** The question the app already answers (cards-saved.ts): its own checked answer is given, for this person. */ via?: string;
 };
 
 const ISSN = 'International Society of Sports Nutrition';
@@ -174,7 +175,7 @@ To make it stronger, hang from a bar and carry heavy dumbbells at the end of a s
 **Then:** one set fewer on each move for a week, stop each set well short of hard, keep the same exercises, and eat normally. That is a lighter week, not a stop.
 
 If tiredness stays for weeks after real rest, or you lose weight without trying, see a doctor. Which of the four do you notice?`, src: ['deload-week:b12', 'deload-week:b18', 'deload-week:b26', 'recovery:b30'], from: 'an expert panel of strength coaches; these signs are practice, not proof' },
-  { id: 'rest-days', ask: 'how many rest days do i need|is it ok to train every day|can i go to gym 7 days a week|what should i do on rest days|do i need rest days|should i lie in bed on rest day|rest day me kya karna chahiye',
+  { id: 'rest-days', ask: 'how many rest days do i need|is it ok to train every day|can i go to gym 7 days a week|do i need rest days|rest day zaroori hai kya',
     say: `**Leave about a day between hard sessions for the same muscle, and take at least one easy day a week.** No study gives one right number of rest days.
 
 - **On a rest day:** walk, do chores, stretch if you like it. You need not lie still.
@@ -399,6 +400,120 @@ In a match week cut the sets, not the days. Which sport is it, and when do you p
 
 Your calorie target already counts your training. What does your weight do since three weeks ago?`, src: ['heart-rate-calories:b13', 'heart-rate-calories:b14', 'heart-rate-calories:b19', 'heart-rate-calories:b20'], from: 'a test of 7 wrist devices and a review of 158 publications' },
   // ---- looks ----
+  { id: 'first-run', ask: 'how do i start running|i just started running and have to stop after a few minutes|i cannot run without stopping|out of breath after 2 minutes of running|how to run longer without stopping|couch to 5k|i get tired very fast when running|running for beginners|daudna kaise shuru kare', hard: true, loads: ['knee', 'ankle'],
+    say: `**Mix running and walking on purpose, before you have to stop.** That is how you run longer: go slower, not harder.
+
+- **Start with** 1 minute of jogging and 2 minutes of walking, 8 times.
+- **Three days a week,** with a day between.
+- **Slow enough to talk** the whole time. If you cannot, walk.
+- **When it feels easy,** jog longer and walk less.
+
+From walking to 30 minutes of running takes most plans 8 to 10 weeks. How long can you jog now and still talk?`, src: ['running-guide:b17', 'endurance-training:b23'] },
+  { id: 'cardio-lean', ask: 'only lifting no cardio to get lean|do i need cardio to lose fat|can i lose fat without cardio|weights only for fat loss|is lifting alone enough to get lean|weights or cardio for fat loss|bina cardio ke fat loss|cardio is useless for getting lean', hard: true,
+    say: `**Half true: you can get lean without cardio, but lifting alone does not do it.** Losing fat depends on eating a little less than you use, over weeks.
+
+- **Lifting** gives you the muscle you want to see under the fat.
+- **Food** decides whether the fat goes.
+- **Cardio** helps with that and is good for your heart. Take the kind you can do regularly.
+
+So keep your strength sessions, and keep some walking or cardio next to them. Is your goal to lose weight, or only to look firmer?`, src: ['start-here:b19', 'heart-rate-calories:b09', 'start-here:b18'] },
+  { id: 'fried-snack', ask: 'is samosa ok|can i eat samosa and chai|pakora in the evening|fried snacks while training|i eat namkeen and bhujia daily|vada pav on a diet|chai samosa every evening|street food and fitness|chips and biscuits with tea',
+    say: `**Now and then, yes. Every day, it adds up fast.** Deep-fried snacks hold far more calories than roasted or grilled ones, and they bring little protein.
+
+- **Most days,** with your tea instead: chana, peanuts or curd.
+- **When you want the fried one:** have one, sit down for it, and make the next meal your planned one.
+- **Before training:** leave time after it. A heavy, oily snack sits badly in a hard session.
+
+It does not undo your training. How many days a week do you have it?`, src: ['eating-out:b10', 'fasting-and-festivals:b12', 'veg-protein:b07', 'budget-nutrition:b17'] },
+  { id: 'measure-muscle', ask: 'can i use tape measurements to see muscle growth|how often should i measure my biceps|measure my arms and chest for progress|does chest size show muscle gain|arm size not changing|how to track muscle growth with a tape', 
+    say: `**Yes, as a second sign. Your lifts are the first one:** more reps or more weight on the same moves show it earlier than the tape.
+
+- **Pick one place,** upper arm or chest, and keep your waist as well.
+- **Every three months** is enough while you gain muscle. Every four weeks if you want to follow your waist.
+- **Same spot, same tape,** in the morning. Three readings, and write down the middle one.
+- **1 to 2 cm is no change yet.**
+
+Arm or chest up with the waist about the same is a good sign. If your lifts stand still, change the training, not the tape.`, src: ['body-measurements:b09', 'body-measurements:b12', 'body-measurements:b16', 'body-measurements:b06', 'body-measurements:b18', 'body-measurements:b23', 'body-measurements:b19'] },
+  { id: 'protein-after', ask: 'how much protein should i take after the gym|is 20 grams of protein after training enough|how much protein post workout|protein after gym how many grams|gym ke baad kitna protein', not: ['kidney'],
+    say: `**20 to 40 g is a handy portion, so 20 g is a fair start.** For your size, count about 0.25 g for each kg you weigh, and go nearer to 40 g when you are older.
+
+- **It does not have to be right after.** Your next normal meal with protein does the job.
+- **The day counts more than the hour:** spread your protein over your meals until you reach your daily target.
+- **More is not wasted.** Your body uses a bigger portion too, only over a longer time.
+
+What do you usually eat after training?`, src: ['protein:b11', 'nutrition-myths:b05'], from: ISSN },
+  { id: 'lose-weight', ask: 'how do i lose weight|how to lose fat|weight loss tips|how can a busy mother lose fat|lose weight at home without dieting|where do i start with weight loss|wajan kaise kam kare', hard: true,
+    say: `**Eat a little less than you use, keep the protein, and lift two or three days a week.** That is all of it; the rest is making it easy enough to keep.
+
+- **How much less:** about 10 to 20% under what you use. Your Food tab has it worked out, so eat that number, not less.
+- **Your plate:** half vegetables and fruit, a quarter protein, a quarter grains.
+- **Your week:** the strength sessions keep your muscle, and walking adds to it.
+- **Your pace:** 0.5 to 1% of your weight a week. Compare weekly averages, not single days.
+
+Flat for two weeks or more? Then we change one thing. What is hardest for you: evenings, weekends or time to cook?`, src: ['weight-change-answers:b06', 'weight-change-answers:b13', 'healthy-plate:b11', 'body-weight:b16', 'start-here:b11'] },
+  { id: 'week-plan', ask: 'how do i make a weekly gym schedule|i only have evenings free how to plan my gym|gym timetable for a student|how to fit the gym into my week|gym schedule kaise banaye|which days should i go to the gym',
+    say: `**Start with two fixed days at an hour you can keep, and add a third when they feel easy.** The evening is fine.
+
+- **Week 1 and 2:** the same two days, short sessions, with a day between.
+- **Week 3:** a third day, if the first two felt easy. Log your sets from now on.
+- **Week 4:** reach your protein on most days, and step on the scale once a week.
+- **Busy hours:** gyms are often fullest from 6 to 8 pm. Go before or after if you can.
+
+Give me your free days and I fit your plan to them. Which evenings are really free?`, src: ['start-here:b11', 'gym-first-weeks:b04'] },
+  { id: 'work-slump', ask: 'i get sleepy at work after lunch|energy crash in the afternoon|how to get more energy during the day|i hit a wall after a few hours of work|healthy energy boost at work|office me neend aati hai',
+    say: `**First your night, then your meals, then a short walk.** No food or drink replaces sleep you did not get.
+
+- **Sleep:** if you get under 7 hours, that is the most likely reason.
+- **Breakfast and lunch with protein,** at regular times, and not one huge plate.
+- **Stand up and walk a few minutes** when the dip comes. Drink some water.
+- **Coffee or tea** is fine early. Half of the caffeine is still in you 4 to 6 hours later.
+- **A nap of 20 minutes** helps thinking after a short night, if you can take one.
+
+**See a doctor** if you are tired for weeks although you rest. How many hours did you sleep last night?`, src: ['sleep-guide:b14', 'supplements-guide:b12', 'healthy-plate:b24', 'training-answers:b27', 'recovery:b32', 'sleep-guide:b03'] },
+  { id: 'after-birth', ask: 'how to start exercise after having a baby|postpartum workout for beginners|gym after delivery when|get fit again after pregnancy|mom of two getting back in shape|c section ke baad exercise',
+    say: `**Once your doctor or midwife says yes, start small and build up step by step.** Being active in the first year after birth helps mood, fitness and the pelvic floor, and lowers tiredness.
+
+- **If the birth is long ago** and you feel well, train as any beginner does: two short full-body sessions a week, then a third.
+- **If it is recent,** ask first, above all after a C-section or a hard birth.
+- **On long days,** ten minutes count: a walk, or two moves at home.
+- **Stop and ask** if you leak, feel heaviness below, bleed or have pain.
+
+How long ago was the birth?`, src: ['women:b14', 'women:b09', 'women:b17', 'start-here:b11'], from: 'Canadian guideline for the year after birth, 2025' },
+  { id: 'one-part-fat', ask: 'how to lose face fat|get rid of double chin|slim my thighs|reduce arm fat|how to lose chest fat|man boobs how to reduce|inner thigh fat exercises|chehre ki charbi kaise kam kare',
+    say: `**You cannot choose where fat goes first, but it goes from everywhere when you lose some.** Exercises for one spot train the muscle there, not the fat over it.
+
+- **Eat a little less than you use,** with protein in every meal. Your Food tab has the number.
+- **Train the whole body** two or three days a week. The muscle under that spot is part of it.
+- **Give it months.** The place you want slim first is often the last to change.
+- **Not much fat to lose?** Then build muscle there, and do not eat less.
+
+**Ask a doctor** if the skin or tissue in one place is new, hard, sore or only on one side. Is your weight going down at the moment, or standing still?`, src: ['calories-body-composition:b24', 'physique-myths:b04', 'training-answers:b27', 'calories-body-composition:b05'] },
+  { id: 'women-men', ask: 'should women train differently than men|do girls need other exercises than boys|is there a special workout for women|can women lift heavy|female workout plan different',
+    say: `**No. Women gain strength and muscle from the same training as men.** The same moves, the same hard sets, the same small steps up.
+
+- **Lift two or three days a week,** also the big moves: squat, hinge, push and pull.
+- **End the sets hard.** Tiny weights for many easy reps do little.
+- **Your cycle** changes performance only a little on average. Take an easier day when you feel you need one.
+- **You will not get big by accident.** Muscle comes slowly.
+
+Pregnancy and the months after birth are the exception: ask your doctor or midwife first. What do you want most: strength, shape or fat loss?`, src: ['womens-training:b01', 'women:b17', 'training-answers:b27', 'start-here:b19', 'start-here:b04', 'muscle-toolkit:b15'], from: 'studies of lifting in men and women' },
+  { id: 'rest-day-what', ask: 'what should i do on a rest day|can i walk on rest days|active recovery ideas|is it ok to be lazy on my rest day|rest day activities|chutti wale din kya karu',
+    say: `**Move a little, or not at all: both are fine, as long as it is easier than a training day.** Your body builds up between the sessions.
+
+- **Good choices:** a walk, easy cycling, housework, stretching if you like it.
+- **Not this:** a "light" session that turns hard. That is a training day you did not plan.
+- **Eat normally.** Your protein counts today as well.
+- **Go to bed on time.** It does more than any recovery tool.
+
+Do you feel fresh today, or still worn out from the last session?`, src: ['recovery:b20', 'cardio-intensity:b14', 'recovery-myths:b05', 'sleep-guide:b28'] },
+  { id: 'harder-pushup', ask: 'i can do 30 push ups what next|push ups are too easy|harder push up variations|how to progress after normal push ups|archer push up|pushups easy ho gaye ab kya', hard: true, loads: ['wrist', 'shoulder'],
+    say: `**Make the move harder, not longer.** When you do far more than 12 good reps, the next version builds more than another ten reps.
+
+1. **Decline push-up:** feet on a chair or a step.
+2. **Archer push-up:** one arm does most of the work.
+3. **Pseudo-planche push-up:** hands lower, near your waist, leaning forward.
+
+Go one step on and aim for 8 to 12 again. Keep one easier set at the end if you like. Have you a chair or a step for your feet?`, src: ['calisthenics-ladders:b10', 'progressive-overload:b16', 'choosing-a-programme:b35'] },
   { id: 'toned', ask: 'how to get toned|i want a toned body not muscles|how to look lean and toned|light weights high reps for toning|which exercise tones the body|toned arms for women',
     say: `**A toned look is some muscle plus little enough fat to see it.** No rep range "tones": light and heavy sets build the same muscle when they end hard.
 

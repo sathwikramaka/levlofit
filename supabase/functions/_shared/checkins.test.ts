@@ -747,4 +747,6 @@ test('the pain card says what the app then does: the area rests after pain in mo
   assert.match(answer('during').note!, /I leave its moves out[^]*My injury is better/);
   assert.equal(answer('during').profile.injuries, 'shoulder pain (during)');
   assert.doesNotMatch(answer('one_move').note!, /leave its moves out/);
+  // Coached like in the chat: what to leave out, what to do, when to have it seen (owner request 2026-12-29).
+  assert.match(answer('one_move').note!, /Leave out overhead presses[^]*Try rows[^]*half your usual sets[^]*See a doctor/); assert.match(answer('daily').note!, /see a doctor or physiotherapist about it before[^]*Still fine: your legs/);
 });

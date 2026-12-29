@@ -2896,9 +2896,10 @@ test('emergency numbers follow the country; unknown keeps India beside "local"; 
 test('health problems: only "see a doctor"; training talk is answered; saved conditions and injuries are planned around', () => {
   const none = { conditions: [], injuries: [] }, diabetic = { conditions: ['diabetes'], injuries: [] }, knee = { conditions: [], injuries: [INJURY] };
   const ask = (m: string, saved: Parameters<typeof healthTopic>[1] = none) => healthTopic(m, saved)?.ask ?? 'chat';
-  for (const m of ['My knee hurts when I squat', 'I have a fever, can I train?', 'lower back pain after deadlifts, what should I do', 'I have a cold, should I work out', 'should I stop my metformin', 'mujhe bukhar hai',
+  for (const m of ['My knee hurts when I squat', 'I have a fever, can I train?', 'lower back pain after deadlifts, what should I do', 'I have a cold and a cough, can I train?', 'I have a cold and feel weak, gym today?', 'should I stop my metformin', 'mujhe bukhar hai',
     'ghutne me dard hai', 'पेट में दर्द है', 'I have diabetes, what should I eat?', 'my mother has thyroid, what food should she eat', 'My chest feels strange when I run hard', 'I sprained my ankle']) assert.equal(ask(m), 'doctor', m);
-  for (const m of ['My chest is sore after bench press yesterday, can I train today?', 'my legs hurt after leg day', 'my quads are aching from squats', 'How do I avoid back pain when deadlifting', 'my knee does not hurt any more', 'I skipped medicine ball slams',
+  // Only a cold and a training question: the app's own "easy, half of it" answer.
+  for (const m of ['I have a cold, should I work out', 'My chest is sore after bench press yesterday, can I train today?', 'my legs hurt after leg day', 'my quads are aching from squats', 'How do I avoid back pain when deadlifting', 'my knee does not hurt any more', 'I skipped medicine ball slams',
     'Does creatine cause headaches?', 'is rice bad for diabetes?', 'this workout is killing me', 'I am sick of dal, what else?', 'can I start with cold showers', 'I want to burn belly fat', 'I popped a personal best on back squat']) assert.equal(ask(m), 'chat', m);
   assert.equal(ask('I have diabetes, what should I eat for breakfast?', diabetic), 'plan');
   assert.equal(ask('I have diabetes and a fever, can I train', diabetic), 'doctor', 'a new symptom is not the saved condition');

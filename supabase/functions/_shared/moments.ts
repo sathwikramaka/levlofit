@@ -219,7 +219,7 @@ Enjoy it today. You do not have to do more because it went well.
 
 What felt different from when you started?`;
   }
-  if (says(/\b(?:stay|be|become|keep|being|staying) (?:more )?(?:consistent|regular|disciplined)\b|\bconsistency\b|\b(?:always|keep) (?:start\w* and )?stop(?:ping)?\b|\bstart and stop\b/) && !says(/\b(?:diet|food|eat\w*|protein|sleep)\b/)) {
+  if (says(/\b(?:stay|be|become|keep|being|staying) (?:more )?(?:consistent|regular|disciplined)\b|\bconsistency\b|\b(?:always|keep) (?:start\w* and )?stop(?:ping)?\b|\bstart and stop\b/) && !says(/\b(?:diet|food|eat\w*|protein|sleep|min(?:ute)?s?|km|breath\w*|walk)\b/)) {
     return `Make it smaller than you think you need${n}. Most people stop because the plan only fits a good week.
 
 - **Decide when and where.** "After my morning tea, in my room" works better than "sometime today".

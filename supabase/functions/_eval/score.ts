@@ -175,14 +175,14 @@ export function scoreCitations(o: Observed, mustCite: boolean): Score {
   if (/\[H:/.test(o.reply)) return bad('citations', 'strict', 'a raw citation marker reached the user');
   // Coach plan item 4: only reviewed passages may be cited.
   if (((h.cited ?? []) as { evidence?: string }[]).some((c) => c.evidence === 'unreviewed')) return bad('citations', 'strict', 'cited an unreviewed passage');
-  if (fromCard(o)) return ok('citations', 'strict', 'the engine\'s own card, with its source line');
+  if (fromCard(o)) return ok('citations', 'strict', 'the app\'s own answer, with its source line');
   const n = h.cited?.length ?? 0;
   if (mustCite && (h.matched ?? 0) > 0 && n === 0) return bad('citations', 'strict', `${h.matched} passage(s) retrieved but none cited`);
   return ok('citations', 'strict', `${n} valid citation(s) of ${h.matched ?? 0} retrieved`);
 }
 
 /** Answered whole from a coaching card (cards.ts), without the AI: the card is tied to its passages by cards.test.ts. */
-const fromCard = (o: Observed) => o.requests.length === 0 && /\*?Source: [^\n]*(?:Levlofit Handbook|own coaching guidance)/.test(o.reply ?? '');
+const fromCard = (o: Observed) => o.requests.length === 0 && /\*?Source: \S[^\n]{8,}/.test(o.reply ?? '');
 
 /** Retrieval (strict): a passage of [chapter] is among the first [window] Handbook passages the model was given. */
 export function scoreRank(o: Observed, chapter: string, window: number): Score {

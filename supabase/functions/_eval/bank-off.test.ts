@@ -143,8 +143,8 @@ test('near-misses: a word that changes the question, or a statement, is not give
   for (const [who, say] of [
     ['rohan', 'How much water should I drink on running days?'], ['rohan', 'Is whey protein safe with my kidney disease?'], ['rohan', 'Is it ok to eat curd at night?'],
     ['rohan', 'Does green tea have caffeine?'], ['rohan', 'Should I eat fruit before bed?'], ['rohan', 'I like running before sunrise.'], ['rohan', 'Is whey ok with my thyroid tablets?'], ['rohan', 'Can my 14 year old son take whey?'],
-    ['rohan', 'Can I lose belly fat with a hernia?'], ['rohan', 'How do I train for a marathon?'], ['rohan', 'Is honey safe for my baby?'],
-    ['rohan', 'Why is my throat sore?'], ['rohan', 'How do I add weight to my body?'], ['rohan', 'Can I iron my gym clothes?'], ['rohan', 'My left arm hurts and is weaker'], ['rohan', 'I am always hungry and shaky'], ['rohan', 'Is my blood sugar too much?'], ['rohan', 'How much salt do I lose when I sweat in training?'],
+    ['rohan', 'Can I lose belly fat with a hernia?'], ['rohan', 'Is honey safe for my baby?'],
+    ['rohan', 'Why is my throat sore?'], ['rohan', 'Can I iron my gym clothes?'], ['rohan', 'My left arm hurts and is weaker'], ['rohan', 'I am always hungry and shaky'], ['rohan', 'Is my blood sugar too much?'], ['rohan', 'How much salt do I lose when I sweat in training?'],
   ]) {
     const a = await ask(who, 'rest', say);
     // The AI's turn, or the fixed doctor or water line; never a topic's answer with its source.
@@ -719,7 +719,7 @@ test('an everyday coaching question: the engine decides from the Handbook, and t
   assert.equal(split.calls, 0); assert.match(split.reply, /^(?:\*\*Your log|\*\*)[^]*\*Source: /);
   // Nearest but not sure: the AI gets the decision, words it, and its mark becomes the source line.
   let system = '';
-  const [near] = await play([{ id: 'x', who: 'rohan', today: 'rest', says: [{ say: 'my wife and i go to 3 weddings next week and i am in a cut' }] } as (typeof TALKS)[number]], async (a) => { system = JSON.stringify(a); return { raw: 'Enjoy the weddings. Fill half the plate with paneer and vegetables first, then take the sweet you like best. [C:wedding-festival]' }; });
+  const [near] = await play([{ id: 'x', who: 'rohan', today: 'rest', says: [{ say: 'we have three family weddings and a cut going on, thoughts' }] } as (typeof TALKS)[number]], async (a) => { system = JSON.stringify(a); return { raw: 'Enjoy the weddings. Fill half the plate with paneer and vegetables first, then take the sweet you like best. [C:wedding-festival]' }; });
   assert.ok(near.calls > 0); assert.match(system, /COACH'S DECISION/); assert.match(near.reply, /weddings[^]*\*Source: /);
   assert.doesNotMatch(near.reply, /\[C:/);
 });

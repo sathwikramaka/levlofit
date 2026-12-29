@@ -64,7 +64,7 @@ const IN_APP = 'If a doctor has already diagnosed it, add it under Build my plat
 // Symptoms and illness, in English, Hindi typed in English letters, and Devanagari. Ordinary muscle soreness is not here.
 const PLACE = '(?:knees?|(?:lower |upper |mid )?back|shoulders?|elbows?|wrists?|hips?|ankles?|neck|shins?|foot|feet|heels?|toes?|fingers?|jaw|groin|joints?|stomach|tummy|belly|abdomen|head|ears?|tooth|teeth|eyes?|throat|ribs?|spine|achilles)';
 const HURT = '(?:pain\\w*(?![- ]free)|hurts?|hurting|ach(?:es?|ing)|swollen|swell\\w*|numb(?:ness)?|tingl\\w*|burning|injur\\w*(?![- ](?:proof|free|prevention))|giv(?:es|ing) way|gave way|popped)';
-const SORE_JOINT = /\bsore (throat|knees?|joints?|elbows?|wrists?|ankles?)\b|\b(?:knees?|joints?|elbows?|wrists?|ankles?) (?:is|are|feels?|got|gets|has been|have been)\b[^.,?!\n]{0,15}\bsore\b/i;
+const SORE_JOINT = /\bsore (throat|knees?|joints?|elbows?|wrists?|ankles?)\b|\b(?:knees?|joints?|elbows?|wrists?|ankles?) (?:is|are|feels?|got|gets|has been|have been)\b[^.,?!\n]{0,15}\b(?:sore|stift?|stiff)\b|\bstiff(?:ness)? (?:in |of )?(?:my |the |both )?(?:left |right )?(?:knees?|joints?|elbows?|wrists?|ankles?)\b/i;
 const SYMPTOMS: RegExp[] = [
   new RegExp(`\\b${PLACE}\\b[^.?!\\n]{0,25}\\b${HURT}\\b|\\b${HURT}\\b[^.?!\\n]{0,15}\\b${PLACE}\\b`, 'i'),
   /\b(sharp|shooting|stabbing|severe|constant|chronic) (pain|ache)\w*/i,
@@ -89,7 +89,7 @@ const SYMPTOMS: RegExp[] = [
   /^(?![^]*\b(?:squat|lunge|deadlift|split|one leg|single-?leg|pose|yoga|plank|exercise|bike|cycle)\w*\b)[^]*\b(?:los(?:e|es|ing|t) (?:my )?balance|(?:feel|am|i'm|get) (?:so |very |a bit )?(?:unsteady|wobbly|off balance)|(?:keep|kept) falling(?: (?:down|over))?(?! asleep| behind| short| off (?:track|the plan)))\b/i,
   // "Can I lift weights with weak bones?" got "yes" and a weekly increase from the AI (fresh questions 2026-12-24).
   /\b(?:weak|brittle|thin|fragile) bones\b|\bosteopenia\b|\bwith osteoporosis\b/i,
-  /\b(i'?m|i am|feel(ing)?|been|fell|got) (really |very |a bit |so )?(sick|ill|unwell)\b(?! of)|\b(have|got|having|with) (a )?(bad |slight )?(cold|cough)\b(?! (showers?|water|baths?|plunge|brew|coffee|foods?|drinks?|milk|weather|press\w*))/i,
+  /\b(i'?m|i am|feel(ing)?|been|fell|got) (really |very |a bit |so )?(sick|ill|unwell)\b(?! of)|\b(have|got|having|with) (a )?(bad |slight )?(cold(?!(?![^]*\b(?:cough\w*|chest|body|aches?|breath\w*|vomit\w*|weak\w*|fever\w*|dizz\w*|throat|medicines?|tablets?)\b)[^]*\b(?:gym|train\w*|work ?-?outs?|exercis\w*|run\w*|sessions?|lift\w*|cardio)\b)|cough)\b(?! (showers?|water|baths?|plunge|brew|coffee|foods?|drinks?|milk|weather|press\w*))/i,
   /\b(bu[kh]+a+r|ulti(yaa?n?)?|dast|kabz|chakkar|sujan|chot)\b|\b(ghutn\w*|kamar|kandh\w*|gardan|pet|jod\w*|s[ia]r|pe[eth]+)\b[^.?!\n]{0,20}\bdard\b|बुखार|उल्टी|दस्त|कब्ज|चक्कर|सूजन|चोट|(घुटन|कमर|कंध|गर्दन|पेट|जोड़|सिर)[^।.?!\n]{0,20}दर्द/i,
 ];
 // Changing, missing or dosing a medicine is a doctor's matter whatever is saved; so are insulin and a sugar or blood
@@ -143,8 +143,8 @@ const PLANNING = /\b(train\w*|work ?outs?|exercis\w*|session|moves?|swap\w*|leg 
 const HURTS = /\b(?:pain\w*|hurt\w*|ach\w+|swell\w*|swollen|numb\w*|tingl\w*|burning|popped|giv\w+ way|gave way|sore)\b/i;
 const LONG_AGO = /\b(?:used to|last year|(?:months?|years?) (?:ago|back)|healed|recovered|in 20\d\d)\b/i;
 const NOW = /\b(?:now|still|again|today|this (?:week|morning))\b/i;
-const SORE_WORD = '(?:sore|stiff|tight|tender|uncomfortable|acting up|bother\\w*|flar\\w+ up|niggl\\w*|twing\\w*)';
-const SORE_PLACE = new RegExp(`(?<!\\b(?:i'?m|am|get|got|come|came|going|be) )\\b${PLACE}\\b(?:(?!\\b(?:fine|ok|okay|good|better|and)\\b)[^.?!\\n]){0,25}\\b${SORE_WORD}|\\b${SORE_WORD}\\s+(?:\\w+\\s+)?${PLACE}\\b`, 'gi');
+const SORE_WORD = '(?:sore|stift?|stiff(?:ness)?|tight(?:ness)?|tender|uncomfortable|acting up|bother\\w*|flar\\w+ up|niggl\\w*|twing\\w*)';
+const SORE_PLACE = new RegExp(`(?<!\\b(?:i'?m|am|get|got|come|came|going|be) )\\b${PLACE}\\b(?:(?!\\b(?:fine|ok|okay|good|better|and)\\b)[^.?!\\n]){0,25}\\b${SORE_WORD}|\\b${SORE_WORD}\\s+(?:\\w+\\s+){0,2}${PLACE}\\b`, 'gi');
 const SEVERE = /\b(sharp|shooting|stabbing|severe|constant|swollen|swell\w*|numb\w*|tingl\w*|worse|worsening|popped|giv(es|ing) way|gave way)\b/i;
 
 export type Saved = { conditions: string[]; injuries: (string | null | undefined)[] };
@@ -256,16 +256,17 @@ const LIMBS: [string, RegExp][] = [
   ['foot', /\b(?:foot|feet|heels?|toes?|shins?)\b/i], ['hand', /\bfingers?\b/i], ['joints', /\bjoints?\b|\bjod\w*|जोड़/i],
 ];
 const NOT_ONLY_SORE = /\b(?:stomach|tummy|belly|abdomen|head|ears?|tooth|teeth|eyes?|throat|jaw|ribs?|spine|chest|breath\w*|heart|fell|fall|accident|crash\w*|twist\w*|t[eo]re|torn|crack\w*|broke\w*|lock\w*|burning|weak\w*|can(?:no|['’])t (?:move|walk|stand|lift|bend|feel)|bruis\w*|red|hot|night|weeks|months|ibuprofen|paracetamol|pain ?killers?|tablets?|pills?|medicines?|injections?)\b/i;
-export type Pain = { part: string; area: Area | null };
+export type Pain = { part: string; area: Area | null; /** A sprain they name themselves. */ sprain?: true };
 /** The joint a message says hurts, when that is all it says; null for anything a doctor should see first. */
 export function onlySore(text: string): Pain | null {
   const t = text.replace(/[’‘]/g, "'"), limbs = LIMBS.filter(([, re]) => re.test(t));
-  if (limbs.length !== 1 || SEVERE.test(t) || NOT_ONLY_SORE.test(t) || MEDICINE.test(t) || READING.test(t) || CONDITIONS.some((c) => new RegExp(`\\b(?:${c.said})\\b`, 'i').test(t))) return null;
+  if (limbs.length !== 1 || /\bshins?\b/i.test(t) || SEVERE.test(t) || NOT_ONLY_SORE.test(t) || MEDICINE.test(t) || READING.test(t) || CONDITIONS.some((c) => new RegExp(`\\b(?:${c.said})\\b`, 'i').test(t))) return null;
   // The first pattern is pain in a place and SORE_JOINT a sore joint (by name: its place in the list moved, and a sore knee got no help); every other one is an illness or an injury with a name.
-  const rest = t.replace(/\b(?:ghutn\w*|kamar|kandh\w*|gardan|jod\w*)\b[^.?!\n]{0,20}\bdard\b|(?:घुटन|कमर|कंध|गर्दन|जोड़)[^।.?!\n]{0,20}दर्द/gi, '');
+  const sprain = /\bsprain(?:s|ed)?\b/i.test(t);
+  const rest = t.replace(/\b(?:(?:a|an|old|mild|small|light) )*(?:\w+ )?sprain(?:s|ed)?\b(?: (?:in|of) (?:my|the))?/gi, ' ').replace(/\b(?:ghutn\w*|kamar|kandh\w*|gardan|jod\w*)\b[^.?!\n]{0,20}\bdard\b|(?:घुटन|कमर|कंध|गर्दन|जोड़)[^।.?!\n]{0,20}दर्द/gi, '');
   if (SYMPTOMS.some((s, i) => i !== 0 && s !== SORE_JOINT && s.test(rest))) return null;
   const part = limbs[0][0];
-  return { part, area: [...injuryAreas([part]).areas][0] ?? null };
+  return { part, area: [...injuryAreas([part]).areas][0] ?? null, ...(sprain ? { sprain: true as const } : {}) };
 }
 const PAIN_GONE = /\b(?:no longer|not|stopped|does ?n['’]?t|is ?n['’]?t) (?:hurt\w*|pain\w*|sore|ach\w+)\b(?! (?:when|if|while|much|as))|\bpain(?: is|['’]s| has)? (?:gone|went away|free)\b/i;
 /** The sore joint of this chat: the last thing they were sent to a doctor for in the last 10 turns, if it was only that. [rows] newest first. */
@@ -312,7 +313,7 @@ const PAIN_SOURCE = `*Source: Levlofit's own careful rule, in the Handbook chapt
 /** The coach's steps for a sore joint and nothing worse (onlySore): what to do, what to leave out, when to have it seen (owner decision 2026-12-29). */
 export function painCoach(p: Pain): string {
   const a = p.area && AROUND[p.area], it = p.part === 'joints' ? 'them' : 'it';
-  return `**Do not train through it: change the load, not the whole plan.** Your ${p.part} ${p.part === 'joints' ? 'come' : 'comes'} first now.
+  return `${p.sprain ? `**Move it early, but in small steps: guided exercise helps a sprain more than long rest.** If it is new, swollen or you cannot stand on it, have it seen first.` : `**Do not train through it: change the load, not the whole plan.** Your ${p.part} ${p.part === 'joints' ? 'come' : 'comes'} first now.`}
 
 - **Today:** stop the move that hurts. ${a ? `Leave out ${a[0]}.` : `Leave out everything that loads ${it}.`}
 - **Try instead:** ${a ? `${a[1]}. Less depth, less weight, about 3 seconds down.` : 'a version without pain: less range, less weight, about 3 seconds down.'}
@@ -326,6 +327,14 @@ If it makes you stop a session, choose pain as the reason. I then ask where it h
 Does it hurt in one move only, or in daily life too?
 
 ${PAIN_SOURCE}`;
+}
+/** The same steps as one plain note, for the pain check-in ([area] is its choice; [often]: during most sessions or in daily life). */
+export function painNote(area: string | null, often: boolean): string {
+  const at = ({ shoulder: 'shoulder', elbow_wrist: 'wrist', back: 'lowerBack', knee: 'knee', ankle_foot: 'ankle' } as Record<string, Area>)[area ?? ''], a = at && AROUND[at];
+  return ['Noted.', often ? 'As it hurts that often, please see a doctor or physiotherapist about it before you train that area again.' : 'Do not train through it, but keep moving.',
+    a ? `Leave out ${a[0]} for now.` : 'Leave out every move that hurts for now.',
+    often ? (a ? `Still fine: ${a[2]}.` : 'Moves you do not feel there are still fine.') : `${a ? `Try ${a[1]}.` : 'Try less range and less weight.'} Do half your usual sets for a week or two, then add a little each week if the next morning feels normal. See a doctor or physiotherapist if it is not better after two easier weeks, hurts at rest, swells or gives way.`,
+    area && often ? 'Until then I leave its moves out. When it is better, tap My injury is better on the Train tab.' : ''].filter(Boolean).join(' ');
 }
 /** What they ask next about the sore part itself. */
 export function painNext(message: string, p: Pain): string {
@@ -360,6 +369,9 @@ export const ILL = /\b(?:fever\w*|bu[kh]+a+r|vomit\w*|loose motions?|diarrh\w*|f
 /** Aching shins from running: what the NHS says to do meanwhile (fresh question 2026-12-29 got only "see a doctor"). */
 export const shinLine = (message: string): string => (/\bshins?\b/i.test(message) && /\b(?:run\w*|jog\w*|race|jump\w*)\b/i.test(message) && !/\b(?:swollen|swelling|numb\w*|fell|hit|severe|at rest|night)\b/i.test(message)
   ? "\n\nWhat you can do until then:\n\n- **Stop running for now.** Do not run through it, also not for the race.\n- **Keep your fitness** with something gentle that does not hurt, such as swimming or yoga.\n- **Cool the shin** with an ice pack in a towel, for up to 20 minutes every 2 to 3 hours.\n- **Go soon** if it is severe, came from a blow, or gets worse.\n\nShin splints usually get better within a few weeks. When it no longer hurts, start with short, easy runs. If the race comes before that, let this one go: the next one will be better for it.\n\n*Source: NHS, shin splints; the advice on your race is Levlofit's own.*" : '');
+/** Walking with raised blood pressure (fresh question 2026-12-29 got only "see a doctor"): the usual steps, for someone well enough to walk already. */
+export const stepsLine = (message: string): string => (/\b(?:bp|blood pressure|hypertension)\b/i.test(message) && /\b(?:steps?|walk\w*)\b/i.test(message) && !/\b(?:dizz\w*|faint\w*|chest|breath\w*|headache|now|tablets?|pills?|medicines?|low|\d{2,3} ?(?:\/|over) ?\d{2,3})\b/i.test(message)
+  ? "\n\nWalking is a good choice, so keep it up:\n\n- **Under 60:** 8,000 to 10,000 steps a day is where most of the benefit is. **From 60:** 6,000 to 8,000.\n- **Far from that?** Start from what you do now and add a little each week. The first extra steps help most.\n- **Ask your doctor** whether you have a limit, and before you start hard training or lifting.\n- **Stop and get help** if you feel chest pain, dizziness or unusual breathlessness.\n\n*Source: Levlofit Handbook, daily steps and training with a health condition.*" : '');
 export const doctorReply = (condition?: string, followUp = false, pain?: Pain | null, ill = false) =>
   [DOCTOR_REPLY, ill && 'Rest today: do not train while you are ill. Your plan waits, and a few days off cost you almost nothing. Drink enough, and eat what stays down.', condition && IN_APP, !followUp && pain?.area && `Until then, leave out every move that hurts your ${pain.part}. The rest is not lost: ask me for training that spares it, or about your food and your sleep.`, followUp && (pain ? `You can still ask me about your food${pain.area ? ', your sleep or training that spares your ' + pain.part : ' or your sleep'}.` : 'If you are asking about something else, start a new chat and I will help.')].filter(Boolean).join('\n\n');
 
