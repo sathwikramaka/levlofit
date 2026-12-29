@@ -10,9 +10,9 @@ import 'offline_cache.dart';
 import 'reminders.dart';
 
 /// What one person chose on this phone and no server keeps: the goal weight, the supplements they hid and the 66-day
-/// challenge. The next person on this phone must not see them (owner choice 2026-12-29).
+/// challenge; and the copy of their meal plan the meal messages use. The next person on this phone must not see them (owner choice 2026-12-29).
 Future<void> forgetPersonalChoices() async {
-  for (final key in const ['goal_weight_kg', 'supp_not_for_me', challengeStartKey]) {
+  for (final key in ['goal_weight_kg', 'supp_not_for_me', challengeStartKey, ...prefs.getKeys().where((k) => k.startsWith('nudge_meals:'))]) {
     await prefs.remove(key);
   }
 }

@@ -6,7 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   test('the next person on this phone sees none of the last one\'s choices', () async {
-    SharedPreferences.setMockInitialValues({'goal_weight_kg': 70.0, 'supp_not_for_me': ['creatine'], challengeStartKey: '2026-12-01', 'theme_mode': 'dark'});
+    SharedPreferences.setMockInitialValues({'goal_weight_kg': 70.0, 'supp_not_for_me': ['creatine'], challengeStartKey: '2026-12-01', 'nudge_meals:someone': '{}', 'theme_mode': 'dark'});
     prefs = await SharedPreferences.getInstance();
     await forgetPersonalChoices();
     expect(prefs.getKeys(), {'theme_mode'}, reason: 'the phone\'s own settings stay');
