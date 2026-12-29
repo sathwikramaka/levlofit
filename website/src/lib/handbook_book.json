@@ -452,6 +452,7 @@
   "minutes": 2,
   "sources": {
    "riebe2015": "Riebe D et al. Updating ACSM's recommendations for exercise preparticipation health screening. Med Sci Sports Exerc 2015;47(11):2473-2479.",
+   "wattanapisit2022": "Wattanapisit A et al. Summary and application of the WHO 2020 physical activity guidelines for patients with essential hypertension in primary care. Heliyon 2022;8(10):e11259. doi:10.1016/j.heliyon.2022.e11259",
    "who2020": "Bull FC et al. World Health Organization 2020 guidelines on physical activity and sedentary behaviour. Br J Sports Med 2020;54:1451-1462."
   },
   "blocks": [
@@ -518,7 +519,7 @@
    },
    {
     "t": "p",
-    "text": "These come from the screening guidance of the American College of Sports Medicine. {riebe2015} With chest pain or fainting that is happening now, call emergency services."
+    "text": "These come from the screening guidance of the American College of Sports Medicine. {riebe2015} {wattanapisit2022} With chest pain or fainting that is happening now, call emergency services."
    },
    {
     "t": "h2",
@@ -6547,7 +6548,7 @@
      [
       "Nuts",
       "15 to 30 g a day, a small handful.",
-      "In pooled studies, people who ate nuts had less heart disease. That is a link, not proof. {aune2016}"
+      "In pooled studies, people who ate nuts had less heart disease, and more than 15 to 20 g added little. That is a link, not proof. {aune2016} The 35 g on ICMR's plate includes seeds."
      ],
      [
       "Eggs",
@@ -19135,7 +19136,7 @@
    },
    {
     "t": "p",
-    "text": "See a doctor soon if you also feel feverish, or have lost weight without trying."
+    "text": "See a doctor soon if you also feel feverish, or have lost weight without trying. {nhsback}"
    },
    {
     "t": "h3",
@@ -20229,7 +20230,7 @@
    },
    {
     "t": "p",
-    "text": "Each chapter cites its sources by number where they are used, and lists them at its end. This chapter gathers all 253 of them in alphabetical order, so you can see the whole evidence base in one place."
+    "text": "Each chapter cites its sources by number where they are used, and lists them at its end. This chapter gathers all 254 of them in alphabetical order, so you can see the whole evidence base in one place."
    },
    {
     "t": "p",
@@ -20480,6 +20481,7 @@
      "Wang X et al. Effects of Citrulline Malate Supplementation on Exercise Performance: A Systematic Review and Three-Level Meta-Analysis. Nutrients 2026;18(12):1881. doi:10.3390/nu18121881",
      "Ward LC. Bioelectrical impedance analysis for body composition assessment: reflections on accuracy, clinical utility, and standardisation. Eur J Clin Nutr 2019;73(2):194-199.",
      "Watson NF et al. Recommended amount of sleep for a healthy adult: a joint consensus statement of the AASM and SRS. J Clin Sleep Med 2015;11(6):591-592.",
+     "Wattanapisit A et al. Summary and application of the WHO 2020 physical activity guidelines for patients with essential hypertension in primary care. Heliyon 2022;8(10):e11259. doi:10.1016/j.heliyon.2022.e11259",
      "Werneck FZ et al. Exercise training improves quality of life in women with subclinical hypothyroidism: a randomized clinical trial. Arch Endocrinol Metab 2018;62(5):530-536. doi:10.20945/2359-3997000000073",
      "Wiecha S et al. Physical therapies for delayed-onset muscle soreness: an umbrella and mapping systematic review with meta-meta-analysis. Sports Med 2025;55:1183-1212. doi:10.1007/s40279-025-02187-5",
      "Wiewelhove T, Döweling A, Schneider C, et al. A meta-analysis of the effects of foam rolling on performance and recovery. Front Physiol 2019;10:376. doi:10.3389/fphys.2019.00376",

@@ -65,7 +65,7 @@ These are amounts for a healthy adult who eats about 2,000 kcal. Your plan sets 
 | Sugar, jaggery, honey, sweet drinks | Under 50 g a day in all, about 12 teaspoons. Less is better, and ICMR plans for 25 g. {whodiet} {icmrdg2024} | Jaggery and honey count as sugar. Fruit juice counts too, whole fruit does not. {whodiet} |
 | Salt | Under 5 g a day, just under a teaspoon. {whosalt} | Pickles, papad, namkeen, sauces and instant noodles hide a lot. |
 | Oil, ghee and butter | About 27 g a day in all. {icmrdg2024} | WHO prefers liquid plant oils to ghee, butter, palm and coconut oil. {whodiet} A teaspoon of ghee fits. |
-| Nuts | 15 to 30 g a day, a small handful. | In pooled studies, people who ate nuts had less heart disease. That is a link, not proof. {aune2016} |
+| Nuts | 15 to 30 g a day, a small handful. | In pooled studies, people who ate nuts had less heart disease, and more than 15 to 20 g added little. That is a link, not proof. {aune2016} The 35 g on ICMR's plate includes seeds. |
 | Eggs | About one whole egg a day. Add whites if you want more. | At up to one a day, a review found no higher risk of heart disease overall. {drouin2020} With diabetes, heart disease or high cholesterol, ask your doctor. |
 | Milk and curd | About 300 ml a day is ICMR's plan. {icmrdg2024} | More is fine when it fits your day. |
 | Paneer | One helping a day, 75 to 100 g. | No official limit exists. This is Levlofit's own rule, because paneer is rich in saturated fat. |

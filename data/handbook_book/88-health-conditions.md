@@ -69,7 +69,7 @@ Avoid bending the spine far forward, above all with a weight, and that includes 
 > For low back pain that lasts more than 12 weeks, exercise probably lowers pain compared with doing nothing. The effect on daily movement was small. {hayden2021}
 > warn: Go to a hospital at once
 > Back pain with tingling, weakness or numbness in both legs, no feeling around the genitals or anus, or new trouble with your bladder or bowels. Also after a serious accident, or with chest pain. {nhsback}
-See a doctor soon if you also feel feverish, or have lost weight without trying.
+See a doctor soon if you also feel feverish, or have lost weight without trying. {nhsback}
 
 ### High cholesterol
 > evidence: Evidence: moderate, from a review

@@ -1141,10 +1141,10 @@ Garthe 2011 (10.1123/ijsnem.21.2.97), Wycherley 2012 (10.3945/ajcn.112.044321), 
 
 ## Handbook round, 2026-12-29
 
-84 sources were added to the Handbook (169 to 253) for the six new chapters and for lines that had none. Each one is listed in
+85 sources were added to the Handbook (169 to 254) for the six new chapters and for lines that had none. Each one is listed in
 `data/handbook_book/sources.json`; the exact passage behind a line, and where it stands in the source, is in `data/handbook_book/claims_register.csv`.
 
-**Read only as a summary:** Ahtiainen 2016, Davenport 2025, Dibben 2021, Drouin-Chartier 2020, Aune 2016, Gardiner 2025, Hackett 2013, Halonen 2024,
+**Read only as a summary:** Ahtiainen 2016, Davenport 2025, Dibben 2021, Gardiner 2025, Hackett 2013, Halonen 2024,
 Hayden 2021, Jurgens 2012, Kanellakis 2023, Kohanmoo 2020, Lawford 2024, Nunan 2022, Petersen 2007, Racinais 2015, Relph 2022, Semnani 2025, Snyders 2022,
 Storoschuk 2025, Tipton 2017, Trexler 2015, Vuurberg 2018, Wackerhage 2019, Xin 2026.
 
@@ -1155,4 +1155,8 @@ Storoschuk 2025, Tipton 2017, Trexler 2015, Vuurberg 2018, Wackerhage 2019, Xin 
 - Tendons adapt over more than 12 weeks; two chapters disagreed and now say the same.
 - Soreness starts within a day of training. Fat use peaks at moderate effort, which does not make that the best way to lose fat.
 
-**Still without a source of their own:** 34 factual lines, marked `needs_source` in the register. No doctor or dietitian has read the book.
+**Read in part, from the open full text:** Aune 2016 (dose: little further gain above 15 to 20 g of nuts a day), Drouin-Chartier 2020, Wattanapisit 2022 (lists the
+American College of Sports Medicine's warning signs one by one; their own paper is closed).
+
+**Still open:** 40 factual lines without a source (`needs_source`) and 23 where the named source does not show the line in the part we read
+(`needs_better_source`), most of them what single muscles do. No doctor or dietitian has read the book.

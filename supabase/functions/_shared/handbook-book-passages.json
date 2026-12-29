@@ -238,6 +238,7 @@
   "wackerhage2019": "Wackerhage H et al. Stimuli and sensors that initiate skeletal muscle hypertrophy following resistance exercise. J Appl Physiol 2019;126(1):30-43. doi:10.1152/japplphysiol.00685.2018",
   "wang2026c": "Wang X et al. Effects of Citrulline Malate Supplementation on Exercise Performance: A Systematic Review and Three-Level Meta-Analysis. Nutrients 2026;18(12):1881. doi:10.3390/nu18121881",
   "ward2019": "Ward LC. Bioelectrical impedance analysis for body composition assessment: reflections on accuracy, clinical utility, and standardisation. Eur J Clin Nutr 2019;73(2):194-199.",
+  "wattanapisit2022": "Wattanapisit A et al. Summary and application of the WHO 2020 physical activity guidelines for patients with essential hypertension in primary care. Heliyon 2022;8(10):e11259. doi:10.1016/j.heliyon.2022.e11259",
   "werneck2018": "Werneck FZ et al. Exercise training improves quality of life in women with subclinical hypothyroidism: a randomized clinical trial. Arch Endocrinol Metab 2018;62(5):530-536. doi:10.20945/2359-3997000000073",
   "who2020": "Bull FC et al. World Health Organization 2020 guidelines on physical activity and sedentary behaviour. Br J Sports Med 2020;54:1451-1462.",
   "whoalcohol2023": "World Health Organization, Regional Office for Europe. No level of alcohol consumption is safe for our health. News release, 4 January 2023.",
@@ -846,7 +847,7 @@
     "xin2026",
     "gollwitzer2009"
    ],
-   "evidence": "partly_checked",
+   "evidence": "unsourced",
    "clinicalReview": true,
    "claimIds": [
     "start-here:b22:text"
@@ -939,9 +940,10 @@
    "unknownSources": [],
    "chapterSources": [
     "riebe2015",
+    "wattanapisit2022",
     "who2020"
    ],
-   "evidence": "partly_checked",
+   "evidence": "editorial",
    "clinicalReview": true,
    "claimIds": [
     "safety-first:b01:text"
@@ -959,6 +961,7 @@
    "unknownSources": [],
    "chapterSources": [
     "riebe2015",
+    "wattanapisit2022",
     "who2020"
    ],
    "evidence": "checked",
@@ -977,6 +980,7 @@
    "unknownSources": [],
    "chapterSources": [
     "riebe2015",
+    "wattanapisit2022",
     "who2020"
    ],
    "evidence": "partly_checked",
@@ -1000,6 +1004,7 @@
    "unknownSources": [],
    "chapterSources": [
     "riebe2015",
+    "wattanapisit2022",
     "who2020"
    ],
    "evidence": "partly_checked",
@@ -1018,6 +1023,7 @@
    "unknownSources": [],
    "chapterSources": [
     "riebe2015",
+    "wattanapisit2022",
     "who2020"
    ],
    "evidence": "partly_checked",
@@ -1039,11 +1045,13 @@
    "blockType": "p",
    "text": "These come from the screening guidance of the American College of Sports Medicine. With chest pain or fainting that is happening now, call emergency services.",
    "sources": [
-    "riebe2015"
+    "riebe2015",
+    "wattanapisit2022"
    ],
    "unknownSources": [],
    "chapterSources": [
     "riebe2015",
+    "wattanapisit2022",
     "who2020"
    ],
    "evidence": "partly_checked",
@@ -1062,6 +1070,7 @@
    "unknownSources": [],
    "chapterSources": [
     "riebe2015",
+    "wattanapisit2022",
     "who2020"
    ],
    "evidence": "editorial",
@@ -1086,6 +1095,7 @@
    "unknownSources": [],
    "chapterSources": [
     "riebe2015",
+    "wattanapisit2022",
     "who2020"
    ],
    "evidence": "checked",
@@ -1104,6 +1114,7 @@
    "unknownSources": [],
    "chapterSources": [
     "riebe2015",
+    "wattanapisit2022",
     "who2020"
    ],
    "evidence": "editorial",
@@ -1123,6 +1134,7 @@
    "unknownSources": [],
    "chapterSources": [
     "riebe2015",
+    "wattanapisit2022",
     "who2020"
    ],
    "evidence": "partly_checked",
@@ -3052,7 +3064,7 @@
     "who2020",
     "kelly2014"
    ],
-   "evidence": "partly_checked",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "cardio-intensity:b12:text"
@@ -3624,7 +3636,7 @@
    "chapterSources": [
     "hackett2013"
    ],
-   "evidence": "partly_checked",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "technique:b03:head",
@@ -11620,7 +11632,7 @@
    "chapter": "healthy-plate",
    "chapterTitle": "The healthy plate",
    "blockType": "rows",
-   "text": "Food | A sensible limit | Good to know. Food: Sugar, jaggery, honey, sweet drinks; A sensible limit: Under 50 g a day in all, about 12 teaspoons. Less is better, and ICMR plans for 25 g.; Good to know: Jaggery and honey count as sugar. Fruit juice counts too, whole fruit does not.. Food: Salt; A sensible limit: Under 5 g a day, just under a teaspoon.; Good to know: Pickles, papad, namkeen, sauces and instant noodles hide a lot.. Food: Oil, ghee and butter; A sensible limit: About 27 g a day in all.; Good to know: WHO prefers liquid plant oils to ghee, butter, palm and coconut oil. A teaspoon of ghee fits.. Food: Nuts; A sensible limit: 15 to 30 g a day, a small handful.; Good to know: In pooled studies, people who ate nuts had less heart disease. That is a link, not proof.. Food: Eggs; A sensible limit: About one whole egg a day. Add whites if you want more.; Good to know: At up to one a day, a review found no higher risk of heart disease overall. With diabetes, heart disease or high cholesterol, ask your doctor.. Food: Milk and curd; A sensible limit: About 300 ml a day is ICMR's plan.; Good to know: More is fine when it fits your day.. Food: Paneer; A sensible limit: One helping a day, 75 to 100 g.; Good to know: No official limit exists. This is Levlofit's own rule, because paneer is rich in saturated fat.. Food: Soya chunks; A sensible limit: Up to 50 g dry a day.; Good to know: Also Levlofit's own rule, and not a proven maximum.. Food: Instant noodles; A sensible limit: Now and then, not as a daily meal.; Good to know: Use half the spice sachet, and add vegetables and a protein food.",
+   "text": "Food | A sensible limit | Good to know. Food: Sugar, jaggery, honey, sweet drinks; A sensible limit: Under 50 g a day in all, about 12 teaspoons. Less is better, and ICMR plans for 25 g.; Good to know: Jaggery and honey count as sugar. Fruit juice counts too, whole fruit does not.. Food: Salt; A sensible limit: Under 5 g a day, just under a teaspoon.; Good to know: Pickles, papad, namkeen, sauces and instant noodles hide a lot.. Food: Oil, ghee and butter; A sensible limit: About 27 g a day in all.; Good to know: WHO prefers liquid plant oils to ghee, butter, palm and coconut oil. A teaspoon of ghee fits.. Food: Nuts; A sensible limit: 15 to 30 g a day, a small handful.; Good to know: In pooled studies, people who ate nuts had less heart disease, and more than 15 to 20 g added little. That is a link, not proof. The 35 g on ICMR's plate includes seeds.. Food: Eggs; A sensible limit: About one whole egg a day. Add whites if you want more.; Good to know: At up to one a day, a review found no higher risk of heart disease overall. With diabetes, heart disease or high cholesterol, ask your doctor.. Food: Milk and curd; A sensible limit: About 300 ml a day is ICMR's plan.; Good to know: More is fine when it fits your day.. Food: Paneer; A sensible limit: One helping a day, 75 to 100 g.; Good to know: No official limit exists. This is Levlofit's own rule, because paneer is rich in saturated fat.. Food: Soya chunks; A sensible limit: Up to 50 g dry a day.; Good to know: Also Levlofit's own rule, and not a proven maximum.. Food: Instant noodles; A sensible limit: Now and then, not as a daily meal.; Good to know: Use half the spice sachet, and add vegetables and a protein food.",
    "sources": [
     "aune2016",
     "drouin2020",
@@ -18516,7 +18528,7 @@
     "konrad2024",
     "lauersen2018"
    ],
-   "evidence": "partly_checked",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "mobility-flexibility:b01:text"
@@ -23435,7 +23447,7 @@
     "merrigan2022",
     "cinaroglu2025"
    ],
-   "evidence": "partly_checked",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "why-track:b01:text"
@@ -25671,7 +25683,7 @@
     "stults2014",
     "lally2010"
    ],
-   "evidence": "partly_checked",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "goal-setting:b07:title",
@@ -25957,7 +25969,7 @@
     "stults2014",
     "lally2010"
    ],
-   "evidence": "partly_checked",
+   "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
     "staying-consistent:b01:text"
@@ -31148,7 +31160,7 @@
     "sherrington2019",
     "bauer2013"
    ],
-   "evidence": "partly_checked",
+   "evidence": "unsourced",
    "clinicalReview": false,
    "claimIds": [
     "strong-for-life:b08:text"
@@ -33999,7 +34011,9 @@
    "chapterTitle": "Training with a health condition",
    "blockType": "p",
    "text": "See a doctor soon if you also feel feverish, or have lost weight without trying.",
-   "sources": [],
+   "sources": [
+    "nhsback"
+   ],
    "unknownSources": [],
    "chapterSources": [
     "who2020",
