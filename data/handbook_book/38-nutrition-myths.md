@@ -9,7 +9,7 @@ This chapter gathers the volume's corrections. Each answer says what supports it
 | Claim | Answer |
 | "Carbohydrates make you fat." | False. Fat loss is driven by a calorie deficit, and a wide range of diets can work. {aragon2017} |
 | "Eating after a certain hour causes fat gain." | Not supported as a rule. Your total intake over weeks decides your direction. {aragon2017} |
-| "You must avoid sugar completely." | Overstated. Limiting added sugar is sensible, but you do not need to eliminate it. |
+| "You must avoid sugar completely." | Overstated. WHO asks to keep free sugars under 10% of your calories, about 50 g a day, and better under 5%. It does not ask for zero. {whodiet} |
 | "One cheat meal ruins everything." | False. One meal is small against a month. |
 | "Fasting burns more fat." | Not over time. In 99 trials, fasting and ordinary dieting both worked, and the small lead of fasting every other day was gone after 24 weeks. {semnani2025} |
 | "You must eat breakfast to lose weight." | Not supported. In 13 trials, people who skipped it ate a little less and were 0.4 kg lighter. The trials were weak, so do what suits you. {sievert2019} |
@@ -54,7 +54,7 @@ This chapter gathers the volume's corrections. Each answer says what supports it
 | Should I eat before the gym? | Often helpful, not required. Find what feels comfortable. |
 | How do I know my maintenance calories? | Eat consistently for two to three weeks and compare weekly averages. |
 | How fast should I lose fat? | About 0.5 to 1% of body weight a week is a reasonable pace, slower as you get leaner. {helms2014} |
-| Can I gain muscle and lose fat together? | It can happen, mostly if you are new, returning or carrying more body fat. {barakat2020} No reliable rate is established. |
+| Can I gain muscle and lose fat together? | It can happen, mostly if you are new to training or carrying more body fat. {naddafha2026} No reliable rate is established. |
 | Do I need supplements? | Mostly no. Creatine is worth considering, and caffeine depends on you. |
 | Is a vegetarian or vegan diet a disadvantage? | It can work with more attention to protein and variety. On a fully plant-based diet, B12 needs a supplement or fortified food. Vegetarians are often low as well, so ask for a blood test. {naik2018} |
 | Should I get a blood test before taking vitamins or minerals? | Yes, then have a clinician read it. Some are harmful in excess. |

@@ -19,7 +19,7 @@ If you are still progressing on an exercise, keep it.
 | Reason | Grade | What to do |
 | Joint irritation on one movement | Practical, and decisive | Swap to a movement in the same slot that does not cause the symptom. See a clinician if pain continues. |
 | Equipment not available | Practical | Apply the swap test and move on. |
-| Coverage | Emerging | A different exercise may develop a different part of the muscle. {burke2025} |
+| Coverage | Emerging | A different exercise may develop a different part of the muscle. {burke2025} {kassiano2022} |
 | True stall on one exercise | Practical | First rule out the causes in [[progressive-overload|Progressive overload]]. |
 | Motivation | Practical | Fair. Change something, note it, and accept that your numbers reset. |
 | "Muscle confusion" | Insufficient | Not a demonstrated mechanism, and not a reason. |

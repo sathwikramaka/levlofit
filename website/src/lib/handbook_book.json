@@ -196,6 +196,9 @@
    "shojaa2020": "Shojaa M, von Stengel S, Schoene D, et al. Effect of exercise training on bone mineral density in post-menopausal women: a systematic review and meta-analysis of intervention studies. Front Physiol 2020;11:652. doi:10.3389/fphys.2020.00652",
    "sherrington2019": "Sherrington C et al. Exercise for preventing falls in older people living in the community. Cochrane Database Syst Rev 2019;1(1):CD012424. doi:10.1002/14651858.CD012424.pub2",
    "xin2026": "Xin X et al. Optimal Exercise Modalities and Dosages for Blood Pressure Reduction in Adults With Prehypertension and Established Hypertension: A Network Meta-Analysis and Dose-Response Relationship Study. J Am Heart Assoc 2026;15(10):e044003. doi:10.1161/jaha.125.044003",
+   "elhadouchi2022": "El Hadouchi M et al. Effectiveness of power training compared to strength training in older adults: a systematic review and meta-analysis. Eur Rev Aging Phys Act 2022;19(1):18. doi:10.1186/s11556-022-00297-x",
+   "wang2026aerobic": "Wang S et al. Effects of aerobic exercise on cognition, sleep, and mood in healthy adults: a systematic review and meta-analysis of randomized controlled trials. Front Hum Neurosci 2026;20. doi:10.3389/fnhum.2026.1808755",
+   "schumann2022": "Schumann M et al. Compatibility of concurrent aerobic and strength training for skeletal muscle size and function: an updated systematic review and meta-analysis. Sports Med 2022;52(3):601-612. doi:10.1007/s40279-021-01587-7",
    "gollwitzer2009": "Gollwitzer PM, Sheeran P, Michalski V, Seifert AE. When intentions go public: does social reality widen the intention-behavior gap? Psychol Sci 2009;20(5):612-618."
   },
   "blocks": [
@@ -392,13 +395,13 @@
       "Slightly denser bones after menopause {shojaa2020}; fewer broken bones is not proven",
       "Fewer falls in older people when balance drills are added {sherrington2019}",
       "Lower blood pressure, if yours is raised {xin2026}",
-      "Easier daily life: lifting, carrying, climbing stairs"
+      "Easier daily life as you get older: getting up from a chair, climbing stairs {elhadouchi2022}"
      ]
     },
     "dont": {
      "title": "It does not",
      "items": [
-      "Make you bulky by accident: building lots of muscle takes years of effort",
+      "Make you bulky by accident: men in 111 studies gained about 1.5 kg of muscle on average {benito2020}",
       "Make you slow or inflexible when you train through a full range",
       "Need a gym: bands, bodyweight and dumbbells work",
       "Replace cardio; you want both"
@@ -407,7 +410,7 @@
    },
    {
     "t": "p",
-    "text": "Cardio adds a stronger heart and lungs, better recovery between sets, mood and sleep. It takes little or nothing from your strength and muscle. See [[heart-rate-calories|Heart rate, sweat and calories burned]]."
+    "text": "Cardio adds fitness of the heart and lungs {who2020} and a better mood {wang2026aerobic}. It takes little or nothing from your strength and muscle. {schumann2022} See [[heart-rate-calories|Heart rate, sweat and calories burned]]."
    },
    {
     "t": "h2",
@@ -452,6 +455,7 @@
   "minutes": 2,
   "sources": {
    "riebe2015": "Riebe D et al. Updating ACSM's recommendations for exercise preparticipation health screening. Med Sci Sports Exerc 2015;47(11):2473-2479.",
+   "nhsheartfailure": "NHS. Heart failure: symptoms.",
    "wattanapisit2022": "Wattanapisit A et al. Summary and application of the WHO 2020 physical activity guidelines for patients with essential hypertension in primary care. Heliyon 2022;8(10):e11259. doi:10.1016/j.heliyon.2022.e11259",
    "who2020": "Bull FC et al. World Health Organization 2020 guidelines on physical activity and sedentary behaviour. Br J Sports Med 2020;54:1451-1462."
   },
@@ -514,7 +518,7 @@
      "A racing or irregular heartbeat, or a known heart murmur.",
      "Swollen ankles.",
      "Leg pain that comes with walking and goes with rest.",
-     "Unusual tiredness or breathlessness with normal daily tasks."
+     "Unusual tiredness or breathlessness with normal daily tasks. {nhsheartfailure}"
     ]
    },
    {
@@ -1011,6 +1015,8 @@
   "summary": "Understanding why training works before learning how to train.",
   "minutes": 8,
   "sources": {
+   "openstax2022": "Betts JG et al. Anatomy and Physiology, 2nd edition. Houston: OpenStax, Rice University, 2022.",
+   "skarabot2021": "Škarabot J et al. The knowns and unknowns of neural adaptations to resistance training. Eur J Appl Physiol 2021. doi:10.1007/s00421-020-04567-3",
    "bohm2015": "Bohm S et al. Human tendon adaptation in response to mechanical loading: a systematic review and meta-analysis of exercise intervention studies on healthy adults. Sports Med Open 2015;1(1):7. doi:10.1186/s40798-015-0009-9",
    "wackerhage2019": "Wackerhage H et al. Stimuli and sensors that initiate skeletal muscle hypertrophy following resistance exercise. J Appl Physiol 2019;126(1):30-43. doi:10.1152/japplphysiol.00685.2018",
    "damas2016": "Damas F et al. Resistance training-induced changes in integrated myofibrillar protein synthesis are related to hypertrophy only after attenuation of muscle damage. J Physiol 2016;594(18):5209-5222. doi:10.1113/JP272472",
@@ -1022,6 +1028,7 @@
    "schoenfeld2024": "Singer A et al. Give it a rest: a systematic review with Bayesian meta-analysis on the effect of inter-set rest interval duration on muscle hypertrophy. Front. Sports Act. Living 2024;6:1429789. doi:10.3389/fspor.2024.1429789",
    "henselmans2014": "Henselmans M, Schoenfeld BJ. The effect of inter-set rest intervals on resistance exercise-induced muscle hypertrophy. Sports Med 2014;44(12):1635-1643. doi:10.1007/s40279-014-0228-0",
    "grgic2018": "Grgic J, Schoenfeld BJ, Skrepnik M, Davies TB, Mikulic P. Effects of rest interval duration in resistance training on measures of muscular strength: a systematic review. Sports Med 2018;48(1):137-151.",
+   "pareja2019": "Pareja-Blanco F et al. Time Course of Recovery Following Resistance Exercise with Different Loading Magnitudes and Velocity Loss in the Set. Sports 2019;7(3):59. doi:10.3390/sports7030059",
    "ahtiainen2016": "Ahtiainen JP et al. Heterogeneity in resistance training-induced muscle strength and mass responses in men and women of different ages. Age (Dordr) 2016;38(1):10. doi:10.1007/s11357-015-9870-1"
   },
   "blocks": [
@@ -1043,7 +1050,7 @@
    },
    {
     "t": "p",
-    "text": "Adaptation is a change in your body that makes a hard demand easier. Lift a load your body is not yet equipped for, recover, and you become a little better equipped. Stop the demand and the change slowly reverses. That is also why a plan you have outgrown stops working even though nothing about it changed."
+    "text": "Adaptation is a change in your body that makes a hard demand easier. Lift a load your body is not yet equipped for, recover, and you become a little better equipped. Stop the demand and the change slowly reverses. {openstax2022} That is also why a plan you have outgrown stops working even though nothing about it changed."
    },
    {
     "t": "rows",
@@ -1055,12 +1062,12 @@
     "rows": [
      [
       "Nervous system",
-      "Better coordination and confidence under load. The muscle is not bigger yet.",
-      "Days to weeks"
+      "Your nerves drive the muscle better. This is thought to bring most of the first strength gains. {skarabot2021}",
+      "First 2 to 4 weeks"
      ],
      [
       "Muscle",
-      "Muscle fibres grow thicker.",
+      "Muscle fibres grow thicker. {openstax2022}",
       "Weeks to months"
      ],
      [
@@ -1244,7 +1251,7 @@
    },
    {
     "t": "p",
-    "text": "A hard session leaves a signal and leaves fatigue. How you feel in the next day or two mostly reflects the fatigue, so that is a poor time to judge your plan."
+    "text": "A hard session leaves a signal and leaves fatigue, which can last from hours to days. {pareja2019} So the next day or two is a poor time to judge your plan."
    },
    {
     "t": "p",
@@ -1298,7 +1305,7 @@
      "Growth rises with volume, with diminishing returns. Count assisting sets as half.",
      "With volume equal, frequency does not change growth, but it does help strength.",
      "Rest long enough for the target muscle to limit the next set. Cutting rest is a time choice.",
-     "Early strength gains arrive first. Judge a plan over months."
+     "The first strength gains come mostly from your nerves, before much muscle is built. {skarabot2021} Judge a plan over months."
     ]
    }
   ]
@@ -1313,7 +1320,11 @@
   "summary": "Every major muscle group, what it does, and the moves that train it, plus how to fix a lagging or uneven muscle.",
   "minutes": 4,
   "sources": {
-   "openstax2022": "Betts JG et al. Anatomy and Physiology, 2nd edition. Houston: OpenStax, Rice University, 2022."
+   "openstax2022": "Betts JG et al. Anatomy and Physiology, 2nd edition. Houston: OpenStax, Rice University, 2022.",
+   "intziegianni2026": "Intziegianni K et al. Electromyographic Activation of the Pectoralis Major and Triceps Brachii Muscles During Standard, Diamond, and Wide Hand Position Push-Ups. Muscles 2026;5(1):18. doi:10.3390/muscles5010018",
+   "difonza2026": "Di Fonza D et al. Electromyographic Analysis of Latissimus Dorsi Activation During Common Resistance Training Exercises: A Narrative Review. J Funct Morphol Kinesiol 2026;11(3):315. doi:10.3390/jfmk11030315",
+   "lee2025": "Lee DK et al. Why muscle strengthening exercises should target the quadriceps and gluteus maximus in patients with knee osteoarthritis? J Orthop Translat 2025;53:221-230. doi:10.1016/j.jot.2025.06.013",
+   "shah2023": "Shah A, Bordoni B. Anatomy, Bony Pelvis and Lower Limb, Gluteus Medius Muscle. StatPearls, 2023."
   },
   "blocks": [
    {
@@ -1343,7 +1354,7 @@
     "rows": [
      [
       "Chest (pectorals)",
-      "Pushes the arms forward and across the body",
+      "Pushes the arms forward and across the body {intziegianni2026}",
       "Bench press, push-up, dips",
       "Cable or dumbbell fly"
      ],
@@ -1367,7 +1378,7 @@
      ],
      [
       "Upper back (lats)",
-      "Pulls the arms down and back; the V-shape",
+      "Pulls the arms down and back; the V-shape {difonza2026}",
       "Pull-up, chin-up, pulldown",
       "Straight-arm pulldown, pullover"
      ],
@@ -1397,7 +1408,7 @@
      ],
      [
       "Triceps",
-      "Straightens the elbow",
+      "Straightens the elbow {intziegianni2026}",
       "Bench press, dips, close-grip push-up",
       "Overhead extension, pushdown"
      ],
@@ -1440,7 +1451,7 @@
      ],
      [
       "Glutes",
-      "Extends the hip; keeps the pelvis level",
+      "Extends the hip {lee2025}",
       "Squat, hip thrust, deadlift, lunge",
       "Glute bridge, kickback"
      ],
@@ -1452,7 +1463,7 @@
      ],
      [
       "Abductors (outer hip)",
-      "Move the leg out; steady the hip on one leg",
+      "Move the leg out {shah2023}; steady the hip on one leg",
       "Single-leg work, lunges",
       "Band walks, abductor machine"
      ],
@@ -2154,6 +2165,7 @@
   "summary": "Nerves, gym manners, learning lifts, coming back after a break, bad days, illness and grip.",
   "minutes": 4,
   "sources": {
+   "mueller2013": "Mueller-Wohlfahrt HW et al. Terminology and classification of muscle injuries in sport: the Munich consensus statement. Br J Sports Med 2013. doi:10.1136/bjsports-2012-091448",
    "hody2019": "Hody S et al. Eccentric Muscle Contractions: Risks and Benefits. Front Physiol 2019;10:536. doi:10.3389/fphys.2019.00536"
   },
   "blocks": [
@@ -2357,8 +2369,8 @@
     "dont": {
      "title": "Possibly an injury",
      "items": [
-      "Starts during the session, often suddenly",
-      "Sharp, in one spot, or in a joint",
+      "Starts during the session, often suddenly {mueller2013}",
+      "Sharp and in one spot {mueller2013}, or in a joint",
       "Lasts more than a week, or gets worse",
       "Swelling, bruising, clicking with pain, or weakness"
      ]
@@ -2563,7 +2575,7 @@
      ],
      [
       "Foam rolling",
-      "No significant difference from no warm-up."
+      "No significant difference from no warm-up has been shown. {li2023}"
      ]
     ]
    },
@@ -2752,12 +2764,12 @@
   "summary": "The one variable that separates training from exercising.",
   "minutes": 6,
   "sources": {
+   "plotkin2022": "Plotkin D et al. Progressive overload without progressing load? The effects of load or repetition progression on muscular adaptations. PeerJ 2022;10:e14142. doi:10.7717/peerj.14142",
    "pelland2025": "Pelland JC et al. The resistance training dose response: meta-regressions exploring the effects of weekly volume and frequency on muscle hypertrophy and strength gains. Sports Med 2025;56(2):481-505. doi:10.1007/s40279-025-02344-w",
    "refalo2023": "Refalo MC et al. Influence of resistance training proximity-to-failure on skeletal muscle hypertrophy: a systematic review with meta-analysis. Sports Med 2023;53:649-665. doi:10.1007/s40279-022-01784-y",
    "acsm2026": "Currier BS et al. American College of Sports Medicine position stand. Resistance training prescription for muscle function, hypertrophy, and physical performance in healthy adults: an overview of reviews. Med Sci Sports Exerc 2026;58(4):851-872. doi:10.1249/MSS.0000000000003897",
    "schoenfeld2024": "Singer A et al. Give it a rest: a systematic review with Bayesian meta-analysis on the effect of inter-set rest interval duration on muscle hypertrophy. Front. Sports Act. Living 2024;6:1429789. doi:10.3389/fspor.2024.1429789",
-   "kassiano2026": "Kassiano W et al. Progressive Overload Affects the Magnitude of Muscle Hypertrophy. Med Sci Sports Exerc 2026;58(7):1556-1565. doi:10.1249/mss.0000000000003968",
-   "plotkin2022": "Plotkin D et al. Progressive overload without progressing load? The effects of load or repetition progression on muscular adaptations. PeerJ 2022;10:e14142. doi:10.7717/peerj.14142"
+   "kassiano2026": "Kassiano W et al. Progressive Overload Affects the Magnitude of Muscle Hypertrophy. Med Sci Sports Exerc 2026;58(7):1556-1565. doi:10.1249/mss.0000000000003968"
   },
   "blocks": [
    {
@@ -2766,7 +2778,7 @@
    },
    {
     "t": "p",
-    "text": "A muscle adapts to the demand it faces. Once it has, that same demand only maintains it. **Progressive overload** means raising the demand often enough that adapting stays necessary."
+    "text": "A muscle adapts to the demand it faces. Once it has, that same demand only maintains it. **Progressive overload** means raising the demand often enough that adapting stays necessary. {plotkin2022}"
    },
    {
     "t": "p",
@@ -3728,8 +3740,10 @@
   "summary": "Training creates the signal. Recovery decides what happens to it.",
   "minutes": 5,
   "sources": {
+   "pareja2019": "Pareja-Blanco F et al. Time Course of Recovery Following Resistance Exercise with Different Loading Magnitudes and Velocity Loss in the Set. Sports 2019;7(3):59. doi:10.3390/sports7030059",
    "craven2022": "Craven J et al. Effects of acute sleep loss on physical performance: a systematic and meta-analytical review. Sports Med 2022;52(11):2669-2690. doi:10.1007/s40279-022-01706-y",
    "dobrosielski2021": "Dobrosielski DA et al. The association between poor sleep and the incidence of sport and physical training-related injuries in adult athletic populations: a systematic review. Sports Med 2021;51(4):777-793. doi:10.1007/s40279-020-01416-3",
+   "murphy2022": "Murphy C, Koehler K. Energy deficiency impairs resistance training gains in lean mass but not strength: A meta-analysis and meta-regression. Scandinavian Med Sci Sports 2022;32(1):125-137. doi:10.1111/sms.14075",
    "acsm2026": "Currier BS et al. American College of Sports Medicine position stand. Resistance training prescription for muscle function, hypertrophy, and physical performance in healthy adults: an overview of reviews. Med Sci Sports Exerc 2026;58(4):851-872. doi:10.1249/MSS.0000000000003897",
    "malta2021": "Malta ES et al. The effects of regular cold-water immersion use on training-induced changes in strength and endurance performance: a systematic review with meta-analysis. Sports Med 2021;51(1):161-174. doi:10.1007/s40279-020-01362-0"
   },
@@ -3752,7 +3766,7 @@
    },
    {
     "t": "p",
-    "text": "A hard session creates a signal to adapt, and it creates fatigue. What you feel in the next day or two is mostly the fatigue. Recovery depends on sleep, on eating enough, and on not stacking another big demand too soon."
+    "text": "A hard session creates a signal to adapt, and it creates fatigue. That fatigue can last from hours to days. {pareja2019} Recovery depends on sleep, on eating enough, and on not stacking another big demand too soon."
    },
    {
     "t": "p",
@@ -3813,7 +3827,7 @@
    },
    {
     "t": "p",
-    "text": "Recovery has a material cost. **Energy** decides whether your body has resources to build. Gaining muscle while eating well below your needs is possible in some situations and harder in others. **Protein** supplies what repair and building use. [[protein|Protein]] gives the amounts and Indian sources."
+    "text": "Recovery has a material cost. **Energy** decides whether your body has resources to build. Eating well below your needs for weeks makes gaining muscle harder. Strength still goes up. {murphy2022} **Protein** supplies what repair and building use. [[protein|Protein]] gives the amounts and Indian sources."
    },
    {
     "t": "h2",
@@ -4792,6 +4806,7 @@
   "sources": {
    "acsm2026": "Currier BS et al. American College of Sports Medicine position stand. Resistance training prescription for muscle function, hypertrophy, and physical performance in healthy adults: an overview of reviews. Med Sci Sports Exerc 2026;58(4):851-872. doi:10.1249/MSS.0000000000003897",
    "burke2025": "Burke R et al. Exercise selection differentially influences lower body regional muscle development. J Sci Sport Exerc 2025;7:449-459. doi:10.1007/s42978-024-00299-4",
+   "kassiano2022": "Kassiano W et al. Does Varying Resistance Exercises Promote Superior Muscle Hypertrophy and Strength Gains? A Systematic Review. J Strength Cond Res 2022;36(6):1753-1762. doi:10.1519/JSC.0000000000004258",
    "strey2026": "Strey B et al. Muscle hypertrophy from partial repetition at long vs. short muscle length: a systematic review and meta-analysis. Sport Sci Health 2026;22:33. doi:10.1007/s11332-025-01586-5",
    "williams2017": "Williams TD, Tolusso DV, Fedewa MV, Esco MR. Comparison of periodized and non-periodized resistance training on maximal strength: a meta-analysis. Sports Med 2017;47(10):2083-2100. doi:10.1007/s40279-017-0734-y"
   },
@@ -4861,7 +4876,7 @@
      [
       "Coverage",
       "Emerging",
-      "A different exercise may develop a different part of the muscle. {burke2025}"
+      "A different exercise may develop a different part of the muscle. {burke2025} {kassiano2022}"
      ],
      [
       "True stall on one exercise",
@@ -6040,8 +6055,9 @@
    "issnprotein": "Jager R et al. International Society of Sports Nutrition position stand: protein and exercise. J Int Soc Sports Nutr 2017;14:20. doi:10.1186/s12970-017-0177-8",
    "semnani2025": "Semnani-Azad Z et al. Intermittent fasting strategies and their effects on body weight and other cardiometabolic risk factors: systematic review and network meta-analysis of randomised clinical trials. BMJ 2025;389:e082007. doi:10.1136/bmj-2024-082007",
    "fao2003": "Food and Agriculture Organization. Food energy: methods of analysis and conversion factors. FAO Food and Nutrition Paper 77. Rome: FAO, 2003.",
-   "whocarb2023": "World Health Organization. Carbohydrate intake for adults and children: WHO guideline. Geneva: WHO, 2023.",
+   "whodiet": "World Health Organization. Healthy diet. Fact sheet.",
    "shah2025": "Manoj Shah R, Sachdeva G, Chaudhari UK. Dietary guidelines across different countries & comparisons to dietary guidelines for Indians, 2024. Indian J Med Res 2025;162:53-65. doi:10.25259/ijmr_1674_2024",
+   "hall2019": "Hall KD et al. Ultra-Processed Diets Cause Excess Calorie Intake and Weight Gain: An Inpatient Randomized Controlled Trial of Ad Libitum Food Intake. Cell Metab 2019;30(1):67-77. doi:10.1016/j.cmet.2019.05.008",
    "naik2018": "Naik S, Mahalle N, Bhide V. Identification of vitamin B12 deficiency in vegetarian Indians. Br J Nutr 2018;119(6):629-635. doi:10.1017/s0007114518000090",
    "ahmadfuzi2017": "Ahmad Fuzi SF et al. A 1-h time interval between a meal containing iron and consumption of tea attenuates the inhibitory effects on iron absorption: a controlled trial in a cohort of healthy UK women using a stable iron isotope. The American Journal of Clinical Nutrition 2017;106(6):1413-1421. doi:10.3945/ajcn.117.161364",
    "rogerson2017": "Rogerson D. Vegan diets: practical advice for athletes and exercisers. J Int Soc Sports Nutr 2017;14:36. doi:10.1186/s12970-017-0192-9",
@@ -6221,10 +6237,10 @@
    {
     "t": "list",
     "items": [
-     "**Fibre.** WHO recommends adults get at least 25 g a day of naturally occurring fibre from food. Vegetables, fruit, pulses and whole grains supply it. {whocarb2023}",
+     "**Fibre.** WHO recommends adults get at least 25 g a day of naturally occurring fibre from food. Vegetables, fruit, pulses and whole grains supply it. {whodiet}",
      "**Salt and added sugar.** India's food guidelines set up to 5 g of salt and about 25 g of added sugar a day. Most people in India eat 8 to 11 g of salt. {shah2025}",
      "**Fruit and vegetables.** Eat a good range.",
-     "**Highly processed foods.** They are not forbidden. They are often high in calories and less filling, which can make a deficit harder to sustain. That is a practical argument, not a moral one."
+     "**Highly processed foods.** They are not forbidden. In a small trial of 20 people, everyone ate as much as they liked, and a day of highly processed food came to about 500 kcal more. {hall2019} That can make a deficit harder to keep."
     ]
    },
    {
@@ -7383,6 +7399,7 @@
   "sources": {
    "hall2017": "Hall KD, Guo J. Obesity energetics: body weight regulation and the effects of diet composition. Gastroenterology 2017;152(7):1718-1727.",
    "lichtman1992": "Lichtman SW et al. Discrepancy between self-reported and actual caloric intake and exercise in obese subjects. N Engl J Med 1992;327(27):1893-1898.",
+   "polidori2016": "Polidori D et al. How Strongly Does Appetite Counter Weight Loss? Quantification of the Feedback Control of Human Energy Intake. Obesity 2016;24(11):2289-2295. doi:10.1002/oby.21653",
    "barakat2020": "Barakat C, Pearson J, Escalante G, Campbell B, De Souza EO. Body recomposition: can trained individuals build muscle and lose fat at the same time? Strength Cond J 2020;42(5):7-21.",
    "garthe2011": "Garthe I, Raastad T, Refsnes PE, Koivisto A, Sundgot-Borgen J. Effect of two different weight-loss rates on body composition and strength and power-related performance in elite athletes. Int J Sport Nutr Exerc Metab 2011;21(2):97-104.",
    "helms2014": "Helms ER, Aragon AA, Fitschen PJ. Evidence-based recommendations for natural bodybuilding contest preparation: nutrition and supplementation. J Int Soc Sports Nutr 2014;11:20.",
@@ -7458,7 +7475,7 @@
      },
      {
       "title": "Repeat as you change",
-      "text": "Your energy use falls as you lose weight and rises as you gain, so targets need updating."
+      "text": "Your energy use falls as you lose weight and rises as you gain, so targets need updating. {polidori2016}"
      }
     ]
    },
@@ -7554,8 +7571,8 @@
     "do": {
      "title": "What the research shows",
      "items": [
-      "Most of the difference in resting energy use between people is explained by body size and muscle; true outliers are rare and medical. {johnstone2005}",
-      "For each kg you lose, your body uses about 20 to 30 kcal a day less and your appetite asks for about 100 kcal more, so a plateau is normal, not a fault. {hall2017} A moderate deficit still works.",
+      "About two thirds of the difference in resting energy use between people is explained by their lean and fat mass; about a quarter stays unexplained. {johnstone2005}",
+      "For each kg you lose, your body uses about 30 kcal a day less and your appetite asks for about 100 kcal more, so a plateau is normal, not a fault. {polidori2016} A moderate deficit still works.",
       "Your build does not change the rule: eating more or less than you use decides your weight.",
       "Hard gainers who eat more, gain. Some people need far more food than they expect."
      ]
@@ -7616,7 +7633,7 @@
      "Calories decide weight; both sides of the balance are estimates, so trust your weekly average weight.",
      "Change calories by 10 to 20% for your goal and adjust every 2 to 3 weeks.",
      "Bulk or cut by what you mind less; aim to lose about 0.5 to 1% of body weight a week.",
-     "Slow metabolism, starvation mode and body types explain very little; consistent eating explains most.",
+     "A bigger appetite works against weight loss about three times as hard as a slower metabolism does. {polidori2016} Steady meals matter most.",
      "Ignore body-fat scales; use weight, waist and photos."
     ]
    }
@@ -7768,6 +7785,7 @@
   "sources": {
    "helms2014": "Helms ER, Aragon AA, Fitschen PJ. Evidence-based recommendations for natural bodybuilding contest preparation: nutrition and supplementation. J Int Soc Sports Nutr 2014;11:20.",
    "mountjoy2023": "Mountjoy M et al. 2023 International Olympic Committee's (IOC) consensus statement on Relative Energy Deficiency in Sport (REDs). Br J Sports Med 2023;57(17):1073-1097. doi:10.1136/bjsports-2023-106994",
+   "ghazzawi2026": "Ghazzawi HA et al. Protecting women's health in sport: the role of low energy availability in the Female Athlete Triad and RED-S. Front Sports Act Living 2026. doi:10.3389/fspor.2026.1776533",
    "telemanas2024": "Press Information Bureau, Government of India. Tele MANAS: Revolutionizing Mental Health Care in India. October 2024. static.pib.gov.in/WriteReadData/specificdocs/documents/2024/oct/doc20241013415701.pdf"
   },
   "blocks": [
@@ -7830,7 +7848,7 @@
     "paras": [
      "In lean athletes, low energy availability is linked to lower testosterone in men and is the proposed cause of missed periods, called athletic amenorrhea, in women. {helms2014}",
      "The Olympic committee's experts say that too little food for the training can harm hormones, bones, immunity, mood, sleep, iron and performance, in women and men. A short, mild shortfall can be harmless; a long or severe one is not. {mountjoy2023} Most studies were of trained athletes, and there is no single calorie line that is safe for everyone.",
-     "The remedy is more food and less training, with a doctor's help. {mountjoy2023}"
+     "The remedy is more food, less training or both {ghazzawi2026}, with a doctor's help."
     ]
    },
    {
@@ -8362,6 +8380,7 @@
    "shah2025": "Manoj Shah R, Sachdeva G, Chaudhari UK. Dietary guidelines across different countries & comparisons to dietary guidelines for Indians, 2024. Indian J Med Res 2025;162:53-65. doi:10.25259/ijmr_1674_2024",
    "naik2018": "Naik S, Mahalle N, Bhide V. Identification of vitamin B12 deficiency in vegetarian Indians. Br J Nutr 2018;119(6):629-635. doi:10.1017/s0007114518000090",
    "siddiqee2021": "Siddiqee MH et al. High prevalence of vitamin D deficiency among the South Asian adults: a systematic review and meta-analysis. BMC Public Health 2021;21(1):1823. doi:10.1186/s12889-021-11888-1",
+   "nhsiron": "NHS. Vitamins and minerals: iron.",
    "rogerson2017": "Rogerson D. Vegan diets: practical advice for athletes and exercisers. J Int Soc Sports Nutr 2017;14:36. doi:10.1186/s12970-017-0192-9",
    "icmr2020": "ICMR-National Institute of Nutrition. Nutrient Requirements for Indians (RDA and EAR), 2020.",
    "nihvitd": "NIH Office of Dietary Supplements. Vitamin D: Fact Sheet for Health Professionals.",
@@ -8371,6 +8390,7 @@
    "nihmagnesium": "NIH Office of Dietary Supplements. Magnesium: Fact Sheet for Health Professionals.",
    "iom2011": "Institute of Medicine. Dietary Reference Intakes for Calcium and Vitamin D. Washington, DC: National Academies Press; 2011. doi:10.17226/13050",
    "ahmadfuzi2017": "Ahmad Fuzi SF et al. A 1-h time interval between a meal containing iron and consumption of tea attenuates the inhibitory effects on iron absorption: a controlled trial in a cohort of healthy UK women using a stable iron isotope. The American Journal of Clinical Nutrition 2017;106(6):1413-1421. doi:10.3945/ajcn.117.161364",
+   "lpizinc": "Linus Pauling Institute, Oregon State University. Micronutrient Information Center: zinc.",
    "trexler2015": "Trexler ET et al. International society of sports nutrition position stand: Beta-Alanine. J Int Soc Sports Nutr 2015;12:30. doi:10.1186/s12970-015-0090-y",
    "wang2026c": "Wang X et al. Effects of Citrulline Malate Supplementation on Exercise Performance: A Systematic Review and Three-Level Meta-Analysis. Nutrients 2026;18(12):1881. doi:10.3390/nu18121881",
    "bonilla2021": "Bonilla DA et al. Effects of Ashwagandha (Withania somnifera) on Physical Performance: Systematic Review and Bayesian Meta-Analysis. J Funct Morphol Kinesiol 2021;6(1):20. doi:10.3390/jfmk6010020",
@@ -8387,6 +8407,7 @@
    "nccihdetox": "National Center for Complementary and Integrative Health. \"Detoxes\" and \"Cleanses\": What You Need To Know.",
    "wolfe2017": "Wolfe RR. Branched-chain amino acids and muscle protein synthesis in humans: myth or reality? Journal of the International Society of Sports Nutrition 2017;14(1):30. doi:10.1186/s12970-017-0184-9",
    "philips2025": "Philips CA et al. The Citizens Protein Project 2: The first publicly crowd-funded observational study on exhaustive analysis of popular whey protein supplements in India reveal poor quality and deceptive marketing claims of medical pharmaceutical- compared to nutraceutical- industry powders. Medicine 2025;104(46):e45970. doi:10.1097/md.0000000000045970",
+   "maughan2018": "Maughan RJ et al. IOC consensus statement: dietary supplements and the high-performance athlete. Br J Sports Med 2018. doi:10.1136/bjsports-2018-099027",
    "nccihnatural": "National Center for Complementary and Integrative Health. Natural Doesn't Necessarily Mean Safer, or Better."
   },
   "blocks": [
@@ -8513,7 +8534,7 @@
      [
       "Iron",
       "Only for a confirmed deficiency.",
-      "**Do not self-prescribe.** Too much iron is harmful. Get a blood test and see a clinician."
+      "**Do not self-prescribe.** Very high doses of iron can be fatal, above all for children. {nhsiron} Get a blood test and see a clinician."
      ],
      [
       "Omega-3",
@@ -8610,7 +8631,7 @@
      },
      {
       "title": "Zinc and iron",
-      "text": "Separate high doses; they compete for absorption."
+      "text": "Separate high doses; they compete for absorption. {lpizinc}"
      },
      {
       "title": "Caffeine and sleep",
@@ -8751,7 +8772,7 @@
     "rows": [
      [
       "\"Supplements build muscle.\"",
-      "Misleading. Training supplies the signal, and food and sleep support it. Creatine helps the training you can do. It does not replace it."
+      "Misleading. Training supplies the signal, and food and sleep support it. Creatine can help you train harder and gain lean mass. {maughan2018} It does not replace the training."
      ],
      [
       "\"Creatine damages the kidneys.\"",
@@ -8806,9 +8827,11 @@
    "racinais2015": "Racinais S et al. Consensus recommendations on training and competing in the heat. Br J Sports Med 2015;49(18):1164-1173. doi:10.1136/bjsports-2015-094915",
    "nhsheat": "NHS. Heat exhaustion and heatstroke. Health A to Z.",
    "hewbutler2017": "Hew-Butler T et al. Exercise-Associated Hyponatremia: 2017 Update. Front Med (Lausanne) 2017;4:21. doi:10.3389/fmed.2017.00021",
+   "medlinehypona": "MedlinePlus Medical Encyclopedia, US National Library of Medicine. Low blood sodium.",
    "nhsdehydration": "NHS. Dehydration. Health A to Z.",
    "medlineurine": "MedlinePlus Medical Encyclopedia, US National Library of Medicine. Urine - abnormal color.",
-   "openstax2022": "Betts JG et al. Anatomy and Physiology, 2nd edition. Houston: OpenStax, Rice University, 2022."
+   "openstax2022": "Betts JG et al. Anatomy and Physiology, 2nd edition. Houston: OpenStax, Rice University, 2022.",
+   "baker2019": "Baker LB. Physiology of sweat gland function: The roles of sweating and sweat composition in human health. Temperature (Austin) 2019;6(3):211-259. doi:10.1080/23328940.2019.1632145"
   },
   "blocks": [
    {
@@ -8899,7 +8922,7 @@
     "title": "Exercise-associated hyponatremia",
     "paras": [
      "Drinking far more than your body can get rid of dilutes the sodium in your blood. This is mainly a risk in long endurance events rather than gym training, and it can be life-threatening. {hewbutler2017}",
-     "Its symptoms can look like dehydration: headache, nausea, confusion and dizziness. Swollen hands or face are also warning signs. Drinking more can make it worse.",
+     "Its symptoms can look like dehydration: headache, nausea, confusion, tiredness and muscle cramps. {medlinehypona} Drinking more can make it worse.",
      "**A clear rule: never drink so much that you gain weight during exercise.** {kenefick2018}",
      "Suspected hyponatremia is a medical emergency. Get urgent medical care."
     ]
@@ -8967,11 +8990,11 @@
      ],
      [
       "Potassium",
-      "Lost in smaller amounts. Fruit, vegetables, dal and milk supply it."
+      "Sweat holds much less of it than of sodium. {baker2019} Fruit, vegetables, dal and milk supply it."
      ],
      [
       "Magnesium, calcium",
-      "Lost in small amounts. Important in your diet, but rarely a hydration concern."
+      "Sweat holds very little of them. {baker2019} They matter in your diet more than in your bottle."
      ]
     ]
    },
@@ -9065,6 +9088,7 @@
    "aragon2017": "Aragon AA et al. International Society of Sports Nutrition position stand: diets and body composition. J Int Soc Sports Nutr 2017;14:16. doi:10.1186/s12970-017-0174-y",
    "nhsalcohol": "NHS. Calories in alcohol.",
    "gardiner2025": "Gardiner C et al. The effect of alcohol on subsequent sleep in healthy adults: A systematic review and meta-analysis. Sleep Med Rev 2025;80:102030. doi:10.1016/j.smrv.2024.102030",
+   "kwok2019": "Kwok A et al. Effect of alcohol consumption on food energy intake: a systematic review and meta-analysis. Br J Nutr 2019. doi:10.1017/s0007114518003677",
    "parr2014": "Parr EB et al. Alcohol Ingestion Impairs Maximal Post-Exercise Rates of Myofibrillar Protein Synthesis following a Single Bout of Concurrent Training. PLoS ONE 2014;9(2):e88384. doi:10.1371/journal.pone.0088384"
   },
   "blocks": [
@@ -9176,7 +9200,7 @@
      "**It contains calories,** without much fullness, so they are easy to miss. {nhsalcohol}",
      "**Mixers add more,** especially soft drinks and juices. {nhsalcohol}",
      "**It can disturb your sleep,** even two drinks, and even if you fall asleep faster. {gardiner2025}",
-     "**It can loosen your food decisions** during and after drinking."
+     "**You tend to eat more with it.** In 12 pooled studies people ate about 80 kcal more food when they drank alcohol, on top of the drink itself. {kwok2019}"
     ]
    },
    {
@@ -9293,6 +9317,7 @@
   "minutes": 6,
   "sources": {
    "aragon2017": "Aragon AA et al. International Society of Sports Nutrition position stand: diets and body composition. J Int Soc Sports Nutr 2017;14:16. doi:10.1186/s12970-017-0174-y",
+   "whodiet": "World Health Organization. Healthy diet. Fact sheet.",
    "semnani2025": "Semnani-Azad Z et al. Intermittent fasting strategies and their effects on body weight and other cardiometabolic risk factors: systematic review and network meta-analysis of randomised clinical trials. BMJ 2025;389:e082007. doi:10.1136/bmj-2024-082007",
    "sievert2019": "Sievert K et al. Effect of breakfast on weight and energy intake: systematic review and meta-analysis of randomised controlled trials. BMJ 2019;364:l42. doi:10.1136/bmj.l42",
    "trommelen2023": "Trommelen J et al. The anabolic response to protein ingestion during recovery from exercise has no upper limit in magnitude and duration in vivo in humans. Cell Rep Med 2023;4(12):101324.",
@@ -9305,7 +9330,7 @@
    "nccihnatural": "National Center for Complementary and Integrative Health. Natural Doesn't Necessarily Mean Safer, or Better.",
    "kenefick2018": "Kenefick RW. Drinking strategies: planned drinking versus drinking to thirst. Sports Med 2018;48:31-37. doi:10.1007/s40279-017-0844-6",
    "helms2014": "Helms ER, Aragon AA, Fitschen PJ. Evidence-based recommendations for natural bodybuilding contest preparation: nutrition and supplementation. J Int Soc Sports Nutr 2014;11:20.",
-   "barakat2020": "Barakat C, Pearson J, Escalante G, Campbell B, De Souza EO. Body recomposition: can trained individuals build muscle and lose fat at the same time? Strength Cond J 2020;42(5):7-21.",
+   "naddafha2026": "Naddafha S et al. Body recomposition in adults: mechanisms, modulators, and practical algorithms for simultaneous skeletal muscle mass gain and fat mass loss. J Int Soc Sports Nutr 2026;23(1):2743880. doi:10.1080/15502783.2026.2743880",
    "naik2018": "Naik S, Mahalle N, Bhide V. Identification of vitamin B12 deficiency in vegetarian Indians. Br J Nutr 2018;119(6):629-635. doi:10.1017/s0007114518000090"
   },
   "blocks": [
@@ -9338,7 +9363,7 @@
      ],
      [
       "\"You must avoid sugar completely.\"",
-      "Overstated. Limiting added sugar is sensible, but you do not need to eliminate it."
+      "Overstated. WHO asks to keep free sugars under 10% of your calories, about 50 g a day, and better under 5%. It does not ask for zero. {whodiet}"
      ],
      [
       "\"One cheat meal ruins everything.\"",
@@ -9523,7 +9548,7 @@
      ],
      [
       "Can I gain muscle and lose fat together?",
-      "It can happen, mostly if you are new, returning or carrying more body fat. {barakat2020} No reliable rate is established."
+      "It can happen, mostly if you are new to training or carrying more body fat. {naddafha2026} No reliable rate is established."
      ],
      [
       "Do I need supplements?",
@@ -9786,7 +9811,7 @@
     "items": [
      "Aim for 7 or more hours a night, regularly.",
      "Spending longer in bed is the change with the better support.",
-     "After one bad night, train but expect a little less. Strength suffers least.",
+     "After one bad night, train but expect a little less. Strength dropped by about 3% in a review; tasks that need skill dropped far more. {craven2022}",
      "Naps can help you feel sharper. They do not replace your night's sleep.",
      "Sleep hygiene and removing devices showed no effect in a few athlete studies.",
      "It is not established that poor sleep alone causes injury.",
@@ -10259,6 +10284,7 @@
    "hody2019": "Hody S et al. Eccentric Muscle Contractions: Risks and Benefits. Front Physiol 2019;10:536. doi:10.3389/fphys.2019.00536",
    "damas2016": "Damas F et al. Resistance training-induced changes in integrated myofibrillar protein synthesis are related to hypertrophy only after attenuation of muscle damage. J Physiol 2016;594(18):5209-5222. doi:10.1113/JP272472",
    "medlinerhabdo": "MedlinePlus Medical Encyclopedia, US National Library of Medicine. Rhabdomyolysis.",
+   "rout2025": "Rout P, Chippa V, Adigun R. Rhabdomyolysis. StatPearls, 2025.",
    "aasm2015": "Watson NF et al. Recommended amount of sleep for a healthy adult: a joint consensus statement of the AASM and SRS. J Clin Sleep Med 2015;11(6):591-592."
   },
   "blocks": [
@@ -10438,7 +10464,7 @@
      "Rarely, severe muscle damage after extreme or unaccustomed exercise causes rhabdomyolysis. Muscle contents enter the blood and can damage the kidneys. It is a medical emergency. {medlinerhabdo}",
      "Get urgent medical care if severe muscle pain comes with:",
      "**Dark, cola or tea-coloured urine.**",
-     "Marked swelling of the muscles.",
+     "Swelling in one area together with weakness or strong pain. {rout2025}",
      "Weakness far beyond normal soreness, or being unable to use the limb.",
      "Passing little urine, nausea, confusion or fever.",
      "This does not mean you should worry about ordinary soreness. It means knowing the one picture that needs immediate attention."
@@ -10506,7 +10532,8 @@
    "wiewelhove2019": "Wiewelhove T, Döweling A, Schneider C, et al. A meta-analysis of the effects of foam rolling on performance and recovery. Front Physiol 2019;10:376. doi:10.3389/fphys.2019.00376",
    "li2023": "Li FY et al. A systematic review and net meta-analysis of the effects of different warm-up methods on the acute effects of lower limb explosive strength. BMC Sports Sci Med Rehabil 2023;15:106. doi:10.1186/s13102-023-00703-6",
    "tipton2017": "Tipton MJ et al. Cold water immersion: kill or cure? Exp Physiol 2017;102(11):1335-1355. doi:10.1113/ep086283",
-   "hussain2018": "Hussain J, Cohen M. Clinical Effects of Regular Dry Sauna Bathing: A Systematic Review. Evid Based Complement Alternat Med 2018;2018:1857413. doi:10.1155/2018/1857413"
+   "hussain2018": "Hussain J, Cohen M. Clinical Effects of Regular Dry Sauna Bathing: A Systematic Review. Evid Based Complement Alternat Med 2018;2018:1857413. doi:10.1155/2018/1857413",
+   "ferreira2023": "Ferreira RM et al. The Effects of Massage Guns on Performance and Recovery: A Systematic Review. J Funct Morphol Kinesiol 2023;8(3):138. doi:10.3390/jfmk8030138"
   },
   "blocks": [
    {
@@ -10689,7 +10716,7 @@
     "paras": [
      "**Cold immersion** carries risks from sudden cold and from staying in too long. If you have a heart condition, ask a clinician first. Do not immerse alone in open water. {tipton2017}",
      "**Saunas and hot baths:** in Finland and Sweden, about half or more of the rare sauna deaths involved alcohol, and being alone was a common risk. {hussain2018} Ask your doctor first if you are pregnant or have a medical condition.",
-     "**Massage guns and deep pressure** should not be used over an injury, joint, bone or the neck, or over an area that is numb, swollen or painful.",
+     "**Massage guns and deep pressure** should not be used over wounds, bruises or a recent fracture, on the neck, head, chest or spine, or where you have less feeling. With a blood clot or a clotting problem, do not use them at all. {ferreira2023}",
      "**Compression** is not right for everyone, especially with circulation problems or a history of blood clots.",
      "If you have a diagnosed condition, ask a clinician before trying any of these."
     ]
@@ -11437,6 +11464,7 @@
   "sources": {
    "vispute2011": "Vispute SS, Smith JD, LeCheminant JD, Hurley KS. The effect of abdominal exercise on abdominal fat. J Strength Cond Res 2011;25(9):2559-2564.",
    "brobakken2023": "Brobakken MF et al. Abdominal aerobic endurance exercise reveals spot reduction exists: A randomized controlled trial. Physiol Rep 2023;11(22):e15853. doi:10.14814/phy2.15853",
+   "benito2020": "Benito PJ et al. A Systematic Review with Meta-Analysis of the Effect of Resistance Training on Whole-Body Muscle Growth in Healthy Adult Males. IJERPH 2020;17(4):1285. doi:10.3390/ijerph17041285",
    "kreher2012": "Kreher JB, Schwartz JB. Overtraining syndrome: a practical guide. Sports Health 2012;4(2):128-138. doi:10.1177/1941738111434406",
    "afonso2021": "Afonso J et al. Strength training versus stretching for improving range of motion: a systematic review and meta-analysis. Healthcare 2021;9(4):427.",
    "alizadeh2023": "Alizadeh S et al. Resistance training induces improvements in range of motion: a systematic review and meta-analysis. Sports Med 2023;53(3):707-722. doi:10.1007/s40279-022-01804-x",
@@ -11487,7 +11515,7 @@
    },
    {
     "t": "p",
-    "text": "No. Building a lot of muscle takes years of hard training and eating a surplus on purpose; nobody does it by accident. If you ever feel bigger than you want, stop adding weight and sets, and you will stay where you are."
+    "text": "No. Muscle comes slowly: men in 111 studies gained about 1.5 kg on average. {benito2020} If you ever feel bigger than you want, stop adding weight and sets, and you will stay where you are."
    },
    {
     "t": "h2",
@@ -11788,12 +11816,14 @@
   "volume": "Volume IV · Physique",
   "title": "Body fat and getting lean",
   "summary": "What leanness costs, and what it is worth.",
-  "minutes": 4,
+  "minutes": 5,
   "sources": {
    "helms2014": "Helms ER, Aragon AA, Fitschen PJ. Evidence-based recommendations for natural bodybuilding contest preparation: nutrition and supplementation. J Int Soc Sports Nutr 2014;11:20.",
    "aragon2017": "Aragon AA et al. International Society of Sports Nutrition position stand: diets and body composition. J Int Soc Sports Nutr 2017;14:16. doi:10.1186/s12970-017-0174-y",
+   "batsis2021": "Batsis JA et al. A Systematic Review of Dietary Supplements and Alternative Therapies for Weight Loss. Obesity 2021;29(7):1102-1113. doi:10.1002/oby.23110",
    "merrigan2022": "Merrigan JJ et al. Reliability and validity of contemporary bioelectrical impedance analysis devices for body composition assessment. J Exerc Nutr 2022;5(4). doi:10.53520/jen2022.103133",
-   "mountjoy2023": "Mountjoy M et al. 2023 International Olympic Committee's (IOC) consensus statement on Relative Energy Deficiency in Sport (REDs). Br J Sports Med 2023;57(17):1073-1097. doi:10.1136/bjsports-2023-106994"
+   "mountjoy2023": "Mountjoy M et al. 2023 International Olympic Committee's (IOC) consensus statement on Relative Energy Deficiency in Sport (REDs). Br J Sports Med 2023;57(17):1073-1097. doi:10.1136/bjsports-2023-106994",
+   "wilson2012": "Wilson JM et al. Concurrent training: a meta-analysis examining interference of aerobic and resistance exercises. J Strength Cond Res 2012;26(8):2293-2307. doi:10.1519/JSC.0b013e31823a3e2d"
   },
   "blocks": [
    {
@@ -11835,7 +11865,7 @@
    },
    {
     "t": "p",
-    "text": "Extra cardio, fat burners and meal timing are smaller than these two."
+    "text": "Fat burners are no shortcut: a review of 315 trials of pills and other remedies for weight loss found little good evidence that they work. {batsis2021}"
    },
    {
     "t": "note",
@@ -11984,7 +12014,7 @@
      "**Cutting faster to finish sooner.** Slower loss can protect lean mass if you are lean.",
      "**Dropping protein because calories are tight.** Protein matters most here.",
      "**Stopping resistance training during a cut.** It helps preserve your muscle.",
-     "**Using endless cardio.** It costs recovery.",
+     "**Using endless cardio.** In pooled studies, more and longer endurance training went with smaller gains in strength and muscle. {wilson2012}",
      "**Training one area to lean it out.** Overall fat loss is what matters.",
      "**Pushing through warning signs because you have not hit your target.** Stop and get help."
     ]
@@ -12864,7 +12894,8 @@
    "mahmoud2019": "Mahmoud NF et al. The relationship between forward head posture and neck pain: a systematic review and meta-analysis. Curr Rev Musculoskelet Med 2019;12(4):562-577. doi:10.1007/s12178-019-09594-y",
    "merrigan2022": "Merrigan JJ et al. Reliability and validity of contemporary bioelectrical impedance analysis devices for body composition assessment. J Exerc Nutr 2022;5(4). doi:10.53520/jen2022.103133",
    "aragon2017": "Aragon AA et al. International Society of Sports Nutrition position stand: diets and body composition. J Int Soc Sports Nutr 2017;14:16. doi:10.1186/s12970-017-0174-y",
-   "barakat2020": "Barakat C, Pearson J, Escalante G, Campbell B, De Souza EO. Body recomposition: can trained individuals build muscle and lose fat at the same time? Strength Cond J 2020;42(5):7-21.",
+   "benito2020": "Benito PJ et al. A Systematic Review with Meta-Analysis of the Effect of Resistance Training on Whole-Body Muscle Growth in Healthy Adult Males. IJERPH 2020;17(4):1285. doi:10.3390/ijerph17041285",
+   "naddafha2026": "Naddafha S et al. Body recomposition in adults: mechanisms, modulators, and practical algorithms for simultaneous skeletal muscle mass gain and fat mass loss. J Int Soc Sports Nutr 2026;23(1):2743880. doi:10.1080/15502783.2026.2743880",
    "issncreatine": "Kreider RB et al. International Society of Sports Nutrition position stand: safety and efficacy of creatine supplementation in exercise, sport, and medicine. J Int Soc Sports Nutr 2017;14:18.",
    "acsm2026": "Currier BS et al. American College of Sports Medicine position stand. Resistance training prescription for muscle function, hypertrophy, and physical performance in healthy adults: an overview of reviews. Med Sci Sports Exerc 2026;58(4):851-872. doi:10.1249/MSS.0000000000003897",
    "pelland2025": "Pelland JC et al. The resistance training dose response: meta-regressions exploring the effects of weekly volume and frequency on muscle hypertrophy and strength gains. Sports Med 2025;56(2):481-505. doi:10.1007/s40279-025-02344-w",
@@ -12933,7 +12964,7 @@
      ],
      [
       "\"Lifting will make you bulky by accident.\"",
-      "Muscle grows slowly, so this is unlikely."
+      "Unlikely. Men in 111 studies gained about 1.5 kg of muscle on average. {benito2020}"
      ],
      [
       "\"No pain, no gain.\"",
@@ -12962,7 +12993,7 @@
      ],
      [
       "Can I build muscle and lose fat at once?",
-      "It can happen, mostly if you are new, returning or carrying more body fat. {barakat2020} No reliable rate is established."
+      "It can happen, mostly if you are new to training or carrying more body fat. {naddafha2026} No reliable rate is established."
      ],
      [
       "What about supplements for physique?",
@@ -13782,6 +13813,7 @@
   "minutes": 4,
   "sources": {
    "helms2014": "Helms ER, Aragon AA, Fitschen PJ. Evidence-based recommendations for natural bodybuilding contest preparation: nutrition and supplementation. J Int Soc Sports Nutr 2014;11:20.",
+   "benito2020": "Benito PJ et al. A Systematic Review with Meta-Analysis of the Effect of Resistance Training on Whole-Body Muscle Growth in Healthy Adult Males. IJERPH 2020;17(4):1285. doi:10.3390/ijerph17041285",
    "bhutani2017": "Bhutani S et al. Composition of two-week change in body weight under unrestricted free-living conditions. Physiol Rep 2017;5(13):e13336. doi:10.14814/phy2.13336",
    "madigan2015": "Madigan CD et al. Is self-weighing an effective tool for weight loss: a systematic literature review and meta-analysis. Int J Behav Nutr Phys Act 2015;12:104. doi:10.1186/s12966-015-0267-4",
    "kanellakis2023": "Kanellakis S et al. Changes in body weight and body composition during the menstrual cycle. Am J Hum Biol 2023;35(11):e23951. doi:10.1002/ajhb.23951",
@@ -13834,7 +13866,7 @@
      ],
      [
       "Muscle",
-      "Months to years."
+      "Slowly. Men in 111 studies gained about 1.5 kg on average. {benito2020}"
      ],
      [
       "Body water",
@@ -17444,6 +17476,7 @@
   "sources": {
    "cruzjentoft2019": "Cruz-Jentoft AJ et al. Sarcopenia: revised European consensus on definition and diagnosis. Age Ageing 2019;48(1):16-31. doi:10.1093/ageing/afy169",
    "fragala2019": "Fragala MS, Cadore EL, Dorgo S, Izquierdo M, Kraemer WJ, Peterson MD, Ryan ED. Resistance training for older adults: position statement from the National Strength and Conditioning Association. J Strength Cond Res 2019;33(8):2019-2052. doi:10.1519/JSC.0000000000003230",
+   "elhadouchi2022": "El Hadouchi M et al. Effectiveness of power training compared to strength training in older adults: a systematic review and meta-analysis. Eur Rev Aging Phys Act 2022;19(1):18. doi:10.1186/s11556-022-00297-x",
    "who2020": "Bull FC et al. World Health Organization 2020 guidelines on physical activity and sedentary behaviour. Br J Sports Med 2020;54:1451-1462.",
    "sherrington2019": "Sherrington C et al. Exercise for preventing falls in older people living in the community. Cochrane Database Syst Rev 2019;1(1):CD012424. doi:10.1002/14651858.CD012424.pub2",
    "bauer2013": "Bauer J et al. Evidence-based recommendations for optimal dietary protein intake in older people: a position paper from the PROT-AGE Study Group. J Am Med Dir Assoc 2013;14(8):542-559. doi:10.1016/j.jamda.2013.05.021"
@@ -17496,7 +17529,7 @@
    },
    {
     "t": "p",
-    "text": "Power matters for daily life: standing up quickly, climbing stairs and catching yourself when you trip all depend on it."
+    "text": "Power matters for daily life: with less of it, getting up from a chair and climbing stairs become harder. {elhadouchi2022}"
    },
    {
     "t": "h2",
@@ -18132,7 +18165,8 @@
   "sources": {
    "pelland2025": "Pelland JC et al. The resistance training dose response: meta-regressions exploring the effects of weekly volume and frequency on muscle hypertrophy and strength gains. Sports Med 2025;56(2):481-505. doi:10.1007/s40279-025-02344-w",
    "sodal2023": "Sødal LK, Kristiansen E, Larsen S, van den Tillaar R. Effects of drop sets on skeletal muscle hypertrophy: a systematic review and meta-analysis. Sports Med Open 2023;9:66. doi:10.1186/s40798-023-00620-5",
-   "zhang2025": "Zhang X et al. Superset Versus Traditional Resistance Training Prescriptions: A Systematic Review and Meta-analysis Exploring Acute and Chronic Effects on Mechanical, Metabolic, and Perceptual Variables. Sports Med 2025;55(4):953-975. doi:10.1007/s40279-025-02176-8"
+   "zhang2025": "Zhang X et al. Superset Versus Traditional Resistance Training Prescriptions: A Systematic Review and Meta-analysis Exploring Acute and Chronic Effects on Mechanical, Metabolic, and Perceptual Variables. Sports Med 2025;55(4):953-975. doi:10.1007/s40279-025-02176-8",
+   "openstax2022": "Betts JG et al. Anatomy and Physiology, 2nd edition. Houston: OpenStax, Rice University, 2022."
   },
   "blocks": [
    {
@@ -18301,7 +18335,7 @@
      ],
      [
       "Muscle turns into fat when you stop",
-      "They are different tissues: muscle can shrink, and fat can rise if you keep eating the same"
+      "They are different tissues: an unused muscle loses protein and shrinks {openstax2022}, and fat can rise if you keep eating the same"
      ],
      [
       "High reps tone, low reps bulk",
@@ -18322,7 +18356,7 @@
     "items": [
      "Beginners grow on about 4 to 10 hard sets per muscle a week; add more only when progress stalls.",
      "Count hard sets only, and count helper muscles as half.",
-     "Drop sets and supersets save time, on early evidence; use them when you are busy.",
+     "Drop sets {sodal2023} and supersets {zhang2025} save time; use them when you are busy.",
      "Keep main exercises for a block so you can progress them."
     ]
    }
@@ -18910,7 +18944,8 @@
    "lawford2024": "Lawford BJ et al. Exercise for osteoarthritis of the knee. Cochrane Database Syst Rev 2024;12:CD004376. doi:10.1002/14651858.cd004376.pub4",
    "hayden2021": "Hayden JA et al. Exercise therapy for chronic low back pain. Cochrane Database Syst Rev 2021;9:CD009790. doi:10.1002/14651858.cd009790.pub2",
    "nhsback": "NHS. Back pain. Health A to Z.",
-   "mann2014": "Mann S et al. Differential effects of aerobic exercise, resistance training and combined exercise modalities on cholesterol and the lipid profile: review, synthesis and recommendations. Sports Med 2014;44(2):211-221. doi:10.1007/s40279-013-0110-5"
+   "mann2014": "Mann S et al. Differential effects of aerobic exercise, resistance training and combined exercise modalities on cholesterol and the lipid profile: review, synthesis and recommendations. Sports Med 2014;44(2):211-221. doi:10.1007/s40279-013-0110-5",
+   "medlineckd": "MedlinePlus Medical Encyclopedia, US National Library of Medicine. Diet: chronic kidney disease."
   },
   "blocks": [
    {
@@ -19156,7 +19191,7 @@
    },
    {
     "t": "p",
-    "text": "With kidney disease, your doctor sets your protein, so Levlofit does not give you a raised protein target. [[protein|Protein]] explains the normal ranges, which are for healthy people."
+    "text": "With kidney disease, your doctor sets your protein {medlineckd}, so Levlofit does not give you a raised protein target. [[protein|Protein]] explains the normal ranges, which are for healthy people."
    },
    {
     "t": "h2",
@@ -19562,7 +19597,7 @@
    },
    {
     "t": "p",
-    "text": "Nobody can say exactly how much muscle a cigarette costs you. Your heart and lungs are the bigger reason to stop. You do not have to stop first to start training."
+    "text": "Nobody can say exactly how much muscle a cigarette costs you. Your heart and lungs are the bigger reason to stop. {whotobacco2023} You do not have to stop first to start training."
    },
    {
     "t": "p",
@@ -19742,7 +19777,7 @@
    },
    {
     "t": "p",
-    "text": "Slim and trained women have it too. It is not an illness, and it is not a sign that you train wrongly."
+    "text": "About 80 to 98 of 100 women have it after puberty. {bass2020} It is not a sign that you train wrongly."
    },
    {
     "t": "h2",
@@ -20221,7 +20256,7 @@
   "volume": "Volume VII · Reference",
   "title": "Sources",
   "summary": "Every study, guideline and food table this Handbook cites, gathered in one list.",
-  "minutes": 29,
+  "minutes": 31,
   "sources": {},
   "blocks": [
    {
@@ -20230,7 +20265,7 @@
    },
    {
     "t": "p",
-    "text": "Each chapter cites its sources by number where they are used, and lists them at its end. This chapter gathers all 254 of them in alphabetical order, so you can see the whole evidence base in one place."
+    "text": "Each chapter cites its sources by number where they are used, and lists them at its end. This chapter gathers all 277 of them in alphabetical order, so you can see the whole evidence base in one place."
    },
    {
     "t": "p",
@@ -20289,6 +20324,7 @@
      "Davenport MH et al. 2025 Canadian guideline for physical activity, sedentary behaviour and sleep throughout the first year post partum. Br J Sports Med 2025; online first: bjsports-2025-109785. doi:10.1136/bjsports-2025-109785",
      "de Carvalho e Silva GI et al. Acute Neuromuscular, Physiological and Performance Responses After Strength Training in Runners: A Systematic Review and Meta-Analysis. Sports Med - Open 2022;8(1):105. doi:10.1186/s40798-022-00497-w",
      "de Lima FF et al. Physical training in adults with asthma: An integrative approach on strategies, mechanisms, and benefits. Front Rehabil Sci 2023;4:1115352. doi:10.3389/fresc.2023.1115352",
+     "Di Fonza D et al. Electromyographic Analysis of Latissimus Dorsi Activation During Common Resistance Training Exercises: A Narrative Review. J Funct Morphol Kinesiol 2026;11(3):315. doi:10.3390/jfmk11030315",
      "Dibben G et al. Exercise-based cardiac rehabilitation for coronary heart disease. Cochrane Database Syst Rev 2021;11:CD001800. doi:10.1002/14651858.cd001800.pub4",
      "Dobrosielski DA et al. The association between poor sleep and the incidence of sport and physical training-related injuries in adult athletic populations: a systematic review. Sports Med 2021;51(4):777-793. doi:10.1007/s40279-020-01416-3",
      "Drouin-Chartier JP et al. Egg consumption and risk of cardiovascular disease: three large prospective US cohort studies, systematic review, and updated meta-analysis. BMJ 2020;368:m513. doi:10.1136/bmj.m513",
@@ -20296,8 +20332,10 @@
      "Eddens L, van Someren K, Howatson G. The role of intra-session exercise sequence in the interference effect: a systematic review with meta-analysis. Sports Med 2018;48(1):177-188. doi:10.1007/s40279-017-0784-1",
      "EFSA Panel on Dietetic Products, Nutrition and Allergies. Scientific Opinion on the safety of caffeine. EFSA Journal 2015;13(5):4102. doi:10.2903/j.efsa.2015.4102",
      "EFSA Panel on Dietetic Products, Nutrition and Allergies. Scientific Opinion on the Tolerable Upper Intake Level of EPA, DHA and DPA. EFSA Journal 2012;10(7):2815. doi:10.2903/j.efsa.2012.2815",
+     "El Hadouchi M et al. Effectiveness of power training compared to strength training in older adults: a systematic review and meta-analysis. Eur Rev Aging Phys Act 2022;19(1):18. doi:10.1186/s11556-022-00297-x",
      "Faigenbaum AD et al. Youth resistance training: updated position statement paper from the National Strength and Conditioning Association. J Strength Cond Res 2009;23(5 Suppl):S60-S79.",
      "Feito Y, Burrows EK, Tabb LP. A 4-year analysis of the incidence of injuries among CrossFit-trained participants. Orthop J Sports Med 2018;6(10):2325967118803100. doi:10.1177/2325967118803100",
+     "Ferreira RM et al. The Effects of Massage Guns on Performance and Recovery: A Systematic Review. J Funct Morphol Kinesiol 2023;8(3):138. doi:10.3390/jfmk8030138",
      "Food and Agriculture Organization. Food energy: methods of analysis and conversion factors. FAO Food and Nutrition Paper 77. Rome: FAO, 2003.",
      "Fragala MS, Cadore EL, Dorgo S, Izquierdo M, Kraemer WJ, Peterson MD, Ryan ED. Resistance training for older adults: position statement from the National Strength and Conditioning Association. J Strength Cond Res 2019;33(8):2019-2052. doi:10.1519/JSC.0000000000003230",
      "Frandsen JSB et al. How much running is too much? Identifying high-risk running sessions in a 5200-person cohort study. Br J Sports Med 2025;59(17):e109380. doi:10.1136/bjsports-2024-109380",
@@ -20306,6 +20344,7 @@
      "Garber CE et al. American College of Sports Medicine position stand. Quantity and quality of exercise for developing and maintaining cardiorespiratory, musculoskeletal, and neuromotor fitness in apparently healthy adults. Med Sci Sports Exerc 2011;43(7):1334-1359.",
      "Gardiner C et al. The effect of alcohol on subsequent sleep in healthy adults: A systematic review and meta-analysis. Sleep Med Rev 2025;80:102030. doi:10.1016/j.smrv.2024.102030",
      "Garthe I, Raastad T, Refsnes PE, Koivisto A, Sundgot-Borgen J. Effect of two different weight-loss rates on body composition and strength and power-related performance in elite athletes. Int J Sport Nutr Exerc Metab 2011;21(2):97-104.",
+     "Ghazzawi HA et al. Protecting women's health in sport: the role of low energy availability in the Female Athlete Triad and RED-S. Front Sports Act Living 2026. doi:10.3389/fspor.2026.1776533",
      "Gollwitzer PM, Sheeran P, Michalski V, Seifert AE. When intentions go public: does social reality widen the intention-behavior gap? Psychol Sci 2009;20(5):612-618.",
      "González-Rojas S et al. Air pollution and endurance exercise: a systematic review of the potential effects on cardiopulmonary health. Life (Basel) 2025;15(4):595. doi:10.3390/life15040595",
      "Gouvali MK, Boudolos K. Dynamic and electromyographical analysis in variants of push-up exercise. J Strength Cond Res 2005;19(1):146-151. doi:10.1519/14733.1",
@@ -20313,6 +20352,7 @@
      "Grgic J, Schoenfeld BJ, Skrepnik M, Davies TB, Mikulic P. Effects of rest interval duration in resistance training on measures of muscular strength: a systematic review. Sports Med 2018;48(1):137-151.",
      "Guest NS et al. International Society of Sports Nutrition position stand: caffeine and exercise performance. J Int Soc Sports Nutr 2021;18:1.",
      "Hackett DA, Chow CM. The Valsalva maneuver: its effect on intra-abdominal pressure and safety issues during resistance exercise. J Strength Cond Res 2013;27(8):2338-2345. doi:10.1519/jsc.0b013e31827de07d",
+     "Hall KD et al. Ultra-Processed Diets Cause Excess Calorie Intake and Weight Gain: An Inpatient Randomized Controlled Trial of Ad Libitum Food Intake. Cell Metab 2019;30(1):67-77. doi:10.1016/j.cmet.2019.05.008",
      "Hall KD, Guo J. Obesity energetics: body weight regulation and the effects of diet composition. Gastroenterology 2017;152(7):1718-1727.",
      "Halonen EJ et al. Does Taking a Break Matter-Adaptations in Muscle Strength and Size Between Continuous and Periodic Resistance Training. Scand J Med Sci Sports 2024;34(10):e14739. doi:10.1111/sms.14739",
      "Harvard T.H. Chan School of Public Health, The Nutrition Source. Healthy Eating Plate. Boston: Harvard University, 2011.",
@@ -20331,6 +20371,7 @@
      "Imai H et al. Secondary Hypogonadism due to Excessive Ingestion of Isoflavone in a Man. Intern Med 2022;61(19):2899-2903. doi:10.2169/internalmedicine.8578-21",
      "Ingram LA et al. Mechanisms underlying range of motion improvements following acute and chronic static stretching: a systematic review, meta-analysis and multivariate meta-regression. Sports Med 2025;55:1449-1466. doi:10.1007/s40279-025-02204-7",
      "Institute of Medicine. Dietary Reference Intakes for Calcium and Vitamin D. Washington, DC: National Academies Press; 2011. doi:10.17226/13050",
+     "Intziegianni K et al. Electromyographic Activation of the Pectoralis Major and Triceps Brachii Muscles During Standard, Diamond, and Wide Hand Position Push-Ups. Muscles 2026;5(1):18. doi:10.3390/muscles5010018",
      "Iraki J, Fitschen P, Espinar S, Helms E. Nutrition recommendations for bodybuilders in the off-season: a narrative review. Sports 2019;7(7):154.",
      "Jager R et al. International Society of Sports Nutrition position stand: protein and exercise. J Int Soc Sports Nutr 2017;14:20. doi:10.1186/s12970-017-0177-8",
      "Jay K et al. Kettlebell training for musculoskeletal and cardiovascular health: a randomized controlled trial. Scand J Work Environ Health 2011;37(3):196-203. doi:10.5271/sjweh.3136",
@@ -20341,6 +20382,7 @@
      "Jäger R et al. International Society of Sports Nutrition Position Stand: Probiotics. J Int Soc Sports Nutr 2019;16(1):62. doi:10.1186/s12970-019-0329-0",
      "Kanellakis S et al. Changes in body weight and body composition during the menstrual cycle. Am J Hum Biol 2023;35(11):e23951. doi:10.1002/ajhb.23951",
      "Kassiano W et al. Comparison of muscle growth and dynamic strength adaptations induced by unilateral and bilateral resistance training: a systematic review and meta-analysis. Sports Med 2025;55:923-936. doi:10.1007/s40279-024-02169-z",
+     "Kassiano W et al. Does Varying Resistance Exercises Promote Superior Muscle Hypertrophy and Strength Gains? A Systematic Review. J Strength Cond Res 2022;36(6):1753-1762. doi:10.1519/JSC.0000000000004258",
      "Kassiano W et al. Progressive Overload Affects the Magnitude of Muscle Hypertrophy. Med Sci Sports Exerc 2026;58(7):1556-1565. doi:10.1249/mss.0000000000003968",
      "Kelly P et al. Systematic review and meta-analysis of reduction in all-cause mortality from walking and cycling and shape of dose response relationship. Int J Behav Nutr Phys Act 2014;11:132. doi:10.1186/s12966-014-0132-x",
      "Kenefick RW. Drinking strategies: planned drinking versus drinking to thirst. Sports Med 2018;48:31-37. doi:10.1007/s40279-017-0844-6",
@@ -20353,14 +20395,17 @@
      "Konrad A et al. Chronic effects of stretching on range of motion with consideration of potential moderating variables: a systematic review with meta-analysis. J Sport Health Sci 2024;13(2):186-194.",
      "Kreher JB, Schwartz JB. Overtraining syndrome: a practical guide. Sports Health 2012;4(2):128-138. doi:10.1177/1941738111434406",
      "Kreider RB et al. International Society of Sports Nutrition position stand: safety and efficacy of creatine supplementation in exercise, sport, and medicine. J Int Soc Sports Nutr 2017;14:18.",
+     "Kwok A et al. Effect of alcohol consumption on food energy intake: a systematic review and meta-analysis. Br J Nutr 2019. doi:10.1017/s0007114518003677",
      "Lake JP, Lauder MA. Kettlebell swing training improves maximal and explosive strength. J Strength Cond Res 2012;26(8):2228-2233.",
      "Lakićević N. The Effects of Alcohol Consumption on Recovery Following Resistance Exercise: A Systematic Review. J Funct Morphol Kinesiol 2019;4(3):E41. doi:10.3390/jfmk4030041",
      "Lally P, van Jaarsveld CHM, Potts HWW, Wardle J. How are habits formed: modelling habit formation in the real world. Eur J Soc Psychol 2010;40(6):998-1009.",
      "Lauersen JB, Andersen TE, Andersen LB. Strength training as superior, dose-dependent and safe prevention of acute and overuse sports injuries: a systematic review, qualitative analysis and meta-analysis. Br J Sports Med 2018;52(24):1557. doi:10.1136/bjsports-2018-099078",
      "Lawford BJ et al. Exercise for osteoarthritis of the knee. Cochrane Database Syst Rev 2024;12:CD004376. doi:10.1002/14651858.cd004376.pub4",
+     "Lee DK et al. Why muscle strengthening exercises should target the quadriceps and gluteus maximus in patients with knee osteoarthritis? J Orthop Translat 2025;53:221-230. doi:10.1016/j.jot.2025.06.013",
      "Lee R et al. Asia-Pacific consensus on physical activity and exercise in pregnancy and the postpartum period. BMJ Open Sport Exerc Med 2021;7(2):e000967. doi:10.1136/bmjsem-2020-000967",
      "Li FY et al. A systematic review and net meta-analysis of the effects of different warm-up methods on the acute effects of lower limb explosive strength. BMC Sports Sci Med Rehabil 2023;15:106. doi:10.1186/s13102-023-00703-6",
      "Lichtman SW et al. Discrepancy between self-reported and actual caloric intake and exercise in obese subjects. N Engl J Med 1992;327(27):1893-1898.",
+     "Linus Pauling Institute, Oregon State University. Micronutrient Information Center: zinc.",
      "Llanos-Lagos C et al. The Effect of Strength Training Methods on Middle-Distance and Long-Distance Runners' Athletic Performance: A Systematic Review with Meta-analysis. Sports Med 2024;54(7):1801-1833. doi:10.1007/s40279-024-02018-z",
      "Longvah T et al. Indian Food Composition Tables 2017. ICMR-National Institute of Nutrition, Hyderabad.",
      "Lopez P et al. Resistance training effectiveness on body composition and body weight outcomes in individuals with overweight and obesity across the lifespan: A systematic review and meta-analysis. Obesity Reviews 2022;23(5):e13428. doi:10.1111/obr.13428",
@@ -20373,9 +20418,12 @@
      "Mann S et al. Differential effects of aerobic exercise, resistance training and combined exercise modalities on cholesterol and the lipid profile: review, synthesis and recommendations. Sports Med 2014;44(2):211-221. doi:10.1007/s40279-013-0110-5",
      "Manoj Shah R, Sachdeva G, Chaudhari UK. Dietary guidelines across different countries & comparisons to dietary guidelines for Indians, 2024. Indian J Med Res 2025;162:53-65. doi:10.25259/ijmr_1674_2024",
      "Mansour D, Hofmann A, Gemzell-Danielsson K. A review of clinical guidelines on the management of iron deficiency and iron-deficiency anemia in women with heavy menstrual bleeding. Adv Ther 2021;38(1):201-225. doi:10.1007/s12325-020-01564-y",
+     "Maughan RJ et al. IOC consensus statement: dietary supplements and the high-performance athlete. Br J Sports Med 2018. doi:10.1136/bjsports-2018-099027",
      "McNulty KL et al. The effects of menstrual cycle phase on exercise performance in eumenorrheic women: a systematic review and meta-analysis. Sports Med 2020;50(10):1813-1827.",
      "MedlinePlus Genetics, US National Library of Medicine. Is height determined by genetics?",
+     "MedlinePlus Medical Encyclopedia, US National Library of Medicine. Diet: chronic kidney disease.",
      "MedlinePlus Medical Encyclopedia, US National Library of Medicine. Food poisoning.",
+     "MedlinePlus Medical Encyclopedia, US National Library of Medicine. Low blood sodium.",
      "MedlinePlus Medical Encyclopedia, US National Library of Medicine. Rhabdomyolysis.",
      "MedlinePlus Medical Encyclopedia, US National Library of Medicine. Urine - abnormal color.",
      "Meigh NJ et al. Kettlebell training in clinical practice: a scoping review. BMC Sports Sci Med Rehabil 2019;11:19.",
@@ -20388,8 +20436,10 @@
      "Morton RW et al. A systematic review, meta-analysis and meta-regression of the effect of protein supplementation on resistance training-induced gains in muscle mass and strength in healthy adults. Br J Sports Med 2018;52(6):376-384.",
      "Mottola MF et al. 2019 Canadian guideline for physical activity throughout pregnancy. Br J Sports Med 2018;52(21):1339-1346.",
      "Mountjoy M et al. 2023 International Olympic Committee's (IOC) consensus statement on Relative Energy Deficiency in Sport (REDs). Br J Sports Med 2023;57(17):1073-1097. doi:10.1136/bjsports-2023-106994",
+     "Mueller-Wohlfahrt HW et al. Terminology and classification of muscle injuries in sport: the Munich consensus statement. Br J Sports Med 2013. doi:10.1136/bjsports-2012-091448",
      "Murlasits Z, Kneffel Z, Thalib L. The physiological effects of concurrent strength and endurance training sequence: a systematic review and meta-analysis. J Sports Sci 2018;36(11):1212-1219.",
      "Murphy C, Koehler K. Energy deficiency impairs resistance training gains in lean mass but not strength: A meta-analysis and meta-regression. Scandinavian Med Sci Sports 2022;32(1):125-137. doi:10.1111/sms.14075",
+     "Naddafha S et al. Body recomposition in adults: mechanisms, modulators, and practical algorithms for simultaneous skeletal muscle mass gain and fat mass loss. J Int Soc Sports Nutr 2026;23(1):2743880. doi:10.1080/15502783.2026.2743880",
      "Naik S, Mahalle N, Bhide V. Identification of vitamin B12 deficiency in vegetarian Indians. Br J Nutr 2018;119(6):629-635. doi:10.1017/s0007114518000090",
      "National Center for Complementary and Integrative Health. \"Detoxes\" and \"Cleanses\": What You Need To Know.",
      "National Center for Complementary and Integrative Health. Natural Doesn't Necessarily Mean Safer, or Better.",
@@ -20399,12 +20449,14 @@
      "NHS. Diet, lifestyle and medicines for IBS (irritable bowel syndrome).",
      "NHS. DVT (deep vein thrombosis). Health A to Z.",
      "NHS. Hair loss. Health A to Z.",
+     "NHS. Heart failure: symptoms.",
      "NHS. Heat exhaustion and heatstroke. Health A to Z.",
      "NHS. Iron deficiency anaemia.",
      "NHS. Leg cramps. Health A to Z.",
      "NHS. Low blood sugar (hypoglycaemia). Health A to Z.",
      "NHS. Sprains and strains. Health A to Z.",
      "NHS. Stretch marks. Health A to Z.",
+     "NHS. Vitamins and minerals: iron.",
      "Nielsen RO et al. Excessive progression in weekly running distance and risk of running-related injuries: an association which varies according to type of injury. J Orthop Sports Phys Ther 2014;44(10):739-747.",
      "NIH Office of Dietary Supplements. Iron: Fact Sheet for Health Professionals.",
      "NIH Office of Dietary Supplements. Magnesium: Fact Sheet for Health Professionals.",
@@ -20416,6 +20468,7 @@
      "Paluch AE et al. Daily steps and all-cause mortality: a meta-analysis of 15 international cohorts. Lancet Public Health 2022;7(3):e219-e228.",
      "Pancar Z et al. Effects of deload periods in resistance training on muscle hypertrophy and strength endurance in untrained young men using a randomized within subject design. Sci Rep 2026;16:10299. doi:10.1038/s41598-026-40612-5",
      "Paoli A et al. Effect of an Endurance and Strength Mixed Circuit Training on Regional Fat Thickness: The Quest for the \"Spot Reduction\". Int J Environ Res Public Health 2021;18(7):3845. doi:10.3390/ijerph18073845",
+     "Pareja-Blanco F et al. Time Course of Recovery Following Resistance Exercise with Different Loading Magnitudes and Velocity Loss in the Set. Sports 2019;7(3):59. doi:10.3390/sports7030059",
      "Parr EB et al. Alcohol Ingestion Impairs Maximal Post-Exercise Rates of Myofibrillar Protein Synthesis following a Single Bout of Concurrent Training. PLoS ONE 2014;9(2):e88384. doi:10.1371/journal.pone.0088384",
      "Pate RR et al. Validity of field tests of upper body muscular strength. Res Q Exerc Sport 1993;64(1):17-24. doi:10.1080/02701367.1993.10608774",
      "Pelland JC et al. The resistance training dose response: meta-regressions exploring the effects of weekly volume and frequency on muscle hypertrophy and strength gains. Sports Med 2025;56(2):481-505. doi:10.1007/s40279-025-02344-w",
@@ -20424,6 +20477,7 @@
      "Philips CA et al. The Citizens Protein Project 2: The first publicly crowd-funded observational study on exhaustive analysis of popular whey protein supplements in India reveal poor quality and deceptive marketing claims of medical pharmaceutical- compared to nutraceutical- industry powders. Medicine 2025;104(46):e45970. doi:10.1097/md.0000000000045970",
      "Pinto JR, Santos CS, Soares WJS, et al. Is pilates better than other exercises at increasing muscle strength? A systematic review. Heliyon 2022;8(11):e11564. doi:10.1016/j.heliyon.2022.e11564",
      "Plotkin D et al. Progressive overload without progressing load? The effects of load or repetition progression on muscular adaptations. PeerJ 2022;10:e14142. doi:10.7717/peerj.14142",
+     "Polidori D et al. How Strongly Does Appetite Counter Weight Loss? Quantification of the Feedback Control of Human Energy Intake. Obesity 2016;24(11):2289-2295. doi:10.1002/oby.21653",
      "Press Information Bureau, Government of India. Tele MANAS: Revolutionizing Mental Health Care in India. October 2024. static.pib.gov.in/WriteReadData/specificdocs/documents/2024/oct/doc20241013415701.pdf",
      "Purdom T et al. Understanding the factors that effect maximal fat oxidation. J Int Soc Sports Nutr 2018;15:3. doi:10.1186/s12970-018-0207-1",
      "Racinais S et al. Consensus recommendations on training and competing in the heat. Br J Sports Med 2015;49(18):1164-1173. doi:10.1136/bjsports-2015-094915",
@@ -20439,6 +20493,7 @@
      "Rodrigues P et al. Potential role of passively increased muscle temperature on contractile function. Eur J Appl Physiol 2022;122:2153-2162. doi:10.1007/s00421-022-04991-7",
      "Rogerson D. Vegan diets: practical advice for athletes and exercisers. J Int Soc Sports Nutr 2017;14:36. doi:10.1186/s12970-017-0192-9",
      "Rosenblat MA et al. Which training intensity distribution intervention will produce the greatest improvements in maximal oxygen uptake and time-trial performance in endurance athletes? A systematic review and network meta-analysis of individual participant data. Sports Med 2025;55(3):655-673. doi:10.1007/s40279-024-02149-3",
+     "Rout P, Chippa V, Adigun R. Rhabdomyolysis. StatPearls, 2025.",
      "Saez de Villarreal E et al. Determining variables of plyometric training for improving vertical jump height performance: a meta-analysis. J Strength Cond Res 2009;23(2):495-506. doi:10.1519/JSC.0b013e318196b7c6",
      "Schoenfeld BJ, Aragon AA, Krieger JW. The effect of protein timing on muscle strength and hypertrophy: a meta-analysis. J Int Soc Sports Nutr 2013;10:53.",
      "Schoenfeld BJ, Grgic J, Ogborn D, Krieger JW. Strength and hypertrophy adaptations between low- vs. high-load resistance training: a systematic review and meta-analysis. J Strength Cond Res 2017;31(12):3508-3523.",
@@ -20446,6 +20501,7 @@
      "Schoenfeld BJ, Ogborn DI, Krieger JW. Effect of repetition duration during resistance training on muscle hypertrophy: a systematic review and meta-analysis. Sports Med 2015;45(4):577-585. doi:10.1007/s40279-015-0304-0",
      "Schumann M et al. Compatibility of concurrent aerobic and strength training for skeletal muscle size and function: an updated systematic review and meta-analysis. Sports Med 2022;52(3):601-612. doi:10.1007/s40279-021-01587-7",
      "Semnani-Azad Z et al. Intermittent fasting strategies and their effects on body weight and other cardiometabolic risk factors: systematic review and network meta-analysis of randomised clinical trials. BMJ 2025;389:e082007. doi:10.1136/bmj-2024-082007",
+     "Shah A, Bordoni B. Anatomy, Bony Pelvis and Lower Limb, Gluteus Medius Muscle. StatPearls, 2023.",
      "Shcherbina A et al. Accuracy in wrist-worn, sensor-based measurements of heart rate and energy expenditure in a diverse cohort. J Pers Med 2017;7(2):3.",
      "Sherrington C et al. Exercise for preventing falls in older people living in the community. Cochrane Database Syst Rev 2019;1(1):CD012424. doi:10.1002/14651858.CD012424.pub2",
      "Shin S. Meta-analysis of the effect of yoga practice on physical fitness in the elderly. Int J Environ Res Public Health 2021;18(21):11663. doi:10.3390/ijerph182111663",
@@ -20478,6 +20534,7 @@
      "Vispute SS, Smith JD, LeCheminant JD, Hurley KS. The effect of abdominal exercise on abdominal fat. J Strength Cond Res 2011;25(9):2559-2564.",
      "Vuurberg G et al. Diagnosis, treatment and prevention of ankle sprains: update of an evidence-based clinical guideline. Br J Sports Med 2018;52(15):956. doi:10.1136/bjsports-2017-098106",
      "Wackerhage H et al. Stimuli and sensors that initiate skeletal muscle hypertrophy following resistance exercise. J Appl Physiol 2019;126(1):30-43. doi:10.1152/japplphysiol.00685.2018",
+     "Wang S et al. Effects of aerobic exercise on cognition, sleep, and mood in healthy adults: a systematic review and meta-analysis of randomized controlled trials. Front Hum Neurosci 2026;20. doi:10.3389/fnhum.2026.1808755",
      "Wang X et al. Effects of Citrulline Malate Supplementation on Exercise Performance: A Systematic Review and Three-Level Meta-Analysis. Nutrients 2026;18(12):1881. doi:10.3390/nu18121881",
      "Ward LC. Bioelectrical impedance analysis for body composition assessment: reflections on accuracy, clinical utility, and standardisation. Eur J Clin Nutr 2019;73(2):194-199.",
      "Watson NF et al. Recommended amount of sleep for a healthy adult: a joint consensus statement of the AASM and SRS. J Clin Sleep Med 2015;11(6):591-592.",
@@ -20496,7 +20553,8 @@
      "World Health Organization. Tobacco. Fact sheet, 2023.",
      "Xin X et al. Optimal Exercise Modalities and Dosages for Blood Pressure Reduction in Adults With Prehypertension and Established Hypertension: A Network Meta-Analysis and Dose-Response Relationship Study. J Am Heart Assoc 2026;15(10):e044003. doi:10.1161/jaha.125.044003",
      "Zhang X et al. Superset Versus Traditional Resistance Training Prescriptions: A Systematic Review and Meta-analysis Exploring Acute and Chronic Effects on Mechanical, Metabolic, and Perceptual Variables. Sports Med 2025;55(4):953-975. doi:10.1007/s40279-025-02176-8",
-     "Zourdos MC et al. Novel resistance training-specific rating of perceived exertion scale measuring repetitions in reserve. J Strength Cond Res 2016;30(1):267-275."
+     "Zourdos MC et al. Novel resistance training-specific rating of perceived exertion scale measuring repetitions in reserve. J Strength Cond Res 2016;30(1):267-275.",
+     "Škarabot J et al. The knowns and unknowns of neural adaptations to resistance training. Eur J Appl Physiol 2021. doi:10.1007/s00421-020-04567-3"
     ]
    }
   ]

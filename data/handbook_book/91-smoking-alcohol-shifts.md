@@ -8,7 +8,7 @@ You train for a few hours a week. The other hours count too. This chapter is not
 ## Smoking and tobacco
 > evidence: Evidence: limited, from one small study
 > The muscles of 8 heavy smokers built new protein clearly more slowly than those of 8 people who did not smoke. They were about 65 years old. {petersen2007}
-Nobody can say exactly how much muscle a cigarette costs you. Your heart and lungs are the bigger reason to stop. You do not have to stop first to start training.
+Nobody can say exactly how much muscle a cigarette costs you. Your heart and lungs are the bigger reason to stop. {whotobacco2023} You do not have to stop first to start training.
 **What helps to quit.** Counselling and medicine together more than double the chance. {whotobacco2023} Ask a doctor, choose a date, tell someone, and plan what you will do when a craving comes. Chewing tobacco and gutkha are tobacco too.
 
 ## Alcohol

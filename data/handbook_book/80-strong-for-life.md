@@ -17,7 +17,7 @@ A simple sign from the same consensus: if five rises from a chair, arms crossed,
 > evidence: Evidence: position statement, read in a summary
 > For healthy older adults, the NSCA advises resistance training on 2 to 3 days a week, building towards 2 to 3 sets per muscle group of 6 to 12 repetitions at moderate to high effort, eventually around 70 to 85% of your one-rep max. Beginners can start with one set. {fragala2019}
 > The same statement encourages power training: lifting a lighter load, about 40 to 60% of your one-rep max, quickly and with control. {fragala2019}
-Power matters for daily life: standing up quickly, climbing stairs and catching yourself when you trip all depend on it.
+Power matters for daily life: with less of it, getting up from a chair and climbing stairs become harder. {elhadouchi2022}
 
 ## Balance and falls
 > evidence: Evidence: strong

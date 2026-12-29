@@ -14,7 +14,7 @@ Abs show when body fat is low enough; train them two or three times a week like 
 ::
 
 ## Will I get too big?
-No. Building a lot of muscle takes years of hard training and eating a surplus on purpose; nobody does it by accident. If you ever feel bigger than you want, stop adding weight and sets, and you will stay where you are.
+No. Muscle comes slowly: men in 111 studies gained about 1.5 kg on average. {benito2020} If you ever feel bigger than you want, stop adding weight and sets, and you will stay where you are.
 
 ## Can I skip leg day?
 Only for an injury, a doctor's restriction, or no access to the training. Running, cycling and sports are not a substitute for strength training: your legs and hips are your biggest muscles, and strong legs help those sports. See [[leg-sessions|Building a leg session]].

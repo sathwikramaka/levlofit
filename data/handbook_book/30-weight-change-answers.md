@@ -20,7 +20,7 @@ Adjust by goal | About 10 to 20% below maintenance to lose, 10 to 20% above to g
 Weigh in regularly | Same time, same conditions: morning, after the toilet, before food.
 Read the trend | Compare weekly averages, not single days. Weight can swing by 1 to 2 kg within days, from water, salt, food and glycogen.
 Adjust after 2 to 3 weeks | No change in the trend: move calories 100 to 200 a day in the direction you need.
-Repeat as you change | Your energy use falls as you lose weight and rises as you gain, so targets need updating.
+Repeat as you change | Your energy use falls as you lose weight and rises as you gain, so targets need updating. {polidori2016}
 ::
 See [[calories-body-composition|Calories and body composition]] and [[body-weight|Body weight tracking]].
 
@@ -45,8 +45,8 @@ Recomposition is slower and harder to track, because the scale may not move. If 
 
 ## Metabolism, starvation mode and body types
 :: compare What the research shows | Common belief
-Most of the difference in resting energy use between people is explained by body size and muscle; true outliers are rare and medical. {johnstone2005} | My metabolism is unusually slow or fast
-For each kg you lose, your body uses about 20 to 30 kcal a day less and your appetite asks for about 100 kcal more, so a plateau is normal, not a fault. {hall2017} A moderate deficit still works. | Eating too little puts me in starvation mode and stops weight loss
+About two thirds of the difference in resting energy use between people is explained by their lean and fat mass; about a quarter stays unexplained. {johnstone2005} | My metabolism is unusually slow or fast
+For each kg you lose, your body uses about 30 kcal a day less and your appetite asks for about 100 kcal more, so a plateau is normal, not a fault. {polidori2016} A moderate deficit still works. | Eating too little puts me in starvation mode and stops weight loss
 Your build does not change the rule: eating more or less than you use decides your weight. | Ectomorphs, mesomorphs and endomorphs need different diets
 Hard gainers who eat more, gain. Some people need far more food than they expect. | I am a hard gainer
 ::
@@ -68,5 +68,5 @@ For weight, calories come first; diets with very different carbs and fat lose ab
 - Calories decide weight; both sides of the balance are estimates, so trust your weekly average weight.
 - Change calories by 10 to 20% for your goal and adjust every 2 to 3 weeks.
 - Bulk or cut by what you mind less; aim to lose about 0.5 to 1% of body weight a week.
-- Slow metabolism, starvation mode and body types explain very little; consistent eating explains most.
+- A bigger appetite works against weight loss about three times as hard as a slower metabolism does. {polidori2016} Steady meals matter most.
 - Ignore body-fat scales; use weight, waist and photos.

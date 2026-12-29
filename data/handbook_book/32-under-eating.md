@@ -19,7 +19,7 @@ Eating too little for too long costs muscle, energy and health. Levlofit never s
 > evidence: Evidence: moderate
 > In lean athletes, low energy availability is linked to lower testosterone in men and is the proposed cause of missed periods, called athletic amenorrhea, in women. {helms2014}
 > The Olympic committee's experts say that too little food for the training can harm hormones, bones, immunity, mood, sleep, iron and performance, in women and men. A short, mild shortfall can be harmless; a long or severe one is not. {mountjoy2023} Most studies were of trained athletes, and there is no single calorie line that is safe for everyone.
-> The remedy is more food and less training, with a doctor's help. {mountjoy2023}
+> The remedy is more food, less training or both {ghazzawi2026}, with a doctor's help.
 
 ## Is dieting still right for you?
 | Question | If yes | If no |

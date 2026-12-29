@@ -42,7 +42,7 @@ These are general notes, not advice for you personally.
 | Supplement | When it makes sense | Note |
 | Vitamin B12 | Needed on a fully plant-based diet. Often low in vegetarians too: about half of 119 healthy young vegetarians tested in Pune were. {naik2018} | Get a blood test. No expected benefit if your levels are already fine. |
 | Vitamin D | When sun exposure is limited or your levels are low. About two in three adults in studies from India were low. {siddiqee2021} | Get a blood test. Correcting a deficiency makes sense. Taking excess does not, and it is not proven to build muscle. |
-| Iron | Only for a confirmed deficiency. | **Do not self-prescribe.** Too much iron is harmful. Get a blood test and see a clinician. |
+| Iron | Only for a confirmed deficiency. | **Do not self-prescribe.** Very high doses of iron can be fatal, above all for children. {nhsiron} Get a blood test and see a clinician. |
 | Omega-3 | When you eat little long-chain omega-3, particularly on plant-based diets: the body makes only a little from plant oils. {rogerson2017} | Not a performance supplement. |
 | Multivitamin | As low-cost cover for a narrow diet. | It does not replace food. |
 > warn: Blood results
@@ -61,7 +61,7 @@ These are the official reference intakes and upper limits for healthy adults, no
 :: steps Keep these apart
 Iron and calcium | At least 2 hours apart; calcium blocks iron absorption.
 Iron and tea or coffee | With an iron-rich meal, wait about an hour; that rests on one study of 12 women. {ahmadfuzi2017} With iron tablets, 2 hours is a careful Levlofit rule.
-Zinc and iron | Separate high doses; they compete for absorption.
+Zinc and iron | Separate high doses; they compete for absorption. {lpizinc}
 Caffeine and sleep | Levlofit tip: none within about 6 hours of bed.
 ::
 
@@ -98,7 +98,7 @@ These have no strong case behind them in this Handbook's sources. That is not pr
 
 ## Myths
 | Claim | Standing |
-| "Supplements build muscle." | Misleading. Training supplies the signal, and food and sleep support it. Creatine helps the training you can do. It does not replace it. |
+| "Supplements build muscle." | Misleading. Training supplies the signal, and food and sleep support it. Creatine can help you train harder and gain lean mass. {maughan2018} It does not replace the training. |
 | "Creatine damages the kidneys." | Not supported in healthy people. Kidney disease is a separate matter for your doctor. {issncreatine} |
 | "Creatine causes cramps and dehydration." | Not supported by studies in athletes. {issncreatine} |
 | "You must load creatine." | False. Loading is faster. A daily dose gets there more slowly. {issncreatine} |

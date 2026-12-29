@@ -59,12 +59,12 @@ A "toned" look, for example, is some muscle plus low enough body fat to see it. 
 
 ## Why strength training is worth it for everyone
 :: compare Strength training gives you | It does not
-Slightly denser bones after menopause {shojaa2020}; fewer broken bones is not proven | Make you bulky by accident: building lots of muscle takes years of effort
+Slightly denser bones after menopause {shojaa2020}; fewer broken bones is not proven | Make you bulky by accident: men in 111 studies gained about 1.5 kg of muscle on average {benito2020}
 Fewer falls in older people when balance drills are added {sherrington2019} | Make you slow or inflexible when you train through a full range
 Lower blood pressure, if yours is raised {xin2026} | Need a gym: bands, bodyweight and dumbbells work
-Easier daily life: lifting, carrying, climbing stairs | Replace cardio; you want both
+Easier daily life as you get older: getting up from a chair, climbing stairs {elhadouchi2022} | Replace cardio; you want both
 ::
-Cardio adds a stronger heart and lungs, better recovery between sets, mood and sleep. It takes little or nothing from your strength and muscle. See [[heart-rate-calories|Heart rate, sweat and calories burned]].
+Cardio adds fitness of the heart and lungs {who2020} and a better mood {wang2026aerobic}. It takes little or nothing from your strength and muscle. {schumann2022} See [[heart-rate-calories|Heart rate, sweat and calories burned]].
 
 ## Motivation is not the plan
 Motivation comes and goes. Habits and a plan carry you on the days it does not show up.

@@ -32,7 +32,7 @@ You are usually choosing from someone else's options, so aim for the best availa
 - **It contains calories,** without much fullness, so they are easy to miss. {nhsalcohol}
 - **Mixers add more,** especially soft drinks and juices. {nhsalcohol}
 - **It can disturb your sleep,** even two drinks, and even if you fall asleep faster. {gardiner2025}
-- **It can loosen your food decisions** during and after drinking.
+- **You tend to eat more with it.** In 12 pooled studies people ate about 80 kcal more food when they drank alcohol, on top of the drink itself. {kwok2019}
 Levlofit makes no health recommendation about drinking. That is a personal and medical matter. If your progress has stalled and alcohol is regular, count it before you decide your plan has failed.
 Heavy drinking after training also works against it: in eight young men, about twelve drinks cut muscle building over the next hours by 24% even with protein. Nothing is known about one or two drinks. {parr2014}
 

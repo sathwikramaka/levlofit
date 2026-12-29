@@ -3,7 +3,7 @@ title: Progressive overload
 summary: The one variable that separates training from exercising.
 
 ## Chapter overview
-A muscle adapts to the demand it faces. Once it has, that same demand only maintains it. **Progressive overload** means raising the demand often enough that adapting stays necessary.
+A muscle adapts to the demand it faces. Once it has, that same demand only maintains it. **Progressive overload** means raising the demand often enough that adapting stays necessary. {plotkin2022}
 This chapter is about the bookkeeping: raising the demand over months without collecting more fatigue or risk than the gains are worth. Most of it is practical guidance, labelled as such.
 
 ## What needs to progress

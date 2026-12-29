@@ -8,16 +8,16 @@ Knowing which muscle does what makes every plan easier to read: why a session ha
 ## Upper body
 What each muscle does comes from a university anatomy textbook. {openstax2022} The moves are common choices.
 | Muscle group | What it does | Main moves | Smaller moves |
-| Chest (pectorals) | Pushes the arms forward and across the body | Bench press, push-up, dips | Cable or dumbbell fly |
+| Chest (pectorals) | Pushes the arms forward and across the body {intziegianni2026} | Bench press, push-up, dips | Cable or dumbbell fly |
 | Front shoulders (anterior deltoid) | Raises the arm forward and overhead | Overhead press, incline press | Front raise |
 | Side shoulders (lateral deltoid) | Raises the arm out to the side; makes the shoulders look wider | Overhead press (partly) | Lateral raise, cable lateral raise |
 | Rear shoulders (posterior deltoid) | Pulls the arm back | Rows | Rear-delt fly, face pull |
-| Upper back (lats) | Pulls the arms down and back; the V-shape | Pull-up, chin-up, pulldown | Straight-arm pulldown, pullover |
+| Upper back (lats) | Pulls the arms down and back; the V-shape {difonza2026} | Pull-up, chin-up, pulldown | Straight-arm pulldown, pullover |
 | Mid back (rhomboids, middle trapezius) | Squeezes the shoulder blades together | Rows (barbell, dumbbell, cable) | Reverse fly |
 | Upper trapezius | Lifts the shoulders | Deadlift, carries | Shrug |
 | Biceps | Bends the elbow and turns the palm up | Chin-up, rows | Curls (standing, incline, preacher) |
 | Brachialis and forearm | Bends the elbow with the palm sideways or down | Rows | Hammer curl, reverse curl |
-| Triceps | Straightens the elbow | Bench press, dips, close-grip push-up | Overhead extension, pushdown |
+| Triceps | Straightens the elbow {intziegianni2026} | Bench press, dips, close-grip push-up | Overhead extension, pushdown |
 | Forearms and grip | Close the hand and move the wrist | Deadlift, carries, hangs | Wrist curl, reverse wrist curl |
 
 ## Lower body and trunk
@@ -25,9 +25,9 @@ The same textbook is the source here. {openstax2022}
 | Muscle group | What it does | Main moves | Smaller moves |
 | Quadriceps (front thigh) | Straightens the knee | Squat, leg press, lunge, split squat | Leg extension |
 | Hamstrings (back thigh) | Bends the knee and extends the hip | Romanian deadlift, deadlift | Leg curl, Nordic curl |
-| Glutes | Extends the hip; keeps the pelvis level | Squat, hip thrust, deadlift, lunge | Glute bridge, kickback |
+| Glutes | Extends the hip {lee2025} | Squat, hip thrust, deadlift, lunge | Glute bridge, kickback |
 | Adductors (inner thigh) | Bring the legs together | Sumo squat, wide stance squat | Adductor machine, Copenhagen plank |
-| Abductors (outer hip) | Move the leg out; steady the hip on one leg | Single-leg work, lunges | Band walks, abductor machine |
+| Abductors (outer hip) | Move the leg out {shah2023}; steady the hip on one leg | Single-leg work, lunges | Band walks, abductor machine |
 | Calves | Point the foot; push off when walking and running | Running, jumping | Standing calf raise (gastrocnemius), seated calf raise (soleus) |
 | Abs (rectus abdominis) | Curl the trunk; brace against bending back | Heavy squats and deadlifts (bracing) | Crunch, leg raise, ab wheel |
 | Obliques | Twist and bend the trunk sideways; resist twisting | Carries, single-arm work | Pallof press, side plank, cable woodchop |

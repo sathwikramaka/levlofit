@@ -7,7 +7,7 @@ Rest is one input to recovery. Recovery is the outcome: fatigue clears, and the 
 This chapter covers what has real evidence, says where the evidence is thinner than the fitness industry suggests, and gives you signals you can actually watch.
 
 ## What recovery is
-A hard session creates a signal to adapt, and it creates fatigue. What you feel in the next day or two is mostly the fatigue. Recovery depends on sleep, on eating enough, and on not stacking another big demand too soon.
+A hard session creates a signal to adapt, and it creates fatigue. That fatigue can last from hours to days. {pareja2019} Recovery depends on sleep, on eating enough, and on not stacking another big demand too soon.
 Without a real training signal, sleep and protein have nothing to act on. Recovery decides how much of the signal is carried out.
 
 ## Sleep
@@ -26,7 +26,7 @@ These are practical habits, not findings from the papers above.
 - If late caffeine or alcohol affects your sleep, move or drop it.
 
 ## Food
-Recovery has a material cost. **Energy** decides whether your body has resources to build. Gaining muscle while eating well below your needs is possible in some situations and harder in others. **Protein** supplies what repair and building use. [[protein|Protein]] gives the amounts and Indian sources.
+Recovery has a material cost. **Energy** decides whether your body has resources to build. Eating well below your needs for weeks makes gaining muscle harder. Strength still goes up. {murphy2022} **Protein** supplies what repair and building use. [[protein|Protein]] gives the amounts and Indian sources.
 
 ## How you organise training
 The biggest recovery lever you control is how much you asked for in training.

@@ -32,7 +32,7 @@ The aim is to get ready, not tired.
 | Dynamic alone | Improved jump height and sprint time. The steady choice. |
 | Static, then dynamic | Ranked highest for jump height, and clearly better than no warm-up. |
 | Static alone, just before | Ranked lowest for jump height, and made sprint time worse. |
-| Foam rolling | No significant difference from no warm-up. |
+| Foam rolling | No significant difference from no warm-up has been shown. {li2023} |
 > evidence: Evidence: moderate
 > This comes from a network analysis of 35 studies, with dynamic stretching for 7 to 10 minutes showing the largest effect. Most studies were not randomised and few used blinding, so treat the ranking as a guide. {li2023}
 > Hold length matters too. Static stretching of 60 seconds or more per muscle cut performance by 4.6%, against 1.1% for under 60 seconds. {behm2016}

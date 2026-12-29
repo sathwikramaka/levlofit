@@ -42,12 +42,12 @@ These are common choices, not a ranking. Keep your main exercises for a block of
 | Myth | What is true |
 | Women get bulky from lifting | Women gain muscle at similar rates to men in percentage terms, from a lower start; large size takes years of deliberate effort |
 | Change exercises often to confuse the muscle | Changing every session makes progress hard to track; keep main lifts for a block |
-| Muscle turns into fat when you stop | They are different tissues: muscle can shrink, and fat can rise if you keep eating the same |
+| Muscle turns into fat when you stop | They are different tissues: an unused muscle loses protein and shrinks {openstax2022}, and fat can rise if you keep eating the same |
 | High reps tone, low reps bulk | Both build muscle when taken close to failure; "toned" means muscle plus less body fat |
 [[women|Training as a woman]] has the research on women's muscle gain, and [[exercise-science|Exercise science]] the research on reps and loads.
 
 ## Key takeaways
 - Beginners grow on about 4 to 10 hard sets per muscle a week; add more only when progress stalls.
 - Count hard sets only, and count helper muscles as half.
-- Drop sets and supersets save time, on early evidence; use them when you are busy.
+- Drop sets {sodal2023} and supersets {zhang2025} save time; use them when you are busy.
 - Keep main exercises for a block so you can progress them.

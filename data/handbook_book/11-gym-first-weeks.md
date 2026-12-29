@@ -57,8 +57,8 @@ This is common practical advice, not a research rule. If you are contagious, sta
 
 ## Is it soreness or an injury?
 :: compare Probably normal soreness | Possibly an injury
-Starts within a day of training | Starts during the session, often suddenly
-A dull, spread-out ache in the muscle | Sharp, in one spot, or in a joint
+Starts within a day of training | Starts during the session, often suddenly {mueller2013}
+A dull, spread-out ache in the muscle | Sharp and in one spot {mueller2013}, or in a joint
 Peaks after 1 to 3 days and is gone within a week | Lasts more than a week, or gets worse
 Moving gently helps | Swelling, bruising, clicking with pain, or weakness
 ::

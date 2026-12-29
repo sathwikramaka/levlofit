@@ -20,7 +20,7 @@ Age alone is not a reason to see a doctor first in this guidance. Signs, known d
 - A racing or irregular heartbeat, or a known heart murmur.
 - Swollen ankles.
 - Leg pain that comes with walking and goes with rest.
-- Unusual tiredness or breathlessness with normal daily tasks.
+- Unusual tiredness or breathlessness with normal daily tasks. {nhsheartfailure}
 These come from the screening guidance of the American College of Sports Medicine. {riebe2015} {wattanapisit2022} With chest pain or fainting that is happening now, call emergency services.
 
 ## Normal, or a reason to stop

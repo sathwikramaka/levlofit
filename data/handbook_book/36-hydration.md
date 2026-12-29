@@ -29,7 +29,7 @@ Thirst is a real signal, with a known limit: it tends to ease before you are ful
 ## Drinking too much
 > warn: Exercise-associated hyponatremia
 > Drinking far more than your body can get rid of dilutes the sodium in your blood. This is mainly a risk in long endurance events rather than gym training, and it can be life-threatening. {hewbutler2017}
-> Its symptoms can look like dehydration: headache, nausea, confusion and dizziness. Swollen hands or face are also warning signs. Drinking more can make it worse.
+> Its symptoms can look like dehydration: headache, nausea, confusion, tiredness and muscle cramps. {medlinehypona} Drinking more can make it worse.
 > **A clear rule: never drink so much that you gain weight during exercise.** {kenefick2018}
 > Suspected hyponatremia is a medical emergency. Get urgent medical care.
 
@@ -53,8 +53,8 @@ Needs vary with your body size, climate, activity and the water in your food, so
 Electrolytes are minerals in your body fluids, involved in fluid balance and in nerve and muscle function. {openstax2022}
 | Electrolyte | Why it matters for training |
 | Sodium | The main one lost in sweat, and the one involved in hyponatremia. {openstax2022} |
-| Potassium | Lost in smaller amounts. Fruit, vegetables, dal and milk supply it. |
-| Magnesium, calcium | Lost in small amounts. Important in your diet, but rarely a hydration concern. |
+| Potassium | Sweat holds much less of it than of sodium. {baker2019} Fruit, vegetables, dal and milk supply it. |
+| Magnesium, calcium | Sweat holds very little of them. {baker2019} They matter in your diet more than in your bottle. |
 > warn: Cramp
 > Cramp is often blamed on electrolyte loss or dehydration. A competing view blames nerve and muscle fatigue. This is **contested**, so do not assume electrolytes will prevent it. Frequent or severe cramps, or cramps at rest, need a clinician.
 

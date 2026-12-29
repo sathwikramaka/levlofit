@@ -47,10 +47,10 @@ A practical way to set your food: set protein first, because it has a clear targ
 
 ## Fibre and food quality
 The top three rows decide body composition. Row four decides how you feel on the way, and your health over decades. That is a different consideration, not a smaller one.
-- **Fibre.** WHO recommends adults get at least 25 g a day of naturally occurring fibre from food. Vegetables, fruit, pulses and whole grains supply it. {whocarb2023}
+- **Fibre.** WHO recommends adults get at least 25 g a day of naturally occurring fibre from food. Vegetables, fruit, pulses and whole grains supply it. {whodiet}
 - **Salt and added sugar.** India's food guidelines set up to 5 g of salt and about 25 g of added sugar a day. Most people in India eat 8 to 11 g of salt. {shah2025}
 - **Fruit and vegetables.** Eat a good range.
-- **Highly processed foods.** They are not forbidden. They are often high in calories and less filling, which can make a deficit harder to sustain. That is a practical argument, not a moral one.
+- **Highly processed foods.** They are not forbidden. In a small trial of 20 people, everyone ate as much as they liked, and a day of highly processed food came to about 500 kcal more. {hall2019} That can make a deficit harder to keep.
 > warn: Plant-based diets: nutrients that need attention
 > A well-planned vegetarian or vegan diet can support training. Some nutrients need attention, especially on a fully plant-based diet:
 > **Vitamin B12.** Not reliably available from plant foods. Vegans need fortified foods or a supplement. Vegetarians who drink milk are often low too: about half of 119 healthy young vegetarians tested in Pune were. {naik2018} Ask for a blood test.

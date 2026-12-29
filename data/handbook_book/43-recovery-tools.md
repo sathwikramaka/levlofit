@@ -52,7 +52,7 @@ Remember the warning from [[muscle-soreness|Muscle soreness]]: 17 of those 29 re
 > warn: Use these tools sensibly
 > **Cold immersion** carries risks from sudden cold and from staying in too long. If you have a heart condition, ask a clinician first. Do not immerse alone in open water. {tipton2017}
 > **Saunas and hot baths:** in Finland and Sweden, about half or more of the rare sauna deaths involved alcohol, and being alone was a common risk. {hussain2018} Ask your doctor first if you are pregnant or have a medical condition.
-> **Massage guns and deep pressure** should not be used over an injury, joint, bone or the neck, or over an area that is numb, swollen or painful.
+> **Massage guns and deep pressure** should not be used over wounds, bruises or a recent fracture, on the neck, head, chest or spine, or where you have less feeling. With a blood clot or a clotting problem, do not use them at all. {ferreira2023}
 > **Compression** is not right for everyone, especially with circulation problems or a history of blood clots.
 > If you have a diagnosed condition, ask a clinician before trying any of these.
 

@@ -14,7 +14,7 @@ A rolling average also updates every day, so one missed weigh-in does little har
 ## What the scale is weighing
 | Part | How fast it moves |
 | Body fat | Weeks to months. At 0.5 to 1% of body weight a week, an 80 kg person loses about 0.4 to 0.8 kg a week. {helms2014} |
-| Muscle | Months to years. |
+| Muscle | Slowly. Men in 111 studies gained about 1.5 kg on average. {benito2020} |
 | Body water | Hours. Salt, heat, hormones and training move it. {bhutani2017} |
 | Stored carbohydrate and its water | Days. |
 | Food in your gut | Hours. |

@@ -17,14 +17,14 @@ In brief: muscle and body fat are the two things you can train here, and you can
 | "Training widens your shoulders." | The muscle over the frame grows. Your bones stop growing in length in early adulthood. |
 | "A body-fat scale tells you your body fat." | It gives an estimate, and it tracked 12-week change poorly against DEXA. {merrigan2022} |
 | "Sweating more burns more fat." | Sweat is mostly fluid loss. Fat loss comes from a calorie deficit. {aragon2017} |
-| "Lifting will make you bulky by accident." | Muscle grows slowly, so this is unlikely. |
+| "Lifting will make you bulky by accident." | Unlikely. Men in 111 studies gained about 1.5 kg of muscle on average. {benito2020} |
 | "No pain, no gain." | Soreness mostly reflects unfamiliar work. |
 
 ## Common questions
 | Question | Answer |
 | How long does an aesthetic physique take? | Usually years. Your log will often show change before a photo does. |
 | Should I cut or bulk first? | This is practice, not a trial result. A larger deficit may suit those with more body fat, and slower loss helps leaner people keep lean mass. {aragon2017} |
-| Can I build muscle and lose fat at once? | It can happen, mostly if you are new, returning or carrying more body fat. {barakat2020} No reliable rate is established. |
+| Can I build muscle and lose fat at once? | It can happen, mostly if you are new to training or carrying more body fat. {naddafha2026} No reliable rate is established. |
 | What about supplements for physique? | See [[supplements-guide|Supplements]]. Creatine is the main one with strong support. {issncreatine} |
 | How often should I change my plan? | Less often than most people do. Periodised plans were not found better for growth. {acsm2026} |
 | Do I need good genetics? | Genes influence your frame and how you respond. Training decides what you do with them. That is a reason to stop comparing, not to stop training. |

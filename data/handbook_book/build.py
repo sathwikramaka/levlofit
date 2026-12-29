@@ -37,11 +37,11 @@ MIGRATION = HERE.parents[1] / "supabase" / "migrations" / "20261228110000_handbo
 # says which closing chapters step back for it, so their readers' history goes with them.
 RELEASE_SLUGS = [
     "welcome", "start-here", "safety-first", "how-levlofit-works", "exercise-science", "muscle-map",
-    "heart-rate-calories", "warmup-mobility", "progressive-overload", "choosing-a-programme", "push-sessions",
+    "heart-rate-calories", "warmup-mobility", "progressive-overload", "choosing-a-programme", "push-sessions", "push-variation",
     "leg-sessions", "leg-variation", "deload-week", "plateaus", "injury-prevention", "nutrition-fundamentals",
     "healthy-plate", "protein", "veg-protein", "calories-body-composition", "weight-change-answers",
     "muscle-gain", "under-eating", "nutrient-timing", "budget-nutrition", "supplements-guide", "hydration",
-    "eating-out", "nutrition-myths", "sleep-guide", "stress-management", "mobility-flexibility", "recovery-tools",
+    "eating-out", "nutrition-myths", "sleep-guide", "stress-management", "mobility-flexibility", "recovery-tools", "recovery",
     "motivation", "sustainable-habits", "daily-steps", "recovery-myths", "training-answers", "recovery-summary",
     "body-fat-lean", "posture", "physique-myths", "body-measurements", "body-weight", "goal-setting",
     "staying-consistent", "general-fitness", "get-stronger", "combining-training", "calisthenics-ladders",

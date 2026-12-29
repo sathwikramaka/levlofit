@@ -7,10 +7,10 @@ Training works because a signal, repeated often enough and recovered from well e
 This chapter explains the signal and the few variables that control it. Read it once, then come back whenever a later recommendation seems arbitrary.
 
 ## What adaptation means
-Adaptation is a change in your body that makes a hard demand easier. Lift a load your body is not yet equipped for, recover, and you become a little better equipped. Stop the demand and the change slowly reverses. That is also why a plan you have outgrown stops working even though nothing about it changed.
+Adaptation is a change in your body that makes a hard demand easier. Lift a load your body is not yet equipped for, recover, and you become a little better equipped. Stop the demand and the change slowly reverses. {openstax2022} That is also why a plan you have outgrown stops working even though nothing about it changed.
 | Adaptation | What changes | Roughly how fast |
-| Nervous system | Better coordination and confidence under load. The muscle is not bigger yet. | Days to weeks |
-| Muscle | Muscle fibres grow thicker. | Weeks to months |
+| Nervous system | Your nerves drive the muscle better. This is thought to bring most of the first strength gains. {skarabot2021} | First 2 to 4 weeks |
+| Muscle | Muscle fibres grow thicker. {openstax2022} | Weeks to months |
 | Connective tissue | Tendons grow stiffer and stronger with heavy loads. {bohm2015} | About 3 months or more |
 These timescales are a teaching guide, not measured limits for you. The order still matters. Early strength gains come quickly and often before your body visibly changes, so do not expect the mirror to keep up with the bar in the first weeks.
 
@@ -63,7 +63,7 @@ Shorter rest makes training feel harder. That does not make it more productive.
 Rest until the next set is limited by the target muscle, not by your breathing. Heavy compound lifts usually need longer to perform well. Cutting rest is a fair way to fit a session into less time. Treat it as a time choice, not as progress.
 
 ## Fatigue and readiness
-A hard session leaves a signal and leaves fatigue. How you feel in the next day or two mostly reflects the fatigue, so that is a poor time to judge your plan.
+A hard session leaves a signal and leaves fatigue, which can last from hours to days. {pareja2019} So the next day or two is a poor time to judge your plan.
 Older books draw a neat "supercompensation" curve with a perfect window for your next session. Train, recover and come back stronger is sound. A window you can time is **not established**. Use what you can observe instead: session performance, joint comfort, sleep, appetite and motivation. [[recovery|Recovery]] covers these.
 
 ## Specificity
@@ -84,4 +84,4 @@ Most of this comes from studies lasting weeks to months, mostly in young adults,
 - Growth rises with volume, with diminishing returns. Count assisting sets as half.
 - With volume equal, frequency does not change growth, but it does help strength.
 - Rest long enough for the target muscle to limit the next set. Cutting rest is a time choice.
-- Early strength gains arrive first. Judge a plan over months.
+- The first strength gains come mostly from your nerves, before much muscle is built. {skarabot2021} Judge a plan over months.

@@ -65,7 +65,7 @@ The consensus recommendation is for regular sleep. {aasm2015} It is **not establ
 ## Key takeaways
 - Aim for 7 or more hours a night, regularly.
 - Spending longer in bed is the change with the better support.
-- After one bad night, train but expect a little less. Strength suffers least.
+- After one bad night, train but expect a little less. Strength dropped by about 3% in a review; tasks that need skill dropped far more. {craven2022}
 - Naps can help you feel sharper. They do not replace your night's sleep.
 - Sleep hygiene and removing devices showed no effect in a few athlete studies.
 - It is not established that poor sleep alone causes injury.

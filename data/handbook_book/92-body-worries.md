@@ -20,7 +20,7 @@ What makes sense: lose weight slowly, eat enough protein and build muscle under 
 ## Cellulite
 > evidence: Evidence: limited
 > The cause of cellulite is not fully known. The best explanation is firm strands under the skin that pull it down, and not simply too much fat. Treatments aimed only at the skin or the fat have shown no reliable lasting effect. {bass2020}
-Slim and trained women have it too. It is not an illness, and it is not a sign that you train wrongly.
+About 80 to 98 of 100 women have it after puberty. {bass2020} It is not a sign that you train wrongly.
 
 ## Stretch marks
 They often come with quick growth: in the teenage years, in pregnancy, or when weight goes up or down fast. They are harmless and usually fade with time, but may not go away completely. There is very little evidence that creams prevent or remove them. {nhsstretch}

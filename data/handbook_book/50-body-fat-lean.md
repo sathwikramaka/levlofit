@@ -13,7 +13,7 @@ About 0.5 to 1% of body weight a week is a reasonable pace, at the lower end as 
 | What to do | What the ISSN says |
 | Keep lifting | Resistance training has shown an impressive ability to preserve muscle during very low-calorie dieting, at least in untrained or obese people. {aragon2017} |
 | Raise protein | 2.3 to 3.1 g per kg of **fat-free** mass may be required in lean, resistance-trained people eating below their needs. {aragon2017} |
-Extra cardio, fat burners and meal timing are smaller than these two.
+Fat burners are no shortcut: a review of 315 trials of pills and other remedies for weight loss found little good evidence that they work. {batsis2021}
 > tip: What decides the outcome
 > The ISSN states that the long-term success of a diet depends on sticking with it. {aragon2017} A diet you finish beats a stricter one you drop in week six.
 
@@ -64,7 +64,7 @@ This table is a rough convention for men, not a measurement. Women carry more bo
 - **Cutting faster to finish sooner.** Slower loss can protect lean mass if you are lean.
 - **Dropping protein because calories are tight.** Protein matters most here.
 - **Stopping resistance training during a cut.** It helps preserve your muscle.
-- **Using endless cardio.** It costs recovery.
+- **Using endless cardio.** In pooled studies, more and longer endurance training went with smaller gains in strength and muscle. {wilson2012}
 - **Training one area to lean it out.** Overall fat loss is what matters.
 - **Pushing through warning signs because you have not hit your target.** Stop and get help.
 

@@ -51,7 +51,7 @@ These are practical signs, not a diagnosis.
 > Rarely, severe muscle damage after extreme or unaccustomed exercise causes rhabdomyolysis. Muscle contents enter the blood and can damage the kidneys. It is a medical emergency. {medlinerhabdo}
 > Get urgent medical care if severe muscle pain comes with:
 > **Dark, cola or tea-coloured urine.**
-> Marked swelling of the muscles.
+> Swelling in one area together with weakness or strong pain. {rout2025}
 > Weakness far beyond normal soreness, or being unable to use the limb.
 > Passing little urine, nausea, confusion or fever.
 > This does not mean you should worry about ordinary soreness. It means knowing the one picture that needs immediate attention.

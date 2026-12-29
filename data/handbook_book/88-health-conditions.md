@@ -76,7 +76,7 @@ See a doctor soon if you also feel feverish, or have lost weight without trying.
 > Regular activity improves cholesterol levels. Reviews still differ on the best type and amount. {mann2014}
 
 ### Kidney disease
-With kidney disease, your doctor sets your protein, so Levlofit does not give you a raised protein target. [[protein|Protein]] explains the normal ranges, which are for healthy people.
+With kidney disease, your doctor sets your protein {medlineckd}, so Levlofit does not give you a raised protein target. [[protein|Protein]] explains the normal ranges, which are for healthy people.
 
 ## Ask your doctor these four things
 - May I train normally, or only lightly? Is there anything I should not do?
