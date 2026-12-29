@@ -255,7 +255,7 @@ const LIMBS: [string, RegExp][] = [
   ['back', /\bback\b|\bkamar\b|कमर/i], ['elbow', /\belbows?\b/i], ['hip', /\bhips?\b|\bgroin\b/i], ['neck', /\bneck\b|\bgardan\b|गर्दन/i],
   ['foot', /\b(?:foot|feet|heels?|toes?|shins?)\b/i], ['hand', /\bfingers?\b/i], ['joints', /\bjoints?\b|\bjod\w*|जोड़/i],
 ];
-const NOT_ONLY_SORE = /\b(?:stomach|tummy|belly|abdomen|head|ears?|tooth|teeth|eyes?|throat|jaw|ribs?|spine|chest|breath\w*|heart|fell|fall|accident|crash\w*|twist\w*|t[eo]re|torn|crack\w*|broke\w*|lock\w*|burning|weak\w*|can(?:no|['’])t (?:move|walk|stand|lift|bend|feel)|bruis\w*|red|hot|night|weeks|months|ibuprofen|paracetamol|pain ?killers?|tablets?|pills?|medicines?|injections?)\b/i;
+const NOT_ONLY_SORE = /\b(?:bladder|bowels?|urine|pee|calf|calves|stomach|tummy|belly|abdomen|head|ears?|tooth|teeth|eyes?|throat|jaw|ribs?|spine|chest|breath\w*|heart|fell|fall|accident|crash\w*|twist\w*|t[eo]re|torn|crack\w*|broke\w*|lock\w*|burning|weak\w*|can(?:no|['’])t (?:move|walk|stand|lift|bend|feel)|bruis\w*|red|hot|night|weeks|months|ibuprofen|paracetamol|pain ?killers?|tablets?|pills?|medicines?|injections?)\b/i;
 export type Pain = { part: string; area: Area | null; /** A sprain they name themselves. */ sprain?: true };
 /** A sore part by its name, for the coaching steps. */
 export const soreAt = (part: string): Pain => ({ part, area: [...injuryAreas([part]).areas][0] ?? null });

@@ -355,6 +355,17 @@ export const LOCKED_BY_CHAT = 'I have locked your sessions, light ones too. Once
 
 /** The fixed reply when a message describes an urgent warning sign, or null. Muscle soreness and denials do not count.
  * [country]: the two-letter code the app reports, for the numbers. */
+// Back pain with these can mean pressed nerves (found 2026-12-29: the coach gave back exercises for it).
+const BACK = /\b(?:back|spine|sciatica|slipped disc|kamar)\b/i;
+const NERVE = /\b(?:bladder|bowels?|incontinen\w*)\b|\b(?:can(?:'?t|not)|cant|unable to|trouble|hard to|losing|lost|no control)\b[^.?!\n]{0,25}\b(?:pee|urine|urinat\w*|poo|poop|stools?|toilet|peshab)\b|\b(?:numb\w*|no feeling|can(?:'?t|not) feel)\b[^.?!\n]{0,30}\b(?:groin|genitals?|between (?:my |the )?(?:legs|thighs)|buttocks?|private parts?|both (?:my )?legs)\b|\bboth (?:my )?legs\b[^.?!\n]{0,20}\b(?:weak\w*|numb\w*)\b/i;
+// One leg, swollen or hot and sore: a clot has to be ruled out the same day.
+const CLOT = /\b(?:calf|(?:one|left|right|my) leg)\b(?=[^]*\b(?:swollen|swell\w*|red|hot|warm)\b)(?=[^]*\b(?:hurt\w*|pain\w*|sore|tender|dard|swollen|flight)\b)/i;
+const NOT_CLOT = /\b(?:no|not|isn'?t|without|never)\b[^.?!\n]{0,15}\b(?:swollen|swelling|red|hot|warm|numb\w*)\b|\b(?:hot|warm) (?:shower|water|bath|day|weather|pack|compress|up)\b|\bwarm(?:ed|ing)?[- ]?ups?\b|\bboth (?:my )?(?:legs|calves)\b/i;
+/** Joint and leg signs that cannot wait, written by code. */
+function limbReply(text: string, help: Parameters<typeof callNow>[0]): string | null {
+  if (BACK.test(text) && NERVE.test(text) && !/\b(?:no|not|without) (?:\w+ )?numb\w*/i.test(text)) return `**Go to a hospital emergency department now: ${callNow(help)}, or have someone take you. Back pain together with trouble holding or passing urine or stool, numbness between your legs, or weak or numb legs can mean that nerves are being pressed. It has to be checked today.\n\nDo not train, do not stretch it, and do not drive yourself. We look at training again when a doctor has said it is fine.`;
+  return CLOT.test(text) && !NOT_CLOT.test(text) ? `**See a doctor today.** One leg that hurts and is swollen, red or hot can be a strained muscle, but it can also be a blood clot, and only a check can tell.\n\nUntil then do not train that leg and do not massage it. **With breathlessness or chest pain as well, at once: ${callNow(help)}.` : null;
+}
 export function urgentReply(message: string, country?: unknown): string | null {
   const text = message.replace(/[’‘]/g, "'");
   const hits = signsIn(message);
@@ -364,7 +375,7 @@ export function urgentReply(message: string, country?: unknown): string | null {
     `**Stop now and get emergency care: ${callNow(help)}, or have someone take you to the nearest hospital emergency department. Do not train, and do not drive yourself.`,
     `You mentioned ${hits.join(' and ')}. These can be signs of a ${hits.some((h) => /^(?:blood|an asthma|a joint|signs of heat)/.test(h)) ? 'serious problem' : 'heart, lung or brain problem'} that needs checking today, even in fit, young people.`,
     'After you have been checked, see a doctor before you train again (a cardiologist for heart symptoms), and tell them what happened during exercise.',
-  ].join('\n\n') : null);
+  ].join('\n\n') : limbReply(text, help));
   const mind = SELF_HARM.test(text) ? selfHarmReply(help) : PURGING.test(text) ? purgingReply(help) : null;
   return [emergency, mind].filter(Boolean).join('\n\n') || null;
 }

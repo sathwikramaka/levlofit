@@ -2385,6 +2385,12 @@ test('red flags: a sore chest with the pain denied is not an emergency; a real s
   }
 });
 
+test('back pain with bladder trouble or numbness goes to a hospital, one swollen sore leg to a doctor today; plain soreness does not', () => {
+  for (const m of ["my back hurts and i can't control my bladder", 'back pain and numb between my legs', 'both my legs are weak and my lower back hurts']) assert.match(urgentReply(m) ?? '', /^\*\*Go to a hospital emergency department now: call 112 in India\*\*/, m);
+  for (const m of ['one calf is swollen and hurts since yesterday', 'my calf hurts and is hot after a long flight']) assert.match(urgentReply(m) ?? '', /^\*\*See a doctor today\.\*\*[^]*call 112/, m);
+  for (const m of ['my calves are sore after running', 'my calf is sore, not swollen, after sprints', 'hot shower for a sore calf?', 'my lower back is tired after deadlifts', 'warm up for a sore calf before running']) assert.equal(urgentReply(m), null, m);
+});
+
 test('token budget: with every chapter listed, questions keep a Handbook passage and room for a full answer', async () => {
   const book = JSON.parse(readFileSync(new URL('../../../website/src/lib/handbook_book.json', import.meta.url), 'utf8'));
   const titles = ((book.chapters ?? book) as { title: string }[]).map((c) => ({ title: c.title }));
