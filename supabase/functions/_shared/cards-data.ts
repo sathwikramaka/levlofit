@@ -382,7 +382,7 @@ Stop if your wrists, knuckles or shoulders hurt. Do you have a bag or a rope?`, 
 - **Tabata:** the original study had seven people at an effort far above most gym versions. Treat it as a hard interval session.
 
 For fat loss your food decides more than the format. How many minutes do you have?`, src: ['conditioning:b04', 'conditioning:b07', 'conditioning:b09', 'conditioning:b24', 'conditioning:b06', 'heart-rate-calories:b09'], from: 'the original Tabata study, and Levlofit\'s own coaching guidance' },
-  { id: 'cricket-sport', ask: 'what gym training helps for cricket, football or badminton|gym training for cricket|how should a football player train in gym|gym for badminton players|strength training for kabaddi|training for my sport along with gym|fitness for cricket fast bowler', hard: true, loads: ALL,
+  { id: 'cricket-sport', ask: 'what training helps for my sport like cricket, football, badminton or kabaddi|what gym training helps for cricket, football or badminton|gym training for cricket|how should a football player train in gym|gym for badminton players|strength training for kabaddi|training for my sport along with gym|fitness for cricket fast bowler', hard: true, loads: ALL,
     say: `**Two strength sessions a week, then short sprints like in your game.** Keep the hard ones away from match day.
 
 - **Strength first:** squat, hinge, push, pull. Stronger athletes jump, sprint and turn better.
@@ -417,7 +417,7 @@ From walking to 30 minutes of running takes most plans 8 to 10 weeks. How long c
 - **Cardio** helps with that and is good for your heart. Take the kind you can do regularly.
 
 So keep your strength sessions, and keep some walking or cardio next to them. Is your goal to lose weight, or only to look firmer?`, src: ['start-here:b19', 'heart-rate-calories:b09', 'start-here:b18'] },
-  { id: 'fried-snack', ask: 'are samosa and other fried snacks ok|is samosa ok|can i eat samosa and chai|pakora in the evening|fried snacks while training|i eat namkeen and bhujia daily|vada pav on a diet|chai samosa every evening|street food and fitness|chips and biscuits with tea',
+  { id: 'fried-snack', ask: 'are samosa and other fried snacks ok, and what can i eat instead|are samosa and other fried snacks ok|is samosa ok|can i eat samosa and chai|pakora in the evening|fried snacks while training|i eat namkeen and bhujia daily|vada pav on a diet|chai samosa every evening|street food and fitness|chips and biscuits with tea',
     say: `**Now and then, yes. Every day, it adds up fast.** Deep-fried snacks hold far more calories than roasted or grilled ones, and they bring little protein.
 
 - **Most days,** with your tea instead: chana, peanuts or curd.
@@ -728,7 +728,7 @@ Anyone who promises more in a month is selling something. What do you want to se
 - **Weight and waist fall, lifts hold?** Then most of what you lose is fat.
 
 What does your waist do since last month?`, src: ['weight-change-answers:b20', 'body-fat-lean:b11', 'body-fat-lean:b12'], from: 'a test of three scanners against DEXA in 93 people' },
-  { id: 'measure-waist', ask: 'how do i measure my waist correctly|how often to take body measurements|where to measure waist with tape|measuring tape chest arms how often|my waist measurement changes every day',
+  { id: 'measure-waist', ask: 'how do i measure my waist, arms or calves, and how often|how do i measure my waist correctly|how often to take body measurements|where to measure waist with tape|measuring tape chest arms how often|my waist measurement changes every day',
     say: `**Same spot, same tape, in the morning before eating, every four weeks.** More often only shows the error.
 
 - **Stand relaxed** and breathe normally. Do not pull your belly in.

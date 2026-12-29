@@ -25,6 +25,7 @@ test('a topic that does not suit someone gets the reason and the next step from 
   assert.match(routed(card('veg-protein'), 'protein without meat', p({ names: (t: string) => /soya/.test(t) }))!.text, /Pulses(?![^]*soya)/);
   assert.deepEqual(readRoute(String(TOPIC_CARDS.findIndex((c) => c.id === 'week-plan') + 1), 'a simple home routine?'), { moves: 'full body' });
   assert.deepEqual(readRoute(String(TOPIC_CARDS.findIndex((c) => c.id === 'home-progress') + 1), 'only a band, can i do abs?'), { moves: 'abs' });
+  assert.equal((readRoute('S calf') as any).card.id, 'soreness-relief');
   const all = new Set(TOPIC_CARDS.map((c) => c.via));
   for (const k of Object.keys(LABELS)) assert.ok(all.has(k), k);
   assert.ok(routed(card('race-plan'), "i'm 20, college kid, 5 km plan?", p()));

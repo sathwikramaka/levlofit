@@ -9,7 +9,7 @@ import { questionOf, VIA } from './cards.ts';
 
 export const TOPIC_CARDS: Card[] = [...CARDS, ...VIA];
 /** Where the question that opens a saved answer is narrower than the answer: what the AI reads instead. */
-export const LABELS: Record<string, string> = { 'I have no energy for a workout in the evening': 'How do I stay motivated or find energy to train after work?', 'How do I gain weight fast?': 'I am thin, how do I gain weight or mass?', 'What to do if my weight is stuck for 3 weeks on a diet?': 'The scale does not move, is that normal and what do I do?', 'Does cardio kill muscle?': 'Does cardio kill muscle, or should I skip it to gain?', 'How many steps should I walk daily?': 'Is a daily walk enough or too much, how many steps?' };
+export const LABELS: Record<string, string> = { 'I have no energy for a workout in the evening': 'How do I stay motivated or find energy to train after work?', 'How do I gain weight fast?': 'I am thin, how do I gain weight or mass?', 'What to do if my weight is stuck for 3 weeks on a diet?': 'The scale does not move, is that normal and what do I do?', 'Does cardio kill muscle?': 'Does cardio kill muscle, or should I skip it to gain?', 'How many steps should I walk daily?': 'Is a short daily walk or jog worth it, enough or too much, how many steps?', 'How do I get better sleep?': 'How do I fall asleep and sleep better?' };
 /** Muscles the app has its own table of moves for (movesFor in real-life.ts). */
 export const MUSCLES = ['chest', 'back', 'shoulders', 'arms', 'legs', 'glutes', 'abs', 'full body'];
 export const PARTS = ['knee', 'back', 'shoulder', 'elbow', 'wrist', 'hip', 'ankle', 'foot', 'neck'];
@@ -36,6 +36,8 @@ export function readRoute(text: string, message = ''): { card: Card } | { sore: 
   const t = text.trim().replace(/[*"'`.]/g, ''), sore = /^S[: ]+([a-z]+)$/i.exec(t)?.[1].toLowerCase();
   const muscle = /^M[: ]+([a-z ]+)$/i.exec(t)?.[1].trim().toLowerCase();
   if (muscle) return MUSCLES.includes(muscle) ? { moves: muscle } : null;
+  // A sore muscle is not a joint: its answer says what helps, and when it is more than soreness.
+  if (sore && /^(?:calf|calves|hamstrings?|thighs?|quads?|legs?|arms?|biceps|triceps|glutes?|muscles?)$/.test(sore)) return { card: TOPIC_CARDS.find((c) => c.id === 'soreness-relief')! };
   if (sore) return PARTS.includes(sore) ? { sore } : null;
   const n = /^\d{1,3}$/.test(t) ? Number(t) : 0;
   if (n > 0 && WEEK.includes(TOPIC_CARDS[n - 1]?.id) && TABLE.test(message.normalize('NFC'))) return { moves: 'full body' };
