@@ -102,7 +102,7 @@ test('no answer for a light plan asks for hard work; a pain told in this chat st
 });
 
 test('questions that only share a word get no answer from here', () => {
-  for (const no of ['is 10 minutes of gym better than nothing', 'my hands get cold when i run', 'my gym opens at 9 and i reach office at 10, is skip better', 'what do i eat before a birthday party workout', 'which supplement is worth it with my kidney disease', 'should i walk only on rest days or lift weights']) assert.equal(idOf(no, who()), null, no);
+  for (const no of ['watch says i burned 600 calories in one class, can i eat that much extra', 'is 10 minutes of gym better than nothing', 'my hands get cold when i run', 'my gym opens at 9 and i reach office at 10, is skip better', 'what do i eat before a birthday party workout', 'which supplement is worth it with my kidney disease', 'should i walk only on rest days or lift weights']) assert.equal(idOf(no, who()), null, no);
   for (const no of ['What is my chest workout today?', 'I am scared that squats will give me huge legs']) assert.equal(movesFor(no, who()), null, no);
 });
 

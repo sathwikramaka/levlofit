@@ -310,7 +310,7 @@ What time is iftar for you, and could you train an hour or two after it?`, sourc
 **See a doctor the same day** if your urine is dark, if a muscle is very swollen or weak, or if it gets worse after three days.
 
 To move today's session, write "move today's session to tomorrow", and I show you the change first.`; }, source: 'Wiecha, Sports Medicine, 2025; Rout, StatPearls, 2025' },
-  { id: 'hard-class', ask: (t) => /\b(?:crossfit|zumba|boot ?camp|spin(?:ning)?|hiit|aerobics|kick-?boxing|pilates|class)\b/.test(t) && /\b(?:join|try|go(?:ing)?|should|can)\b/.test(t) && /\b(?:class|with (?:them|her|him|friends)|girls|friends|colleagues|office)\b/.test(t),
+  { id: 'hard-class', ask: (t) => !/\b(?:burn\w*|calories|kcal|watch|eat)\b/.test(t) && /\b(?:crossfit|zumba|boot ?camp|spin(?:ning)?|hiit|aerobics|kick-?boxing|pilates|class)\b/.test(t) && /\b(?:join|try|go(?:ing)?|should|can)\b/.test(t) && /\b(?:class|with (?:them|her|him|friends)|girls|friends|colleagues|office)\b/.test(t),
     say: (_t, p) => { const a = [...p.body.rules.injury.areas], names = listed(a.map((x) => AREA_NAME[x]));
       return `**Yes, go and have fun with them.** One class changes nothing in your plan, and training with people helps you keep going.
 

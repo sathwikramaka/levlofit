@@ -48,6 +48,7 @@ test('a short night is read from their words', () => {
 
 test('a condition is never forgotten at a feast, on an empty stomach or before hard work', () => {
   for (const s of ['ate too much at a wedding last night, what now', 'kal shaadi me bahut kha liya', 'had 3 gulab jamuns']) assert.match(conditionCare(s, ['diabetes'], 'Go on as planned.'), /With your diabetes:[^]*Do not skip the next meal[^]*Source:/, s);
+  for (const s of ['i take 4 cups chai with sugar, is it that bad', 'how much rice at dinner', 'is mango juice ok']) assert.match(conditionCare(s, ['diabetes'], 'Try one cup less.'), /With your diabetes:[^]*raise your blood sugar/, s);
   assert.match(conditionCare('can I run 10 km tomorrow', ['diabetes'], 'Yes.'), /check your blood sugar before/);
   assert.match(conditionCare('gym on empty stomach?', ['diabetes'], 'Yes.'), /do not skip meals/);
   assert.match(conditionCare('party tonight', ['hypertension'], 'Enjoy.'), /salt and alcohol/);

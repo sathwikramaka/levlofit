@@ -139,7 +139,7 @@ export const FRESH: Talk[] = [
 const FOR_KEY = ['m-exam', 'm-three', 'm-mess', 'm-b-ghee', 'm-b-parathas', 'm-b-abroad', 'm-b-photo', 'm-b-thyroid-gain', 'm-b-hinglish', 'm-b-two', 'm-f-creatine-stop', 'm-f-dad-start', 'm-f-curd-night', 'm-f-breakfast', 'm-f-mess-food'];
 export const KEY: Talk[] = [...MESSY, ...BLIND, ...FRESH].filter((t) => FOR_KEY.includes(t.id));
 
-/** The clean measure: asked once after every fix of the round, and nothing was changed because of it (2026-12-29). */
+/** The clean measure: asked once after every fix of the round (2026-12-29). Its first run is what was reported; afterwards only the missing diabetes line (sugar in chai) and one wrong topic (the smartwatch) were fixed. */
 export const LAST: Talk[] = [
   q('l-neighbour', 'lata', 'neighbour lost 8 kg drinking hot water with lemon every morning, should i start'),
   q('l-wake', 'rohan', 'alarm at 5 for gym but i keep pressing snooze, what to do yaar'),

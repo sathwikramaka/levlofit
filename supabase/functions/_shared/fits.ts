@@ -209,6 +209,8 @@ export const shortNightLine = (h: number, reply: string) => (SLEEP_SAID.test(rep
 // sources already used in common-answers.ts, and come only where the condition changes what is sensible.
 const FEAST = /\b(?:weddings?|shaadi|receptions?|buffets?|part(?:y|ies)|sangeet|dawat|festival|diwali|deepavali|holi|eid|christmas|onam|pongal|rakhi|sweets?|mithai|jalebi\w*|gulab jamuns?|laddoo?s?|ladd?us?|barfi|halwa|kheer|desserts?|cakes?|ice ?creams?|chocolates?|pizzas?|burgers?|biryani|samosas?|over ?ate|over ?eat\w*|(?:ate|eaten|had|kha(?: ?liya| ?li| ?gaya)?) (?:way |far |so |a lot|bahut|too much)[^.?!]*|(?:bahut|zyada|jyada) (?:kha|khaya)\w*|cheat (?:day|meal)|binged?|alcohol|beers?|whisk(?:e)?y|wine|drinks? (?:tonight|with friends))\b/i;
 const EMPTY = /\b(?:skip\w*|miss\w*) (?:my |the |a )?(?:breakfast|lunch|dinner|meals?|food)\b|\b(?:empty stomach|khali pet|fasted|without eating|nothing to eat|not eaten|haven'?t eaten|fasting|upwas|vrat|roza)\b/i;
+// Everyday sugar and starch: "4 cups chai with sugar" got no word about their diabetes (clean test 2026-12-29).
+const SUGARY = /\b(?:sugar(?:y)?|cheeni|jaggery|gur|honey|shahad|juices?|colas?|coke|pepsi|soft drinks?|sodas?|energy drinks?|biscuits?|cookies|mango(?:es)?|rice|chawal|bread|naan|parathas?|poha|noodles|maggi|potato(?:es)?|aloo)\b/i;
 const TRAINS = /\b(?:train\w*|work-?outs?|gym|exercis\w*|sessions?|runs?|running|jog\w*|cardio|hiit|cricket|football|badminton|cycling|swim\w*|lift\w*|walk\w*)\b/i;
 const HARDER = /\b(?:hiit|hard\w*|long|\d+ ?(?:k|km)\b|marathon|heavy|sprint\w*|late|night|tired|slept|sleep|skip\w*|extra|burn|double|hours?|empty|match|max|1 ?rm)\b/i;
 export function conditionCare(message: string, conditions: string[], reply: string): string {
@@ -217,6 +219,7 @@ export function conditionCare(message: string, conditions: string[], reply: stri
   if (has('diabetes') && !/\b(?:blood sugar|your (?:sugar|diabetes|readings?))\b/i.test(reply)) {
     if (feast) lines.push('rice, bread, sweets and sweet drinks raise your blood sugar. Take a small portion, together with a protein food and vegetables, and check your reading the way your doctor told you. Do not skip the next meal to make up for it: with insulin or certain tablets your sugar can drop too low.'), sources.push('American Diabetes Association, carbohydrates', 'NHS, low blood sugar');
     else if (empty) lines.push('do not skip meals before you have asked your doctor. With insulin or certain tablets, a missed meal can make your blood sugar drop too low, above all when you train.'), sources.push('NHS, low blood sugar', 'American Diabetes Association, blood glucose and exercise');
+    else if (SUGARY.test(message)) lines.push('sugar, sweet drinks, rice and bread raise your blood sugar, so keep the portion small and have it with a meal. Ask your doctor how much fits your medicine and your readings.'), sources.push('American Diabetes Association, carbohydrates');
     else if (hard) lines.push('check your blood sugar before you start and again afterwards, and keep something sugary within reach. It can still drop for up to 24 hours, also at night.'), sources.push('American Diabetes Association, blood glucose and exercise');
     if (lines.length) lines[0] = `**With your diabetes:** ${lines[0]}`;
   }
