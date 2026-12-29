@@ -271,8 +271,8 @@ const trainingEvidence = <(String, List<HybridRule>)>[
         refs: ['henselmans2022'],
       ),
       (
-        title: 'Cooked food before packaged food',
-        body: 'India counts breakfast cereals, biscuits, packed juice and health drinks as ultra-processed food and advises little of them. So corn flakes and muesli are planned only when you have no way to cook. Oats, poha and daliya stay.',
+        title: 'Breakfast cereals are a convenience',
+        body: 'India counts breakfast cereals, biscuits, packed juice and health drinks as ultra-processed food and advises little of them. Levlofit still plans corn flakes and muesli on some days, because they are quick. That is our choice, not the guideline. Swap them for oats, poha or daliya when you can.',
         evidence: Evidence.cited,
         refs: ['icmr2024'],
       ),

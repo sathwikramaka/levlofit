@@ -1134,7 +1134,7 @@ for every goal; now it says who was studied and that training was not.
 ### ICMR-NIN 2024, Dietary Guidelines for Indians, official booklet. Full (20 pages). nin.res.in
 - **Found:** at most 5 g of salt; at least 400 g of vegetables; sugar under 5% of energy; no protein powder to build muscle; slow, steady loss; breakfast cereals, biscuits, packed juice and health drinks count as ultra-processed.
 - **Limits:** a guideline, not a study; the full manual could not be opened.
-- **For us:** corn flakes and muesli only where nobody can cook.
+- **For us:** corn flakes and muesli stay for everyone by the owner's choice (2026-12-29); the app says the guideline advises little of them.
 
 ### Only as a summary
 Garthe 2011 (10.1123/ijsnem.21.2.97), Wycherley 2012 (10.3945/ajcn.112.044321), Hall 2008 (10.1038/sj.ijo.0803720), Hevia-Larraín 2021 (10.1007/s40279-021-01434-9), Raj 2025 (10.1016/j.jand.2025.156227), Peos 2021 (10.1249/mss.0000000000002636), Sun 2025 (10.3389/fnut.2025.1646090), Berrazaga 2019, Cardon-Thomas 2017 and Al-Refai 2025. No rule rests on one of them alone.
