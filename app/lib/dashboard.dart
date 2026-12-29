@@ -36,7 +36,6 @@ import 'main.dart';
 import 'meal_edit.dart';
 import 'mark.dart';
 import 'motion_widgets.dart' show EmptyArt, EmptyState, WaterLevel;
-import 'move_animation.dart' show DemoFigure, demoFigure;
 import 'offline_cache.dart';
 import 'onboarding.dart';
 import 'progression.dart' show Pain, LiftProgress, liftProgress, painFromNotes, painLately, setLabel, welcomeBack;
@@ -412,8 +411,6 @@ class _DashboardState extends State<Dashboard> {
     }
     final plan = planForHealth(latest['plan'] as _Json, latest['input'] as _Json?, profile['health_flags'] as List?, profile['doctor_cleared'] as List?);
     final goals = (plan['goals'] as List).cast<_Json>();
-    // Until a figure is picked on a move page, demonstrations follow the profile.
-    if (!prefs.containsKey(demoFigureKey)) demoFigure.value = profile['sex'] == 'female' ? DemoFigure.woman : DemoFigure.man;
     if (profile['avatar'] == 'photo' && _offlineAt == null) profile['avatar_url'] = await avatarPhotoUrl(_uid);
     // This week's confirmed changes. They never fail: a failed read shows the session as planned.
     final week = _iso(_monday(now));

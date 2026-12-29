@@ -1,4 +1,8 @@
-# Levlofit's own exercise animations (2026-10-27)
+# Levlofit's own exercise animations (2026-10-27, removed 2026-12-30)
+
+**Removed 2026-12-30 (owner):** ExerciseDB is the only source of exercise pictures. The figure drawn in code (`move_animation.dart`,
+`move_animations.dart`) and the Blender trial files are deleted. When a picture cannot load, a plain icon shows. The CDC animations and
+the Everkinetic drawings stay in the app bundle, and only a build with `LEVLOFIT_EXERCISEDB=false` shows them. The text below is history.
 
 ## Decision: the app keeps the ExerciseDB animations (owner, 2026-12-25)
 

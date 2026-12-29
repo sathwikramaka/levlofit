@@ -14,8 +14,6 @@ import 'exercise_guide.dart';
 import 'icons.dart';
 import 'motion_widgets.dart' show EmptyArt, EmptyState, Skeleton;
 import 'main.dart';
-import 'move_animation.dart';
-import 'move_animations.dart';
 import 'muscle_map.dart';
 import 'theme.dart';
 
@@ -28,7 +26,7 @@ bool exerciseDbContent = const bool.fromEnvironment('LEVLOFIT_EXERCISEDB', defau
 
 String get exerciseMediaCredit => exerciseDbContent
     ? 'Animations: ExerciseDB by AscendAPI'
-    : 'Exercise notes and figure animations: Levlofit. $animationCredit. $drawingCredit';
+    : 'Exercise notes: Levlofit. $animationCredit. $drawingCredit';
 
 const drawingCredit = 'Drawings: Everkinetic by Greg Priday, CC BY-SA 4.0';
 
@@ -89,10 +87,9 @@ const animationNotice = 'Exercise animations: Centers for Disease Control and Pr
     'used unmodified, from Wikimedia Commons. Use of these animations does not imply endorsement of Levlofit by CDC or the '
     'U.S. Department of Health and Human Services.';
 
-/// A licensed demonstration of a move, played from the app bundle (works offline): Levlofit's own animation where one
-/// exists ([moveVectorAnimations], drawn in code), else a bundled animation ([moveAnimations]), else the two
-/// Everkinetic positions shown in turn, else a plain icon. With the system's "remove animations" setting on, the
-/// animation holds its working position and the drawings hold the tension position.
+/// A licensed demonstration of a move, played from the app bundle (works offline), for builds without ExerciseDB only: a
+/// bundled animation where one exists ([moveAnimations]), else the two Everkinetic positions shown in turn, else a plain
+/// icon. With the system's "remove animations" setting on, the drawings hold the tension position.
 class MoveDemo extends StatefulWidget {
   const MoveDemo(this.id, {super.key, this.label, this.iconSize = 36});
   final String? id;
@@ -111,8 +108,7 @@ class _MoveDemoState extends State<MoveDemo> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final animate = moveVectorAnimations[widget.id] == null &&
-        moveAnimations[widget.id] == null &&
+    final animate = moveAnimations[widget.id] == null &&
         moveDrawings[widget.id] != null &&
         !MediaQuery.disableAnimationsOf(context);
     if (animate && _timer == null) {
@@ -134,7 +130,6 @@ class _MoveDemoState extends State<MoveDemo> {
 
   @override
   Widget build(BuildContext context) {
-    if (moveVectorAnimations[widget.id] case final move?) return MoveAnimationView(move, label: widget.label);
     if (moveAnimations[widget.id] case final gif?) {
       return Image.asset(gif, fit: BoxFit.contain, gaplessPlayback: true, semanticLabel: widget.label, errorBuilder: (_, _, _) => _icon);
     }
@@ -529,31 +524,6 @@ class ExerciseScreen extends StatelessWidget {
   }
 }
 
-/// Who demonstrates Levlofit's own animations. Remembered on this device; the profile sets it until then.
-class _FigureChoice extends StatelessWidget {
-  const _FigureChoice();
-
-  @override
-  Widget build(BuildContext context) => ValueListenableBuilder(
-    valueListenable: demoFigure,
-    builder: (context, f, _) => SegmentedButton<DemoFigure>(
-      showSelectedIcon: false,
-      style: const ButtonStyle(visualDensity: VisualDensity.compact),
-      segments: const [
-        ButtonSegment(value: DemoFigure.man, label: SegmentLabel('Man')),
-        ButtonSegment(value: DemoFigure.woman, label: SegmentLabel('Woman')),
-      ],
-      selected: {f},
-      onSelectionChanged: (s) {
-        demoFigure.value = s.first;
-        try {
-          prefs.setString(demoFigureKey, s.first.name);
-        } catch (_) {} // no device settings yet (tests): the choice still applies on screen
-      },
-    ),
-  );
-}
-
 /// A move from Levlofit's own guide: name, muscles and versions, then [footer].
 Widget _guideOnly(BuildContext context, String id, MoveGuide guide, Widget footer) => ListView(
   padding: const EdgeInsets.fromLTRB(24, 0, 24, 40),
@@ -567,7 +537,7 @@ Widget _guideOnly(BuildContext context, String id, MoveGuide guide, Widget foote
         ),
       ),
       const SizedBox(height: 20),
-    ] else if (moveVectorAnimations[id] != null || moveAnimations[id] != null || moveDrawings[id] != null) ...[
+    ] else if (moveAnimations[id] != null || moveDrawings[id] != null) ...[
       Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 360),
@@ -581,9 +551,7 @@ Widget _guideOnly(BuildContext context, String id, MoveGuide guide, Widget foote
           ),
         ),
       ),
-      if (moveVectorAnimations[id] != null)
-        const Padding(padding: EdgeInsets.only(top: 8), child: Center(child: _FigureChoice()))
-      else if (moveAnimations[id] == null || moveAnimationNotes[id] != null)
+      if (moveAnimations[id] == null || moveAnimationNotes[id] != null)
         Padding(
           padding: const EdgeInsets.only(top: 6),
           child: Text(moveAnimationNotes[id] ?? 'Two positions of the move, shown in turn.',

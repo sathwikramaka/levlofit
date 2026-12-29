@@ -16,7 +16,6 @@ import 'mark.dart';
 import 'kept_logs.dart' show clearKept;
 import 'offline_cache.dart';
 import 'secure_session.dart';
-import 'move_animation.dart' show DemoFigure, demoFigure;
 import 'onboarding.dart';
 import 'reminders.dart';
 import 'steps.dart' show forgetSteps;
@@ -99,7 +98,6 @@ Future<void> main() async {
   );
   installErrorReporting();
   themeMode.value = ThemeMode.values.asNameMap()[prefs.getString('theme')] ?? ThemeMode.system;
-  demoFigure.value = DemoFigure.values.asNameMap()[prefs.getString(demoFigureKey)] ?? DemoFigure.man;
   runApp(const LevloApp());
 }
 
@@ -107,8 +105,6 @@ Future<void> main() async {
 late final SharedPreferences prefs;
 const signedInBeforeKey = 'signed_in_before';
 
-/// Which figure demonstrates moves: chosen on a move page, else from the profile's sex (dashboard), on this device.
-const demoFigureKey = 'demo_figure';
 
 /// Light, dark or follow the phone, which is the default (owner 2026-12-27). Changed from Profile, remembered on this device.
 final themeMode = ValueNotifier(ThemeMode.system);

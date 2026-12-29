@@ -209,7 +209,7 @@ Trade-offs and limits:
   - wger: per-entry licences, mostly CC BY-SA; not yet surveyed for animations.
   - Paid ExerciseDB plan: costs money, and its redistribution terms are unverified.
 
-### Levlofit's own figure animations (2026-10-27)
+### Levlofit's own figure animations (2026-10-27, removed 2026-12-30 by the owner's decision)
 
 - Free sources re-checked for monetised use: ExerciseDB free tier still excludes "any monetised use without a paid
   plan"; API Ninjas says "Commercial use of the Exercises API is not permitted on the free tier" and its images are

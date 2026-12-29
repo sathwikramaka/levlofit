@@ -6,8 +6,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:levlo/exercise_guide.dart';
 import 'package:levlo/exercises.dart';
-import 'package:levlo/move_animation.dart';
-import 'package:levlo/move_animations.dart';
 import 'package:levlo/session.dart' show loadMoves, moveName;
 
 void main() {
@@ -252,28 +250,6 @@ void main() {
     expect(find.textContaining(animationCredit), findsOneWidget);
   });
 
-  testWidgets("a move with Levlofit's own animation plays it from code, with the figure choice, and no image or drawing", (tester) async {
-    GoogleFonts.config.allowRuntimeFetching = false;
-    exerciseDbContent = false;
-    addTearDown(() => exerciseDbContent = true);
-    addTearDown(() => demoFigure.value = DemoFigure.man);
-    tester.view
-      ..physicalSize = const Size(800, 3000)
-      ..devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(const MaterialApp(home: ExerciseScreen(id: 'QChZi3x')));
-    await tester.pump(const Duration(seconds: 1));
-    expect(find.byType(MoveAnimationView), findsOneWidget);
-    expect(find.byType(Image), findsNothing, reason: 'the squat GIF stays bundled but the own animation takes its place');
-    expect(find.byType(SvgPicture), findsNothing);
-    expect(find.text(moveCues['QChZi3x']!.first), findsOneWidget, reason: 'instructions stay');
-    expect(tester.binding.transientCallbackCount, greaterThan(0), reason: 'it animates');
-    await tester.tap(find.text('Woman'));
-    await tester.pump(const Duration(milliseconds: 100));
-    expect(demoFigure.value, DemoFigure.woman);
-    expect(find.textContaining('figure animations: Levlofit'), findsOneWidget);
-  });
-
   // Owner, 2026-12-30: ExerciseDB only. A picture that cannot load is an icon, never our own figure or drawing.
   testWidgets('an animation that fails to load tries its own ExerciseDB address, then shows the icon', (tester) async {
     for (final id in ['ila4NZS', 'EIeI8Vf', '9WTm7dq', 'B1EVP9F']) {
@@ -286,10 +262,7 @@ void main() {
     }
   });
 
-  test('every own animation is linked to an exact guide move; the CDC files it replaces stay bundled', () {
-    for (final id in moveVectorAnimations.keys) {
-      expect(moveGuide.containsKey(id), isTrue, reason: id);
-    }
+  test('the CDC animations stay bundled', () {
     for (final gif in moveAnimations.values) {
       expect(File(gif).existsSync(), isTrue, reason: gif);
     }
