@@ -642,6 +642,10 @@ test("3.16 a doctor's yes lifts the light plan, never the food limits, and no wa
   const note = (p: typeof light) => p.review.find((f) => f.id === 'doctor_cleared')?.why ?? '';
   assert.match(note(trained), /needs its own yes from your doctor/); assert.match(note(both), /slow loss/); assert.equal(note(light), '');
   assert.ok(!trained.review.some((f) => f.level === 'stop'));
+  // A second strength goal waits for the doctor, not for a level, and joins the same sessions after the yes.
+  const two = { ...ill, goals: [g('strength'), g('bodybuilding')] }, held = generatePlan(two), free = generatePlan({ ...two, doctorCleared: ['diabetes'] });
+  assert.deepEqual([held.goals[1].status, held.goals[1].unlockWhen], ['queued', 'your doctor allows normal training']);
+  assert.deepEqual([free.goals[1].status, free.goals[1].within], ['active', 'strength']);
   // A flag given later is not covered; a warning sign or lost weight never is; kidney disease keeps the food at maintenance.
   assert.equal(generatePlan({ ...ill, healthFlags: ['diabetes', 'thyroid'], doctorCleared: ['diabetes'] }).medicalHold, true);
   for (const sign of ['chest_pain', 'dizziness', 'breathless', 'supervised_only', 'unplanned_loss'] as const) {

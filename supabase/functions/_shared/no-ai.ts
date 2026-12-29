@@ -135,27 +135,64 @@ export function againAnswer(message: string, last: string | undefined, target: n
 // "What should I eat today?", the chat's own suggested question, with nothing else asked.
 const EAT_TODAY = /^(?:so )?(?:what (?:should|can|do|will) i eat(?: for)? today|what(?:'s| is| are) (?:in |on )?(?:my|today's) (?:food|meals?|diet|menu|meal plan|diet plan|food plan)(?: plan)?(?: for)?(?: today)?|(?:show|give|tell) me (?:my|today's) (?:food|meals?|diet|menu|meal plan|diet plan)(?: for today| today)?|(?:my|today's) (?:meals?|food|diet|menu|meal plan|diet plan)(?: for today| today)?|aaj (?:main |mai |mein )?kya kha\w*)$/;
 export const KIDNEY_FOOD = 'With kidney disease I do not plan your meals. The right protein, salt, potassium and phosphate depend on your blood tests, so your kidney doctor sets them. Ask the doctor to send you to a renal dietitian, and follow the meals they give you.\n\nWhat I can do: keep your food diary with you, so you have something to show at the next visit. Add what you eat on the Food tab.';
-/** The day's food for "What should I eat today?": the meals on their Food tab, word for word, so the coach and the app never
- * give two plans (2026-12-25: the coach made up its own day, 444 kcal short). [meals]: the day the app sent. Null: not asked, or
- * not today's. With kidney disease no meals at all, as on the Food tab. */
-export function foodToday(message: string, meals: string | null, conditions: string[]): string | null {
-  const t = bare(spelled(message)).replace(/[?.!\s]+$/, '');
-  if (conditions.includes('kidney')) return EAT_TODAY.test(t) || ['day', 'meal'].includes(simpleQuestion(message)?.kind ?? '') ? KIDNEY_FOOD : null;
-  const [head, ...lines] = (meals ?? '').split('\n');
-  if (!EAT_TODAY.test(t) || !head.includes('(today)')) return null;
-  const rows: { name: string; foods: string[]; n: string[] }[] = [];
+type MealRow = { name: string; foods: string[]; n: string[] };
+/** The planned meals the app sent, meal by meal. */
+function mealRows(lines: string[]): MealRow[] {
+  const rows: MealRow[] = [];
   for (const l of lines) {
     const meal = /^(\S[^:|]*(?:\([^)]*\))?): (\d+) kcal, P ([\d.]+) C ([\d.]+) F ([\d.]+)$/.exec(l), food = /^ {2}([^|]+): \d+ kcal, P /.exec(l);
     if (meal) rows.push({ name: meal[1], foods: [], n: meal.slice(2) });
     else if (food) rows.at(-1)?.foods.push(food[1].replace(/(\d ?(?:g|ml)\b[^()]*\)?.*) \([^()]*\)$/, '$1'));
   }
+  return rows;
+}
+const DOCTOR_MEALS = 'With the health condition you saved, show these meals to your doctor or a registered dietitian before you follow them. ';
+/** Today's planned meal of one slot, word for word from the Food tab. */
+function plannedMeal(meals: string | null, slot: string): string | null {
+  const [head, ...lines] = (meals ?? '').split('\n'), row = head.includes('(today)') ? mealRows(lines).find((r) => r.name.toLowerCase().includes(slot)) : undefined;
+  return row?.foods.length ? [`**${row.name}**: ${row.n[0]} kcal, ${Math.round(Number(row.n[1]))} g of protein`, ...row.foods.map((x) => `- ${x}`)].join('\n') : null;
+}
+const MY_MEAL = /^(?:so |and )?what(?:'s| is| do i (?:eat|have|do)(?: today| tonight)? for) (?:my |today's |tonight's )?(breakfast|lunch|dinner)(?: today| tonight)?$/;
+const HEARD = /^(?:but )?(?:my |the |a |some |everyone |every )?(?:[a-z]+ (?:at|in) (?:my |the )?[a-z]+|[a-z]+)(?: always| all| also)? (?:says?|said|told me|tells me|keeps? saying|keeps? telling me|thinks?)(?: that)? (.{8,90}?)(?:[.!?,;] *| (?:and|but|so) (?=i\b|what\b|is\b|should\b|can\b|do\b))(.*)$/;
+/**
+ * "My mother says rice at night makes you fat and I work till 7. What do I do for dinner?" (new-user walk 2026-12-29): the AI got the
+ * planned dinner's figures wrong and forgot their diabetes. The saying gets its written answer, the meal comes from the Food tab.
+ * Null unless both parts are known: half an answer is none.
+ */
+function heardAnswer(message: string, meals: string | null, conditions: string[], p: Them): string | null {
+  const m = message.length < 200 ? HEARD.exec(bare(spelled(message))) : null, slot = m && MY_MEAL.exec((m[2].split(/[.!?;]\s*/).filter(Boolean).at(-1) ?? '').replace(/^.*\b(?=what (?:do i|is|'s))/, ''))?.[1];
+  const truth = slot ? commonAnswer(`Does ${m![1]}?`, p) ?? commonAnswer(`Is it true that ${m![1]}?`, p) : null, meal = truth && plannedMeal(meals, slot!);
+  if (!meal) return null;
+  const [text, source] = truth!.split(/\n\n(?=\*Source)/);
+  return `${text}\n\nThis is your ${slot} for today, the same as on the Food tab:\n\n${meal}\n\n${conditions.length ? DOCTOR_MEALS : ''}Late home or tired of it? Swap it on the Food tab, or tell me what you have at home.${source ? `\n\n${source}` : ''}`;
+}
+/** An AI answer that shows "your planned dinner" gets the plan's own foods and figures in place of its table. */
+export function withPlannedMeal(reply: string, meals: string | null): string {
+  const slot = /\b(?:your plan|planned)\b[^.\n|]*\b(breakfast|lunch|dinner)\b/i.exec(reply)?.[1].toLowerCase(), table = /(?:^\|[^\n]*(?:\n|$))+/m, meal = slot && table.test(reply) ? plannedMeal(meals, slot) : null;
+  if (!meal || !new RegExp(`\\|[^|\\n]*${slot}`, 'i').test(table.exec(reply)![0])) return reply;
+  return reply.replace(table, `${meal}\n`).replace(/(?:This (?:meal|day)|That|Together that) (?:has|is) about [\d,]+ kcal[^\n]*?\bprotein\.\s*/g, '').replace(/I have no checked figures for [^\n]*?\.(?=\s|$)\s*/g, '').replace(/\n{3,}/g, '\n\n').trim();
+}
+
+/** The day's food for "What should I eat today?": the meals on their Food tab, word for word, so the coach and the app never
+ * give two plans (2026-12-25: the coach made up its own day, 444 kcal short). [meals]: the day the app sent. Null: not asked, or
+ * not today's. With kidney disease no meals at all, as on the Food tab. */
+export function foodToday(message: string, meals: string | null, conditions: string[], p?: Them): string | null {
+  const t = bare(spelled(message)).replace(/[?.!\s]+$/, '');
+  if (conditions.includes('kidney')) return EAT_TODAY.test(t) || ['day', 'meal'].includes(simpleQuestion(message)?.kind ?? '') ? KIDNEY_FOOD : null;
+  const [head, ...lines] = (meals ?? '').split('\n');
+  const heard = p ? heardAnswer(message, meals, conditions, p) : null;
+  if (heard) return heard;
+  const one = MY_MEAL.exec(t)?.[1], mine = one ? plannedMeal(meals, one) : null;
+  if (mine) return `This is your ${one} for today, the same as on the Food tab:\n\n${mine}\n\n${conditions.length ? DOCTOR_MEALS : ''}Do not like it? Swap it on the Food tab, or tell me what you have at home.`;
+  if (!EAT_TODAY.test(t) || !head.includes('(today)')) return null;
+  const rows = mealRows(lines);
   const sums = /target (\d+) kcal, (\d+) g protein; planned (\d+) kcal, (\d+) g protein/.exec(head);
   if (!sums || rows.length < 2 || rows.some((r) => !r.foods.length)) return null;
   return ['These are your meals for today, the same as on the Food tab:', '',
     // A list, not a table: six columns are cut off on a phone.
     ...rows.flatMap((r) => [`**${r.name}**: ${r.n[0]} kcal, ${Math.round(Number(r.n[1]))} g of protein`, ...r.foods.map((x) => `- ${x}`), '']),
     `Together about ${sums[3]} kcal and ${sums[4]} g of protein; your plan asks for ${sums[1]} kcal and ${sums[2]} g.`, '',
-    `${conditions.length ? 'With the health condition you saved, show these meals to your doctor or a registered dietitian before you follow them. ' : ''}Do not like one of them? Swap it on the Food tab, or tell me what you have at home.`].join('\n');
+    `${conditions.length ? DOCTOR_MEALS : ''}Do not like one of them? Swap it on the Food tab, or tell me what you have at home.`].join('\n');
 }
 
 const MEAL_SLOT = /\b(breakfast|lunch|dinner|snack)\b/;
@@ -316,6 +353,26 @@ ${up ? 'Faster mostly adds fat, not more muscle.' : 'Faster is not better. In a 
 }
 
 const VAGUE = /^(?:is (?:it|this|that) (?:good|ok|okay|bad|safe|healthy|fine|worth it)(?: for me)?|should i (?:take|eat|do|buy|try) (?:it|this|that)|does (?:it|this|that) work)$/;
+const SKILL_ASK = /^(?:(?:will|can|could|may|should) i (?:ever |really |still )?(?:get|do|learn|reach|achieve|start|train(?: for)?)|how (?:do|can|to|should|long (?:does it take|will it take|until|before|to))(?: i| me)?(?: to)?(?: ever)?(?: (?:get|do|learn|reach|achieve|start|train(?: for)?))?|when (?:can|will|should) i (?:get|do|learn|start|be able to do)|teach me|i (?:want|would like) to (?:learn|do|get)) (?:my first |a |an |the )?(muscle ?-?ups?|handstands?(?: push-?ups?)?|front lever|planche|pistol squats?)(?: (?:at|with) (?:\d{2,3} ?(?:kg|kgs|kilos?)|my weight))?$/;
+/** The way to a calisthenics skill (new-user walk 2026-12-29: the AI sent a beginner on light training to a band muscle-up the same
+ * day). Steps: the app's own calisthenics levels and the ladders of Handbook chapter 68. */
+function skillAnswer(t: string, p: Them): string | null {
+  const said = SKILL_ASK.exec(t)?.[1];
+  if (!said) return null;
+  const [name, steps] = /muscle/.test(said) ? ['muscle-up', ['**Now:** rows and slow lowering from the bar, until 5 to 10 strict pull-ups are easy to repeat.', '**With them:** push-ups, then dips on parallel bars. The second half of a muscle-up is a dip.', '**Then:** weighted pull-ups and dips, and only after that the turn over the bar, low and slow.']]
+    : /front/.test(said) ? ['front lever', ['**Now:** rows and hollow holds, then strict pull-ups.', '**Then:** hanging leg raises and weighted pull-ups.', '**After that:** the tuck front lever, then the advanced tuck.']]
+    : /planche/.test(said) ? ['planche', ['**Now:** clean push-ups and a support hold with straight arms.', '**Then:** dips, decline push-ups and archer push-ups.', '**After that:** the pseudo-planche push-up, with wrists that never hurt.']]
+    : /pistol/.test(said) ? ['pistol squat', ['**Now:** slow squats and split squats, both sides the same.', '**Then:** the assisted pistol squat, holding on to something.', '**After that:** the full one, only as deep as your knee stays free of pain.']]
+    : ['handstand', ['**Now:** push-ups and the pike push-up.', '**Then:** the elevated pike push-up.', '**After that:** the handstand hold against a wall, a few seconds at a time.']];
+  const wait = p.health ? '\n\n**Not today, though.** You told me about your health, so ask your doctor first whether you may train hard. Until then your plan stays as it is.' : p.injured ? '\n\n**Not while your injury is there.** This loads the joints hard, so get it healed first.' : '';
+  return `Yes, it is possible, and strength decides it, not only your weight. But it comes late: skip no step on the way to a ${name}.
+
+${(steps as string[]).map((s) => `- ${s}`).join('\n')}
+
+You do not need to add anything yourself: pick Calisthenics as a goal, and your plan moves you up when you pass the test of each level. How long it takes, no study can tell. For most people it is a long road, not a matter of weeks.${wait}
+
+*Source: the app's own calisthenics levels. The order is coaching practice, not a proven one.*`;
+}
 /** A saved answer to a whole message, or null. Words from this file only; the figures are theirs or the source's. */
 /** "What did I just tell you about my mornings?": their own words, and what they let the coach remember. */
 export function recallAnswer(message: string, before: string[], facts: string[]): string | null {
@@ -329,6 +386,8 @@ export function recallAnswer(message: string, before: string[], facts: string[])
 export function savedAnswer(message: string, before: string[], p: Them): string | null {
   const never = unplannedFood(message, before, p);
   if (never) return never;
+  const skill = skillAnswer(bare(message), p);
+  if (skill) return skill;
   const t = bare(message), raw = message.toLowerCase().replace(/[\s!.,?🙏🙂😊👍]+$/u, '').trim(), name = p.firstName ? `, ${p.firstName}` : '';
   if (/^(?:ok(?:ay)? |great |cool |nice )?(?:thanks?|thank you|thx|ty|shukriya|dhanyavaad)(?: (?:coach|bro|so much|a lot|again|buddy|for (?:your|the|all(?: the| your)?) (?:help|support)))*(?:[,.! ]+(?:you(?: are|'re)|this is|it is) (?:really |so |very )?(?:helping(?: me)?|helpful|great|the best)(?: (?:me|a lot|so much))*)?$/.test(raw)) {
     return p.session && p.logged === false ? `You're welcome${name}. Enjoy today's session, and tell me afterwards how it went.` : `You're welcome${name}. I am here when you need me.`;
@@ -373,6 +432,7 @@ Was any exercise too easy or too hard? Tell me, and I will tell you what to do w
     return 'You do not need to. Everyone who trains for years misses sessions, and one of them changes nothing you would notice. What counts is the next one.\n\nSo no punishment: no extra sets, no smaller meals. Turn up for your next planned session and do it as it is written.';
   }
   if (/\b(?:bored (?:of|with|by)|sick of|tired of) (?:my |the |these |this )?(?:same )?(?:work-?outs?|exercises|routine|training|sessions?|plan)\b/.test(t) && !/\b(?:pain|hurts?|life)\b/.test(t) && t.length < 100) {
+    if (/\bdifferent\b/.test(t)) return 'It changes as you change. When you reach the top of your reps, the move gets heavier or harder, and at a new level you get new moves. So every session has a number to beat.\n\nStill bored of one exercise? On a training day write "swap" and its name here, and I show you what fits in its place. The big moves stay, because your progress is easiest to see on them.\n\n**What bored you last time:** the exercises, the length or training alone? Tell me, and I use it.';
     return `Yes, we can. Keep the big moves, because your progress on them is easiest to see, and change one or two of the smaller ones for others that train the same muscles.
 
 **Which exercise bores you most?** On a training day, write "swap" and its name here, and I show you what fits in its place.

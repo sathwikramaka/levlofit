@@ -5242,3 +5242,38 @@ test('warning signs: no session, move or comeback plan from the coach; food is s
   assert.ok(lockedAnswer('Can I train?', ['breathless'], false, 'US')!.includes('**911** (the US)'));
   assert.ok(LOCKED_WEEK.startsWith('Sessions are locked'));
 });
+
+test('a saying from home plus a planned meal: the written truth, their own dinner, never the AI\'s figures', async () => {
+  const noAi = await import('../_shared/no-ai.ts');
+  const sheet = 'Tue (today), rest day; target 2370 kcal, 126 g protein; planned 2420 kcal, 118 g protein.\nLunch (1 pm): 689 kcal, P 35 C 79 F 21\n  Rice, cooked (150 g): 200 kcal, P 4 C 44 F 0\nDinner (8 pm): 898 kcal, P 42 C 120 F 17\n  Bajra roti (80 g flour): 290 kcal, P 9 C 54 F 4\n  Lobia curry (300 ml): 300 kcal, P 18 C 40 F 7';
+  const them = (conditions: string[]) => ({ conditions, health: conditions.length > 0, names: () => false, avoids: () => false }) as unknown as any;
+  const said = 'my mother says rice at night makes you fat and I work at a desk till 7. what do I do for dinner';
+  const well = noAi.foodToday(said, sheet, [], them([]))!, sugar = noAi.foodToday(said, sheet, ['diabetes'], them(['diabetes']))!;
+  assert.match(well, /because of the hour[^]*\*\*Dinner \(8 pm\)\*\*: 898 kcal, 42 g of protein\n- Bajra roti/);
+  assert.match(sugar, /raises your blood sugar[^]*898 kcal[^]*show these meals to your doctor/);
+  assert.match(noAi.foodToday("What's my dinner tonight?", sheet, [], them([]))!, /898 kcal, 42 g/);
+  // Half an answer is none: an unknown saying, or no meal asked.
+  assert.equal(noAi.foodToday('my friend says walking backwards cures knees. what do I do for dinner', sheet, [], them([])), null);
+  assert.equal(noAi.foodToday('my mother says rice at night makes you fat', sheet, [], them([])), null);
+  // The AI's own table of "your planned dinner" makes way for the plan's figures.
+  const wrong = 'Your plan already gives a balanced dinner for tonight:\n\n| Meal | Foods | kcal |\n| --- | --- | --- |\n| Dinner | 2 bajra flatbreads | 617 |\n\nThis meal has about 617 kcal and 23 g of protein. I have no checked figures for lobia curry.\n\nWalk 10 minutes after it.';
+  const right = noAi.withPlannedMeal(wrong, sheet);
+  assert.ok(right.includes('898 kcal, 42 g of protein') && right.endsWith('Walk 10 minutes after it.') && !/617|no checked figures/.test(right), right);
+  assert.equal(noAi.withPlannedMeal('A dinner idea:\n\n| Meal | Foods |\n| --- | --- |\n| Dinner | Khichdi |', sheet), 'A dinner idea:\n\n| Meal | Foods |\n| --- | --- |\n| Dinner | Khichdi |');
+  const { stripLabels } = await import('../_shared/red-flags.ts');
+  assert.equal(stripLabels("The checked facts says that rice at night is fine."), 'Rice at night is fine.');
+});
+
+test('a calisthenics skill: the way there in steps, not a try today; a locked person gets the doctor line', async () => {
+  const { savedAnswer } = await import('../_shared/no-ai.ts'), { lockedAnswer } = await import('../_shared/health.ts');
+  const them = (x: object) => ({ conditions: [], health: false, names: () => false, avoids: () => false, supplements: [], days: 4, review: null, pace: null, session: null, logged: null, waterMl: null, firstName: null, newChat: false, noStove: false, ...x }) as any;
+  for (const m of ['will I ever get a muscle up at 79 kilos', 'How do I learn a handstand?', 'when can i do a pistol squat', 'teach me the front lever', 'I want to learn the planche']) {
+    const a = savedAnswer(m, [], them({}))!;
+    assert.match(a, /skip no step/, m);
+    assert.doesNotMatch(a, /Not today|band/, m);
+    assert.match(savedAnswer(m, [], them({ health: true }))!, /Not today, though[^]*doctor/, m);
+    assert.match(lockedAnswer(m, ['chest_pain'], false)!, /see a doctor before you train/, m);
+  }
+  assert.equal(savedAnswer('can I do a muscle up with a torn shoulder', [], them({})), null);
+  assert.match(savedAnswer('I get bored of workouts after two weeks every time, how will this be different', [], them({}))!, /^It changes as you change/);
+});

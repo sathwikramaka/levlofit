@@ -29,7 +29,7 @@ import { aroundPain, injuryCare, isOwnSession, nextNotTomorrow, ownSession, ownW
 import { asksCarbs, commonFacts, nearestAnswer } from '../_shared/common-answers.ts';
 import { momentAnswer } from '../_shared/moments.ts';
 import { dayPlan } from '../_shared/day-plan.ts';
-import { goalsAnswer, againAnswer, dayGaps, foodToday, mealChange, noMorePaneer, excludedAnswer, THAT, AFTER_TOO, WARM_ASK, bare, instead, listLead, MESS_ASK, ROTI_ASK, ROTI_LEAD, recallAnswer, savedAnswer, type Them, type Simple, simpleQuestion } from '../_shared/no-ai.ts';
+import { goalsAnswer, againAnswer, dayGaps, foodToday, withPlannedMeal, mealChange, noMorePaneer, excludedAnswer, THAT, AFTER_TOO, WARM_ASK, bare, instead, listLead, MESS_ASK, ROTI_ASK, ROTI_LEAD, recallAnswer, savedAnswer, type Them, type Simple, simpleQuestion } from '../_shared/no-ai.ts';
 import { asksIfOk, cookedNotDry, HARD_EFFORT, withBalanceCare, withNutCare, easeSore, fixTotals, lighterMeansLighter, isClinicalTalk, personalNote, bareCommands, plainNames, solidsInGrams, soreMuscles, soreRule, stripLabels, tidyLists, withoutDangling, withoutGuesses, withoutFoodClaims, withoutUnsourced, withoutWaterRates, SUPPLEMENT_SAFETY_LINE, ateItReply, shakyReply, pressureReply, drugReply, mindReply, mindNext, mindTalk, MIND_RULE, withoutTracking, highSugarReply, worried, skinReply, urgentReply, withClinicalSafety, withoutInjuryTips, withoutJumps, withoutLessProtein, withoutOrphans, withoutPainFixes, withoutMedicalTips, withSupplementSafety } from '../_shared/red-flags.ts';
 import { checkLimits, LIMITS, outdatedApp, rateRefusal } from '../_shared/rate.ts';
 import {
@@ -742,7 +742,7 @@ export default {
     const fixed = moment ?? leftOutFood ?? movesNow ?? (kept && kept.length > 200 && stored.some((m) => m.role === 'assistant' && m.content.includes(kept.split('\n')[0])) ? null : kept);
     // An answer the code writes needs no AI: it works when every provider is out, and leaves the free limit to other questions.
     // Their own meals for today, from the app. A sore shoulder or an earlier worry does not change what is on the plate.
-    const theirFood = smallTalk ? null : foodToday(message, sheet.meals, saved.conditions)
+    const theirFood = smallTalk ? null : foodToday(message, sheet.meals, saved.conditions, them)
       ?? (editFrom !== null || pain || health ? null : mealChange(message, sheet.meals, saved.conditions, them.names) ?? dayGaps(message, sheet.meals, saved.conditions, them.names));
     // The whole day, or the one thing to improve: from their session, meals and logs. Pain or illness talked about now comes first.
     const theirDay = smallTalk || pain || health || later || currentTalk || editFrom !== null || lighterDay !== null ? null : dayPlan(message, {
@@ -971,7 +971,7 @@ export default {
       if (/^\|.*\b(?:whey|protein (?:powder|shake))\b/im.test(written)) written = written.replace(/\n+The (?:\d+ )?protein shakes? a day in your plan (?:is|are) not in this table\./, '');
       const checked = easeSore(withoutWaterRates(withSoakTimes(kitchen && first.withFood ? withinKitchen(written, kitchen, message) : written)), sore);
       if (checked !== raw) console.log(JSON.stringify({ event: 'reply_checked' }));
-      raw = theirFood ? theirFood : byPace ? byPace.reply : fixed && !fixed.includes('| Foods |') ? fixed : withoutBeef(checked, theirs).replace(/^(\s*(?:[-*•]\s+)?)(?:Stick to|Aim for|Keep to|Hit) (?:this|that|these|it) [^.!?\n]*[.!?]\s*/gm, '$1'); // the plan's own numbers, from code
+      raw = theirFood ? theirFood : byPace ? byPace.reply : fixed && !fixed.includes('| Foods |') ? fixed : withoutBeef(ready || codeOnly ? checked : withPlannedMeal(checked, sheet.meals), theirs).replace(/^(\s*(?:[-*•]\s+)?)(?:Stick to|Aim for|Keep to|Hit) (?:this|that|these|it) [^.!?\n]*[.!?]\s*/gm, '$1'); // the plan's own numbers, from code
       // The question is put once over all their chats; after that the offer stays a plain line.
       if (raw.includes(POWDER_ASK)) {
         const before = await ctx.supabase.from('coach_messages').select('id').eq('role', 'assistant').like('content', `%${POWDER_ASK}%`).limit(1);

@@ -14,7 +14,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'account.dart';
 import 'coach_nudges.dart' show lookBackDay, nextLookBack;
 import 'country.dart';
-import 'diet_plan.dart' show budgetOptions, cookTimeOptions, dailyFromMonthly, equipmentList, foodTagsOut, kitchenEquipmentOptions, legacyKitchen, messMealOptions, minProteinShare, powderChoices, powderShort, regionOptions, regionSelected, toggleRegion;
+import 'diet_plan.dart' show budgetFoods, budgetOptions, cookTimeOptions, dailyFromMonthly, equipmentList, foodTagsOut, kitchenEquipmentOptions, legacyKitchen, messMealOptions, minProteinShare, powderChoices, powderShort, regionOptions, regionSelected, toggleRegion;
 import 'icons.dart';
 import 'level.dart';
 import 'main.dart';
@@ -373,7 +373,7 @@ class _OnboardingState extends State<Onboarding> {
     _Step.name => _name.text.trim().isEmpty ? (part: '', what: 'your name') : null,
     _Step.primary => _main == null ? (part: '', what: 'what you want for your body') : null,
     _Step.extras => null, // optional
-    _Step.experience => _goals.every(_level.containsKey) ? null : (part: '', what: _goals.length > 1 ? 'your level in ${_trainingName(_goals.firstWhere((g) => !_level.containsKey(g)))}' : 'how much you have trained'),
+    _Step.experience => _goals.every(_level.containsKey) ? null : (part: 'level-${_goals.firstWhere((g) => !_level.containsKey(g))}', what: _goals.length > 1 ? 'your level in ${_trainingName(_goals.firstWhere((g) => !_level.containsKey(g)))}' : 'how much you have trained'),
     _Step.restrictions => !widget.goalsOnly && _diet == null
         ? (part: 'eat', what: 'how you eat')
         : _noRestrictions || _avoid.isNotEmpty || _other.isNotEmpty ? null : (part: 'allergies', what: 'allergies. Pick None if you have none'),
@@ -1010,7 +1010,7 @@ class _OnboardingState extends State<Onboarding> {
         return [
           for (final g in _goals) ...[
             // "Muscle building" is no answer to "Gain weight": the plan of a body goal is strength training, so that is asked.
-            Text(_trainingName(g), style: Theme.of(context).textTheme.titleMedium),
+            Text(_trainingName(g), key: _part('level-$g'), style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 10),
             for (final MapEntry(key: e, value: (title, sub)) in _experience.entries) ...[
               ChoiceTile(title: title, subtitle: sub, selected: _level[g] == e, onTap: () => setState(() => _level[g] = e)),
@@ -1226,7 +1226,7 @@ class _OnboardingState extends State<Onboarding> {
       case _Step.diet:
         return [
           FieldLabel('What you spend on food', key: _part('budget')),
-          for (final (k, title, sub) in [...budgetOptions, ('custom', 'My own amount', 'Enter what you spend on food in a month')]) ...[
+          for (final (k, title, sub) in [for (final (k, title, sub) in budgetOptions) (k, title, budgetFoods(sub, _diet)), ('custom', 'My own amount', 'Enter what you spend on food in a month')]) ...[
             ChoiceTile(title: title, subtitle: sub, selected: _budget == k, onTap: () => setState(() => _budget = k)),
             gap,
           ],

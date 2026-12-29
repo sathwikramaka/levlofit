@@ -56,6 +56,14 @@ void main() {
     expect(breakfasts({'beef', 'pork'}, 1), isNot(anyOf(contains('cornflakes'), contains('muesli'))), reason: 'the lowest budget keeps to oats and daliya');
   });
 
+  test('a budget names only foods the person eats', () {
+    final low = budgetOptions[0].$3, medium = budgetOptions[1].$3;
+    expect(budgetFoods(medium, 'vegetarian'), 'Adds paneer, tofu, almonds and more fruit');
+    expect(budgetFoods(low, 'vegetarian'), 'Dals, grains, milk and seasonal vegetables and fruit');
+    expect(budgetFoods(low, 'vegan'), 'Dals, grains, and seasonal vegetables and fruit');
+    expect(budgetFoods(medium, 'non_vegetarian'), medium);
+  });
+
   // Synthetic profiles with real plan-engine targets (as in diet_feasibility_test).
   const veg = {'beef', 'egg', 'fish', 'meat', 'pork', 'poultry', 'shellfish'};
   for (final (label, kcal, protein, tier, excluded) in [

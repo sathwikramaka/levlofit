@@ -1085,6 +1085,8 @@ function activeGoals(input: PlanInput): { active: Set<number>; carrier: number; 
   return { active, carrier, blended, slot };
 }
 
+const DOCTOR_YES = 'your doctor allows normal training';
+
 function planGoals(input: PlanInput, maxDays: number): GoalPlan[] {
   const primary = input.goals[0], foundation = levelOf(primary) <= FOUNDATION_MAX_LEVEL;
   const hybrid = hybridIndex(input);
@@ -1115,6 +1117,8 @@ function planGoals(input: PlanInput, maxDays: number): GoalPlan[] {
       // share the sessions of one still waiting starts with it.
       unlockWhen: active
         ? null
+        : hasMedicalFlag(input) && primary.kind === 'strength' && g.kind === 'strength' && input.goals.slice(1, i + 1).filter((x) => x.kind === 'strength').length <= MAX_BLENDED
+        ? DOCTOR_YES // on a light plan nothing is shared; the doctor's yes brings it back, not a level
         : shares && !on.has(carrier)
           ? `${input.goals[carrier].name} starts`
           : !shares && slot(i) > extrasAllowed(levelOf(primary)) && slot(i) < RECOMMENDED_MAX_GOALS
@@ -1263,8 +1267,8 @@ export function generatePlan(raw: PlanInput): Plan {
     findings.push({
       id: 'goals_queued',
       level: 'change',
-      title: foundation && !carrier ? 'Foundation first, other goals later' : `${queued.length} ${queued.length === 1 ? 'goal waits' : 'goals wait'} for now`,
-      why: `${queued.map((g) => g.name).join(', ')} ${queued.length === 1 ? 'is' : 'are'} on hold so your training is not split thin. The next one switches on when ${queued[0].unlockWhen}${queued.length > 1 ? ', and the rest follow one at a time' : ''}.`,
+      title: queued[0].unlockWhen === DOCTOR_YES ? `${queued[0].name} waits for your doctor's yes` : foundation && !carrier ? 'Foundation first, other goals later' : `${queued.length} ${queued.length === 1 ? 'goal waits' : 'goals wait'} for now`,
+      why: queued[0].unlockWhen === DOCTOR_YES ? `Your plan is light for now, so one goal is enough. When your doctor allows normal training, tell me on the Train tab, and ${queued.filter((g) => g.unlockWhen === DOCTOR_YES).map((g) => g.name).join(' and ')} joins the same sessions.` : `${queued.map((g) => g.name).join(', ')} ${queued.length === 1 ? 'is' : 'are'} on hold so your training is not split thin. The next one switches on when ${queued[0].unlockWhen}${queued.length > 1 ? ', and the rest follow one at a time' : ''}.`,
       source: `${SRC.curriculum}, p.2 and ch. 29`,
     });
   }

@@ -414,6 +414,8 @@ export function stripLabels(reply: string): string {
     .replace(HANDBOOK_MARKER, (_m, id: string) => `[H:${id.toLowerCase()}]`).replace(LABEL, '').replace(/^(\s*(?:\*\*|__))#{1,6}\s+/gm, '$1').replace(DUE_HEADING, '$1Check-in').replace(LEFT_COMMAND, '')
     // "**LIGHTER** – today's session is adjusted": the server's word, and nothing changes before they tap.
     .replace(/[ \t]*[*_]*\bLIGHTER\b[*_]*\s*[-–—:][^.!?\n]*[.!?]?[*_]*/g, '');
+  // "The checked facts says that rice ...": the fact itself, not where the AI read it (new-user walk 2026-12-29).
+  out = out.replace(/\b(?:the |our |my )?checked facts? (?:says?|states?|shows?|tells?(?: us| me)?|notes?)(?: that|:)? ([a-z])/gi, (_m, c: string) => c.toUpperCase());
   for (const [re, to] of SPOKEN) {
     out = out.replace(re, (_m: string, ...rest: unknown[]) => {
       const before = out.slice(0, rest.find((x) => typeof x === 'number') as number);

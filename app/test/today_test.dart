@@ -255,6 +255,11 @@ void main() {
       await train(flags);
       expect(find.text(ask), findsNothing, reason: '$flags');
     }
+    // A day without a session shows it too.
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpWidget(MaterialApp(home: Scaffold(body: tabForTest('workout', {..._plan(hold: true), 'goals': <Map<String, dynamic>>[]}, flags: const ['diabetes']))));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text(ask), findsOneWidget);
     expect(clearable(['diabetes', 'pregnancy'], 24), ['diabetes']);
     expect(clearable([], 42), ['high_bmi']);
     expect(clearable(['diabetes'], 16), isEmpty);

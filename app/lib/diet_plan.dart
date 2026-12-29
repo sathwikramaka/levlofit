@@ -659,6 +659,10 @@ const budgetOptions = [
   ('high', 'Over Rs 9,000 a month', 'Every food in the planner'),
 ];
 
+/// The foods under a budget, without those this way of eating leaves out: no chicken offered to a vegetarian (new-user walk 2026-12-29).
+String budgetFoods(String foods, String? diet) => foods
+    .replaceAll(RegExp(switch (diet) { 'vegan' => r'(?:paneer|chicken|fish|eggs|milk)(?:, | (?=and ))', 'vegetarian' => r'(?:chicken|fish|eggs), ', 'eggitarian' => r'(?:chicken|fish), ', _ => r'(?!)' }), '');
+
 /// The database keeps the person's own budget per day (budget_max_inr, 0 to 10,000); people enter it per month.
 int dailyFromMonthly(int monthly) => (monthly / 30).round().clamp(0, 10000);
 int monthlyFromDaily(int daily) => daily * 30;

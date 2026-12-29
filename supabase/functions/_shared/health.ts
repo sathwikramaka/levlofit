@@ -29,7 +29,7 @@ export function helpFor(country: unknown): Help | null {
 
 /** What the coach has in place of the week while sessions are locked. The app sends the same line (dashboard_menu.dart). */
 export const LOCKED_WEEK = 'Sessions are locked: they reported warning signs and must see a doctor before any training, light too. Once a doctor has cleared them, they tap "A doctor has cleared me" on Today.';
-const TRAINS = /\b(?:train(?:ing)?|work(?:ing)? ?-?outs?|exercis\w*|sessions?|gym|runs?|running|jog\w*|cardio|lift(?:ing)?|routine|push-?ups?|pull-?ups?|squats?|deadlifts?|bench|planks?|yoga|stretch\w*|warm-?up|hiit|walk(?:ing|s)?|cycl\w+|swim\w*|sore|comeback|back after|vyayam|kasrat)\b/i;
+const TRAINS = /\b(?:train(?:ing)?|work(?:ing)? ?-?outs?|exercis\w*|sessions?|gym|runs?|running|jog\w*|cardio|lift(?:ing)?|routine|(?:push|pull|chin|muscle|sit|step)[ -]?ups?|crunch(?:es)?|burpees?|dips|lunges?|handstands?|planche|(?:front|back) lever|calisthenics|jump(?:ing|s)?|skipping rope|zumba|sprint\w*|squats?|deadlifts?|bench|planks?|yoga|stretch\w*|warm[ -]?up|hiit|walk(?:ing|s)?|cycl\w+|swim\w*|sore|comeback|back after|vyayam|kasrat)\b/i;
 
 /** Someone with a warning sign on the health screen (DOCTOR_FIRST) asks about training: no session, move or comeback
  * plan until a doctor has cleared them (owner choice 2026-12-29). Null for everything else. */
