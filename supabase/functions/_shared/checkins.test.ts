@@ -611,7 +611,7 @@ test('a reply says what changed, never only "saved" (2026-12-26)', () => {
 
 // ------------------------------------------------------------------ 90 days, day by day (2026-12-26)
 
-type Person = { facts?: Partial<CheckinFacts>; train: (n: number, wd: number) => Partial<CheckinFacts['workouts'][number]> | null; lift?: (n: number) => { reps: number; kg: number | null }; kg?: (n: number) => number; answer?: (kind: string, a: Record<string, unknown>) => Record<string, unknown> };
+type Person = { facts?: Partial<CheckinFacts>; train: (n: number, wd: number) => Partial<CheckinFacts['workouts'][number]> | null; lift?: (n: number) => { reps: number; kg: number | null }; kg?: (n: number, f: CheckinFacts) => number; daily?: (n: number) => Partial<CheckinFacts['daily'][number]>; answer?: (kind: string, a: Record<string, unknown>) => Record<string, unknown> };
 type Card = { n: number; kind: string; reason: string; asks: string[]; a: Record<string, unknown>; note: string; profile: Record<string, unknown>; focus: string; lighter: boolean; days: number };
 /** Every card the coach raises for one person over [N] days, answered at once, with the plan changes applied. */
 function walk(p: Person, N = 90): Card[] {
@@ -621,7 +621,8 @@ function walk(p: Person, N = 90): Card[] {
     f.today = at(n);
     const t = p.train(n, new Date(`${at(n)}T00:00:00Z`).getUTCDay());
     if (t) { f.workouts.push({ day: at(n), goal: f.mainGoal, rpe: 7, notes: 'pain: none', ...t }); f.lifts.push({ exercise: 'qXTaZnJ', day: at(n), ...(p.lift?.(n) ?? { reps: 8 + (n % 5), kg: 40 + n / 7 }) }); }
-    if (p.kg && n % 3 === 0) f.weights.push({ day: at(n), kg: p.kg(n) });
+    if (p.kg && n % 3 === 0) f.weights.push({ day: at(n), kg: p.kg(n, f) });
+    if (p.daily) f.daily.push({ day: at(n), workout: null, sleep: null, energy: null, ...p.daily(n) });
     const due = dueCheckin(f);
     for (const c of due.close) c.dismissed_at = `${at(n)}T06:00:00Z`;
     if (!due.raise) continue;
@@ -636,11 +637,14 @@ function walk(p: Person, N = 90): Card[] {
     if (e.profile.sleep_hours) f.about!.sleepHours = 7;
     if (e.profile.body_type) f.about!.bodyType = 'lean';
     if (e.diet.diet_pace) f.pace = e.diet.diet_pace as string;
+    if (e.profile.weight_goal) { f.weightGoal = e.profile.weight_goal as string; f.phaseSince = `${at(n)}T07:00:00Z`; }
     if (e.rebuild) f.planCreatedAt = `${at(n)}T07:00:00Z`;
   }
   return out;
 }
 const MWF = (wd: number) => [1, 3, 5].includes(wd);
+/** A weight that falls by [pct] % a week for the pace the plan has that day; at maintenance it stands still. */
+const falls = (pct: Record<string, number>) => { let kg = 78, was = 0; return (n: number, f: CheckinFacts) => { if (n < was) kg = 78; kg *= 1 - (f.weightGoal === 'cut' ? pct[f.pace ?? 'balanced'] ?? 0.7 : 0) / 100 * (Math.max(0, n - was) / 7); was = n; return Math.round(kg * 10) / 10; }; };
 const PEOPLE: Record<string, Person> = {
   'does everything': { train: (_n, wd) => (MWF(wd) ? {} : null) },
   'no time': { train: (n, wd) => (wd === 1 || (wd === 5 && n % 14 < 7) ? {} : null), answer: (k, a) => (/review/.test(k) ? { ...a, kept: 'no', obstacle: 'time', work_on: 'you' } : k === 'fewer_sessions' ? { why: 'time', change: 'keep' } : a) },
@@ -649,6 +653,10 @@ const PEOPLE: Record<string, Person> = {
   'one lift stands still': { train: (_n, wd) => (MWF(wd) ? {} : null), lift: () => ({ reps: 8, kg: 40 }), answer: (k, a) => (k === 'stall' ? { ...a, sessions: 'all', food: 'on' } : a) },
   'gains too slowly': { facts: { weightGoal: 'gain', weightBand: [0.25, 0.5] }, train: (_n, wd) => (MWF(wd) ? {} : null), kg: () => 52, answer: (k, a) => (k === 'stall' ? { ...a, sessions: 'all', food: 'on' } : a) },
   'a runner': { facts: { mainGoal: 'running', levelTests: ['run_5k', 'plank_hold'] }, train: (_n, wd) => (MWF(wd) ? {} : null) },
+  // Bodies that answer the plan: the weight falls by the pace the coach set, so a change shows in the next weeks.
+  'loses too fast': { facts: { weightGoal: 'cut', weightBand: [0.5, 1], pace: 'hard' }, train: (_n, wd) => (MWF(wd) ? {} : null), kg: falls({ hard: 1.5, balanced: 0.8, easy: 0.5 }) },
+  'cuts for three months': { facts: { weightGoal: 'cut', weightBand: [0.5, 1] }, train: (_n, wd) => (MWF(wd) ? {} : null), kg: falls({ balanced: 0.7, easy: 0.5 }) },
+  'worn out after two months': { train: (_n, wd) => (MWF(wd) ? { rpe: _n > 40 ? 8 : 7 } : null) },
   'waits for the doctor': { facts: { medicalHold: true, levelTests: [] }, train: (_n, wd) => (MWF(wd) ? {} : null) },
 };
 
@@ -673,6 +681,15 @@ test('90 days with the coach: every change is said, nothing is untrue, and no ad
   }
   assert.ok(walk(PEOPLE['no time']).some((c) => c.asks.includes('adjust') && c.a.adjust === 'fewer_days' && c.n <= 25), 'two short weeks: a smaller plan is offered');
   assert.ok(walk(PEOPLE['one lift stands still']).filter((c) => c.kind === 'stall').every((c, i, all) => !all.slice(0, i).some((x) => x.note === c.note) || i >= 3), 'a stuck lift gets another idea each time');
+  // The coach's one change comes at the right week, and its effect is waited for.
+  const took = (who: string, id: string, N?: number) => walk(PEOPLE[who], N).filter((c) => c.a.adjust === id).map((c) => c.n);
+  const slower = took('loses too fast', 'slow_down');
+  assert.ok(slower.length === 1 && slower[0] >= 21 && slower[0] <= 35, `slower once, after 3 to 5 weeks: ${slower}`);
+  const pause = took('cuts for three months', 'diet_break', 120), back = took('cuts for three months', 'back_to_goal', 120);
+  assert.ok(pause.length === 1 && pause[0] >= 84, `a diet break after 12 weeks: ${pause}`); assert.ok(back[0] - pause[0] >= 14 && back[0] - pause[0] <= 21, `back to the goal two weeks later: ${back}`);
+  const easy = took('worn out after two months', 'lighter_week');
+  assert.ok(easy.length >= 1 && easy[0] >= 42, `a lighter week, not before week 6: ${easy}`); easy.slice(1).forEach((n, i) => assert.ok(n - easy[i] >= 42, `${easy}`));
+  assert.deepEqual(took('does everything', 'lighter_week'), [], 'nobody who is fine is slowed down');
   assert.match(walk(PEOPLE['gains too slowly']).filter((c) => c.kind === 'stall').at(-1)!.note, /last step I set/);
 });
 
