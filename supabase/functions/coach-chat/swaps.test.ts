@@ -1,0 +1,55 @@
+// A swap has less (or more) of what they asked for, fits diet, allergies and budget, and never brings many more calories
+// (owner request 2026-12-29: oats came as the answer to "less carbs").
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { restrictedTerms } from '../_shared/coach-context.ts';
+import { foodFacts, needSwap, type Person, swapNeed } from '../_shared/food-facts.ts';
+import { FOOD_ROWS } from '../_eval/live-replies.ts';
+
+const facts = foodFacts(FOOD_ROWS);
+const person = (o: Partial<Person> & { restrictions?: string[] } = {}): Person => ({ diet: 'vegetarian', terms: restrictedTerms({ diet_type: o.diet ?? 'vegetarian', restrictions: o.restrictions ?? [] }), saved: '', savedCodes: [], said: [], kitchen: null, kidney: false, ...o });
+const ask = (message: string, o: Parameters<typeof person>[0] = {}, more: object = {}) => needSwap(message, facts, { soyaCap: 50, proteinG: 120, kcal: 2000, message, person: person(o), ...more });
+const read = (line: string) => ({ kcal: Number(/about ([\d,]+) kcal/.exec(line)![1]), carbs: Number(/([\d.]+) g of carbs/.exec(line)![1]), protein: Number(/([\d.]+) g of protein/.exec(line)![1]) });
+
+test('every swap really has less of it, for every diet and food', () => {
+  const diets = [{}, { diet: 'vegan' }, { diet: 'eggitarian' }, { diet: 'non_vegetarian' }, { restrictions: ['soy'] }, { restrictions: ['lactose'] }, { restrictions: ['gluten'] }, { diet: 'vegan', restrictions: ['soy'] }, { lowBudget: true }, { diet: 'non_vegetarian', lowBudget: true }];
+  let n = 0;
+  for (const o of diets) for (const food of ['rice', 'roti', 'oats', 'poha', 'idli', 'upma', 'paratha', 'bread', 'corn flakes', 'potato', 'masala dosa']) for (const need of ['fewer carbs', 'fewer calories', 'more protein']) {
+    const a = ask(`I eat ${food} every day. What can I eat instead with ${need}?`, o), at = `${JSON.stringify(o)} ${food} ${need}\n${a}`;
+    assert.ok(a, at);
+    assert.ok(!/^\*\*Nothing that fits/.test(a) || need === 'more protein', at);
+    const was = /^Before: .*$/m.exec(a), options = a.split('\n').filter((x) => x.startsWith('- '));
+    assert.ok(options.length, at);
+    if (was) for (const x of options) {
+      const b = read(was[0]), s = read(x);
+      if (need === 'fewer carbs') assert.ok(s.carbs < b.carbs * 0.85, at);
+      if (need === 'fewer calories') assert.ok(s.kcal < b.kcal * 0.85, at);
+      if (need === 'more protein') assert.ok(s.protein > b.protein, at);
+      assert.ok(s.kcal <= b.kcal * 1.12, at); // never a hidden price
+      n++;
+    }
+    const body = options.join('\n');
+    assert.doesNotMatch(body, /beef|pork|mutton|bacon|ham\b/i, at);
+    if (o.diet !== 'non_vegetarian') assert.doesNotMatch(body, /chicken|fish/, at);
+    if (!/non_veg|egg/.test(o.diet ?? '')) assert.doesNotMatch(body, /egg/, at);
+    if (o.diet === 'vegan' || o.restrictions?.includes('lactose')) assert.doesNotMatch(body.replace(/soya milk/g, ''), /milk|curd|paneer/, at);
+    if (o.restrictions?.includes('soy')) assert.doesNotMatch(body, /soya|tofu/, at);
+    if (o.lowBudget) assert.doesNotMatch(body, /paneer|tofu|chicken|fish|almonds|quinoa/, at);
+  }
+  assert.ok(n > 500, String(n));
+});
+test('what the swap is for is read right', () => {
+  const need = (m: string) => { const s = swapNeed(m); return s && [s.needs.join('+'), s.from, s.to, s.slot].join('|'); };
+  assert.equal(need('i usually eat idli with sambar at 8am, but now i want less carbs, what should i try?'), 'carbs|idli||breakfast');
+  assert.match(need('can i replace rice with oats for less carbs?')!, /^carbs\|cooked rice\|dry oats\|/);
+  assert.match(need('give me a cheap swap for almonds')!, /^cheap\|almonds\|\|nuts/);
+  assert.match(need('rice me bahut carbs hai, uski jagah kya khau dinner me')!, /^carbs\|cooked rice\|\|dinner/);
+  for (const m of ['should i cut carbs to lose weight?', 'my gym is too expensive, what should i change?', 'which is better roti or rice', 'is low carb diet good', 'how many calories in 2 rotis', 'what weights should i lift for more protein synthesis']) assert.equal(need(m), null, m);
+});
+test('health comes first in a swap', () => {
+  const m = 'I eat rice every day. What can I eat instead with fewer carbs?';
+  assert.match(ask(m, {}, { conditions: true })!, /^\*\*Ask your doctor before you cut carbs/);
+  assert.match(ask(m, { kidney: true })!, /ask your doctor or dietitian before you change this/);
+  assert.match(ask(m, {}, { weightGoal: 'bulk' })!, /You want to gain weight/);
+  assert.notEqual(ask(m), ask(m, {}, { last: ask(m) }), 'asked again: other foods');
+});

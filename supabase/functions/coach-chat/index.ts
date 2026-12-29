@@ -26,7 +26,7 @@ import { lostAnswer, lostList, saysLittle, withoutUnsupported } from '../_shared
 import { readRoute, ROUTE_RULES } from '../_shared/route.ts';
 import { CITATION_RULES, handbookBlock, handbookOnlyReply, retrieve, validateCitations } from '../_shared/handbook.ts';
 import { kitchenOf, kitchenRule, withinKitchen, withSoakTimes } from '../_shared/kitchen.ts';
-import { buildFood, DAY_LEAD, NO_FIGURES, ideaFigures, dayDraft, dayOnly, compareAnswer, insteadAnswer, recipeAsk, recipeDraft, mealAnswer, messAnswer, FOOD_CODES, FOOD_NUMBER_RULES, foodFacts, foodFiguresBlock, type FoodRow, GAP_TITLE, ownNumbers, POWDER_ASK, powderAnswer, powderOffer, powderSaid } from '../_shared/food-facts.ts';
+import { buildFood, CHEAPER, needSwap, NOT_IN_PREGNANCY, swapNeed, DAY_LEAD, NO_FIGURES, ideaFigures, dayDraft, dayOnly, compareAnswer, insteadAnswer, recipeAsk, recipeDraft, mealAnswer, messAnswer, FOOD_CODES, FOOD_NUMBER_RULES, foodFacts, foodFiguresBlock, type FoodRow, GAP_TITLE, ownNumbers, POWDER_ASK, powderAnswer, powderOffer, powderSaid } from '../_shared/food-facts.ts';
 import { aroundPain, injuryCare, isOwnSession, nextNotTomorrow, ownSession, ownWarmUp, spelled, type SessionChanges, shortWeek, splitDay } from '../_shared/session-table.ts';
 import { asksCarbs, commonFacts, nearestAnswer } from '../_shared/common-answers.ts';
 import { type Body, conditionCare, fitRule, shortNight, shortNightLine, shortNightRule, soreAnswer, withFittingMoves, withoutHardWork, withoutInjuryQuestion } from '../_shared/fits.ts';
@@ -748,7 +748,7 @@ export default {
         kitchen,
         kidney: saved.conditions.includes('kidney'),
         doctor: careful,
-        lowBudget: d?.budget_tier === 'low' || d?.budget_tier === 'custom' && typeof d?.budget_max_inr === 'number' && d.budget_max_inr < 150,
+        lowBudget: CHEAPER.test(message) || d?.budget_tier === 'low' || d?.budget_tier === 'custom' && typeof d?.budget_max_inr === 'number' && d.budget_max_inr < 150,
         noSoaking: d?.cook_time === 'short' || d?.cook_time === 'minimal', quick: d?.cook_time === 'minimal' || Number(/\b(\d+) ?min(?:ute)?s?\b[^.?!]*\b(?:cook|make|prepare)|\b(?:cook|make|prepare)\w*\b[^.?!]*\b(\d+) ?min/i.exec(message)?.slice(1).find(Boolean) ?? 60) < 20,
         powder, askPowder: !heard && !takes && !eats.powder && !isSupplementTalk(message), shakes: typeof d?.whey_scoops === 'number' ? d.whey_scoops : 0,
       };
@@ -799,7 +799,9 @@ export default {
     const asksMoves = !card?.sure || /\b(?:exercis\w*|moves?|grow|build|bigger)\b/i.test(message); // "ppl or full body" wants a decision, not a table of moves
     // A worry about a joint that does not hurt: how to start safely, never the steps for pain.
     const feared = busyWithReal || careful || loadedCheckins?.facts.medicalHold || loadedCheckins?.facts.pregnant ? null : worryOf(message, saved), worry = feared && !isFoodTalk(feared.rest) ? worryCoach(feared.part, message) : null;
-    let fixed = moment ?? leftOutFood ?? once(worry) ?? movesNow ?? real ?? once(kept) ?? (busyWithReal ? null : (asksMoves ? once(movesFor(message, whoAsks)) : null) ?? once(chatty ? savedAnswer(chatty, [], them) : null));
+    // Something with fewer carbs or calories, more protein or a lower price in the place of a food: chosen and compared by code, so the AI never does.
+    const otherFood = busyWithReal || health || loadedCheckins?.facts.foodHold ? null : loadedCheckins?.facts.pregnant && swapNeed(message)?.needs.some((n) => n === 'carbs' || n === 'kcal') ? NOT_IN_PREGNANCY : needSwap(message, figures, foodSheet().limits);
+    let fixed = moment ?? leftOutFood ?? once(worry) ?? otherFood ?? movesNow ?? real ?? once(kept) ?? (busyWithReal ? null : (asksMoves ? once(movesFor(message, whoAsks)) : null) ?? once(chatty ? savedAnswer(chatty, [], them) : null));
     // An answer the code writes needs no AI: it works when every provider is out, and leaves the free limit to other questions.
     // Their own meals for today, from the app. A sore shoulder or an earlier worry does not change what is on the plate.
     const theirFood = smallTalk ? null : foodToday(message, sheet.meals, saved.conditions, them)
