@@ -3,8 +3,9 @@
 // engine, adds the coach's level-by-level roadmap built from the curriculum checks (rules, no language model),
 // stores an immutable plan snapshot and opens the dashboard gate. Every number comes from the engine.
 import { withSupabase } from 'npm:@supabase/server@1.9.1';
-import { ageFromBirthYear, buildRoadmap, foodInputs, generatePlan, type LevelRow, validateInput } from '../_shared/plan-engine.ts';
+import { ageFromBirthYear, buildRoadmap, foodInputs, generatePlan, type LevelRow, otherScript, tagsFromWords, validateInput } from '../_shared/plan-engine.ts';
 import { FOOD_PICKS, foodAnswers, type PastCheckin } from '../_shared/checkins.ts';
+import { injuryAreas } from '../_shared/swap.ts';
 import { keepRun, planRun, runGoal } from '../_shared/run-plan.ts';
 import { checkLimits, LIMITS, outdatedApp, rateRefusal } from '../_shared/rate.ts';
 
@@ -35,6 +36,9 @@ export default {
     // A failed levels read would silently plan from the self-rating instead of the assessed level: fail, save nothing.
     if (profile.error || goals.error || diet.error || levels.error || talks.error) return Response.json({ error: 'Could not read your answers' }, { status: 500 });
     if (!profile.data.birth_year || !diet.data) return Response.json({ error: 'Finish onboarding first' }, { status: 409 });
+    // An allergy or injury in other letters matches no food and no move: a plan built on it would look checked and not be.
+    const odd = [...((diet.data.other_restrictions as string[] | null) ?? []), profile.data.injuries].find((x) => typeof x === 'string' && otherScript(x) && !tagsFromWords([x]).length && !injuryAreas([x]).areas.size);
+    if (odd) return Response.json({ error: `Write "${odd}" in English in your answers, so your plan can work around it. Then build it again.` }, { status: 400 });
     // A goal without its catalogue row (removed from the catalogue, or not readable) cannot be planned.
     if (goals.data.some((g) => !g.goal_catalog)) {
       console.error(JSON.stringify({ event: 'goal_catalog_missing' }));

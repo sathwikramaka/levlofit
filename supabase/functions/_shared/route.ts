@@ -1,6 +1,6 @@
 /**
  * The AI only works out what somebody means; the engine writes the answer (2026-12-29). A word matcher answered 3 of 20
- * new questions, because people wrap one question in a life story, in Hindi or with typos. So one short request asks
+ * new questions, because people wrap one question in a life story or with typos. So one short request asks
  * the AI for the number of the topic, and code prints that topic's checked answer for this person (cards.ts). Whatever
  * is not a number of the list counts as "none of these": then the chat answers as before.
  */
@@ -16,7 +16,7 @@ export const PARTS = ['knee', 'back', 'shoulder', 'elbow', 'wrist', 'hip', 'ankl
 
 export const ROUTE_RULES = `You sort messages for a fitness coach. Do not answer it. Say which answer helps most, with a code only.
 
-English, Hindi or Hinglish, with typos. Ignore job, age and family. Look at the question at the end.
+Expect typos. Ignore job, age and family. Look at the question at the end.
 
 Codes, checked in this order:
 1. W and a body part, for example "W knee": nothing hurts now, they only fear a joint could get hurt. Parts as in 2.

@@ -416,6 +416,9 @@ final _otherWords = RegExp(r'\bhips?\b|\bnecks?\b|\belbows?\b|upper back|\bfoot\
     r'quad|\bchest\b|\bribs?\b|\bhands?\b|\bfingers?\b|\bthumb|\bhead\b|\bjaw\b|\bgluteal|\bshin|\bheel|plantar|\btendon|\bligament|\bfracture|\bsurgery|\bthigh');
 final _noInjury = RegExp(r'^(no|none|nil|na|n/a|nothing|no injur(y|ies)|no pain|not really|-+|\.+)\.?$');
 
+/// Allergy and injury checks match English words, so a note in another script would pass them unseen.
+bool inEnglishLetters(String text) => !RegExp(r'(?!\p{Script=Latin})\p{L}', unicode: true).hasMatch(text);
+
 /// What the free-text note names: the areas the check covers, and whether it also says something it cannot map.
 /// Null when there is no note. A negated area ("no knee pain") still counts, so the check errs toward caution.
 ({Set<BodyArea> areas, bool unmatched})? readInjury(String? text) {

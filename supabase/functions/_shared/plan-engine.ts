@@ -587,6 +587,9 @@ const OTHER_WORD_TAGS: Record<string, string[]> = {
   chicken: ['poultry'], mutton: ['meat'], meat: ['meat'],
 };
 
+/** Letters of another script, which no check can read. Greek stays for units and vitamin names. */
+export const otherScript = (text: string) => /[^\p{Script=Latin}\p{Script=Greek}\p{Script=Common}\p{Script=Inherited}\P{L}]/u.test(text);
+
 /** Food-group tags named by the person's own exclusion words ("milk", "no dairy please" -> dairy). */
 export function tagsFromWords(words: string[]): string[] {
   const out = new Set<string>();

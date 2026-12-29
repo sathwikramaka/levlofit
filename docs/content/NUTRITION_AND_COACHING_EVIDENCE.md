@@ -255,4 +255,5 @@ Not checked by any professional, and not yet used by a real person for weeks.
 | Whey and the liver: one year of a high-protein diet left the liver and kidney values fine | Antonio 2016 (doi 10.1155/2016/9104792), only 14 trained men; summary read. With liver or kidney disease the doctor sets the amount |
 | "15 reps at 40 kg" written in the chat: the next step for those numbers | The same step as the session screen; the size of the step is our own |
 | Walking with a sore knee, getting up from the desk with a stiff back, training after a mild flu that is over | Our own careful rules; no study tested these steps |
-| The coach writes English letters only | Our own safety rule: the food and pain checks read nothing else |
+| The coach writes English only | Our own safety rule: the food and pain checks read nothing else |
+| An allergy told in another language is said back for a yes before any food is named | Our own safety rule: in our live test (2026-12-30) an AI model read a peanut allergy in Marathi as shrimp |

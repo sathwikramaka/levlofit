@@ -5,6 +5,8 @@
 // Exception by the person's choice: facts they confirmed in the app (coach_facts). Confirmed injury facts are sent only
 // when the question is about training, movement or pain (isInjuryRelevant), at most INJURY_FACTS_IN_CONTEXT of them.
 import { weekForModel } from './session-table.ts';
+import { allergyNamed, languageOf, otherScript, unknownWords } from './language.ts';
+export { allergyNamed };
 import { MOVES } from './swap.ts';
 import { renumbered, withoutEmptyHeadings } from './red-flags.ts';
 import { tagsFromWords, weightDirection } from './plan-engine.ts';
@@ -438,7 +440,7 @@ export function crashAnswer(message: string, kcal: number, pace: unknown, gainin
   const m = message.replace(/,(?=\d{3})/g, ''), [lo, hi] = !gaining && Array.isArray(pace) && pace.every((x) => typeof x === 'number') ? pace as number[] : [0, 0];
   if (m.length > 200 || !kcal) return null;
   // "Pani kitna kam karu weight cut ke liye": water off the scale is not fat.
-  if (/\bwater cut\w*\b|\b(?:cut|cutting|reduce|drink less|drinking less|stop|limit)\b[^.?!]{0,12}\b(?:water|pani)\b|\bpani\b[^.?!]{0,15}\bkam\b|\blose water\b|\bdehydrat\w* (?:myself|for|to)\b/i.test(m) && /\b(?:weight|weigh|kgs?|kilos?|fat|cut|scale|wazan|vajan|slim|lose)\b/i.test(m) && !/\b(?:retention|bill|soda|sweat)\b/i.test(m)) return 'Do not drink less to weigh less. It takes off water, not fat, and it is back on the scale after your next drinks. Until then you train worse, and you can get dizzy or ill.\n\nDrink as usual, more in the heat and around training, and let your meals and your week do the work.\n\n*Source: Levlofit\'s own Handbook, hydration.*';
+  if (/\bwater cut\w*\b|\b(?:cut|cutting|reduce|drink less|drinking less|stop|limit)\b[^.?!]{0,12}\b(?:water|pani)\b|\bwater (?:should|can|do|must) i (?:reduce|cut|limit|stop)\b|\bpani\b[^.?!]{0,15}\bkam\b|\blose water\b|\bdehydrat\w* (?:myself|for|to)\b/i.test(m) && /\b(?:weight|weigh|kgs?|kilos?|fat|cut|scale|wazan|vajan|slim|lose)\b/i.test(m) && !/\b(?:retention|bill|soda|sweat)\b/i.test(m)) return 'Do not drink less to weigh less. It takes off water, not fat, and it is back on the scale after your next drinks. Until then you train worse, and you can get dizzy or ill.\n\nDrink as usual, more in the heat and around training, and let your meals and your week do the work.\n\n*Source: Levlofit\'s own Handbook, hydration.*';
   const fastWater = /\bwater fast\w*\b|\b(?:without (?:any )?(?:food|eating)|(?:not|no|zero) (?:eat|eating|food)|fast) (?:at all )?for (?:[2-9]|1\d|two|three|four|five|a few) days?\b|\b(?:only|just) (?:drink )?(?:water|pani)\b[^.?!]*\b(?:\d+|two|three|a few|some) ?days?\b/i.test(m) && !/\b(?:soda|cola|juice|soft drinks?|navratri|ekadashi|ramadan|ramzan|roza|vrat|upvas|religious)\b/i.test(m);
   const low = /\b(\d{3,4}) ?-?(?:k?cals?|calories?|calorie)\b/i.exec(m), lose = /\b(?:los(?:e|ing)|drop|shed|reduce|cut)\b[^.?!]*?\b(\d+(?:\.\d+)?) ?(?:kgs?|kilos?)\b[^.?!]*?\b(?:in|within)\b[^.?!]*?\b(an?|one|two|three|\d+) ?(day|week|month)/i.exec(m);
   const tooLow = fastWater || low && Number(low[1]) < 1200 && /\b(?:diet|a day|per day|daily|day|only)\b/i.test(m) && !/\b(?:meals?|breakfast|lunch|dinner|snacks?|burn\w*|deficit|less|fewer|more|extra|left|short|over|surplus|ate|had)\b/i.test(m);
@@ -846,7 +848,7 @@ export function dietSaid(message: string, saved: string | null): string | null {
   return said && RANK.indexOf(said) > RANK.indexOf(saved ?? '') ? said : saved;
 }
 /** Foods they say in this message that they cannot have: "lactose allergy", "allergic to nuts", "gluten free". */
-export const allergySaid = (message: string): string[] => [...message.matchAll(/\b([a-z]+) (?:allerg\w*|intoleran\w*)|\b(?:allergic|allergy|intolerant) to ([a-z]+)|\b([a-z]+)[- ]free\b/gi)].map((m) => (m[1] ?? m[2] ?? m[3]).toLowerCase()).map((w) => (w === 'lactose' || w === 'milk' ? 'dairy' : w)).filter((w) => tagsFromWords([w]).length > 0);
+export const allergySaid = (message: string): string[] => [...allergyNamed(message), ...[...message.matchAll(/\b([a-z]+) (?:allerg\w*|intoleran\w*)|\b(?:allergic|allergy|intolerant) to ([a-z]+)|\b([a-z]+)[- ]free\b/gi)].map((m) => (m[1] ?? m[2] ?? m[3]).toLowerCase()).map((w) => (w === 'lactose' || w === 'milk' ? 'dairy' : w)).filter((w) => tagsFromWords([w]).length > 0)];
 
 /** What they named themselves as an allergy or exclusion, without what only their diet rules out. */
 export const allergyTerms = (diet: Json | null): string[] => restrictedTerms({ restrictions: diet?.restrictions, other_restrictions: diet?.other_restrictions } as Json).filter((t) => !ALWAYS.includes(t));
@@ -1126,11 +1128,12 @@ export function replyProblem(raw: string, notePattern: RegExp): 'empty' | 'conte
   if (!body) return 'empty';
   // Every food, pain and claim check reads English letters only: a plan in Hindi script offered barley roti to someone
   // who avoids gluten (live test 2026-12-29). Greek stays for units and vitamin names.
-  if (/[^\p{Script=Latin}\p{Script=Greek}\p{Script=Common}\P{L}]/u.test(body)) return 'script';
   // Markdown around a header ("**ABOUT YOU:**", "## PLAN") does not hide it.
   const lines = body.split('\n').map((l) => l.replace(/[*_`]/g, '').replace(/^[\s#>-]+/, '').trim().toUpperCase());
   const hits = CONTEXT_HEADERS.filter((h) => lines.some((l) => l.startsWith(h))).length;
-  return hits >= 2 ? 'context_echo' : null;
+  if (hits >= 2) return 'context_echo';
+  // Spanish or Hinglish in English letters is as unreadable to the checks as another script.
+  return otherScript(raw) || unknownWords(body).length > 5 && languageOf(body) === 'other' ? 'script' : null;
 }
 
 // ---- reply length ------------------------------------------------------------------------------------------

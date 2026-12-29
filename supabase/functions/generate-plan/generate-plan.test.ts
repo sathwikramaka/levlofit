@@ -45,6 +45,17 @@ test('control: a complete profile builds and stores a plan, then opens the dashb
   assert.equal(saveCall().args.p_user, UID, 'plan and dashboard gate saved in one call');
 });
 
+test('an allergy or injury in other letters that no check can read: no plan, and it says which words to write in English', async () => {
+  const diet = (other: string[]) => ({ dietary_profiles: { data: { diet_type: 'vegetarian', restrictions: [], other_restrictions: other, supplements: null } } });
+  useDb(diet(['எள்']));
+  const res = await post();
+  assert.equal(res.status, 400);
+  assert.match((await res.json()).error, /Write "எள்" in English/);
+  assert.equal(saveCall(), undefined);
+  useDb(diet(['sesame']));
+  assert.equal((await post()).status, 201);
+});
+
 test('level lock: a stored level above 3 is trained as 3 (4 and 5 need a tested pass)', async () => {
   useDb({ goal_levels: { data: [{ goal: 'strength', level: 5 }] } });
   assert.equal((await post()).status, 201);

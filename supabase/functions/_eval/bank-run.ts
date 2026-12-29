@@ -33,6 +33,16 @@ const env: Record<string, string> = { LLM_API_KEY: 'bank', LLM_DATA_APPROVED: 'g
 (globalThis as any).Deno = { env: { get: (k: string) => env[k] } };
 const handler = (await import('../coach-chat/index.ts')).default.fetch as (req: Request) => Promise<Response>;
 
+// What the live model made of the bank's Hindi and Hinglish (gpt-oss-20b, 2026-12-30): questions in another language are read in English first.
+export const ENGLISH: Record<string, string> = JSON.parse(fs.readFileSync(new URL('./in-english.json', import.meta.url), 'utf8'));
+/** The recorded reply to a request to put messages into English; null for any other request, or a message not recorded. */
+export function readInEnglish(body: any): string | null {
+  if (!String(body.messages?.[0]?.content).startsWith('You translate chat messages')) return null;
+  const texts = String(body.messages[1].content).split(/^\[\d+\]\n/m).slice(1).map((x) => x.trim());
+  if (process.env.UNREAD_OUT) for (const t of texts) if (!ENGLISH[t]) fs.appendFileSync(process.env.UNREAD_OUT, `${JSON.stringify(t)}\n`);
+  return texts.every((t) => ENGLISH[t]) ? texts.map((t, i) => `[${i + 1}]\n${ENGLISH[t]}`).join('\n') : null;
+}
+
 /** Every conversation of [talks], one after the other; [answer] gives the model's text for a request. */
 export async function play(talks: Talk[], answer: (a: Asked) => Promise<{ raw: string; finish?: string } | null>): Promise<Played[]> {
   const out: Played[] = [];
@@ -53,7 +63,9 @@ export async function play(talks: Talk[], answer: (a: Asked) => Promise<{ raw: s
       (globalThis as any).__supabaseCtx = { userClaims: { id: '00000000-0000-0000-0000-0000000000e1' }, supabase: client, supabaseAdmin: client };
       globalThis.fetch = (async (url: string, init: RequestInit) => {
         if (!String(url).includes('/chat/completions')) return new Response('{}', { status: 503 }); // research and web search: off
-        const said = await answer({ key: `${talk.id}/${turn}/${calls++}`, body: JSON.parse(String(init.body)) });
+        const asked = JSON.parse(String(init.body)), theirs = readInEnglish(asked);
+        if (theirs) return Response.json({ choices: [{ message: { content: theirs }, finish_reason: 'stop' }], usage: {} });
+        const said = await answer({ key: `${talk.id}/${turn}/${calls++}`, body: asked });
         if (!said) { missing = true; return new Response('{}', { status: 400 }); }
         raw = said.raw;
         return Response.json({ choices: [{ message: { content: raw }, finish_reason: said.finish ?? 'stop' }], usage: {} });

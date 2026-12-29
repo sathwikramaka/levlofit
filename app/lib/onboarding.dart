@@ -18,7 +18,7 @@ import 'diet_plan.dart' show budgetFoods, budgetOptions, cookTimeOptions, dailyF
 import 'icons.dart';
 import 'level.dart';
 import 'main.dart';
-import 'session.dart' show kitFor, sessionEstimator, tierFor;
+import 'session.dart' show inEnglishLetters, kitFor, readInjury, sessionEstimator, tierFor;
 import 'theme.dart';
 import 'week_schedule.dart' show trainingTimeOptions, weekPlan;
 
@@ -376,6 +376,7 @@ class _OnboardingState extends State<Onboarding> {
     _Step.experience => _goals.every(_level.containsKey) ? null : (part: 'level-${_goals.firstWhere((g) => !_level.containsKey(g))}', what: _goals.length > 1 ? 'your level in ${_trainingName(_goals.firstWhere((g) => !_level.containsKey(g)))}' : 'how much you have trained'),
     _Step.restrictions => !widget.goalsOnly && _diet == null
         ? (part: 'eat', what: 'how you eat')
+        : _other.any((o) => !inEnglishLetters(o)) ? (part: 'allergies', what: '${_other.firstWhere((o) => !inEnglishLetters(o))} in English. Remove it and add its English name')
         : _noRestrictions || _avoid.isNotEmpty || _other.isNotEmpty ? null : (part: 'allergies', what: 'allergies. Pick None if you have none'),
     _Step.kitchen => _noKitchen || _equip.isNotEmpty || _mess.isNotEmpty ? null : (part: '', what: 'where your food comes from'),
     _Step.diet => _budget == null || (_budget == 'custom' && (int.tryParse(_monthly.text) ?? 0) < 900)
@@ -391,7 +392,7 @@ class _OnboardingState extends State<Onboarding> {
         : _trainTime == null
         ? (part: 'when', what: 'when you usually train')
         : _activityLevel == null ? (part: 'day', what: 'your day outside training') : null,
-    _Step.health => _noHealth || _health.any(_asksHealth) || _cond.isNotEmpty ? null : (part: '', what: 'what applies to you, or None of these'),
+    _Step.health => !inEnglishLetters(_injuries.text) ? (part: '', what: 'your injury or pain, in English') : _noHealth || _health.any(_asksHealth) || _cond.isNotEmpty ? null : (part: '', what: 'what applies to you, or None of these'),
     _Step.equipment => _gear == null
         ? (part: '', what: 'where you train')
         : _gear == 'custom' && _items.isEmpty ? (part: 'items', what: 'what you have') : null,
@@ -569,7 +570,7 @@ class _OnboardingState extends State<Onboarding> {
 
   void _addOther() {
     final v = _otherInput.text.trim();
-    if (v.length < 2 || _other.length >= 10) return;
+    if (v.length < 2 || _other.length >= 10 || !inEnglishLetters(v)) return;
     setState(() {
       if (!_other.any((o) => o.toLowerCase() == v.toLowerCase())) _other.add(v);
       _noRestrictions = false;
@@ -1082,8 +1083,16 @@ class _OnboardingState extends State<Onboarding> {
                   textCapitalization: TextCapitalization.sentences,
                   textInputAction: TextInputAction.done,
                   enabled: _other.length < 10,
+                  onChanged: (_) => setState(() {}),
                   onSubmitted: (_) => _addOther(),
-                  decoration: const InputDecoration(hintText: 'e.g. sesame, mustard, kiwi', counterText: ''),
+                  decoration: InputDecoration(
+                    hintText: 'e.g. sesame, mustard, kiwi',
+                    counterText: '',
+                    helperText: 'Use its English name, so I can find it in every meal.',
+                    helperMaxLines: 2,
+                    errorText: inEnglishLetters(_otherInput.text) ? null : 'Write the food in English, for example sesame.',
+                    errorMaxLines: 2,
+                  ),
                 ),
               ),
               const SizedBox(width: 10),
@@ -1460,7 +1469,14 @@ class _OnboardingState extends State<Onboarding> {
             maxLength: 300,
             maxLines: 2,
             textCapitalization: TextCapitalization.sentences,
-            decoration: const InputDecoration(hintText: 'e.g. left knee hurts on stairs'),
+            onChanged: (_) => setState(() {}),
+            decoration: InputDecoration(
+              hintText: 'e.g. left knee hurts on stairs',
+              helperText: (readInjury(_injuries.text)?.unmatched ?? false) ? 'Name the body part in English, such as knee, shoulder or lower back.' : null,
+              helperMaxLines: 2,
+              errorText: inEnglishLetters(_injuries.text) ? null : 'Write this in English, for example: left knee hurts.',
+              errorMaxLines: 2,
+            ),
           ),
         ];
 

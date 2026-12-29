@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:levlo/coach_chat.dart';
 import 'package:levlo/coach_memory.dart';
+import 'package:levlo/session.dart' show inEnglishLetters;
 
 // Memory the person controls: the coach suggests, the person confirms, edits or deletes. Synthetic facts only.
 void main() {
@@ -98,6 +99,28 @@ void main() {
     await tester.enterText(find.widgetWithText(TextField, 'Fact'), 'ab');
     await tester.pumpAndSettle();
     expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Save')).onPressed, isNull);
+  });
+
+  testWidgets('memory sheet: a fact in another script cannot be saved, and it says so', (tester) async {
+    final f = fake([mornings]);
+    await sheet(tester, f.api);
+    await tester.tap(find.byTooltip('Edit'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.widgetWithText(TextField, 'Fact'), 'घुटने में दर्द');
+    await tester.pumpAndSettle();
+    expect(find.text('Write this in English.'), findsOneWidget);
+    expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Save')).onPressed, isNull);
+  });
+
+  test('English letters: accents, numbers and emoji pass, other scripts do not; editing gives back only what was typed', () {
+    for (final ok in ['', 'sesame', 'jalapeño, 2 crème', 'left knee hurts 🙂 – 5/10']) {
+      expect(inEnglishLetters(ok), isTrue, reason: ok);
+    }
+    for (final no in ['तिल', 'எள்', 'سمسم', 'knee घुटना', '花生']) {
+      expect(inEnglishLetters(no), isFalse, reason: no);
+    }
+    expect(typedPart('mera ghutna dukh raha hai\n\nIn English: My knee hurts'), 'mera ghutna dukh raha hai');
+    expect(typedPart('My knee hurts'), 'My knee hurts');
   });
 
   testWidgets('memory sheet: deleting one fact and forgetting everything', (tester) async {

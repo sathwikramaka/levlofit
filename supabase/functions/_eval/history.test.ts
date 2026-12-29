@@ -2,7 +2,8 @@
 // prompt pushed them out in 17 of 46 follow-ups of the bank ("How much and when?" was answered with "about what?").
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { play } from './bank-run.ts';
+import { ENGLISH, play } from './bank-run.ts';
+import { english } from '../_shared/session-table.ts';
 import { TALKS } from './bank.ts';
 
 test('every follow-up of the bank carries the last question and answer, within 7,600 tokens', async () => {
@@ -18,7 +19,7 @@ test('every follow-up of the bank carries the last question and answer, within 7
     followUps++;
     const before = TALKS.find((t) => t.id === id)!.says[Number(turn) - 1].say;
     assert.deepEqual(body.messages.slice(-3).map((m) => m.role), ['user', 'assistant', 'user'], key);
-    assert.equal(body.messages.at(-3)!.content, before, key);
+    assert.equal(body.messages.at(-3)!.content, ENGLISH[english(before)] ?? english(before), key);
   }
   assert.ok(followUps > 20, `${followUps} follow-ups`);
 });

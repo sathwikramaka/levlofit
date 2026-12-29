@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'icons.dart';
 import 'motion_widgets.dart' show EmptyArt, EmptyState;
 import 'main.dart';
+import 'session.dart' show inEnglishLetters;
 import 'theme.dart';
 
 typedef Fact = ({int id, String category, String fact, bool confirmed});
@@ -55,7 +56,7 @@ Future<({String category, String fact})?> editFact(BuildContext context, Fact f,
     builder: (dialog) => StatefulBuilder(
       builder: (dialog, set) {
         final words = text.text.trim();
-        final valid = words.length >= 3 && words.length <= 200;
+        final valid = words.length >= 3 && words.length <= 200 && inEnglishLetters(words);
         return AlertDialog(
           title: const Text('Edit what Levlofit AI remembers'),
           content: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -71,7 +72,7 @@ Future<({String category, String fact})?> editFact(BuildContext context, Fact f,
               maxLength: 200,
               minLines: 1,
               maxLines: 4,
-              decoration: const InputDecoration(labelText: 'Fact'),
+              decoration: InputDecoration(labelText: 'Fact', errorText: inEnglishLetters(words) ? null : 'Write this in English.'),
               onChanged: (_) => set(() {}),
             ),
           ]),

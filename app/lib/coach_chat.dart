@@ -94,6 +94,9 @@ Future<void> openCoach(BuildContext context, {String? prompt}) => showGeneralDia
       },
     );
 
+/// What they typed themselves: a message in another language is saved with the English the coach read below it (language.ts).
+String typedPart(String text) => text.split('\n\nIn English: ').first;
+
 /// Levlofit AI's face: a robot head with a sweatband, a visor with two eyes and an antenna, on a round charcoal badge.
 /// It blinks every few seconds and now and then looks to a side or nods, so it feels awake (owner 2026-12-27). Between two
 /// moves nothing runs but one timer; with reduced motion, off screen or in the background it holds still.
@@ -460,13 +463,13 @@ class _CoachScreenState extends State<CoachScreen> {
   void _regenerate() {
     final i = _messages.lastIndexWhere((m) => m.mine);
     if (i < 0 || _messages[i].id == null) return;
-    _send(_messages[i].text, editFrom: _messages[i].id, cut: i);
+    _send(typedPart(_messages[i].text), editFrom: _messages[i].id, cut: i);
   }
 
   void _startEdit(int i) {
     setState(() {
       _editing = i;
-      _input.text = _messages[i].text;
+      _input.text = typedPart(_messages[i].text);
     });
     _focus.requestFocus();
   }

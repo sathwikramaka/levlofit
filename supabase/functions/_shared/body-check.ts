@@ -3,6 +3,7 @@
 // No body-fat percentage, weight, BMI, attractiveness or health judgement: replies that contain them are refused.
 // The photo is never stored: it lives only in this request. Pure TypeScript, tested with node.
 
+import { otherScript } from './plan-engine.ts';
 import { reasoningOff } from './llm.ts';
 
 export const FOCUS_AREAS = ['upper body', 'lower body', 'core', 'posture and mobility', 'conditioning'] as const;
@@ -157,6 +158,6 @@ export async function runBodyCheck(send: (body: unknown) => Promise<Response>, m
     content = '';
   }
   const result = parseBodyCheck(content);
-  if (!result) return { status: 502, body: { error: 'The body check could not give a safe answer for this photo. Try another one.' }, providerCode: null };
+  if (!result || otherScript(content)) return { status: 502, body: { error: 'The body check could not give a safe answer for this photo. Try another one.' }, providerCode: null };
   return { status: 200, body: result, providerCode: null };
 }
