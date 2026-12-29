@@ -8,7 +8,7 @@ Habit formation has been measured, and the findings are less tidy than the popul
 ## How long it takes
 > evidence: Evidence: moderate, with results that vary a lot
 > A review of 20 studies with 2,601 people looked at health habits. Four studies reported timing: median times of 59 to 66 days, mean times of 106 to 154 days, and individuals ranging from 4 to 335 days. In one of the four, fewer than one person in four got there at all. {smith2024}
-> Habit scores improved overall (effect size 0.69, 0.49 to 0.88): physical activity 0.69, diet 0.57, flossing 1.11. {smith2024}
+> People in these studies clearly built stronger habits, most of all for flossing their teeth, and about equally for moving more and eating better. {smith2024}
 > Most studies had a high risk of bias, and the authors note the number of studies was small. {smith2024}
 You may have heard "21 days". These results point to much longer. Two to five months of deliberate repetition before training feels automatic is a normal result. It does not mean you are bad at this.
 
@@ -23,7 +23,7 @@ These findings come from the same review, on a thin base.
 
 ## Do habit programmes work?
 > evidence: Evidence: moderate, with a small effect
-> Ten studies found habit formation programmes increased physical activity habit strength (effect size 0.31, 0.14 to 0.48), more in the first 12 weeks (0.40) than later (0.17). Problem solving was linked with better results (0.36, 0.17 to 0.55). Social reward was linked with worse results after adjustment, based on only two studies. {ma2023}
+> Ten studies found that habit programmes made moving more a stronger habit, more in the first 12 weeks than later. Programmes that taught people to solve problems did better. Those with social rewards did worse, but only two studies tested that. {ma2023}
 Deliberate habit work helps, by a modest amount. Be sceptical of anyone promising a system that transforms your consistency.
 Problem solving is simple: work out what usually stops you, and decide in advance what you will do when it happens.
 
@@ -32,7 +32,7 @@ In one well-known study, missing one opportunity did not materially affect habit
 | What happened | Reasonable response |
 | Missed one session | Train at your next planned time. Nothing else changes. |
 | Ate a meal outside your plan | Make your next meal normal. |
-| Missed a week for exams, work or illness | Return at a manageable load. Do not try to make up the sessions. |
+| Missed a week for exams, work or illness | Return with a weight you can manage. Do not try to make up the sessions. |
 | Missed a month or more | Treat it as a restart, not a failure. |
 "Never miss twice" is a catchy saying, not a finding.
 

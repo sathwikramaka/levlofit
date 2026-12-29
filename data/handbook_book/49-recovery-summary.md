@@ -18,7 +18,7 @@ Two things carried real weight: sleep, and how much training you schedule in the
 
 ## In order of evidence
 | How firm | What | Why |
-| Well supported | Regular, sufficient sleep | Consensus on duration, and a measured cost from sleep loss. {aasm2015} {craven2022} |
+| Well supported | Regular, sufficient sleep | Experts agree on how long, and studies measured what losing sleep costs. {aasm2015} {craven2022} |
 | Well supported | Enough training volume, and not too much | Volume drives results, and recovery has a cost. {pelland2025} |
 | Supported | Loaded, full-range training for mobility | Moderate evidence. {alizadeh2023} |
 | Supported | Protecting your attendance from stress | The main documented effect of stress. {stults2014} |

@@ -8,7 +8,7 @@ This chapter gathers the volume's corrections. Each answer says what supports it
 ## Energy and macronutrients
 | Claim | Answer |
 | "Carbohydrates make you fat." | False. Fat loss is driven by a calorie deficit, and a wide range of diets can work. {aragon2017} |
-| "Eating after a certain hour causes fat gain." | Not supported as a rule. Your total intake over weeks decides your direction. {aragon2017} |
+| "Eating after a certain hour causes fat gain." | Not supported as a rule. What you eat in total over weeks decides your direction. {aragon2017} |
 | "You must avoid sugar completely." | Overstated. WHO asks to keep free sugars under 10% of your calories, about 50 g a day, and better under 5%. It does not ask for zero. {whodiet} |
 | "One cheat meal ruins everything." | False. One meal is small against a month. |
 | "Fasting burns more fat." | Not over time. In 99 trials, fasting and ordinary dieting both worked, and the small lead of fasting every other day was gone after 24 weeks. {semnani2025} |

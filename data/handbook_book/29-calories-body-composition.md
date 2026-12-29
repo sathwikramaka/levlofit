@@ -3,7 +3,7 @@ title: Calories and body composition
 summary: Choosing a direction, and measuring whether it is working.
 
 ## Chapter overview
-Body composition is the balance of muscle and fat in your body. It changes for two reasons: your training, and your energy intake. This chapter covers choosing a direction, setting a pace, estimating your starting point, and measuring the result well enough to know if it is working.
+Body composition is the balance of muscle and fat in your body. It changes for two reasons: your training, and how much energy you eat. This chapter covers choosing a direction, setting a pace, estimating your starting point, and measuring the result well enough to know if it is working.
 
 ## Choosing a direction
 | Goal | Energy position | What decides success |

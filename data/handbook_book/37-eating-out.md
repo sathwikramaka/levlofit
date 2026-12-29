@@ -42,7 +42,7 @@ Heavy drinking after training also works against it: in eight young men, about t
 - **Do not skip meals because the options are imperfect.** An imperfect meal usually beats a missed one.
 - **Expect your weight to move for reasons other than fat.** Salt, fluid, fibre and timing all change. Your seven-day average will smooth this out.
 - **Walk.** Travel is otherwise very still.
-A missed week of training does not undo months of work. The bigger risk is returning at your old loads straight away, so ease back in.
+A missed week of training does not undo months of work. The bigger risk is returning at your old weights straight away, so ease back in.
 
 ## Festivals and celebrations
 Indian festival seasons can be long and full of food. Treating each one as a threat is miserable and unnecessary.

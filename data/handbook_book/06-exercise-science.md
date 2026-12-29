@@ -23,7 +23,7 @@ The practical point is this: judge a set by whether its last repetitions were tr
 ## How muscle growth adds up
 A common story says training damages muscle and the body repairs it bigger. The measurements do not support it as the main cause.
 > evidence: Evidence: moderate
-> In ten young men followed through ten weeks of training, muscle damage and protein synthesis were both highest in the first week, but neither was related to muscle growth. By weeks three and ten, damage had fallen and the rise in protein synthesis correlated strongly with growth (r about 0.9). This is one small study of mechanisms. {damas2016}
+> Ten young men trained for ten weeks. In the first week, muscle damage and the building of new muscle protein were both at their highest, but neither had anything to do with how much muscle they gained. By weeks three and ten the damage had fallen. From then on, those whose muscles built more protein also grew more. This is one small study of how it works inside the muscle. {damas2016}
 The authors conclude that growth comes from many small rises in protein synthesis, as damage fades. Two things follow in practice:
 - **Soreness is not a score.** A new exercise or a long break can leave you very sore. A well-run session months later can leave you less sore and still be useful.
 - **Do not chase damage.** Seeking soreness adds recovery cost, and that cost can come out of your next session.
@@ -33,7 +33,7 @@ Once tension is the signal, planning comes down to three questions: how much har
 ### Volume
 Volume means hard working sets per muscle per week. It has the clearest link to growth.
 > evidence: Evidence: strong for more volume, moderate for the shape of the curve
-> The American College of Sports Medicine (ACSM) position stand found that growth was enhanced by 10 or more sets per muscle group per week, with a dose-response. {acsm2026}
+> The American College of Sports Medicine (ACSM) found that muscles grew more with 10 or more sets per muscle a week, and that more sets gave more growth. {acsm2026}
 > A review of 67 studies found that size and strength both rise with volume, with diminishing returns that are much stronger for strength. Counting an assisting set as half a set predicted results best. {pelland2025}
 > In that review about 4 sets a week already worked, and 5 to 10 gave the best return for each set. Studies above 25 sets are few. {pelland2025}
 So more tends to give more, and each extra set buys less. Ten is a sensible target, not a threshold: a short week with 4 to 6 good sets for a muscle still builds it. Above 10 sets no study can name your own best number: your recovery, history and stress decide it. [[muscle-toolkit|The muscle-building toolkit]] gives coaching ranges by level. Count a set that trains a muscle directly as one, and a set where it assists as half. Rows train your biceps. Presses train your triceps.
@@ -43,8 +43,8 @@ In practice, frequency is mainly a way to deliver volume. Spreading many sets ac
 ### How close to failure
 **Repetitions in reserve (RIR)** is how many more repetitions you could have done with acceptable technique when you stopped. Two left is 2 RIR. No more possible is 0 RIR, called momentary failure.
 > evidence: Evidence: moderate that hard training is enough; insufficient that failure adds anything
-> A review of 15 studies found no advantage for growth from training to momentary failure over stopping short (effect size 0.12, confidence interval -0.13 to 0.37). A looser definition of failure gave a trivial advantage (0.19, 0.00 to 0.37). The authors suggest a possible non-linear relationship. {refalo2023}
-> A later analysis found growth improved as sets ended closer to failure, while strength barely changed. Its authors call it exploratory, because the RIR values were estimated. {robinson2024}
+> A review of 15 studies found no sure gain in muscle from training until not one more rep was possible, compared with stopping short. When a looser meaning of failure was used, the gain was tiny. The authors think that getting closer may help up to a point, and not in a straight line. {refalo2023}
+> A later analysis found muscles grew more as sets ended closer to failure, while strength barely changed. Its authors call it a first look, because they had to estimate how many reps were left. {robinson2024}
 > The ACSM reports that training to momentary fatigue did not consistently affect outcomes, and its main recommendation is to train with high effort. {acsm2026}
 These fit together if benefit grows as a set becomes truly hard, then flattens before failure. That is a hypothesis, not a proven curve.
 | Goal | Reasonable default | Why |
@@ -56,7 +56,7 @@ These fit together if benefit grows as a set becomes truly hard, then flattens b
 ## Rest between sets
 Shorter rest makes training feel harder. That does not make it more productive.
 > evidence: Evidence: moderate for a small benefit past about a minute; insufficient that short rest harms growth
-> A review of 9 studies found intervals crossing zero at every site: arm 0.13 (-0.27 to 0.51), thigh 0.17 (-0.13 to 0.43), whole body -0.08 (-0.45 to 0.29). The authors read this as a small benefit from resting more than 60 seconds, and no clear further gain past 90 seconds. Six of the studies used untrained people, and they ran for only 5 to 10 weeks. {schoenfeld2024}
+> A review of 9 studies found no sure difference for the arms, the thighs or the whole body. The authors read it as a small gain from resting more than 60 seconds, and no clear further gain past 90 seconds. Six of the studies used untrained people, and they ran for only 5 to 10 weeks. {schoenfeld2024}
 > The ACSM found no strength difference between rest under and over one minute, and not enough data to say whether rest length affects growth. {acsm2026}
 > An earlier review concluded that the research does not support needing shorter rest for growth than for strength. {henselmans2014}
 > For the heaviest lifts experts differ: one review found that trained people need more than 2 minutes for their best strength gains, while 1 to 2 minutes were enough for beginners. {grgic2018}

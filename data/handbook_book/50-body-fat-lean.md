@@ -22,7 +22,7 @@ Training one body part is a poor way to lose the fat over it. Expect that fat to
 
 ## Body-fat percentage is a weaker number than it looks
 > evidence: Evidence: moderate, from one study
-> Three body-fat scanners using electrical impedance were compared with a DEXA scan in 93 people. Agreement was unacceptable for a consumer scale (0.61), poor for a gym analyser (0.88) and moderate for a medical analyser (0.91). {merrigan2022}
+> Three devices that send a weak current through the body to guess body fat were compared with a DEXA scan (a precise X-ray scan) in 93 people. A home scale was too far off to use, a gym machine was poor, and a medical machine was fair. {merrigan2022}
 > The home scale was about 6 percentage points off on average. When 36 people retested after 12 weeks, the subtle changes in body fat did not agree between these devices and DEXA. {merrigan2022}
 > All three repeated well within a session. Consistent is not the same as accurate. {merrigan2022}
 So treat a body-fat reading as a wide band, not an exact figure. A scale reading of 17.4% is false precision. Your waist measurement, seven-day average weight, training log and photos are more practical. The body-fat tool in Levlofit gives an estimate too, so read it the same way.
@@ -37,8 +37,8 @@ This table is a rough convention for men, not a measurement. Women carry more bo
 | Below 10% | Very lean, and hard to hold year-round |
 
 ## When getting leaner becomes a health problem
-> evidence: Evidence: consensus statement
-> The International Olympic Committee describes Relative Energy Deficiency in Sport as a syndrome of harmful health and performance outcomes in female and male athletes exposed to low energy availability, meaning too little food for the exercise they do. {mountjoy2023}
+> evidence: Evidence: a joint statement of experts
+> The International Olympic Committee calls this Relative Energy Deficiency in Sport. It harms the health and performance of women and men who eat too little for the exercise they do. {mountjoy2023}
 > That statement is about athletes, so it is used here for its warning signs, not for numbers about you.
 > warn: Stop cutting and see a clinician if
 > Your periods become irregular or stop.

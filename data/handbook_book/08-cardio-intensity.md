@@ -11,7 +11,7 @@ Cardio guidelines count minutes of moderate or vigorous activity. You can judge 
 | 5 to 6 | Moderate | 150 to 300 minutes a week. |
 | 7 to 8 | Vigorous | 75 to 150 minutes a week. |
 > evidence: Evidence: strong
-> WHO rates light activity at 2 to 4, moderate at 5 or 6 and vigorous at 7 or 8 on a 0 to 10 scale of perceived exertion, relative to each person's capacity. {who2020}
+> WHO uses a scale from 0 (sitting still) to 10 (the hardest you can go). Light activity is 2 to 4, moderate is 5 or 6 and hard is 7 or 8. It is about how hard it feels for you, not for someone else. {who2020}
 
 ## Three ways to meet the weekly minimum
 WHO treats 75 vigorous minutes as matching 150 moderate minutes, so one vigorous minute does the work of about two moderate ones. {who2020}

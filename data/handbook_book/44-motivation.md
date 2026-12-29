@@ -23,7 +23,7 @@ Wanting to look different is a fair reason to start. The same review found mixed
 Not wanting to train can sometimes be information about your plan. Before treating it as a character flaw, check these:
 | Check | Why |
 | Sleep | Sleep loss lowers physical performance. {craven2022} |
-| Life stress | Stress predicted less activity in most prospective studies. {stults2014} |
+| Life stress | In most studies that followed people over time, those under stress moved less. {stults2014} |
 | Training volume | More is not always better, and recovery has a cost. |
 | Food | Too little food can leave you flat. |
 Dread and flatness are not proven measures of training stress. Treat them as a prompt to check the list above. Your logged performance over weeks is a better guide.

@@ -40,7 +40,7 @@ These are Levlofit coaching targets for healthy adults under about 40, built fro
 ## Tests after 60
 The Senior Fitness Test is a set of simple tests built for older adults.
 > evidence: Evidence: validation study
-> Its authors published performance standards for men and women aged 60 to 94, meant to show the fitness needed to stay physically independent into later life, with reliability and validity indicators between .79 and .97. {rikli2013}
+> Its authors published standards for men and women aged 60 to 94. They show the fitness you need to live on your own later in life. The test gave steady and fitting results when it was checked. {rikli2013}
 | Test | What it shows |
 | 30-second chair stand | Leg strength |
 | 30-second arm curl | Arm strength |

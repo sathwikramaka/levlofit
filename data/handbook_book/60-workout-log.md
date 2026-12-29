@@ -49,7 +49,7 @@ These thresholds are practical judgement, not research findings.
 | Log rising while scale and tape are flat | Your log is more sensitive. Wait. |
 
 ## How close to failure, if you log it
-This is the one field here that is estimated. The main analysis of it is exploratory, and its RIR values were estimated rather than measured. {robinson2024} Log it if it helps you manage effort. Do not treat it as equal to load and repetitions.
+This is the one field here that is estimated. The main study of it is a first look, and it had to estimate how many reps were left (RIR) instead of measuring them. {robinson2024} Log it if it helps you manage effort. Do not treat it as equal to load and repetitions.
 
 ## When your log slows down
 Progress slows for everyone. Before changing your plan, check:

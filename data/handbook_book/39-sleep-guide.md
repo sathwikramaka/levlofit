@@ -7,7 +7,7 @@ summary: What sleep does, and which sleep advice holds up when tested.
 [[recovery|Recovery]] shows what sleep loss costs you. This chapter looks the other way: how much sleep is recommended, what happens when you sleep more on purpose, and which familiar sleep advice has evidence behind it.
 
 ## How much sleep
-> evidence: Evidence: strong, by consensus
+> evidence: Evidence: strong, experts agree
 > A joint statement from the American Academy of Sleep Medicine and the Sleep Research Society supports 7 or more hours a night, regularly, for adults aged 18 to 60. {aasm2015}
 Notice that this is a floor, not a range. Seven hours is the minimum to aim for. If you often wake unrested after seven, try more.
 
@@ -35,7 +35,7 @@ So:
 Naps of 20 to 90 minutes helped thinking and reaction in the same review. For physical performance the results were mixed. After a short night, 20 minutes worked as well as 90. Allow about 30 minutes to wake up before you train. {cunha2023} A nap is a reasonable option if you are short of sleep. It does not replace your night's sleep. Keep it early enough that it does not push back your bedtime, and if you nap before a session, notice whether you actually perform better.
 
 ## Sleep and injury
-You will often hear that poor sleep causes injury. A review of 12 cohort studies concluded that current evidence does not support poor sleep as an independent risk factor for injury in adult athletes, and that the studies were too mixed to settle the question. {dobrosielski2021}
+You will often hear that poor sleep causes injury. A review of 12 studies that followed adult athletes over time did not find that poor sleep by itself leads to more injuries. It also said that the studies were too mixed to settle the question. {dobrosielski2021}
 The case for sleep rests on performance, and that is strong enough.
 
 ## What sleep loss costs
@@ -43,7 +43,7 @@ In a review of 77 studies, one night of 6 hours or less lowered exercise perform
 So after a bad night you can still train. Expect a little less, train earlier if you can, and leave new or technical lifts for another day. The review covered single nights, mostly in men, and says nothing about muscle gain over months.
 
 ## Catching up
-The consensus recommendation is for regular sleep. {aasm2015} It is **not established** that weekend catch-up fully reverses a week of short nights. Treat extra sleep as useful and partial: better than nothing, and worse than not building the debt.
+The experts agree on regular sleep. {aasm2015} It is **not established** that weekend catch-up fully reverses a week of short nights. Treat extra sleep as useful and partial: better than nothing, and worse than not building the debt.
 
 ## When poor sleep is a medical problem
 > warn: See a clinician

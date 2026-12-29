@@ -7,7 +7,7 @@ Recovery tools are sold on a promise: use them and you will adapt faster. Severa
 
 ## Cold-water immersion: be careful
 > evidence: Evidence: moderate, and negative for strength
-> A review of eight articles on regular cold-water immersion, at 15 °C or below, alongside training found a harmful effect on one-repetition maximum, maximum isometric strength and strength endurance (effect size -0.60, -0.87 to -0.33). It did not appear to affect aerobic performance. {malta2021}
+> A review of eight articles looked at people who trained and often sat in water of 15 °C or colder. They gained clearly less strength: in the most they could lift once, in holding still, and in many reps. Endurance did not seem to suffer. {malta2021}
 > warn: What this means for you
 > If you lift to get stronger, do not make cold-water immersion after sessions a routine habit. You may be trading less soreness for smaller strength gains.
 > It may be a fair trade when you must perform again soon, such as during a tournament. Treat that as a deliberate choice, not a default.

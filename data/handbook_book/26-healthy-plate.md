@@ -82,5 +82,5 @@ Hungry all day for more than a week, with poor sleep or little energy? Then the 
 
 ## Key takeaways
 - Half vegetables and fruit, a quarter grains, a quarter protein, a little healthy oil, water to drink.
-- ICMR's day for 2,000 kcal: 400 g vegetables, 250 g cereals, 300 ml milk, 100 g fruit, 85 g pulses (30 g of it can be meat, fish or eggs), 35 g nuts, 27 g oil, and at most 25 g added sugar and 5 g salt.
+- ICMR's day for 2,000 kcal: 400 g vegetables, 250 g cereals, 300 ml milk, 100 g fruit and 85 g pulses (30 g of it can be meat, fish or eggs). Also 35 g nuts, 27 g oil, and at most 25 g added sugar and 5 g salt.
 - Protein in every meal, extras planned not banned, and changes you can keep.

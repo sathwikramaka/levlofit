@@ -14,8 +14,8 @@ Without a reason, keep the exercise you are still progressing on.
 ## Single-leg work
 Split squats, lunges, single-leg presses and single-leg hinges are often sold as better than two-leg work. The evidence is more specific.
 > evidence: Evidence: moderate for strength being specific; insufficient for a difference in growth
-> A review of 9 studies found you get stronger at the version you train. Two-leg training gave more two-leg strength (effect size 0.56, 0.16 to 0.96), and single-leg training gave more single-leg strength (-0.65, -0.93 to -0.37). {kassiano2025}
-> For muscle growth it found no significant difference (-0.21, -3.56 to 3.13). That interval is very wide, so this does not show the two are equal. It shows the research cannot yet tell. The authors call the literature limited. {kassiano2025}
+> A review of 9 studies found you get stronger at the version you train. Two-leg training gave more two-leg strength, and single-leg training gave more single-leg strength. {kassiano2025}
+> For muscle growth it found no sure difference. The results were so spread out that this does not show the two are equal. It shows that the research cannot tell yet. The authors say there are too few studies. {kassiano2025}
 Training one side at a time does show what each side can do. That follows from how it is done. It is **not established** that this corrects a difference between your sides better than two-leg work does.
 Small side-to-side differences are common. Marked, lasting or painful ones are a reason to see a clinician, not to add more single-leg sets.
 Good reasons to use single-leg work are practical: limited equipment, a spine-loading limit, preference, and seeing each side in your log.

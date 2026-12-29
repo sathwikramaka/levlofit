@@ -50,7 +50,7 @@ Eat protein at three or four meals and reach your daily target. If you trained o
 Protein has 4 kcal per gram {fao2003}, so even 150 g a day is only 600 kcal. Build each meal around a protein food (dal, paneer, curd, eggs, chicken, fish, soya chunks, chana) and use a shake if you fall short. See [[protein|Protein]] and [[veg-protein|Vegetarian and vegan protein]].
 
 ## Supplements in one line each
-Creatine monohydrate (3 to 5 g a day) has strong evidence; caffeine helps performance; vitamin D, B12 and omega-3 are worth it only to fix a low intake or a measured deficiency. Vegans need B12, and vegetarians should have it checked. Most other products are mostly marketing. Levlofit's Supplement guide covers timing and safe amounts. See [[supplements-guide|Supplements]].
+Creatine monohydrate (3 to 5 g a day) has strong evidence; caffeine helps performance; vitamin D, B12 and omega-3 are worth it only if you eat too little of them or a blood test shows that you lack them. Vegans need B12, and vegetarians should have it checked. Most other products are mostly marketing. Levlofit's Supplement guide covers timing and safe amounts. See [[supplements-guide|Supplements]].
 
 ## Key takeaways
 - Do not count on spot reduction; "toned" is muscle plus low fat.

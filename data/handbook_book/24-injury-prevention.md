@@ -7,7 +7,7 @@ Nearly every gym habit gets defended on injury grounds, and many of those defenc
 
 ## The best-supported protection is training itself
 > evidence: Evidence: strong, in footballers and soldiers
-> Across six randomised trials with 7,738 people aged 12 to 40 and 177 injuries, strength training cut sports injury risk (relative risk 0.338, 0.238 to 0.480). The authors rated the evidence as strong. On average, 10% more strength training went with a risk about four percentage points lower. {lauersen2018}
+> In six trials with 7,738 people aged 12 to 40 and 177 injuries, those who did strength training had about a third of the sports injuries of the others. The authors rated the evidence as strong. On average, 10% more strength training went with a risk about four percentage points lower. {lauersen2018}
 > Limits: five of the trials were in footballers and one was in soldiers, with no gym members and no runners. It shows regular strength training is protective in those groups. It does not tell you how often a given gym exercise hurts people.
 So the most supported protection is the training itself, progressed sensibly and kept up for years. Anything that keeps you training consistently helps. Anything that keeps interrupting training has a cost, including too much caution.
 
@@ -51,7 +51,7 @@ Anything in the right column means stop that exercise and find the cause. Traini
 > Swelling, a joint giving way, or sudden loss of range.
 > Any pain that has not improved after two weeks of truly reduced loading.
 > Fatigue or falling performance that continues after several weeks of reduced training.
-> Missed periods, frequent illness or bone pain alongside low food intake. These may point to low energy availability, a medical concern.
+> Missed periods, frequent illness or bone pain while you eat little. These may mean that you eat too little for your training, a medical concern.
 > Distress about food, weight or missed sessions that affects daily life.
 > Getting checked early is not too cautious. It helps protect the consistency that matters most.
 

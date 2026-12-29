@@ -20,7 +20,7 @@ It is a reference covering training, nutrition, recovery, physique and tracking 
 ## How evidence is graded
 Claims carry one of six grades. These are the Handbook's own reading of the sources, not grades given by the papers.
 | Grade | What it means | Wording used |
-| Strong | Several good reviews, or a current position stand from a recognised body. | "Evidence shows" |
+| Strong | Several good reviews, or up-to-date advice from a recognised group of experts. | "Evidence shows" |
 | Moderate | Consistent findings with real limits. | "Evidence suggests" |
 | Emerging | Early human evidence. | "Early evidence indicates" |
 | Insufficient | No adequate human evidence either way. | "Not established" |
@@ -58,7 +58,7 @@ The last row decides the others.
 ## Scope and limits
 > warn: What this Handbook is not
 > This is general information for healthy adults. It does not diagnose conditions, read medical or lab results, or give individual medical, psychological or clinical nutrition advice.
-> See a qualified health professional before starting or continuing if you have a diagnosed condition, are pregnant or have recently given birth, are managing an injury, have pain during exercise, or have a history of disordered eating. Nothing here should delay care you would otherwise seek.
+> See a qualified health professional before you start or go on if any of these is true: you have a diagnosed condition, you are pregnant or gave birth recently, you have an injury, exercise hurts, or you have had an eating disorder. Nothing here should delay care you would otherwise seek.
 Much of the research behind this Handbook studied young adults, more often men, over weeks to months. The further you are from that description, the more carefully you should apply it. Food examples are written for Indian kitchens and budgets. That shapes the examples, not the science.
 
 ## Key takeaways

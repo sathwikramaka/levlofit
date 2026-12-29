@@ -7,10 +7,10 @@ Periodisation means planning how your training changes over weeks and months, ra
 
 ## What the research shows
 > evidence: Evidence: contested; both reviews read in their published summaries
-> A meta-analysis of studies that matched total training volume found that periodised training gave larger gains in one-rep max (1RM) strength than non-periodised training, but muscle growth did not differ. {moesgaard2022}
-> Undulating periodisation gave larger 1RM gains than linear periodisation, an advantage seen in trained participants but not in untrained ones, and muscle growth did not differ between the two. {moesgaard2022}
+> Pooled studies in which everyone did the same amount of training found that periodised plans gave larger gains in one-rep max (1RM) strength than plans that stay the same. Muscle growth did not differ. {moesgaard2022}
+> Changing reps and weight within the week (undulating) gave larger 1RM gains than going steadily from light to heavy (linear). Only trained people had this gain, not untrained ones. Muscle growth did not differ between the two. {moesgaard2022}
 > evidence: Evidence: moderate, from an earlier review
-> An earlier meta-analysis of 18 studies also found larger 1RM gains after periodised than non-periodised training. {williams2017}
+> An earlier look at 18 studies also found larger 1RM gains with periodised plans. {williams2017}
 > evidence: Evidence: the ACSM is less sure
 > The ACSM's 2026 overview did not find that periodised plans were clearly better. {acsm2026}
 So for muscle, any sensible plan with enough hard sets works. For maximal strength, planned variation may add a little, mostly once you are past the beginner stage.

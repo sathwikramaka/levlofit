@@ -29,7 +29,7 @@ What follows in practice:
 > The ISSN says caffeine "has been shown to acutely enhance various aspects of exercise performance in many but not all studies". Endurance improves most reliably, by about 2 to 4% on average. Benefits for strength and muscular endurance are smaller and less consistent. {issncaffeine}
 > **Dose:** 3 to 6 mg per kg of body weight has consistently improved performance. The minimum may be as low as 2 mg per kg. Very high doses, such as 9 mg per kg, bring more side effects and do not seem to be needed. {issncaffeine} Start small. For healthy adults, up to 200 mg at once and 400 mg in a day raise no safety concern, coffee and tea included; in pregnancy the limit is lower, so ask your doctor. {efsa2015}
 > **Timing:** most commonly about 60 minutes before exercise. {issncaffeine}
-> **Differences between people:** genes and your usual caffeine intake may change how you respond, including effects on sleep and anxiety. In one study 13 of 20 people improved and some got slower. {issncaffeine}
+> **Differences between people:** genes and how much caffeine you usually have may change how you respond, including effects on sleep and anxiety. In one study 13 of 20 people improved and some got slower. {issncaffeine}
 > warn: Caffeine and sleep
 > Half of the caffeine is still in your body 4 to 6 hours later. {issncaffeine} Sleep loss lowers performance. {craven2022} A dose before training that costs you sleep is a poor trade, so if you train in the evening, try less caffeine or none.
 Coffee and tea contain caffeine, so you do not need a pre-workout product to get it. Blends that hide their doses cannot be judged.
@@ -50,10 +50,10 @@ These are general notes, not advice for you personally.
 
 ## When to take them and how much is safe
 These are the official reference intakes and upper limits for healthy adults, not doses for you. Levlofit's Supplement guide and Food tab tie each one to a meal.
-| Supplement | Best time | Reference intake (adults) | Upper limit |
+| Supplement | Best time | Advised for adults | Upper limit |
 | Vitamin D3 | With a main meal that has some fat | 600 IU (15 mcg) a day {icmr2020} | 4,000 IU (100 mcg) a day unless a doctor prescribes more {nihvitd} |
 | Vitamin B12 | Once a day, any time | 2.2 mcg a day {icmr2020} | None set; tablets often carry far more because little is absorbed {nihb12} |
-| Omega-3 (EPA plus DHA) | With a meal, to absorb it and avoid fishy burps | No Indian reference intake; capsules give 250 to 1,000 mg | Up to 5 g a day from supplements raises no safety concern {efsa2012}; ask a doctor first if you take blood thinners or have a heart rhythm problem |
+| Omega-3 (EPA plus DHA) | With a meal, to absorb it and avoid fishy burps | No Indian figure; capsules give 250 to 1,000 mg | Up to 5 g a day from supplements raises no safety concern {efsa2012}; ask a doctor first if you take blood thinners or have a heart rhythm problem |
 | Iron | Empty stomach, with vitamin C; 2 hours from tea, coffee, milk and calcium | 19 mg (men), 29 mg (women) a day {icmr2020} | 45 mg a day without medical advice {nihiron} |
 | Magnesium | With dinner | 440 mg (men), 370 mg (women) from all food {icmr2020} | 350 mg a day from supplements {nihmagnesium} |
 | Calcium | With meals, no more than 500 mg at once | 1,000 mg a day {icmr2020}; 1,200 mg for women from 51 {iom2011} | 2,500 mg a day up to age 50, 2,000 mg from 51, food and supplements together {iom2011} |
@@ -90,7 +90,7 @@ These have no strong case behind them in this Handbook's sources. That is not pr
 
 ## Quality and contamination
 > warn: The label is not a guarantee
-> Supplements are checked less strictly than medicines. Labels may be inaccurate, and contamination or undeclared ingredients can happen. In a test of 34 protein powders sold in India, 15 of the 18 sold as medical nutrition were more than 5% off their label, and heavy metals turned up in 25% of the sports powders and 38% of the medical ones. Finding a metal is not the same as an unsafe amount, and only one batch of each was tested. {philips2025}
+> Supplements are checked less strictly than medicines. Labels may be wrong, and a product may contain things it does not name. In a test of 34 protein powders sold in India, 15 of the 18 sold as medical nutrition were more than 5% off their label. Heavy metals turned up in 25% of the sports powders and 38% of the medical ones. Finding a metal is not the same as an unsafe amount, and only one batch of each was tested. {philips2025}
 > Prefer products with independent third-party testing, where available.
 > Prefer single ingredients with clear doses over blends.
 > Be sceptical of promises of fast or dramatic results, and of unofficial sellers.

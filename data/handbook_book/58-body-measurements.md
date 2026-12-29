@@ -7,7 +7,7 @@ A tape measure is cheap and repeatable, and it directly measures something real.
 
 ## How accurate is self-measuring?
 > evidence: Evidence: moderate, from one small study
-> In 41 mothers of young children, self-measured waist, hip and neck measurements were compared with a trained technician's. Agreement was high (0.97, 0.96 and 0.84). At home the waist came out about half an inch (1.3 cm) larger on average. {barrios2016}
+> In 41 mothers of young children, self-measured waist, hip and neck measurements were compared with a trained technician's. They agreed well, a little less for the neck. At home the waist came out about half an inch, or 1.3 cm, larger on average. {barrios2016}
 > For waist, 93% of home measurements were within 10% of the technician's, but only 68% were within 5%. {barrios2016}
 > Duplicate measurements differed by 0.08 to 0.76 inches. {barrios2016}
 So self-measuring can work well with simple instruction. But 10% of a 90 cm waist is 9 cm, far more than you would expect to change in a month. And this was a small group of women, so it may not fit everyone.

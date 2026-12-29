@@ -43,7 +43,7 @@ This whole table is convention, not measurement. It would change with the viewer
 
 ## When physique focus becomes a problem
 > evidence: Evidence: emerging, from a small literature
-> Muscle dysmorphia is a body image disorder with an obsessive preoccupation with muscularity, along with behaviours such as excessive exercise, rigid dieting and frequent body checking. A review of ten studies found symptoms moderately linked with obsessive-compulsive traits (r about 0.24), and higher among steroid users than non-users (d about 0.45). {cinaroglu2025}
+> Muscle dysmorphia is a disorder of how you see your body: you cannot stop thinking that you are not muscular enough. Signs are too much exercise, rigid dieting and checking your body often. A review of ten studies found that people with stronger signs also had somewhat more obsessive and compulsive habits. The signs were more common in people who use steroids than in those who do not. {cinaroglu2025}
 > warn: Worth raising with a clinician
 > Checking how you look again and again through the day, or avoiding mirrors, changing rooms or photos.
 > Distress at missing one session, far beyond what it costs.

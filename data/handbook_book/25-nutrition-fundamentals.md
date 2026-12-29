@@ -26,7 +26,7 @@ Calories are units of energy. Eating less than you use over time lowers your bod
 | Staying the same | Eating about what you use. |
 | Muscle gain | Eating a little above what you use, with enough protein and resistance training. |
 > evidence: Evidence: strong
-> The International Society of Sports Nutrition (ISSN) states that fat loss is driven by a sustained calorie deficit, and that a wide range of diets, from low-fat to low-carbohydrate and ketogenic, can be similarly effective for body composition. {aragon2017}
+> The International Society of Sports Nutrition (ISSN) states that you lose fat by eating less energy than you use, over a long time. Many kinds of diet, from low-fat to low-carbohydrate and ketogenic (almost no carbohydrate), can work about equally well. {aragon2017}
 > The same paper says the apparent advantage of low-carbohydrate and ketogenic diets comes from their higher protein content. Intermittent fasting showed no significant advantage over daily calorie restriction. {aragon2017}
 > Its authors note a shortage of research in women and older people. {aragon2017}
 > A newer review of 99 trials agrees on fasting: eating within a few hours a day did no better than ordinary dieting, and the small lead of fasting every other day was gone in trials of 24 weeks and longer. {semnani2025}
@@ -35,7 +35,7 @@ So use the eating pattern you can sustain. The pattern delivers the calories and
 ## The three macronutrients
 | Nutrient | Energy | Main role here |
 | Protein | About 4 kcal per gram | Supplies amino acids for repair and building muscle. {fao2003} |
-| Carbohydrate | About 4 kcal per gram | A main fuel for repeated hard sets. Very low intake can show up as later sets fading. {fao2003} |
+| Carbohydrate | About 4 kcal per gram | A main fuel for repeated hard sets. Eating very little of it can show up as later sets fading. {fao2003} |
 | Fat | About 9 kcal per gram | Needed for absorbing some vitamins and for normal health. You need enough, not as much as possible. {fao2003} |
 A practical way to set your food: set protein first, because it has a clear target. Set fat next, at a level that keeps meals adequate and pleasant. Let carbohydrate fill the rest.
 > warn: Carbohydrates are not the problem
@@ -64,7 +64,7 @@ The top three rows decide body composition. Row four decides how you feel on the
 Drink across the day, and expect to need more in hot weather or when you sweat heavily. [[hydration|Hydration and electrolytes]] covers this properly.
 
 ## Consistency over perfection
-One meal does not undo your progress, and one meal does not create it. Your body responds to what you do most weeks, over months. This does not mean intake does not matter. It means choosing the right timescale, and it argues against the all-or-nothing pattern that ends many diets.
+One meal does not undo your progress, and one meal does not create it. Your body responds to what you do most weeks, over months. What you eat still matters. Look at weeks, not at single meals, and stay away from the all-or-nothing thinking that ends many diets.
 
 ## When nutrition becomes a medical question
 > warn: Get qualified support

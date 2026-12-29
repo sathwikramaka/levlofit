@@ -7,7 +7,7 @@ This is where your numbers turn into decisions. Mostly, its job is to stop you. 
 
 ## The evidence here
 > evidence: Evidence: moderate
-> Across ten studies of habit programmes, problem solving was linked with better results (0.36, 0.17 to 0.55). Action planning, self-monitoring and prompts were common. {ma2023}
+> Across ten studies of habit programmes, those that taught people to solve problems went with better results. Action planning, self-monitoring and prompts were common. {ma2023}
 Problem solving means working out what usually stops you, and deciding what you will do when it happens. The rest of this chapter is reasoning from the measurement errors in this volume.
 
 ## Why most months should end in no change

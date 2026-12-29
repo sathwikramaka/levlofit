@@ -41,7 +41,7 @@ If you train long, hard or in heat, one session can replace a lot of guessing. T
 - Weight lost plus fluid drunk is roughly your fluid loss. One kilogram is about one litre. {kenefick2018}
 Try it once in cool conditions and once in heat to learn your own range.
 
-## Daily intake
+## How much a day
 Needs vary with your body size, climate, activity and the water in your food, so no single number fits everyone. Levlofit shows a daily water goal, and you can set your own. Treat it as a reminder, not a rule. In practice:
 - Drink across the day. Tea, coffee, milk, dal and curd count too.
 - Drink more in heat and around longer or harder sessions.

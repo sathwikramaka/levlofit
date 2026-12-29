@@ -7,7 +7,7 @@ Stress is usually described as something that slows your recovery. The better-su
 
 ## What stress does to training
 > evidence: Evidence: weak to moderate for the effect on behaviour
-> Of 55 prospective studies, 76.4% found that psychological stress predicted less physical activity or more sitting. Among higher-quality studies, it was 85.7%. {stults2014}
+> Of 55 studies that followed people over time, about three in four found that people under stress later moved less or sat more. Among the better studies, it was 86 in 100. {stults2014}
 > Some studies, 18.2%, found the opposite, with stress leading to more exercise. The authors note that habitually active people exercise more under stress, while those just starting exercise less. {stults2014}
 > tip: The most useful point in this chapter
 > The habit itself can protect you. The early work of making training automatic may be what keeps you going through stressful periods later.
@@ -60,7 +60,7 @@ These are ordinary, low-cost habits, not tested training methods.
 - **Expecting training to fix a medical problem.** It may help. It does not replace care.
 
 ## Key takeaways
-- In most prospective studies, stress predicted less activity.
+- In most studies that followed people over time, those under stress moved less.
 - People just starting tend to lose sessions to stress. Habitually active people often train more.
 - Reduce on purpose and keep your schedule, rather than missing weeks.
 - Exercise may help your mood, and it does not replace care.

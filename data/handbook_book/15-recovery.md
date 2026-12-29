@@ -13,10 +13,10 @@ Without a real training signal, sleep and protein have nothing to act on. Recove
 ## Sleep
 Sleep has clear evidence behind it for training performance, and it is often the first thing people trade away.
 > evidence: Evidence: moderate
-> A review of 69 publications found sleep loss lowered exercise performance by about 7.6% on average, across every category tested. Performance fell about 0.4% for each extra hour awake before exercise. The effects were consistent for going without sleep or waking earlier than normal, and less consistent for going to bed late. Results varied widely between studies and 89% of participants were men, so the size for any one person is uncertain. {craven2022}
+> A review of 69 publications found sleep loss lowered exercise performance by about 7.6% on average, across every category tested. Performance fell about 0.4% for each extra hour awake before exercise. The effects were consistent for going without sleep or waking earlier than normal, and less consistent for going to bed late. Results varied widely between studies and 89% of the people were men, so the size for any one person is uncertain. {craven2022}
 One finding helps with planning: afternoon and evening sessions after a poor night consistently suffered, while morning sessions were largely unaffected. If a bad night is unavoidable, train earlier if you can. {craven2022}
 > evidence: Evidence: insufficient on sleep and injury
-> You will often hear that poor sleep raises injury risk. A review of 12 cohort studies concluded that current evidence does not support poor sleep as an independent risk factor for injury in adult athletes, while noting the studies were too mixed to settle the question. {dobrosielski2021}
+> You will often hear that poor sleep raises injury risk. A review of 12 studies that followed adult athletes over time did not find that poor sleep by itself leads to more injuries. It also noted that the studies were too mixed to settle the question. {dobrosielski2021}
 This is no argument for sleeping less. The case for sleep rests on performance, which has good support.
 ### Practical habits
 These are practical habits, not findings from the papers above.
@@ -52,7 +52,7 @@ One bad session is noise. A week of them across several exercises, plus two or m
 
 ## What recovery is not
 - **Soreness is not a recovery reading.** It often reflects unfamiliar work.
-- **Recovery tools are not recovery.** Do not expect massage guns or similar tools to replace sleep and food. Regular cold-water immersion had a harmful effect on strength gains from resistance training in one review (effect size -0.60, -0.87 to -0.33), so avoid making it a habit if strength is your goal. {malta2021}
+- **Recovery tools are not recovery.** Do not expect massage guns or similar tools to replace sleep and food. In one review, people who often sat in cold water after lifting gained clearly less strength, so avoid making it a habit if strength is your goal. {malta2021}
 - **Total inactivity is not required.** Light movement is fine.
 - **Supplements do not replace the basics.** They do not make up for too little sleep or food.
 
@@ -62,7 +62,7 @@ One bad session is noise. A week of them across several exercises, plus two or m
 > Sharp, localised or lasting pain, especially at rest or at night.
 > Numbness, tingling or weakness in a specific pattern.
 > Fatigue, unexplained weight loss or falling performance that continues after several weeks of truly reduced training.
-> Missed periods, frequent illness or bone pain alongside low food intake. These may point to low energy availability, which is a medical concern.
+> Missed periods, frequent illness or bone pain while you eat little. These may mean that you eat too little for your training, which is a medical concern.
 > Distress about food, weight or missed sessions that affects daily life.
 > This Handbook does not diagnose and does not replace individual care.
 

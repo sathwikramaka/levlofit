@@ -14,7 +14,7 @@ In practice, the reason that gets you started may not be the one that keeps you 
 Median time to form a habit was 59 to 66 days, and individuals ranged from 4 to 335 days. {smith2024} Someone at the far end took most of a year and was not doing anything wrong.
 
 ## Interruptions are normal
-Stress predicted less physical activity in 76.4% of 55 prospective studies. Some found the opposite, with habitually active people exercising more under stress. {stults2014} So the years you have already put in may help protect you.
+In about three in four of 55 studies that followed people over time, those under stress moved less. Some found the opposite, with habitually active people exercising more under stress. {stults2014} So the years you have already put in may help protect you.
 Missing one opportunity did not materially affect habit formation in one well-known study. {lally2010} "Never miss twice" is a catchy saying, not a finding. Keep it if it helps, but do not treat a second miss as failure.
 
 ## Your reduced week

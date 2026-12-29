@@ -306,7 +306,7 @@
    "chapter": "welcome",
    "chapterTitle": "Welcome to the Handbook",
    "blockType": "rows",
-   "text": "Volume | What you will learn. Volume: I. Training; What you will learn: Starting safely, how your plan is built, how training works, technique, warming up, sessions, lighter weeks, plateaus and injury prevention. Volume: II. Nutrition; What you will learn: The basics, protein, vegetarian eating, calories, gaining weight, eating too little, timing, budget, supplements, water and eating out. Volume: III. Recovery; What you will learn: Sleep, stress, mobility, soreness, motivation, habits and daily steps. Volume: IV. Physique; What you will learn: Body fat, proportions, lagging muscles and posture. Volume: V. Tracking; What you will learn: Photos, measurements, body weight, your workout log, reviews and goals. Volume: VI. Disciplines; What you will learn: General fitness, strength, hybrid training, calisthenics, running, boxing, kettlebells, home training, training as a woman and training after 40, and HYROX to read about: Levlofit does not build HYROX plans. Volume: VII. Reference; What you will learn: Deeper chapters to dip into: endurance, periodisation, training for life, women's training, splits, power and speed, muscle-building methods, conditioning, yoga and Pilates, fitness benchmarks, training with a health condition, fasting, breaks and illness, alcohol and shift work, common body worries, first days after a sprain, a glossary and the full list of sources",
+   "text": "Volume | What you will learn. Volume: I. Training; What you will learn: Starting safely, how your plan is built, how training works, technique, warming up, sessions, lighter weeks, plateaus and injury prevention. Volume: II. Nutrition; What you will learn: The basics, protein, vegetarian eating, calories, gaining weight, eating too little, timing, budget, supplements, water and eating out. Volume: III. Recovery; What you will learn: Sleep, stress, mobility, soreness, motivation, habits and daily steps. Volume: IV. Physique; What you will learn: Body fat, proportions, lagging muscles and posture. Volume: V. Tracking; What you will learn: Photos, measurements, body weight, your workout log, reviews and goals. Volume: VI. Disciplines; What you will learn: General fitness, strength, hybrid training, calisthenics, running, boxing, kettlebells, home training, training as a woman and training after 40, and HYROX to read about: Levlofit does not build HYROX plans. Volume: VII. Reference; What you will learn: Deeper chapters to dip into: long-distance training, planning over months, training for life, training as a woman, ways to split your week, power and speed, ways to build muscle, conditioning, yoga and Pilates, and fitness tests. Also health conditions, fasting, breaks and illness, alcohol and shift work, common body worries, sprains, a glossary and the list of sources",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -1562,7 +1562,7 @@
    "chapter": "foundations",
    "chapterTitle": "Foundations",
    "blockType": "rows",
-   "text": "Grade | What it means | Wording used. Grade: Strong; What it means: Several good reviews, or a current position stand from a recognised body.; Wording used: \"Evidence shows\". Grade: Moderate; What it means: Consistent findings with real limits.; Wording used: \"Evidence suggests\". Grade: Emerging; What it means: Early human evidence.; Wording used: \"Early evidence indicates\". Grade: Insufficient; What it means: No adequate human evidence either way.; Wording used: \"Not established\". Grade: Contested; What it means: Credible evidence on both sides.; Wording used: \"Evidence is divided\". Grade: Practical; What it means: Sensible guidance, or personal preference, that research has not settled.; Wording used: \"In practice\"",
+   "text": "Grade | What it means | Wording used. Grade: Strong; What it means: Several good reviews, or up-to-date advice from a recognised group of experts.; Wording used: \"Evidence shows\". Grade: Moderate; What it means: Consistent findings with real limits.; Wording used: \"Evidence suggests\". Grade: Emerging; What it means: Early human evidence.; Wording used: \"Early evidence indicates\". Grade: Insufficient; What it means: No adequate human evidence either way.; Wording used: \"Not established\". Grade: Contested; What it means: Credible evidence on both sides.; Wording used: \"Evidence is divided\". Grade: Practical; What it means: Sensible guidance, or personal preference, that research has not settled.; Wording used: \"In practice\"",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [],
@@ -1717,7 +1717,7 @@
    "chapter": "foundations",
    "chapterTitle": "Foundations",
    "blockType": "note",
-   "text": "What this Handbook is not. This is general information for healthy adults. It does not diagnose conditions, read medical or lab results, or give individual medical, psychological or clinical nutrition advice.. See a qualified health professional before starting or continuing if you have a diagnosed condition, are pregnant or have recently given birth, are managing an injury, have pain during exercise, or have a history of disordered eating. Nothing here should delay care you would otherwise seek.",
+   "text": "What this Handbook is not. This is general information for healthy adults. It does not diagnose conditions, read medical or lab results, or give individual medical, psychological or clinical nutrition advice.. See a qualified health professional before you start or go on if any of these is true: you have a diagnosed condition, you are pregnant or gave birth recently, you have an injury, exercise hurts, or you have had an eating disorder. Nothing here should delay care you would otherwise seek.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [],
@@ -2059,7 +2059,7 @@
    "chapter": "exercise-science",
    "chapterTitle": "Exercise science",
    "blockType": "note",
-   "text": "Evidence: moderate. In ten young men followed through ten weeks of training, muscle damage and protein synthesis were both highest in the first week, but neither was related to muscle growth. By weeks three and ten, damage had fallen and the rise in protein synthesis correlated strongly with growth (r about 0.9). This is one small study of mechanisms.",
+   "text": "Evidence: moderate. Ten young men trained for ten weeks. In the first week, muscle damage and the building of new muscle protein were both at their highest, but neither had anything to do with how much muscle they gained. By weeks three and ten the damage had fallen. From then on, those whose muscles built more protein also grew more. This is one small study of how it works inside the muscle.",
    "sources": [
     "damas2016"
    ],
@@ -2218,7 +2218,7 @@
    "chapter": "exercise-science",
    "chapterTitle": "Exercise science",
    "blockType": "note",
-   "text": "Evidence: strong for more volume, moderate for the shape of the curve. The American College of Sports Medicine (ACSM) position stand found that growth was enhanced by 10 or more sets per muscle group per week, with a dose-response.. A review of 67 studies found that size and strength both rise with volume, with diminishing returns that are much stronger for strength. Counting an assisting set as half a set predicted results best.. In that review about 4 sets a week already worked, and 5 to 10 gave the best return for each set. Studies above 25 sets are few.",
+   "text": "Evidence: strong for more volume, moderate for the shape of the curve. The American College of Sports Medicine (ACSM) found that muscles grew more with 10 or more sets per muscle a week, and that more sets gave more growth.. A review of 67 studies found that size and strength both rise with volume, with diminishing returns that are much stronger for strength. Counting an assisting set as half a set predicted results best.. In that review about 4 sets a week already worked, and 5 to 10 gave the best return for each set. Studies above 25 sets are few.",
    "sources": [
     "acsm2026",
     "pelland2025"
@@ -2382,7 +2382,7 @@
    "chapter": "exercise-science",
    "chapterTitle": "Exercise science",
    "blockType": "note",
-   "text": "Evidence: moderate that hard training is enough; insufficient that failure adds anything. A review of 15 studies found no advantage for growth from training to momentary failure over stopping short (effect size 0.12, confidence interval -0.13 to 0.37). A looser definition of failure gave a trivial advantage (0.19, 0.00 to 0.37). The authors suggest a possible non-linear relationship.. A later analysis found growth improved as sets ended closer to failure, while strength barely changed. Its authors call it exploratory, because the RIR values were estimated.. The ACSM reports that training to momentary fatigue did not consistently affect outcomes, and its main recommendation is to train with high effort.",
+   "text": "Evidence: moderate that hard training is enough; insufficient that failure adds anything. A review of 15 studies found no sure gain in muscle from training until not one more rep was possible, compared with stopping short. When a looser meaning of failure was used, the gain was tiny. The authors think that getting closer may help up to a point, and not in a straight line.. A later analysis found muscles grew more as sets ended closer to failure, while strength barely changed. Its authors call it a first look, because they had to estimate how many reps were left.. The ACSM reports that training to momentary fatigue did not consistently affect outcomes, and its main recommendation is to train with high effort.",
    "sources": [
     "acsm2026",
     "refalo2023",
@@ -2520,7 +2520,7 @@
    "chapter": "exercise-science",
    "chapterTitle": "Exercise science",
    "blockType": "note",
-   "text": "Evidence: moderate for a small benefit past about a minute; insufficient that short rest harms growth. A review of 9 studies found intervals crossing zero at every site: arm 0.13 (-0.27 to 0.51), thigh 0.17 (-0.13 to 0.43), whole body -0.08 (-0.45 to 0.29). The authors read this as a small benefit from resting more than 60 seconds, and no clear further gain past 90 seconds. Six of the studies used untrained people, and they ran for only 5 to 10 weeks.. The ACSM found no strength difference between rest under and over one minute, and not enough data to say whether rest length affects growth.. An earlier review concluded that the research does not support needing shorter rest for growth than for strength.. For the heaviest lifts experts differ: one review found that trained people need more than 2 minutes for their best strength gains, while 1 to 2 minutes were enough for beginners.",
+   "text": "Evidence: moderate for a small benefit past about a minute; insufficient that short rest harms growth. A review of 9 studies found no sure difference for the arms, the thighs or the whole body. The authors read it as a small gain from resting more than 60 seconds, and no clear further gain past 90 seconds. Six of the studies used untrained people, and they ran for only 5 to 10 weeks.. The ACSM found no strength difference between rest under and over one minute, and not enough data to say whether rest length affects growth.. An earlier review concluded that the research does not support needing shorter rest for growth than for strength.. For the heaviest lifts experts differ: one review found that trained people need more than 2 minutes for their best strength gains, while 1 to 2 minutes were enough for beginners.",
    "sources": [
     "acsm2026",
     "grgic2018",
@@ -3228,7 +3228,7 @@
    "chapter": "cardio-intensity",
    "chapterTitle": "Easy, moderate and hard cardio",
    "blockType": "note",
-   "text": "Evidence: strong. WHO rates light activity at 2 to 4, moderate at 5 or 6 and vigorous at 7 or 8 on a 0 to 10 scale of perceived exertion, relative to each person's capacity.",
+   "text": "Evidence: strong. WHO uses a scale from 0 (sitting still) to 10 (the hardest you can go). Light activity is 2 to 4, moderate is 5 or 6 and hard is 7 or 8. It is about how hard it feels for you, not for someone else.",
    "sources": [
     "who2020"
    ],
@@ -3699,7 +3699,7 @@
    "chapter": "heart-rate-calories",
    "chapterTitle": "Heart rate, sweat and calories burned",
    "blockType": "p",
-   "text": "In a test of seven popular wrist devices, heart rate was fairly accurate but none measured energy burned well; even the best was off by about a quarter. Gym machines and class estimates use averages that ignore your size and fitness, so they are no better. Treat calories-burned numbers as rough, and never \"eat back\" all of them. Judge your intake by the trend in your body weight instead.",
+   "text": "In a test of seven popular wrist devices, heart rate was fairly accurate but none measured energy burned well; even the best was off by about a quarter. Gym machines and class estimates use averages that ignore your size and fitness, so they are no better. Treat calories-burned numbers as rough, and never \"eat back\" all of them. Judge how much you eat by the trend in your body weight instead.",
    "sources": [
     "shcherbina2017"
    ],
@@ -4619,7 +4619,7 @@
    "chapter": "warmup-mobility",
    "chapterTitle": "Warm-up and mobility",
    "blockType": "note",
-   "text": "Injury risk. \"Warm up so you do not get injured\" is the most repeated reason, and not a secure one. Do not count on a warm-up or stretching to protect you.. The stronger evidence points to strength training itself. Across six randomised trials with 7,738 people aged 12 to 40, it cut sports injury risk by about two thirds (relative risk 0.338, 0.238 to 0.480), and more training was linked with more protection. Five of the six trials were in footballers and one was in soldiers, so applying this to gym training is a reasonable step, not a tested one.",
+   "text": "Injury risk. \"Warm up so you do not get injured\" is the most repeated reason, and not a secure one. Do not count on a warm-up or stretching to protect you.. The stronger evidence points to strength training itself. In six trials with 7,738 people aged 12 to 40, strength training cut sports injuries to about a third. More training went with more protection. Five of the six trials were in footballers and one was in soldiers. So applying this to gym training is a reasonable step, not a tested one.",
    "sources": [
     "lauersen2018"
    ],
@@ -4698,7 +4698,7 @@
    "chapter": "warmup-mobility",
    "chapterTitle": "Warm-up and mobility",
    "blockType": "note",
-   "text": "Evidence: moderate. This comes from a network analysis of 35 studies, with dynamic stretching for 7 to 10 minutes showing the largest effect. Most studies were not randomised and few used blinding, so treat the ranking as a guide.. Hold length matters too. Static stretching of 60 seconds or more per muscle cut performance by 4.6%, against 1.1% for under 60 seconds.",
+   "text": "Evidence: moderate. This comes from a comparison of 35 studies, with dynamic stretching for 7 to 10 minutes showing the largest effect. Most studies did not share people out by chance, and few hid who did what, so treat the ranking as a guide.. Hold length matters too. Static stretching of 60 seconds or more per muscle cut performance by 4.6%, against 1.1% for under 60 seconds.",
    "sources": [
     "behm2016",
     "li2023"
@@ -5272,7 +5272,7 @@
    "chapter": "progressive-overload",
    "chapterTitle": "Progressive overload",
    "blockType": "note",
-   "text": "Cutting rest. Shorter rest makes a session feel much harder, which is why it gets mistaken for progress. With less rest you usually do less work on the next set, and recording that as improvement is a bookkeeping error.. It is also not proven to cost you muscle. A review of 9 studies found intervals crossing zero, with a small benefit past 60 seconds and no clear gain past 90. The ACSM found not enough data on rest and growth. So cutting rest is not progress, and short rest does not ruin your results.. Log it as fitting the session into less time.",
+   "text": "Cutting rest. Shorter rest makes a session feel much harder, which is why it gets mistaken for progress. With less rest you usually do less work on the next set, and recording that as improvement is a bookkeeping error.. It is also not proven to cost you muscle. A review of 9 studies found no sure difference, with a small gain from resting more than 60 seconds and no clear gain past 90. The ACSM found not enough data on rest and growth. So cutting rest is not progress, and short rest does not ruin your results.. Log it as fitting the session into less time.",
    "sources": [
     "acsm2026",
     "schoenfeld2024"
@@ -5823,7 +5823,7 @@
    "chapter": "choosing-a-programme",
    "chapterTitle": "Choosing a programme",
    "blockType": "p",
-   "text": "For muscle growth, your weekly sets matter more than how many days you spread them over. An older review favoured training a muscle twice a week over once, but the larger, newer ones found no difference when total sets were equal. For strength, the ACSM found 2 or more sessions a week helped, and with weekly sets equal, extra days may help a little more; pick the layout that fits your week. A split that hits each muscle only once a week (\"bro split\") can build muscle too when the sets are equal, but it has to fit them all into one long session, which is hard to do well.",
+   "text": "For muscle growth, your weekly sets matter more than how many days you spread them over. An older review favoured training a muscle twice a week over once, but the larger, newer ones found no difference when total sets were equal. For strength, the ACSM found 2 or more sessions a week helped, and with weekly sets equal, extra days may help a little more; pick the layout that fits your week. Training each muscle only once a week (a \"bro split\") can build muscle too when the sets are equal. But all the sets then have to fit into one long session, which is hard to do well.",
    "sources": [
     "acsm2026",
     "grgic2018f",
@@ -6219,7 +6219,7 @@
    "chapter": "choosing-a-programme",
    "chapterTitle": "Choosing a programme",
    "blockType": "p",
-   "text": "A three-day layout: squat and bench press on day 1, deadlift and overhead press on day 2, bench press and squat on day 3. Each day also gets 50 to 100 reps each of one push (dips, push-ups, dumbbell press), one pull (chin-ups, rows, face pulls) and one single-leg or core move (lunges, step-ups, ab work), in any sets you like.",
+   "text": "A three-day layout: squat and bench press on day 1, deadlift and overhead press on day 2, bench press and squat on day 3. Each day also gets 50 to 100 reps each of one push, one pull and one single-leg or belly move, in any sets you like. A push is a dip, push-up or dumbbell press. A pull is a chin-up, row or face pull. The third is a lunge, step-up or ab exercise.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -6933,7 +6933,7 @@
    "chapter": "recovery",
    "chapterTitle": "Recovery",
    "blockType": "note",
-   "text": "Evidence: moderate. A review of 69 publications found sleep loss lowered exercise performance by about 7.6% on average, across every category tested. Performance fell about 0.4% for each extra hour awake before exercise. The effects were consistent for going without sleep or waking earlier than normal, and less consistent for going to bed late. Results varied widely between studies and 89% of participants were men, so the size for any one person is uncertain.",
+   "text": "Evidence: moderate. A review of 69 publications found sleep loss lowered exercise performance by about 7.6% on average, across every category tested. Performance fell about 0.4% for each extra hour awake before exercise. The effects were consistent for going without sleep or waking earlier than normal, and less consistent for going to bed late. Results varied widely between studies and 89% of the people were men, so the size for any one person is uncertain.",
    "sources": [
     "craven2022"
    ],
@@ -6982,7 +6982,7 @@
    "chapter": "recovery",
    "chapterTitle": "Recovery",
    "blockType": "note",
-   "text": "Evidence: insufficient on sleep and injury. You will often hear that poor sleep raises injury risk. A review of 12 cohort studies concluded that current evidence does not support poor sleep as an independent risk factor for injury in adult athletes, while noting the studies were too mixed to settle the question.",
+   "text": "Evidence: insufficient on sleep and injury. You will often hear that poor sleep raises injury risk. A review of 12 studies that followed adult athletes over time did not find that poor sleep by itself leads to more injuries. It also noted that the studies were too mixed to settle the question.",
    "sources": [
     "dobrosielski2021"
    ],
@@ -7265,7 +7265,7 @@
    "chapter": "recovery",
    "chapterTitle": "Recovery",
    "blockType": "list",
-   "text": "Soreness is not a recovery reading. It often reflects unfamiliar work.. Recovery tools are not recovery. Do not expect massage guns or similar tools to replace sleep and food. Regular cold-water immersion had a harmful effect on strength gains from resistance training in one review (effect size -0.60, -0.87 to -0.33), so avoid making it a habit if strength is your goal.. Total inactivity is not required. Light movement is fine.. Supplements do not replace the basics. They do not make up for too little sleep or food.",
+   "text": "Soreness is not a recovery reading. It often reflects unfamiliar work.. Recovery tools are not recovery. Do not expect massage guns or similar tools to replace sleep and food. In one review, people who often sat in cold water after lifting gained clearly less strength, so avoid making it a habit if strength is your goal.. Total inactivity is not required. Light movement is fine.. Supplements do not replace the basics. They do not make up for too little sleep or food.",
    "sources": [
     "malta2021"
    ],
@@ -7292,7 +7292,7 @@
    "chapter": "recovery",
    "chapterTitle": "Recovery",
    "blockType": "note",
-   "text": "Beyond a training adjustment. Ordinary fatigue responds to less training. These do not. See a qualified clinician:. Sharp, localised or lasting pain, especially at rest or at night.. Numbness, tingling or weakness in a specific pattern.. Fatigue, unexplained weight loss or falling performance that continues after several weeks of truly reduced training.. Missed periods, frequent illness or bone pain alongside low food intake. These may point to low energy availability, which is a medical concern.. Distress about food, weight or missed sessions that affects daily life.. This Handbook does not diagnose and does not replace individual care.",
+   "text": "Beyond a training adjustment. Ordinary fatigue responds to less training. These do not. See a qualified clinician:. Sharp, localised or lasting pain, especially at rest or at night.. Numbness, tingling or weakness in a specific pattern.. Fatigue, unexplained weight loss or falling performance that continues after several weeks of truly reduced training.. Missed periods, frequent illness or bone pain while you eat little. These may mean that you eat too little for your training, which is a medical concern.. Distress about food, weight or missed sessions that affects daily life.. This Handbook does not diagnose and does not replace individual care.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -7788,7 +7788,7 @@
    "chapter": "push-sessions",
    "chapterTitle": "Building a push session",
    "blockType": "p",
-   "text": "An older ACSM guideline advises at least 48 hours between sessions for the same muscle group, while the 2026 one found that the number of days makes no difference to muscle size when the weekly sets are equal. So take a day between hard sessions for the same muscle as a sensible habit, not a law. It varies with the person, the exercise and the work done. Use the signals in Recovery.",
+   "text": "An older ACSM guideline advises at least 48 hours between sessions for the same muscle group. The 2026 one found that the number of days makes no difference to muscle size when the weekly sets are equal. So take a day between hard sessions for the same muscle as a sensible habit, not a law. It varies with the person, the exercise and the work done. Use the signals in Recovery.",
    "sources": [
     "acsm2026",
     "garber2011"
@@ -8747,7 +8747,7 @@
    "chapter": "leg-sessions",
    "chapterTitle": "Building a leg session",
    "blockType": "note",
-   "text": "Evidence: moderate for long over short; insufficient for partials over full range. In a review of 8 studies, training at longer muscle lengths, the stretched part of a movement, gave more growth than training at shorter lengths (effect size 0.283, 0.04 to 0.52). The advantage was clear at the far and central parts of the muscle.. The review compared these two partial ranges with each other. It does not show that partials beat a full range.",
+   "text": "Evidence: moderate for long over short; insufficient for partials over full range. A review of 8 studies compared the stretched part of a movement, such as the bottom of a squat, with the shortened part. Training in the stretched part gave a little more growth. The gain was clear in the middle and the far end of the muscle.. The review compared these two partial ranges with each other. It does not show that partials beat a full range.",
    "sources": [
     "strey2026"
    ],
@@ -9169,7 +9169,7 @@
    "chapter": "push-variation",
    "chapterTitle": "Changing push exercises",
    "blockType": "rows",
-   "text": "Reason | Grade | What to do. Reason: Joint irritation on one movement; Grade: Practical, and decisive; What to do: Swap to a movement in the same slot that does not cause the symptom. See a clinician if pain continues.. Reason: Equipment not available; Grade: Practical; What to do: Apply the swap test and move on.. Reason: Coverage; Grade: Emerging; What to do: A different exercise may develop a different part of the muscle.. Reason: True stall on one exercise; Grade: Practical; What to do: First rule out the causes in Progressive overload.. Reason: Motivation; Grade: Practical; What to do: Fair. Change something, note it, and accept that your numbers reset.. Reason: \"Muscle confusion\"; Grade: Insufficient; What to do: Not a demonstrated mechanism, and not a reason.",
+   "text": "Reason | Grade | What to do. Reason: Joint irritation on one movement; Grade: Practical, and decisive; What to do: Swap to a movement in the same slot that does not cause the symptom. See a clinician if pain continues.. Reason: Equipment not available; Grade: Practical; What to do: Apply the swap test and move on.. Reason: Coverage; Grade: Emerging; What to do: A different exercise may develop a different part of the muscle.. Reason: True stall on one exercise; Grade: Practical; What to do: First rule out the causes in Progressive overload.. Reason: Motivation; Grade: Practical; What to do: Fair. Change something, note it, and accept that your numbers reset.. Reason: \"Muscle confusion\"; Grade: Insufficient; What to do: Nobody has shown that it works this way, and it is not a reason.",
    "sources": [
     "burke2025",
     "kassiano2022"
@@ -9361,7 +9361,7 @@
    "chapter": "push-variation",
    "chapterTitle": "Changing push exercises",
    "blockType": "list",
-   "text": "Variation is not required. The ACSM found periodised plans not clearly better for healthy adults, though one meta-analysis found a modest strength advantage; for muscle, the difference is unclear.. Changing costs you your reference numbers and some practice time. Keep what is still working.. Good reasons: joint irritation, equipment, coverage, a true stall, or honest motivation.. Slots, volume, effort, frequency, progression and warm-up stay the same when an exercise changes.. A second good selection is an alternative, not an upgrade.",
+   "text": "Variation is not required. The ACSM found that plans which change on a schedule are not clearly better for healthy adults, though one review of many studies found a modest gain in strength; for muscle, the difference is unclear.. Changing costs you your reference numbers and some practice time. Keep what is still working.. Good reasons: joint irritation, equipment, coverage, a true stall, or honest motivation.. Slots, volume, effort, frequency, progression and warm-up stay the same when an exercise changes.. A second good selection is an alternative, not an upgrade.",
    "sources": [
     "acsm2026",
     "williams2017"
@@ -9717,7 +9717,7 @@
    "chapter": "leg-variation",
    "chapterTitle": "Changing leg exercises",
    "blockType": "note",
-   "text": "Evidence: moderate for strength being specific; insufficient for a difference in growth. A review of 9 studies found you get stronger at the version you train. Two-leg training gave more two-leg strength (effect size 0.56, 0.16 to 0.96), and single-leg training gave more single-leg strength (-0.65, -0.93 to -0.37).. For muscle growth it found no significant difference (-0.21, -3.56 to 3.13). That interval is very wide, so this does not show the two are equal. It shows the research cannot yet tell. The authors call the literature limited.",
+   "text": "Evidence: moderate for strength being specific; insufficient for a difference in growth. A review of 9 studies found you get stronger at the version you train. Two-leg training gave more two-leg strength, and single-leg training gave more single-leg strength.. For muscle growth it found no sure difference. The results were so spread out that this does not show the two are equal. It shows that the research cannot tell yet. The authors say there are too few studies.",
    "sources": [
     "kassiano2025"
    ],
@@ -10014,7 +10014,7 @@
    "chapter": "deload-week",
    "chapterTitle": "Deload week",
    "blockType": "p",
-   "text": "The panel's definition: \"a period of reduced training stress designed to mitigate physiological and psychological fatigue, promote recovery, and enhance preparedness for subsequent training.\"",
+   "text": "The experts describe it as a time with less training, planned to let tiredness of body and mind fade, so that you recover and are ready for the training that follows.",
    "sources": [
     "bell2023"
    ],
@@ -10848,7 +10848,7 @@
    "chapter": "injury-prevention",
    "chapterTitle": "Injury prevention",
    "blockType": "note",
-   "text": "Evidence: strong, in footballers and soldiers. Across six randomised trials with 7,738 people aged 12 to 40 and 177 injuries, strength training cut sports injury risk (relative risk 0.338, 0.238 to 0.480). The authors rated the evidence as strong. On average, 10% more strength training went with a risk about four percentage points lower.. Limits: five of the trials were in footballers and one was in soldiers, with no gym members and no runners. It shows regular strength training is protective in those groups. It does not tell you how often a given gym exercise hurts people.",
+   "text": "Evidence: strong, in footballers and soldiers. In six trials with 7,738 people aged 12 to 40 and 177 injuries, those who did strength training had about a third of the sports injuries of the others. The authors rated the evidence as strong. On average, 10% more strength training went with a risk about four percentage points lower.. Limits: five of the trials were in footballers and one was in soldiers, with no gym members and no runners. It shows regular strength training is protective in those groups. It does not tell you how often a given gym exercise hurts people.",
    "sources": [
     "lauersen2018"
    ],
@@ -11052,7 +11052,7 @@
    "chapter": "injury-prevention",
    "chapterTitle": "Injury prevention",
    "blockType": "note",
-   "text": "Beyond a training adjustment. This Handbook does not diagnose. See a qualified clinician for:. Pain that is sharp, localised, present at rest, or wakes you at night.. Numbness, tingling or weakness in a specific pattern.. Swelling, a joint giving way, or sudden loss of range.. Any pain that has not improved after two weeks of truly reduced loading.. Fatigue or falling performance that continues after several weeks of reduced training.. Missed periods, frequent illness or bone pain alongside low food intake. These may point to low energy availability, a medical concern.. Distress about food, weight or missed sessions that affects daily life.. Getting checked early is not too cautious. It helps protect the consistency that matters most.",
+   "text": "Beyond a training adjustment. This Handbook does not diagnose. See a qualified clinician for:. Pain that is sharp, localised, present at rest, or wakes you at night.. Numbness, tingling or weakness in a specific pattern.. Swelling, a joint giving way, or sudden loss of range.. Any pain that has not improved after two weeks of truly reduced loading.. Fatigue or falling performance that continues after several weeks of reduced training.. Missed periods, frequent illness or bone pain while you eat little. These may mean that you eat too little for your training, a medical concern.. Distress about food, weight or missed sessions that affects daily life.. Getting checked early is not too cautious. It helps protect the consistency that matters most.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -11326,7 +11326,7 @@
    "chapter": "nutrition-fundamentals",
    "chapterTitle": "Nutrition fundamentals",
    "blockType": "note",
-   "text": "Evidence: strong. The International Society of Sports Nutrition (ISSN) states that fat loss is driven by a sustained calorie deficit, and that a wide range of diets, from low-fat to low-carbohydrate and ketogenic, can be similarly effective for body composition.. The same paper says the apparent advantage of low-carbohydrate and ketogenic diets comes from their higher protein content. Intermittent fasting showed no significant advantage over daily calorie restriction.. Its authors note a shortage of research in women and older people.. A newer review of 99 trials agrees on fasting: eating within a few hours a day did no better than ordinary dieting, and the small lead of fasting every other day was gone in trials of 24 weeks and longer.",
+   "text": "Evidence: strong. The International Society of Sports Nutrition (ISSN) states that you lose fat by eating less energy than you use, over a long time. Many kinds of diet, from low-fat to low-carbohydrate and ketogenic (almost no carbohydrate), can work about equally well.. The same paper says the apparent advantage of low-carbohydrate and ketogenic diets comes from their higher protein content. Intermittent fasting showed no significant advantage over daily calorie restriction.. Its authors note a shortage of research in women and older people.. A newer review of 99 trials agrees on fasting: eating within a few hours a day did no better than ordinary dieting, and the small lead of fasting every other day was gone in trials of 24 weeks and longer.",
    "sources": [
     "aragon2017",
     "semnani2025"
@@ -11387,7 +11387,7 @@
    "chapter": "nutrition-fundamentals",
    "chapterTitle": "Nutrition fundamentals",
    "blockType": "rows",
-   "text": "Nutrient | Energy | Main role here. Nutrient: Protein; Energy: About 4 kcal per gram; Main role here: Supplies amino acids for repair and building muscle.. Nutrient: Carbohydrate; Energy: About 4 kcal per gram; Main role here: A main fuel for repeated hard sets. Very low intake can show up as later sets fading.. Nutrient: Fat; Energy: About 9 kcal per gram; Main role here: Needed for absorbing some vitamins and for normal health. You need enough, not as much as possible.",
+   "text": "Nutrient | Energy | Main role here. Nutrient: Protein; Energy: About 4 kcal per gram; Main role here: Supplies amino acids for repair and building muscle.. Nutrient: Carbohydrate; Energy: About 4 kcal per gram; Main role here: A main fuel for repeated hard sets. Eating very little of it can show up as later sets fading.. Nutrient: Fat; Energy: About 9 kcal per gram; Main role here: Needed for absorbing some vitamins and for normal health. You need enough, not as much as possible.",
    "sources": [
     "fao2003"
    ],
@@ -11633,7 +11633,7 @@
    "chapter": "nutrition-fundamentals",
    "chapterTitle": "Nutrition fundamentals",
    "blockType": "p",
-   "text": "One meal does not undo your progress, and one meal does not create it. Your body responds to what you do most weeks, over months. This does not mean intake does not matter. It means choosing the right timescale, and it argues against the all-or-nothing pattern that ends many diets.",
+   "text": "One meal does not undo your progress, and one meal does not create it. Your body responds to what you do most weeks, over months. What you eat still matters. Look at weeks, not at single meals, and stay away from the all-or-nothing thinking that ends many diets.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -12173,7 +12173,7 @@
    "chapter": "healthy-plate",
    "chapterTitle": "The healthy plate",
    "blockType": "list",
-   "text": "Half vegetables and fruit, a quarter grains, a quarter protein, a little healthy oil, water to drink.. ICMR's day for 2,000 kcal: 400 g vegetables, 250 g cereals, 300 ml milk, 100 g fruit, 85 g pulses (30 g of it can be meat, fish or eggs), 35 g nuts, 27 g oil, and at most 25 g added sugar and 5 g salt.. Protein in every meal, extras planned not banned, and changes you can keep.",
+   "text": "Half vegetables and fruit, a quarter grains, a quarter protein, a little healthy oil, water to drink.. ICMR's day for 2,000 kcal: 400 g vegetables, 250 g cereals, 300 ml milk, 100 g fruit and 85 g pulses (30 g of it can be meat, fish or eggs). Also 35 g nuts, 27 g oil, and at most 25 g added sugar and 5 g salt.. Protein in every meal, extras planned not banned, and changes you can keep.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -12251,7 +12251,7 @@
    "chapter": "protein",
    "chapterTitle": "Protein",
    "blockType": "note",
-   "text": "Evidence: position stand. The International Society of Sports Nutrition states that 1.4 to 2.0 g of protein per kg of body weight per day is sufficient for most exercising people for building and keeping muscle.. The same paper calls the evidence for intakes above 3.0 g per kg novel. It may help body composition in resistance-trained people, but it is not established.",
+   "text": "Evidence: advice from an expert society. The International Society of Sports Nutrition states that 1.4 to 2.0 g of protein per kg of body weight per day is sufficient for most exercising people for building and keeping muscle.. The same paper calls the evidence for intakes above 3.0 g per kg novel. It may help body composition in resistance-trained people, but it is not established.",
    "sources": [
     "issnprotein"
    ],
@@ -12281,7 +12281,7 @@
    "chapter": "protein",
    "chapterTitle": "Protein",
    "blockType": "rows",
-   "text": "Situation | Daily intake | Standing. Situation: Healthy, inactive Indian adult; Daily intake: 0.83 g per kg; Standing: The Indian RDA. It covers daily needs, not training.. Situation: Training, building or keeping muscle; Daily intake: 1.4 to 2.0 g per kg; Standing: Position stand.. Situation: Already lean, resistance training, eating below your needs; Daily intake: 2.3 to 3.1 g per kg of fat-free mass; Standing: \"May be required\", so not a firm rule. Fat-free mass is a smaller number than body weight.",
+   "text": "Situation | Protein a day | How sure. Situation: Healthy, inactive Indian adult; Protein a day: 0.83 g per kg; How sure: The Indian RDA. It covers daily needs, not training.. Situation: Training, building or keeping muscle; Protein a day: 1.4 to 2.0 g per kg; How sure: Advice from an expert society.. Situation: Already lean, resistance training, eating below your needs; Protein a day: 2.3 to 3.1 g per kg of fat-free mass; How sure: \"May be required\", so not a firm rule. Fat-free mass is a smaller number than body weight.",
    "sources": [
     "aragon2017",
     "icmr2020",
@@ -12340,7 +12340,7 @@
    "chapter": "protein",
    "chapterTitle": "Protein",
    "blockType": "note",
-   "text": "Evidence: moderate, from a meta-analysis. In a meta-analysis of 49 studies, muscle gains from training levelled off at about 1.6 g of protein per kg a day. The range ran from 1.0 to 2.2 g per kg, and the levelling-off point itself was not statistically certain.. Training does most of the work. Over about 13 weeks it added 1.1 kg of lean mass, and extra protein another 0.3 kg. Trained people gained clearly from the extra protein; beginners did not.",
+   "text": "Evidence: moderate, from many studies pooled together. In 49 studies pooled together, muscle gains from training levelled off at about 1.6 g of protein per kg a day. The exact point is not sure: it could lie anywhere from 1.0 to 2.2 g per kg.. Training does most of the work. Over about 13 weeks it added 1.1 kg of lean mass, and extra protein another 0.3 kg. Trained people gained clearly from the extra protein; beginners did not.",
    "sources": [
     "morton2018"
    ],
@@ -12422,7 +12422,7 @@
    "chapter": "protein",
    "chapterTitle": "Protein",
    "blockType": "rows",
-   "text": "Question | What the position stand says. Question: How much per meal?; What the position stand says: About 0.25 g per kg of body weight, or 20 to 40 g, with older people nearer 40 g. It says the findings are mixed and depend on age and recent training.. Question: How often?; What the position stand says: Ideally spread evenly, every 3 to 4 hours.. Question: What makes a dose work?; What the position stand says: All the essential amino acids, with 700 to 3000 mg of leucine.. Question: Before sleep?; What the position stand says: 30 to 40 g of casein raises overnight muscle protein synthesis. When the daily total was equal, the time of day made no sure difference.",
+   "text": "Question | What the expert society says. Question: How much per meal?; What the expert society says: About 0.25 g per kg of body weight, or 20 to 40 g, with older people nearer 40 g. It says the findings are mixed and depend on age and recent training.. Question: How often?; What the expert society says: Ideally spread evenly, every 3 to 4 hours.. Question: What makes a dose work?; What the expert society says: All the essential amino acids, with 700 to 3000 mg of leucine.. Question: Before sleep?; What the expert society says: 30 to 40 g of casein raises overnight muscle protein synthesis. When the daily total was equal, the time of day made no sure difference.",
    "sources": [
     "issnprotein",
     "kerksick2017"
@@ -12535,7 +12535,7 @@
    "chapter": "protein",
    "chapterTitle": "Protein",
    "blockType": "note",
-   "text": "Evidence: position stand. The best time is likely a matter of what you tolerate, since benefits come from eating before or after training. The effect of exercise lasts at least 24 hours, though it likely fades with time.",
+   "text": "Evidence: advice from an expert society. The best time is likely a matter of what you tolerate, since benefits come from eating before or after training. The effect of exercise lasts at least 24 hours, though it likely fades with time.",
    "sources": [
     "issnprotein"
    ],
@@ -12591,7 +12591,7 @@
    "chapter": "protein",
    "chapterTitle": "Protein",
    "blockType": "p",
-   "text": "Proteins that digest quickly and are high in essential amino acids and leucine stimulate muscle protein synthesis most. The position stand suggests focusing on whole foods that contain all the essential amino acids.",
+   "text": "Proteins that digest quickly and are rich in essential amino acids and leucine switch on muscle building the most. Essential means that your body cannot make them, so they must come from food. The society suggests whole foods that contain all of them.",
    "sources": [
     "issnprotein"
    ],
@@ -12738,7 +12738,7 @@
    "chapter": "protein",
    "chapterTitle": "Protein",
    "blockType": "rows",
-   "text": "Claim | Standing. Claim: \"Only animal protein builds muscle.\"; Standing: Not supported. Soy matched animal protein in nine lifting trials, mostly with beginners.. Claim: \"Your body can only use 30 g at a time.\"; Standing: False. A meal of 100 g was used too, only for longer.. Claim: \"High protein harms healthy kidneys.\"; Standing: Not shown. Trained men who ate up to about 3.3 g per kg for a year had no harm, but the groups were very small. With kidney disease it is different; see below.. Claim: \"More protein is always better.\"; Standing: Not shown. 1.4 to 2.0 g per kg is sufficient for most exercising people, and the evidence above 3.0 g per kg is still novel.. Claim: \"You need a shake straight after training.\"; Standing: False. The effect of exercise lasts at least 24 hours.. Claim: \"Protein powder is necessary.\"; Standing: False. The position stand calls it a practical option, and says daily needs can be met from whole foods.",
+   "text": "Claim | Standing. Claim: \"Only animal protein builds muscle.\"; Standing: Not supported. Soy matched animal protein in nine lifting trials, mostly with beginners.. Claim: \"Your body can only use 30 g at a time.\"; Standing: False. A meal of 100 g was used too, only for longer.. Claim: \"High protein harms healthy kidneys.\"; Standing: Not shown. Trained men who ate up to about 3.3 g per kg for a year had no harm, but the groups were very small. With kidney disease it is different; see below.. Claim: \"More protein is always better.\"; Standing: Not shown. 1.4 to 2.0 g per kg is sufficient for most exercising people, and the evidence above 3.0 g per kg is still novel.. Claim: \"You need a shake straight after training.\"; Standing: False. The effect of exercise lasts at least 24 hours.. Claim: \"Protein powder is necessary.\"; Standing: False. The expert society calls it a practical option, and says daily needs can be met from whole foods.",
    "sources": [
     "issnprotein",
     "messina2018",
@@ -12774,7 +12774,7 @@
    "chapter": "protein",
    "chapterTitle": "Protein",
    "blockType": "note",
-   "text": "If you have kidney disease. Your doctor should set your protein intake. Levlofit does not advise on it.",
+   "text": "If you have kidney disease. Your doctor should set how much protein you eat. Levlofit does not advise on it.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -12801,7 +12801,7 @@
    "chapter": "protein",
    "chapterTitle": "Protein",
    "blockType": "list",
-   "text": "Your Levlofit plan sets a daily target. Judge it across the week, not one day at a time.. Build each main meal around a protein source.. If you are often short, add curd or milk at breakfast, dal or soya at one main meal, and eggs if you eat them.. Use powder if it makes the target easier to reach. It is not a better food, and India's food guidelines advise against using it regularly to build muscle.. The position stand comes from a society partly funded by supplement companies, and most of its authors have been paid by them. Its daily range agrees with the independent review above.",
+   "text": "Your Levlofit plan sets a daily target. Judge it across the week, not one day at a time.. Build each main meal around a protein source.. If you are often short, add curd or milk at breakfast, dal or soya at one main meal, and eggs if you eat them.. Use powder if it makes the target easier to reach. It is not a better food, and India's food guidelines advise against using it regularly to build muscle.. This advice comes from a society partly funded by supplement companies, and most of its authors have been paid by them. Its daily range agrees with the independent review above.",
    "sources": [
     "issnprotein",
     "shah2025"
@@ -13111,7 +13111,7 @@
    "chapter": "calories-body-composition",
    "chapterTitle": "Calories and body composition",
    "blockType": "p",
-   "text": "Body composition is the balance of muscle and fat in your body. It changes for two reasons: your training, and your energy intake. This chapter covers choosing a direction, setting a pace, estimating your starting point, and measuring the result well enough to know if it is working.",
+   "text": "Body composition is the balance of muscle and fat in your body. It changes for two reasons: your training, and how much energy you eat. This chapter covers choosing a direction, setting a pace, estimating your starting point, and measuring the result well enough to know if it is working.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -13784,7 +13784,7 @@
    "chapter": "weight-change-answers",
    "chapterTitle": "Losing and gaining weight: your questions",
    "blockType": "p",
-   "text": "In a classic study, ten people who said they could not lose weight on very little food had written down only about half of what they ate, and had moved less than they reported. This is normal human error, not dishonesty. The fix is the same both ways: track honestly for two to three weeks and adjust by the trend.",
+   "text": "In a classic study, ten people said they could not lose weight on very little food. They had written down only about half of what they ate, and had moved less than they reported. This is normal human error, not dishonesty. The fix is the same both ways: track honestly for two to three weeks and adjust by the trend.",
    "sources": [
     "lichtman1992"
    ],
@@ -14330,7 +14330,7 @@
    "chapter": "muscle-gain",
    "chapterTitle": "Gaining muscle and weight",
    "blockType": "note",
-   "text": "Evidence: limited. These numbers are the judgement of experts, with few studies of lifters who are gaining. In trained athletes, 500 to 600 extra kcal a day gave 1.7 kg of lean mass against 1.2 kg, which was not a sure difference, and 1.1 kg of fat against 0.2 kg.. A bigger surplus is all right for beginners and for people who move a lot without noticing.",
+   "text": "Evidence: limited. These numbers are the judgement of experts, with few studies of lifters who are gaining. In one study of trained athletes, eating 500 to 600 extra kcal a day gave 1.7 kg of lean mass against 1.2 kg, which was not a sure difference. It also gave 1.1 kg of fat against 0.2 kg.. A bigger surplus is all right for beginners and for people who move a lot without noticing.",
    "sources": [
     "aragon2017",
     "iraki2019"
@@ -14354,7 +14354,7 @@
    "chapter": "muscle-gain",
    "chapterTitle": "Gaining muscle and weight",
    "blockType": "note",
-   "text": "Evidence: moderate. In a meta-analysis of 49 trials, protein beyond about 1.6 g per kg a day gave no further average gain in muscle from training. The levelling-off point was not statistically certain, and its range ran from 1.0 to 2.2 g per kg.. So 1.6 g is a sensible target and 2.2 g a sensible top.",
+   "text": "Evidence: moderate. In 49 trials pooled together, protein beyond about 1.6 g per kg a day gave no further average gain in muscle from training. The exact point is not sure: it could lie anywhere from 1.0 to 2.2 g per kg.. So 1.6 g is a sensible target and 2.2 g a sensible top.",
    "sources": [
     "morton2018"
    ],
@@ -14697,7 +14697,7 @@
    "chapter": "nutrient-timing",
    "chapterTitle": "Meal timing",
    "blockType": "note",
-   "text": "Evidence: moderate. The ISSN protein paper says the best time is likely a matter of what you tolerate, since benefits come from eating before or after training. The effect of exercise lasts at least 24 hours, though it likely fades with time.. The ISSN timing paper says protein within two hours after exercise strongly stimulates muscle protein synthesis, and that the size and timing of your meal before training affects how much post-training protein matters.. Across 23 trials, protein close to training looked slightly better until the daily total was counted. Then no clear difference was left.",
+   "text": "Evidence: moderate. The ISSN protein paper says the best time is likely a matter of what you tolerate, since benefits come from eating before or after training. The effect of exercise lasts at least 24 hours, though it likely fades with time.. The ISSN paper on timing says that protein within two hours after exercise strongly switches on muscle building. How big your meal before training was, and when you ate it, decides how much the meal afterwards matters.. Across 23 trials, protein close to training looked slightly better until the daily total was counted. Then no clear difference was left.",
    "sources": [
     "issnprotein",
     "kerksick2017",
@@ -15841,7 +15841,7 @@
    "chapter": "supplements-guide",
    "chapterTitle": "Supplements",
    "blockType": "note",
-   "text": "Evidence: strong for endurance, moderate for strength. The ISSN says caffeine \"has been shown to acutely enhance various aspects of exercise performance in many but not all studies\". Endurance improves most reliably, by about 2 to 4% on average. Benefits for strength and muscular endurance are smaller and less consistent.. Dose: 3 to 6 mg per kg of body weight has consistently improved performance. The minimum may be as low as 2 mg per kg. Very high doses, such as 9 mg per kg, bring more side effects and do not seem to be needed. Start small. For healthy adults, up to 200 mg at once and 400 mg in a day raise no safety concern, coffee and tea included; in pregnancy the limit is lower, so ask your doctor.. Timing: most commonly about 60 minutes before exercise.. Differences between people: genes and your usual caffeine intake may change how you respond, including effects on sleep and anxiety. In one study 13 of 20 people improved and some got slower.",
+   "text": "Evidence: strong for endurance, moderate for strength. The ISSN says caffeine \"has been shown to acutely enhance various aspects of exercise performance in many but not all studies\". Endurance improves most reliably, by about 2 to 4% on average. Benefits for strength and muscular endurance are smaller and less consistent.. Dose: 3 to 6 mg per kg of body weight has consistently improved performance. The minimum may be as low as 2 mg per kg. Very high doses, such as 9 mg per kg, bring more side effects and do not seem to be needed. Start small. For healthy adults, up to 200 mg at once and 400 mg in a day raise no safety concern, coffee and tea included; in pregnancy the limit is lower, so ask your doctor.. Timing: most commonly about 60 minutes before exercise.. Differences between people: genes and how much caffeine you usually have may change how you respond, including effects on sleep and anxiety. In one study 13 of 20 people improved and some got slower.",
    "sources": [
     "efsa2015",
     "issncaffeine"
@@ -16298,7 +16298,7 @@
    "chapter": "supplements-guide",
    "chapterTitle": "Supplements",
    "blockType": "rows",
-   "text": "Supplement | Best time | Reference intake (adults) | Upper limit. Supplement: Vitamin D3; Best time: With a main meal that has some fat; Reference intake (adults): 600 IU (15 mcg) a day; Upper limit: 4,000 IU (100 mcg) a day unless a doctor prescribes more. Supplement: Vitamin B12; Best time: Once a day, any time; Reference intake (adults): 2.2 mcg a day; Upper limit: None set; tablets often carry far more because little is absorbed. Supplement: Omega-3 (EPA plus DHA); Best time: With a meal, to absorb it and avoid fishy burps; Reference intake (adults): No Indian reference intake; capsules give 250 to 1,000 mg; Upper limit: Up to 5 g a day from supplements raises no safety concern; ask a doctor first if you take blood thinners or have a heart rhythm problem. Supplement: Iron; Best time: Empty stomach, with vitamin C; 2 hours from tea, coffee, milk and calcium; Reference intake (adults): 19 mg (men), 29 mg (women) a day; Upper limit: 45 mg a day without medical advice. Supplement: Magnesium; Best time: With dinner; Reference intake (adults): 440 mg (men), 370 mg (women) from all food; Upper limit: 350 mg a day from supplements. Supplement: Calcium; Best time: With meals, no more than 500 mg at once; Reference intake (adults): 1,000 mg a day; 1,200 mg for women from 51; Upper limit: 2,500 mg a day up to age 50, 2,000 mg from 51, food and supplements together. Supplement: Creatine monohydrate; Best time: Any time, every day; Reference intake (adults): 3 to 5 g a day; Upper limit: Not set; long-term use at these doses is safe in healthy people",
+   "text": "Supplement | Best time | Advised for adults | Upper limit. Supplement: Vitamin D3; Best time: With a main meal that has some fat; Advised for adults: 600 IU (15 mcg) a day; Upper limit: 4,000 IU (100 mcg) a day unless a doctor prescribes more. Supplement: Vitamin B12; Best time: Once a day, any time; Advised for adults: 2.2 mcg a day; Upper limit: None set; tablets often carry far more because little is absorbed. Supplement: Omega-3 (EPA plus DHA); Best time: With a meal, to absorb it and avoid fishy burps; Advised for adults: No Indian figure; capsules give 250 to 1,000 mg; Upper limit: Up to 5 g a day from supplements raises no safety concern; ask a doctor first if you take blood thinners or have a heart rhythm problem. Supplement: Iron; Best time: Empty stomach, with vitamin C; 2 hours from tea, coffee, milk and calcium; Advised for adults: 19 mg (men), 29 mg (women) a day; Upper limit: 45 mg a day without medical advice. Supplement: Magnesium; Best time: With dinner; Advised for adults: 440 mg (men), 370 mg (women) from all food; Upper limit: 350 mg a day from supplements. Supplement: Calcium; Best time: With meals, no more than 500 mg at once; Advised for adults: 1,000 mg a day; 1,200 mg for women from 51; Upper limit: 2,500 mg a day up to age 50, 2,000 mg from 51, food and supplements together. Supplement: Creatine monohydrate; Best time: Any time, every day; Advised for adults: 3 to 5 g a day; Upper limit: Not set; long-term use at these doses is safe in healthy people",
    "sources": [
     "efsa2012",
     "icmr2020",
@@ -16679,7 +16679,7 @@
    "chapter": "supplements-guide",
    "chapterTitle": "Supplements",
    "blockType": "note",
-   "text": "The label is not a guarantee. Supplements are checked less strictly than medicines. Labels may be inaccurate, and contamination or undeclared ingredients can happen. In a test of 34 protein powders sold in India, 15 of the 18 sold as medical nutrition were more than 5% off their label, and heavy metals turned up in 25% of the sports powders and 38% of the medical ones. Finding a metal is not the same as an unsafe amount, and only one batch of each was tested.. Prefer products with independent third-party testing, where available.. Prefer single ingredients with clear doses over blends.. Be sceptical of promises of fast or dramatic results, and of unofficial sellers.. If you are a tested athlete, use only certified products.",
+   "text": "The label is not a guarantee. Supplements are checked less strictly than medicines. Labels may be wrong, and a product may contain things it does not name. In a test of 34 protein powders sold in India, 15 of the 18 sold as medical nutrition were more than 5% off their label. Heavy metals turned up in 25% of the sports powders and 38% of the medical ones. Finding a metal is not the same as an unsafe amount, and only one batch of each was tested.. Prefer products with independent third-party testing, where available.. Prefer single ingredients with clear doses over blends.. Be sceptical of promises of fast or dramatic results, and of unofficial sellers.. If you are a tested athlete, use only certified products.",
    "sources": [
     "philips2025"
    ],
@@ -17753,7 +17753,7 @@
    "chapter": "eating-out",
    "chapterTitle": "Eating out, travel and occasions",
    "blockType": "p",
-   "text": "A missed week of training does not undo months of work. The bigger risk is returning at your old loads straight away, so ease back in.",
+   "text": "A missed week of training does not undo months of work. The bigger risk is returning at your old weights straight away, so ease back in.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -17973,7 +17973,7 @@
    "chapter": "nutrition-myths",
    "chapterTitle": "Nutrition myths and questions",
    "blockType": "rows",
-   "text": "Claim | Answer. Claim: \"Carbohydrates make you fat.\"; Answer: False. Fat loss is driven by a calorie deficit, and a wide range of diets can work.. Claim: \"Eating after a certain hour causes fat gain.\"; Answer: Not supported as a rule. Your total intake over weeks decides your direction.. Claim: \"You must avoid sugar completely.\"; Answer: Overstated. WHO asks to keep free sugars under 10% of your calories, about 50 g a day, and better under 5%. It does not ask for zero.. Claim: \"One cheat meal ruins everything.\"; Answer: False. One meal is small against a month.. Claim: \"Fasting burns more fat.\"; Answer: Not over time. In 99 trials, fasting and ordinary dieting both worked, and the small lead of fasting every other day was gone after 24 weeks.. Claim: \"You must eat breakfast to lose weight.\"; Answer: Not supported. In 13 trials, people who skipped it ate a little less and were 0.4 kg lighter. The trials were weak, so do what suits you.. Claim: \"You can lose fat from one chosen area.\"; Answer: Do not rely on it. Fat loss in an area generally follows overall fat loss.",
+   "text": "Claim | Answer. Claim: \"Carbohydrates make you fat.\"; Answer: False. Fat loss is driven by a calorie deficit, and a wide range of diets can work.. Claim: \"Eating after a certain hour causes fat gain.\"; Answer: Not supported as a rule. What you eat in total over weeks decides your direction.. Claim: \"You must avoid sugar completely.\"; Answer: Overstated. WHO asks to keep free sugars under 10% of your calories, about 50 g a day, and better under 5%. It does not ask for zero.. Claim: \"One cheat meal ruins everything.\"; Answer: False. One meal is small against a month.. Claim: \"Fasting burns more fat.\"; Answer: Not over time. In 99 trials, fasting and ordinary dieting both worked, and the small lead of fasting every other day was gone after 24 weeks.. Claim: \"You must eat breakfast to lose weight.\"; Answer: Not supported. In 13 trials, people who skipped it ate a little less and were 0.4 kg lighter. The trials were weak, so do what suits you.. Claim: \"You can lose fat from one chosen area.\"; Answer: Do not rely on it. Fat loss in an area generally follows overall fat loss.",
    "sources": [
     "aragon2017",
     "semnani2025",
@@ -18359,7 +18359,7 @@
    "chapter": "sleep-guide",
    "chapterTitle": "Sleep",
    "blockType": "note",
-   "text": "Evidence: strong, by consensus. A joint statement from the American Academy of Sleep Medicine and the Sleep Research Society supports 7 or more hours a night, regularly, for adults aged 18 to 60.",
+   "text": "Evidence: strong, experts agree. A joint statement from the American Academy of Sleep Medicine and the Sleep Research Society supports 7 or more hours a night, regularly, for adults aged 18 to 60.",
    "sources": [
     "aasm2015"
    ],
@@ -18580,7 +18580,7 @@
    "chapter": "sleep-guide",
    "chapterTitle": "Sleep",
    "blockType": "p",
-   "text": "You will often hear that poor sleep causes injury. A review of 12 cohort studies concluded that current evidence does not support poor sleep as an independent risk factor for injury in adult athletes, and that the studies were too mixed to settle the question.",
+   "text": "You will often hear that poor sleep causes injury. A review of 12 studies that followed adult athletes over time did not find that poor sleep by itself leads to more injuries. It also said that the studies were too mixed to settle the question.",
    "sources": [
     "dobrosielski2021"
    ],
@@ -18672,7 +18672,7 @@
    "chapter": "sleep-guide",
    "chapterTitle": "Sleep",
    "blockType": "p",
-   "text": "The consensus recommendation is for regular sleep. It is not established that weekend catch-up fully reverses a week of short nights. Treat extra sleep as useful and partial: better than nothing, and worse than not building the debt.",
+   "text": "The experts agree on regular sleep. It is not established that weekend catch-up fully reverses a week of short nights. Treat extra sleep as useful and partial: better than nothing, and worse than not building the debt.",
    "sources": [
     "aasm2015"
    ],
@@ -18801,7 +18801,7 @@
    "chapter": "stress-management",
    "chapterTitle": "Stress management",
    "blockType": "note",
-   "text": "Evidence: weak to moderate for the effect on behaviour. Of 55 prospective studies, 76.4% found that psychological stress predicted less physical activity or more sitting. Among higher-quality studies, it was 85.7%.. Some studies, 18.2%, found the opposite, with stress leading to more exercise. The authors note that habitually active people exercise more under stress, while those just starting exercise less.",
+   "text": "Evidence: weak to moderate for the effect on behaviour. Of 55 studies that followed people over time, about three in four found that people under stress later moved less or sat more. Among the better studies, it was 86 in 100.. Some studies, 18.2%, found the opposite, with stress leading to more exercise. The authors note that habitually active people exercise more under stress, while those just starting exercise less.",
    "sources": [
     "stults2014"
    ],
@@ -19079,7 +19079,7 @@
    "chapter": "stress-management",
    "chapterTitle": "Stress management",
    "blockType": "list",
-   "text": "In most prospective studies, stress predicted less activity.. People just starting tend to lose sessions to stress. Habitually active people often train more.. Reduce on purpose and keep your schedule, rather than missing weeks.. Exercise may help your mood, and it does not replace care.. Lasting low mood, anxiety, compulsive training or thoughts of self-harm need qualified support.",
+   "text": "In most studies that followed people over time, those under stress moved less.. People just starting tend to lose sessions to stress. Habitually active people often train more.. Reduce on purpose and keep your schedule, rather than missing weeks.. Exercise may help your mood, and it does not replace care.. Lasting low mood, anxiety, compulsive training or thoughts of self-harm need qualified support.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -19170,7 +19170,7 @@
    "chapter": "mobility-flexibility",
    "chapterTitle": "Mobility and flexibility",
    "blockType": "note",
-   "text": "Evidence: moderate. A review of 55 studies found that resistance training increased range of motion (effect size 0.73). It showed no significant difference from stretching (0.08, p = 0.79). Combining the two did no better than stretching alone (-0.001, p = 0.99). The authors conclude that stretching before or after resistance training may not be necessary to improve flexibility.. Untrained and sedentary people gained more (1.042) than trained or active people (0.43). Using only body mass did not significantly improve range.",
+   "text": "Evidence: moderate. A review of 55 studies found that strength training clearly increased how far joints can move. It found no sure difference from stretching, and doing both was no better than stretching alone. The authors conclude that you may not need to stretch before or after lifting to get more flexible.. People who were not training gained more than twice as much as trained or active people. Training with only body weight gave no sure gain in range.",
    "sources": [
     "alizadeh2023"
    ],
@@ -19667,7 +19667,7 @@
    "chapter": "muscle-soreness",
    "chapterTitle": "Muscle soreness",
    "blockType": "note",
-   "text": "Evidence: moderate for direction, with a serious quality warning. A review of 29 systematic reviews, covering 863 trials and 24 treatments, reported effects on soreness at various time points from cooling therapy, cryostimulation, contrast therapy, massage, phototherapy and kinesiotaping. Evidence for stretching, exercise and electrical stimulation was weak.. Seventeen of the 29 reviews were of critically low quality, and only two were high quality. The authors say the evidence has uncertainties and weaknesses.",
+   "text": "Evidence: moderate for direction, with a serious quality warning. One large review put 29 other reviews together, with 863 trials of 24 treatments. Some things made people less sore for a time: cold, very cold air, hot and cold in turn, massage, light treatment and stretchy tape. The evidence for stretching, exercise and electrical stimulation was weak.. Seventeen of the 29 reviews were of critically low quality, and only two were high quality. The authors say the evidence has uncertainties and weaknesses.",
    "sources": [
     "wiecha2025"
    ],
@@ -20002,7 +20002,7 @@
    "chapter": "recovery-tools",
    "chapterTitle": "Recovery tools",
    "blockType": "note",
-   "text": "Evidence: moderate, and negative for strength. A review of eight articles on regular cold-water immersion, at 15 °C or below, alongside training found a harmful effect on one-repetition maximum, maximum isometric strength and strength endurance (effect size -0.60, -0.87 to -0.33). It did not appear to affect aerobic performance.",
+   "text": "Evidence: moderate, and negative for strength. A review of eight articles looked at people who trained and often sat in water of 15 °C or colder. They gained clearly less strength: in the most they could lift once, in holding still, and in many reps. Endurance did not seem to suffer.",
    "sources": [
     "malta2021"
    ],
@@ -20527,7 +20527,7 @@
    "chapter": "motivation",
    "chapterTitle": "Motivation and mental recovery",
    "blockType": "rows",
-   "text": "Check | Why. Check: Sleep; Why: Sleep loss lowers physical performance.. Check: Life stress; Why: Stress predicted less activity in most prospective studies.. Check: Training volume; Why: More is not always better, and recovery has a cost.. Check: Food; Why: Too little food can leave you flat.",
+   "text": "Check | Why. Check: Sleep; Why: Sleep loss lowers physical performance.. Check: Life stress; Why: In most studies that followed people over time, those under stress moved less.. Check: Training volume; Why: More is not always better, and recovery has a cost.. Check: Food; Why: Too little food can leave you flat.",
    "sources": [
     "craven2022",
     "stults2014"
@@ -20782,7 +20782,7 @@
    "chapter": "sustainable-habits",
    "chapterTitle": "Building habits that last",
    "blockType": "note",
-   "text": "Evidence: moderate, with results that vary a lot. A review of 20 studies with 2,601 people looked at health habits. Four studies reported timing: median times of 59 to 66 days, mean times of 106 to 154 days, and individuals ranging from 4 to 335 days. In one of the four, fewer than one person in four got there at all.. Habit scores improved overall (effect size 0.69, 0.49 to 0.88): physical activity 0.69, diet 0.57, flossing 1.11.. Most studies had a high risk of bias, and the authors note the number of studies was small.",
+   "text": "Evidence: moderate, with results that vary a lot. A review of 20 studies with 2,601 people looked at health habits. Four studies reported timing: median times of 59 to 66 days, mean times of 106 to 154 days, and individuals ranging from 4 to 335 days. In one of the four, fewer than one person in four got there at all.. People in these studies clearly built stronger habits, most of all for flossing their teeth, and about equally for moving more and eating better.. Most studies had a high risk of bias, and the authors note the number of studies was small.",
    "sources": [
     "smith2024"
    ],
@@ -20898,7 +20898,7 @@
    "chapter": "sustainable-habits",
    "chapterTitle": "Building habits that last",
    "blockType": "note",
-   "text": "Evidence: moderate, with a small effect. Ten studies found habit formation programmes increased physical activity habit strength (effect size 0.31, 0.14 to 0.48), more in the first 12 weeks (0.40) than later (0.17). Problem solving was linked with better results (0.36, 0.17 to 0.55). Social reward was linked with worse results after adjustment, based on only two studies.",
+   "text": "Evidence: moderate, with a small effect. Ten studies found that habit programmes made moving more a stronger habit, more in the first 12 weeks than later. Programmes that taught people to solve problems did better. Those with social rewards did worse, but only two studies tested that.",
    "sources": [
     "ma2023"
    ],
@@ -20987,7 +20987,7 @@
    "chapter": "sustainable-habits",
    "chapterTitle": "Building habits that last",
    "blockType": "rows",
-   "text": "What happened | Reasonable response. What happened: Missed one session; Reasonable response: Train at your next planned time. Nothing else changes.. What happened: Ate a meal outside your plan; Reasonable response: Make your next meal normal.. What happened: Missed a week for exams, work or illness; Reasonable response: Return at a manageable load. Do not try to make up the sessions.. What happened: Missed a month or more; Reasonable response: Treat it as a restart, not a failure.",
+   "text": "What happened | Reasonable response. What happened: Missed one session; Reasonable response: Train at your next planned time. Nothing else changes.. What happened: Ate a meal outside your plan; Reasonable response: Make your next meal normal.. What happened: Missed a week for exams, work or illness; Reasonable response: Return with a weight you can manage. Do not try to make up the sessions.. What happened: Missed a month or more; Reasonable response: Treat it as a restart, not a failure.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -21288,7 +21288,7 @@
    "chapter": "recovery-myths",
    "chapterTitle": "Recovery myths and questions",
    "blockType": "note",
-   "text": "\"Ice baths speed up recovery, so they must help.\". Regular cold-water immersion at 15 °C or below had a harmful effect on strength adaptations from training (effect size -0.60, -0.87 to -0.33), and did not appear to affect aerobic performance.. Eight articles is a small base. But this is the only recovery tool in this volume with evidence of making a training result worse.",
+   "text": "\"Ice baths speed up recovery, so they must help.\". People who trained and often sat in water of 15 °C or colder gained clearly less strength, while their endurance did not seem to suffer.. Eight articles is a small base. But this is the only recovery tool in this volume with evidence of making a training result worse.",
    "sources": [
     "malta2021"
    ],
@@ -21320,7 +21320,7 @@
    "chapter": "recovery-myths",
    "chapterTitle": "Recovery myths and questions",
    "blockType": "rows",
-   "text": "Claim | What this volume found. Claim: \"If I am sore, it was a good session.\"; What this volume found: Soreness mainly reflects unfamiliar work, and it fades with repetition.. Claim: \"Recovery tools speed up recovery.\"; What this volume found: Several reduce soreness, on weak evidence. Faster recovery and better results are not established here, and cold immersion harmed strength.. Claim: \"Stretching prevents injury.\"; What this volume found: Not established here. Strength training has stronger evidence, in sports groups.. Claim: \"Stretching lengthens muscles.\"; What this volume found: No. Fascicle length did not change. Stiffness fell, and tolerance rose with repeated stretching.. Claim: \"You need a stretching routine for mobility.\"; What this volume found: Resistance training improved range about as well as stretching. Using only body mass did not significantly help.. Claim: \"Catch up on sleep at the weekend.\"; What this volume found: The recommendation is regular sleep. Full catch-up is not established.. Claim: \"Poor sleep will get you injured.\"; What this volume found: Current evidence does not support it as an independent risk factor.. Claim: \"Rest days are wasted days.\"; What this volume found: Recovery is part of training.. Claim: \"Exercise is the cure for stress.\"; What this volume found: Stress predicted less activity in most prospective studies. Exercise may help your mood, and it does not replace care.. Claim: \"It takes 21 days to build a habit.\"; What this volume found: Median times were 59 to 66 days, with individuals from 4 to 335 days.",
+   "text": "Claim | What this volume found. Claim: \"If I am sore, it was a good session.\"; What this volume found: Soreness mainly reflects unfamiliar work, and it fades with repetition.. Claim: \"Recovery tools speed up recovery.\"; What this volume found: Several reduce soreness, on weak evidence. Faster recovery and better results are not established here, and cold immersion harmed strength.. Claim: \"Stretching prevents injury.\"; What this volume found: Not established here. Strength training has stronger evidence, in sports groups.. Claim: \"Stretching lengthens muscles.\"; What this volume found: No. Fascicle length did not change. Stiffness fell, and tolerance rose with repeated stretching.. Claim: \"You need a stretching routine for mobility.\"; What this volume found: Resistance training improved range about as well as stretching. Using only body mass did not significantly help.. Claim: \"Catch up on sleep at the weekend.\"; What this volume found: The recommendation is regular sleep. Full catch-up is not established.. Claim: \"Poor sleep will get you injured.\"; What this volume found: Current evidence does not support it as an independent risk factor.. Claim: \"Rest days are wasted days.\"; What this volume found: Recovery is part of training.. Claim: \"Exercise is the cure for stress.\"; What this volume found: In most studies that followed people over time, those under stress moved less. Exercise may help your mood, and it does not replace care.. Claim: \"It takes 21 days to build a habit.\"; What this volume found: Median times were 59 to 66 days, with individuals from 4 to 335 days.",
    "sources": [
     "aasm2015",
     "alizadeh2023",
@@ -21835,7 +21835,7 @@
    "chapter": "training-answers",
    "chapterTitle": "Training questions, answered",
    "blockType": "p",
-   "text": "Creatine monohydrate (3 to 5 g a day) has strong evidence; caffeine helps performance; vitamin D, B12 and omega-3 are worth it only to fix a low intake or a measured deficiency. Vegans need B12, and vegetarians should have it checked. Most other products are mostly marketing. Levlofit's Supplement guide covers timing and safe amounts. See Supplements.",
+   "text": "Creatine monohydrate (3 to 5 g a day) has strong evidence; caffeine helps performance; vitamin D, B12 and omega-3 are worth it only if you eat too little of them or a blood test shows that you lack them. Vegans need B12, and vegetarians should have it checked. Most other products are mostly marketing. Levlofit's Supplement guide covers timing and safe amounts. See Supplements.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -21986,7 +21986,7 @@
    "chapter": "recovery-summary",
    "chapterTitle": "Recovery in brief",
    "blockType": "rows",
-   "text": "How firm | What | Why. How firm: Well supported; What: Regular, sufficient sleep; Why: Consensus on duration, and a measured cost from sleep loss.. How firm: Well supported; What: Enough training volume, and not too much; Why: Volume drives results, and recovery has a cost.. How firm: Supported; What: Loaded, full-range training for mobility; Why: Moderate evidence.. How firm: Supported; What: Protecting your attendance from stress; Why: The main documented effect of stress.. How firm: Basic; What: Enough food, protein and water; Why: Your body needs them. See the Nutrition volume.. How firm: Comfort; What: Massage, compression, heat, foam rolling; Why: Soreness effects, from a weak literature.. How firm: Avoid as a routine; What: Cold-water immersion after lifting; Why: Harmful effect on strength.",
+   "text": "How firm | What | Why. How firm: Well supported; What: Regular, sufficient sleep; Why: Experts agree on how long, and studies measured what losing sleep costs.. How firm: Well supported; What: Enough training volume, and not too much; Why: Volume drives results, and recovery has a cost.. How firm: Supported; What: Loaded, full-range training for mobility; Why: Moderate evidence.. How firm: Supported; What: Protecting your attendance from stress; Why: The main documented effect of stress.. How firm: Basic; What: Enough food, protein and water; Why: Your body needs them. See the Nutrition volume.. How firm: Comfort; What: Massage, compression, heat, foam rolling; Why: Soreness effects, from a weak literature.. How firm: Avoid as a routine; What: Cold-water immersion after lifting; Why: Harmful effect on strength.",
    "sources": [
     "aasm2015",
     "alizadeh2023",
@@ -22304,7 +22304,7 @@
    "chapter": "body-fat-lean",
    "chapterTitle": "Body fat and getting lean",
    "blockType": "note",
-   "text": "Evidence: moderate, from one study. Three body-fat scanners using electrical impedance were compared with a DEXA scan in 93 people. Agreement was unacceptable for a consumer scale (0.61), poor for a gym analyser (0.88) and moderate for a medical analyser (0.91).. The home scale was about 6 percentage points off on average. When 36 people retested after 12 weeks, the subtle changes in body fat did not agree between these devices and DEXA.. All three repeated well within a session. Consistent is not the same as accurate.",
+   "text": "Evidence: moderate, from one study. Three devices that send a weak current through the body to guess body fat were compared with a DEXA scan (a precise X-ray scan) in 93 people. A home scale was too far off to use, a gym machine was poor, and a medical machine was fair.. The home scale was about 6 percentage points off on average. When 36 people retested after 12 weeks, the subtle changes in body fat did not agree between these devices and DEXA.. All three repeated well within a session. Consistent is not the same as accurate.",
    "sources": [
     "merrigan2022"
    ],
@@ -22402,7 +22402,7 @@
    "chapter": "body-fat-lean",
    "chapterTitle": "Body fat and getting lean",
    "blockType": "note",
-   "text": "Evidence: consensus statement. The International Olympic Committee describes Relative Energy Deficiency in Sport as a syndrome of harmful health and performance outcomes in female and male athletes exposed to low energy availability, meaning too little food for the exercise they do.. That statement is about athletes, so it is used here for its warning signs, not for numbers about you.",
+   "text": "Evidence: a joint statement of experts. The International Olympic Committee calls this Relative Energy Deficiency in Sport. It harms the health and performance of women and men who eat too little for the exercise they do.. That statement is about athletes, so it is used here for its warning signs, not for numbers about you.",
    "sources": [
     "mountjoy2023"
    ],
@@ -22834,7 +22834,7 @@
    "chapter": "aesthetic-physique",
    "chapterTitle": "Building an aesthetic physique",
    "blockType": "note",
-   "text": "Evidence: emerging, from a small literature. Muscle dysmorphia is a body image disorder with an obsessive preoccupation with muscularity, along with behaviours such as excessive exercise, rigid dieting and frequent body checking. A review of ten studies found symptoms moderately linked with obsessive-compulsive traits (r about 0.24), and higher among steroid users than non-users (d about 0.45).",
+   "text": "Evidence: emerging, from a small literature. Muscle dysmorphia is a disorder of how you see your body: you cannot stop thinking that you are not muscular enough. Signs are too much exercise, rigid dieting and checking your body often. A review of ten studies found that people with stronger signs also had somewhat more obsessive and compulsive habits. The signs were more common in people who use steroids than in those who do not.",
    "sources": [
     "cinaroglu2025"
    ],
@@ -23243,7 +23243,7 @@
    "chapter": "v-taper",
    "chapterTitle": "The V-taper",
    "blockType": "list",
-   "text": "Bone is fixed, muscle responds to training, and fat cannot be lost selectively.. Shoulders and lats grow on the same dose-response as anything else.. Vary your exercises sensibly, but do not plan around sculpting.. Your waist responds to overall fat loss.. Two people with the same effort will still look different.",
+   "text": "Bone is fixed, muscle responds to training, and fat cannot be lost selectively.. Shoulders and lats grow like any other muscle: more hard sets give more growth, up to a point.. Vary your exercises sensibly, but do not plan around sculpting.. Your waist responds to overall fat loss.. Two people with the same effort will still look different.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -23601,7 +23601,7 @@
    "chapter": "posture",
    "chapterTitle": "Posture and movement",
    "blockType": "note",
-   "text": "Evidence: no consensus on cause. A review of 41 systematic reviews looked at spine posture, physical activity and low back pain. They reported both positive and null associations for spine posture, prolonged standing, sitting, bending and twisting, awkward postures and heavy physical work.. Its authors found no agreement that any of these causes back pain. Links have been recorded, and a link does not explain the cause.",
+   "text": "Evidence: experts do not agree on a cause. One study put 41 reviews on posture, activity and low back pain together. For posture, long standing or sitting, bending and twisting, awkward positions and heavy work, some reviews found a link with back pain and others found none.. Its authors found no agreement that any of these causes back pain. Links have been recorded, and a link does not explain the cause.",
    "sources": [
     "swain2020"
    ],
@@ -23827,7 +23827,7 @@
    "chapter": "posture",
    "chapterTitle": "Posture and movement",
    "blockType": "list",
-   "text": "There is no consensus that posture or physical exposure causes low back pain.. Forward head posture is linked with neck pain in adults in only three small studies that disagree, and not in adolescents.. Train your upper back for training reasons.. Move often. No single position is established as correct.. Lasting pain needs a clinician.",
+   "text": "Experts do not agree that posture or heavy physical work causes low back pain.. Forward head posture is linked with neck pain in adults in only three small studies that disagree, and not in adolescents.. Train your upper back for training reasons.. Move often. No single position is established as correct.. Lasting pain needs a clinician.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -23910,7 +23910,7 @@
    "chapter": "physique-myths",
    "chapterTitle": "Physique myths and questions",
    "blockType": "rows",
-   "text": "Claim | What this volume found. Claim: \"You can burn fat from one area.\"; What this volume found: Do not rely on it. Overall fat loss is what matters.. Claim: \"This exercise builds the upper chest or outer thigh.\"; What this volume found: Thin evidence. One lower-body study.. Claim: \"Slow, controlled reps build more muscle.\"; What this volume found: Growth was similar from 0.5 to 8 seconds per repetition.. Claim: \"Bad posture causes back pain.\"; What this volume found: No consensus on cause.. Claim: \"Forward head posture causes neck pain.\"; What this volume found: Linked in adults in only three small studies that disagree, not in adolescents, and cause is not shown.. Claim: \"Training your core thickens your waist.\"; What this volume found: Not established.. Claim: \"Training widens your shoulders.\"; What this volume found: The muscle over the frame grows. Your bones stop growing in length in early adulthood.. Claim: \"A body-fat scale tells you your body fat.\"; What this volume found: It gives an estimate, and it tracked 12-week change poorly against DEXA.. Claim: \"Sweating more burns more fat.\"; What this volume found: Sweat is mostly fluid loss. Fat loss comes from a calorie deficit.. Claim: \"Lifting will make you bulky by accident.\"; What this volume found: Unlikely. Men in 111 studies gained about 1.5 kg of muscle on average.. Claim: \"No pain, no gain.\"; What this volume found: Soreness mostly reflects unfamiliar work.",
+   "text": "Claim | What this volume found. Claim: \"You can burn fat from one area.\"; What this volume found: Do not rely on it. Overall fat loss is what matters.. Claim: \"This exercise builds the upper chest or outer thigh.\"; What this volume found: Thin evidence. One lower-body study.. Claim: \"Slow, controlled reps build more muscle.\"; What this volume found: Growth was similar from 0.5 to 8 seconds per repetition.. Claim: \"Bad posture causes back pain.\"; What this volume found: Experts do not agree on a cause.. Claim: \"Forward head posture causes neck pain.\"; What this volume found: Linked in adults in only three small studies that disagree, not in adolescents, and cause is not shown.. Claim: \"Training your core thickens your waist.\"; What this volume found: Not established.. Claim: \"Training widens your shoulders.\"; What this volume found: The muscle over the frame grows. Your bones stop growing in length in early adulthood.. Claim: \"A body-fat scale tells you your body fat.\"; What this volume found: It gives an estimate, and it tracked 12-week change poorly against DEXA.. Claim: \"Sweating more burns more fat.\"; What this volume found: Sweat is mostly fluid loss. Fat loss comes from a calorie deficit.. Claim: \"Lifting will make you bulky by accident.\"; What this volume found: Unlikely. Men in 111 studies gained about 1.5 kg of muscle on average.. Claim: \"No pain, no gain.\"; What this volume found: Soreness mostly reflects unfamiliar work.",
    "sources": [
     "aragon2017",
     "benito2020",
@@ -23998,7 +23998,7 @@
    "chapter": "physique-myths",
    "chapterTitle": "Physique myths and questions",
    "blockType": "rows",
-   "text": "Finding | Grade. Finding: Resistance training helps preserve muscle in a deficit; Grade: Strong, position stand.. Finding: More protein may help lean lifters in a deficit; Grade: Position stand, \"may be required\".. Finding: Sticking with it decides long-term results; Grade: Position stand.. Finding: More weekly sets grow more muscle, with shrinking returns; Grade: Moderate.. Finding: Repetition length from 0.5 to 8 seconds does not change growth; Grade: Moderate.. Finding: Body-fat scanners are poor at tracking change; Grade: Moderate, one study.. Finding: Muscle dysmorphia is linked with steroid use and obsessive traits; Grade: Emerging.. Finding: Low energy availability harms health and performance in athletes; Grade: Consensus.. Finding: Posture causes back pain; Grade: No consensus.. Finding: Exercises can sculpt one region; Grade: Thin.. Finding: Proportion, taper and symmetry as goals; Grade: Preference.",
+   "text": "Finding | Grade. Finding: Resistance training helps preserve muscle in a deficit; Grade: Strong, advice from an expert society.. Finding: More protein may help lean lifters in a deficit; Grade: An expert society says it \"may be required\".. Finding: Sticking with it decides long-term results; Grade: Advice from an expert society.. Finding: More weekly sets grow more muscle, with shrinking returns; Grade: Moderate.. Finding: Repetition length from 0.5 to 8 seconds does not change growth; Grade: Moderate.. Finding: Body-fat scanners are poor at tracking change; Grade: Moderate, one study.. Finding: Muscle dysmorphia is linked with steroid use and obsessive traits; Grade: Emerging.. Finding: Eating too little for your training harms health and performance in athletes; Grade: Experts agree.. Finding: Posture causes back pain; Grade: Experts do not agree.. Finding: Exercises can sculpt one region; Grade: Thin.. Finding: Proportion, taper and symmetry as goals; Grade: Preference.",
    "sources": [
     "aragon2017",
     "burke2025",
@@ -24155,7 +24155,7 @@
    "chapter": "why-track",
    "chapterTitle": "Why track your progress",
    "blockType": "note",
-   "text": "Evidence: moderate. A review of randomised trials looked at self-weighing for weight loss. Only one study tested self-weighing alone, and there was no evidence it worked (-0.5 kg, -1.3 to 0.3).. Adding self-weighing to a behaviour programme helped (-1.7 kg, -2.6 to -0.8). Programmes that included it beat minimal support (-3.4 kg, -4.2 to -2.6).",
+   "text": "Evidence: moderate. A review looked at trials of weighing yourself to lose weight. Only one of them tested weighing alone, and it found no sure effect: 0.5 kg less, which could be chance.. Adding it to a programme that teaches new habits helped: people lost about 1.7 kg more. Whole programmes that included it beat very little support by about 3.4 kg.",
    "sources": [
     "madigan2015"
    ],
@@ -24167,7 +24167,7 @@
     "cinaroglu2025"
    ],
    "evidence": "partly_checked",
-   "clinicalReview": true,
+   "clinicalReview": false,
    "claimIds": [
     "why-track:b04:title",
     "why-track:b04:paras[0]",
@@ -24199,7 +24199,7 @@
    "chapter": "why-track",
    "chapterTitle": "Why track your progress",
    "blockType": "rows",
-   "text": "Purpose | Status. Purpose: Seeing change too slow to notice; Status: The core reason. Muscle and fat change slowly.. Purpose: Deciding whether to change something; Status: A measurement earns its place if some result would change what you do.. Purpose: Accountability; Status: Programmes with accountability lost more weight (-3.6 kg against -2.3 kg, p = 0.03).. Purpose: Motivating you; Status: Not established. Numbers you feel you must satisfy may not help.. Purpose: Proving your plan works; Status: Too much to ask. It can show whether you are progressing.",
+   "text": "Purpose | Status. Purpose: Seeing change too slow to notice; Status: The core reason. Muscle and fat change slowly.. Purpose: Deciding whether to change something; Status: A measurement earns its place if some result would change what you do.. Purpose: Accountability; Status: Programmes in which people had to answer to someone lost more weight: 3.6 kg against 2.3 kg.. Purpose: Motivating you; Status: Not established. Numbers you feel you must satisfy may not help.. Purpose: Proving your plan works; Status: Too much to ask. It can show whether you are progressing.",
    "sources": [
     "madigan2015",
     "teixeira2012"
@@ -24789,7 +24789,7 @@
    "chapter": "body-measurements",
    "chapterTitle": "Body measurements",
    "blockType": "note",
-   "text": "Evidence: moderate, from one small study. In 41 mothers of young children, self-measured waist, hip and neck measurements were compared with a trained technician's. Agreement was high (0.97, 0.96 and 0.84). At home the waist came out about half an inch (1.3 cm) larger on average.. For waist, 93% of home measurements were within 10% of the technician's, but only 68% were within 5%.. Duplicate measurements differed by 0.08 to 0.76 inches.",
+   "text": "Evidence: moderate, from one small study. In 41 mothers of young children, self-measured waist, hip and neck measurements were compared with a trained technician's. They agreed well, a little less for the neck. At home the waist came out about half an inch, or 1.3 cm, larger on average.. For waist, 93% of home measurements were within 10% of the technician's, but only 68% were within 5%.. Duplicate measurements differed by 0.08 to 0.76 inches.",
    "sources": [
     "barrios2016"
    ],
@@ -25219,7 +25219,7 @@
    "chapter": "body-weight",
    "chapterTitle": "Body weight tracking",
    "blockType": "note",
-   "text": "Evidence: moderate. In the self-weighing review, daily and weekly weighing showed no significant difference in weight loss.. Self-weighing alone showed no evidence of working (-0.5 kg, -1.3 to 0.3). It helped as part of a programme.",
+   "text": "Evidence: moderate. In the self-weighing review, daily and weekly weighing showed no significant difference in weight loss.. Weighing yourself alone was not shown to work: 0.5 kg less, which could be chance. It helped as part of a programme.",
    "sources": [
     "madigan2015"
    ],
@@ -25839,7 +25839,7 @@
    "chapter": "workout-log",
    "chapterTitle": "Your strength and workout log",
    "blockType": "p",
-   "text": "This is the one field here that is estimated. The main analysis of it is exploratory, and its RIR values were estimated rather than measured. Log it if it helps you manage effort. Do not treat it as equal to load and repetitions.",
+   "text": "This is the one field here that is estimated. The main study of it is a first look, and it had to estimate how many reps were left (RIR) instead of measuring them. Log it if it helps you manage effort. Do not treat it as equal to load and repetitions.",
    "sources": [
     "robinson2024"
    ],
@@ -26011,7 +26011,7 @@
    "chapter": "monthly-reviews",
    "chapterTitle": "Monthly reviews",
    "blockType": "note",
-   "text": "Evidence: moderate. Across ten studies of habit programmes, problem solving was linked with better results (0.36, 0.17 to 0.55). Action planning, self-monitoring and prompts were common.",
+   "text": "Evidence: moderate. Across ten studies of habit programmes, those that taught people to solve problems went with better results. Action planning, self-monitoring and prompts were common.",
    "sources": [
     "ma2023"
    ],
@@ -26308,7 +26308,7 @@
    "chapter": "goal-setting",
    "chapterTitle": "Goal setting and planning",
    "blockType": "note",
-   "text": "Evidence: moderate. In ten studies of habit programmes for physical activity, problem solving was linked with better results (0.36, 0.17 to 0.55), and action planning was among the common techniques. The overall effect was small to medium (0.31, 0.14 to 0.48).",
+   "text": "Evidence: moderate. In ten studies of habit programmes for physical activity, those that taught people to solve problems went with better results. Planning what to do and when was among the common methods. The overall effect was small to medium.",
    "sources": [
     "ma2023"
    ],
@@ -26541,7 +26541,7 @@
    "chapter": "goal-setting",
    "chapterTitle": "Goal setting and planning",
    "blockType": "p",
-   "text": "A year contains illness, travel, deadlines and obligations. Stress predicted less activity in most prospective studies. Missing one opportunity did not materially affect habit formation.",
+   "text": "A year contains illness, travel, deadlines and obligations. In most studies that followed people over time, those under stress moved less. Missing one day hardly mattered for building a habit.",
    "sources": [
     "lally2010",
     "stults2014"
@@ -26742,7 +26742,7 @@
    "chapter": "staying-consistent",
    "chapterTitle": "Staying consistent for years",
    "blockType": "p",
-   "text": "Stress predicted less physical activity in 76.4% of 55 prospective studies. Some found the opposite, with habitually active people exercising more under stress. So the years you have already put in may help protect you.",
+   "text": "In about three in four of 55 studies that followed people over time, those under stress moved less. Some found the opposite, with habitually active people exercising more under stress. So the years you have already put in may help protect you.",
    "sources": [
     "stults2014"
    ],
@@ -27266,7 +27266,7 @@
    "chapter": "get-stronger",
    "chapterTitle": "Getting stronger and powerlifting",
    "blockType": "note",
-   "text": "Evidence: strong, from an overview of reviews. For strength, the ACSM points to loads of 80% of your best lift or more, two to three sets, at least two sessions a week, and the main lift first in the session. Going to failure was not needed.",
+   "text": "Evidence: strong, from an overview of reviews. For strength, the ACSM points to weights of 80% of your best lift or more, for two to three sets, at least two sessions a week. Do the main lift first in the session. Going to failure was not needed.",
    "sources": [
     "acsm2026"
    ],
@@ -27576,7 +27576,7 @@
    "chapter": "combining-training",
    "chapterTitle": "Hybrid training: strength and cardio together",
    "blockType": "note",
-   "text": "Evidence: moderate, from one large review. A review of 43 studies compared combined aerobic and strength training with strength training alone. It found no meaningful loss in maximal strength (effect size -0.06, -0.20 to 0.09) or muscle growth (-0.01, -0.16 to 0.18). Well-trained people were not looked at separately.. The gain that did suffer was explosive strength (-0.28, -0.48 to -0.08), more so when both were done in the same session than when sessions were at least 3 hours apart.",
+   "text": "Evidence: moderate, from one large review. A review of 43 studies compared cardio and strength training together with strength training alone. It found no real loss in how much people could lift or how much muscle they gained. Well-trained people were not looked at separately.. What did suffer a little was explosive strength, such as jumping. It suffered more when both were done in the same session than when the sessions were at least 3 hours apart.",
    "sources": [
     "schumann2022"
    ],
@@ -27613,7 +27613,7 @@
    "chapter": "combining-training",
    "chapterTitle": "Hybrid training: strength and cardio together",
    "blockType": "note",
-   "text": "Evidence: mixed, from three other reviews. The newest and largest, with 59 trials, found that leg strength grew a little less in men who added cardio (-0.43, -0.64 to -0.22) but not in women (0.08, -0.34 to 0.49). Upper-body strength held up in both. There were far fewer studies of women.. Across 21 studies, running but not cycling went with lower muscle growth and strength, and more frequent or longer endurance training went with smaller gains in size, strength and power.. Across 15 studies, single muscle fibres grew slightly less with added cardio (-0.23, -0.46 to 0.00), and in slow-twitch fibres the cost showed up for running but not for cycling.",
+   "text": "Evidence: mixed, from three other reviews. The newest and largest, with 59 trials, found that leg strength grew a little less in men who added cardio, but not in women. Upper-body strength held up in both. There were far fewer studies of women.. Across 21 studies, running but not cycling went with lower muscle growth and strength, and more frequent or longer endurance training went with smaller gains in size, strength and power.. Across 15 studies, the single fibres inside a muscle grew slightly less with added cardio. In the slow fibres, which work in long easy efforts, this showed up for running but not for cycling.",
    "sources": [
     "huiberts2024",
     "lundberg2022",
@@ -27686,7 +27686,7 @@
    "chapter": "combining-training",
    "chapterTitle": "Hybrid training: strength and cardio together",
    "blockType": "note",
-   "text": "Evidence: moderate, from one review. A review of 27 studies found that adding endurance training lowered lower-body maximal strength in trained people (effect size -0.35), but not in untrained people (0.03) or moderately trained people (-0.20, not statistically significant).. In trained people the cost appeared only when both were done in the same session (-0.66, against -0.10 when they were in different sessions).",
+   "text": "Evidence: moderate, from one review. A review of 27 studies found that adding endurance training held back leg strength somewhat in trained people. It did not in untrained people. In people with some training the difference was not sure.. In trained people the cost was clear only when both were done in the same session. In different sessions it was close to nothing.",
    "sources": [
     "petre2021"
    ],
@@ -27756,7 +27756,7 @@
    "chapter": "combining-training",
    "chapterTitle": "Hybrid training: strength and cardio together",
    "blockType": "note",
-   "text": "Evidence: moderate for lifting before a run or other cardio. Across 10 studies of at least 5 weeks, with running, cycling or water-based cardio, lifting before cardio in the same session gave larger lower-body strength gains than cardio first (a 6.91% difference, 95% CI 1.96 to 11.87). Muscle size and aerobic fitness did not differ.. A second review agreed on strength: lower-body maximal strength was about 4 kg higher when lifting came first (95% CI 0.81 to 7.10 kg), and aerobic capacity did not depend on the order.. A third, with 19 trials, found the same direction but a small effect (0.19, 0.02 to 0.37), so treat the order as a preference, not a strict rule.",
+   "text": "Evidence: moderate for lifting before a run or other cardio. In 10 studies of at least 5 weeks, people lifted before or after a run or other cardio (cycling or water-based) in the same session. Lifting before cardio gave about 7% more leg strength than lifting after it. Muscle size and endurance did not differ.. A second review agreed on strength: people could lift about 4 kg more with the legs when lifting came before the run or ride, not after it, and the true gain could be anywhere from 1 to 7 kg. How fit people got for endurance did not depend on the order.. A third, with 19 trials, found the same direction but only a small effect, so treat the order as a preference, not a strict rule.",
    "sources": [
     "eddens2018",
     "gao2023",
@@ -28015,7 +28015,7 @@
    "chapter": "combining-training",
    "chapterTitle": "Hybrid training: strength and cardio together",
    "blockType": "note",
-   "text": "Evidence: moderate. A review of 28 studies found that adding a strength training block improved middle and long-distance performance in running, cycling, skiing and swimming (0.52, 0.33 to 0.70), mainly through a lower energy cost, more power and more strength. Training for maximal force did best.. A review of 24 studies in runners with at least six months of experience found that running economy usually improved by 2 to 8%, though not in every study. Two strength sessions a week were enough.. The newest review, with 38 studies, found that heavy lifting improved race times or time to exhaustion by a moderate amount (-0.47, -0.87 to -0.07). Jumps alone gave no sure gain.",
+   "text": "Evidence: moderate. A review of 28 studies found that adding a block of strength training made people faster over middle and long distances in running, cycling, skiing and swimming. They used less energy at the same speed and had more power and strength. Training with heavy weights did best.. A review of 24 studies in runners with at least six months of experience found that running economy usually improved by 2 to 8%, though not in every study. Two strength sessions a week were enough.. The newest review, with 38 studies, found that heavy lifting made race times or time to exhaustion moderately better. Jumps alone gave no sure gain.",
    "sources": [
     "berryman2018",
     "blagrove2018",
@@ -28393,7 +28393,7 @@
    "chapter": "combining-training",
    "chapterTitle": "Hybrid training: strength and cardio together",
    "blockType": "p",
-   "text": "Whatever your goal, WHO recommends all adults do 150 to 300 minutes a week of moderate aerobic activity, or 75 to 150 minutes of vigorous activity, or a mix, along with regular muscle-strengthening activity.",
+   "text": "Whatever your goal, WHO recommends all adults do 150 to 300 minutes a week of moderate cardio, 75 to 150 minutes of hard cardio, or a mix. Add regular strength training.",
    "sources": [
     "who2020"
    ],
@@ -29020,7 +29020,7 @@
    "chapter": "running-guide",
    "chapterTitle": "Running",
    "blockType": "note",
-   "text": "Evidence: uncertain, from one exploratory study. A one-year study followed 874 novice runners. Overall, injury rates did not differ significantly between those increasing weekly distance by under 10%, 10 to 30%, or over 30%.. For distance-related injuries specifically, those increasing by more than 30% had a higher rate than those under 10% (hazard ratio 1.59), but the interval included no effect (0.96 to 2.66). Those increases were counted over two weeks.",
+   "text": "Evidence: uncertain, from one early study. A one-year study followed 874 novice runners. Overall, injury rates did not differ significantly between those increasing weekly distance by under 10%, 10 to 30%, or over 30%.. For injuries that come from distance, runners who added more than 30% were hurt more often than those who added less than 10%, but the difference could be chance. Those increases were counted over two weeks.",
    "sources": [
     "nielsen2014"
    ],
@@ -29251,7 +29251,7 @@
    "chapter": "athletic-power",
    "chapterTitle": "Athletic power",
    "blockType": "note",
-   "text": "Evidence: moderate, read in its published summary. A meta-analysis of 56 studies on jump training found the largest gains in jump height came from programmes longer than 10 weeks, with more than 20 sessions, and with more than 50 jumps a session. Combining jump types beat using only one. Adding weight gave no extra benefit.",
+   "text": "Evidence: moderate, read in its published summary. In 56 studies on jump training pooled together, people gained the most jump height from programmes longer than 10 weeks. The best ones had more than 20 sessions in all, and more than 50 jumps a session. Combining jump types beat using only one. Adding weight gave no extra benefit.",
    "sources": [
     "saez2009"
    ],
@@ -30137,7 +30137,7 @@
    "chapter": "women",
    "chapterTitle": "Training as a woman",
    "blockType": "note",
-   "text": "Evidence: moderate. A meta-analysis of 78 studies found performance may be slightly lower in the early follicular phase, but effects were trivial and varied, so general phase-based rules are not supported.",
+   "text": "Evidence: moderate. In 78 studies pooled together, performance may have been slightly lower in the first days of the cycle, during the period. The effect was tiny and different from woman to woman, so the studies do not support general rules for each phase.",
    "sources": [
     "mcnulty2020"
    ],
@@ -30210,7 +30210,7 @@
    "chapter": "women",
    "chapterTitle": "Training as a woman",
    "blockType": "note",
-   "text": "Evidence: guideline. WHO advises pregnant and postpartum women without contraindications to stay active throughout pregnancy and after birth, with at least 150 minutes of moderate aerobic activity a week and a mix of aerobic and muscle-strengthening work. Women who were active before pregnancy can usually continue.",
+   "text": "Evidence: guideline. WHO advises women to stay active through pregnancy and after birth, unless a doctor has told them not to. Aim for at least 150 minutes of moderate activity a week, and mix cardio with strength training. Women who were active before pregnancy can usually continue.",
    "sources": [
     "who2020"
    ],
@@ -30309,7 +30309,7 @@
    "chapter": "women",
    "chapterTitle": "Training as a woman",
    "blockType": "note",
-   "text": "Evidence: new guideline, moderate certainty. A 2025 Canadian guideline found that activity, less sitting and good sleep in the first year after birth improve mood, the pelvic floor and fitness, and lower tiredness, without added harm. An Asia-Pacific consensus says to start again step by step, as soon as it is medically safe. That depends on the birth and on any problems after it.",
+   "text": "Evidence: new guideline, moderate certainty. A 2025 Canadian guideline found that activity, less sitting and good sleep in the first year after birth improve mood, the pelvic floor and fitness, and lower tiredness, without added harm. Experts from Asia and the Pacific say to start again step by step, as soon as it is medically safe. That depends on the birth and on any problems after it.",
    "sources": [
     "davenport2025",
     "lee2021"
@@ -30518,7 +30518,7 @@
    "chapter": "over-40",
    "chapterTitle": "Training after 40",
    "blockType": "note",
-   "text": "Check first. Levlofit builds plans for ages 18 to 80. Age alone is not a reason to see a doctor first. A heart, metabolic or kidney disease is, and so are warning signs such as chest pain, fainting or breathlessness with little effort. Read Safe to start again.",
+   "text": "Check first. Levlofit builds plans for ages 18 to 80. Age alone is not a reason to see a doctor first. A heart or kidney disease or diabetes is, and so are warning signs such as chest pain, fainting or breathlessness with little effort. Read Safe to start again.",
    "sources": [
     "riebe2015"
    ],
@@ -30796,7 +30796,7 @@
    "chapter": "endurance-training",
    "chapterTitle": "Endurance training in depth",
    "blockType": "p",
-   "text": "Endurance comes mostly from a lot of easy aerobic work, plus a smaller amount of hard intervals, built up gradually so your muscles, tendons and bones keep pace with your heart and lungs. This chapter goes deeper than Running and Easy, moderate and hard cardio. It applies to running, cycling, swimming, rowing and walking alike.",
+   "text": "Endurance comes mostly from a lot of easy work and a smaller amount of hard intervals. Build up gradually, so that your muscles, tendons and bones keep pace with your heart and lungs. This chapter goes deeper than Running and Easy, moderate and hard cardio. It applies to running, cycling, swimming, rowing and walking alike.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -30854,7 +30854,7 @@
    "chapter": "endurance-training",
    "chapterTitle": "Endurance training in depth",
    "blockType": "note",
-   "text": "Evidence: no clear winner. A 2025 analysis of 13 studies in endurance-trained athletes found no difference in maximal oxygen uptake or time-trial performance between a polarised split (mostly easy, some very hard, little in between) and a pyramidal split.",
+   "text": "Evidence: no clear winner. A 2025 analysis of 13 studies in endurance-trained athletes compared two ways to share out the work. One was mostly easy, some very hard and little in between. The other was mostly easy, less medium and the least very hard. Fitness and race performance came out the same.",
    "sources": [
     "rosenblat2025"
    ],
@@ -30970,7 +30970,7 @@
    "chapter": "endurance-training",
    "chapterTitle": "Endurance training in depth",
    "blockType": "note",
-   "text": "Evidence: moderate. A meta-analysis of controlled trials found that high-intensity interval training (HIT) raised maximal oxygen uptake (VO2max) a little more than continuous endurance training.",
+   "text": "Evidence: moderate. In trials pooled together, high-intensity interval training (HIT) raised VO2max, the most oxygen the body can use, a little more than steady endurance training.",
    "sources": [
     "milanovic2015"
    ],
@@ -31087,7 +31087,7 @@
    "chapter": "endurance-training",
    "chapterTitle": "Endurance training in depth",
    "blockType": "note",
-   "text": "Evidence: moderate, from one large cohort. In a study of more than 5,200 runners, most of them with years of experience, overuse injuries rose when a single run was more than 10% longer than the longest run of the previous 30 days. The week-to-week change in distance showed no link.",
+   "text": "Evidence: moderate, from one large study. A study followed more than 5,200 runners, most of them with years of experience. Overuse injuries rose when a single run was more than 10% longer than the longest run of the previous 30 days. The week-to-week change in distance showed no link.",
    "sources": [
     "frandsen2025"
    ],
@@ -31173,7 +31173,7 @@
    "chapter": "endurance-training",
    "chapterTitle": "Endurance training in depth",
    "blockType": "note",
-   "text": "Evidence: moderate. A review of 24 studies in runners with at least six months of experience found that adding strength training usually improved running economy by 2 to 8%, and tended to improve time-trial performance over 1.5 to 10 km, without harming body composition. Two strength sessions a week are enough, one keeps the gain, and sets to failure were not needed.. A newer review of 38 studies found the same for heavy lifting; jumps alone gave no sure gain. No study here was in beginners.",
+   "text": "Evidence: moderate. A review of 24 studies looked at runners with at least six months of experience. Adding strength training usually improved running economy by 2 to 8% and tended to make them faster over 1.5 to 10 km. It did not make them gain fat or lose muscle. Two strength sessions a week are enough, one keeps the gain, and going to failure was not needed.. A newer review of 38 studies found the same for heavy lifting; jumps alone gave no sure gain. No study here was in beginners.",
    "sources": [
     "blagrove2018",
     "llanos2024"
@@ -31291,7 +31291,7 @@
    "chapter": "endurance-training",
    "chapterTitle": "Endurance training in depth",
    "blockType": "note",
-   "text": "Evidence: moderate, in competitive athletes, read in its published summary. A meta-analysis found that the best taper lasted about two weeks, with training volume cut by 41 to 60% and training intensity kept the same.",
+   "text": "Evidence: moderate, in competitive athletes, read in its published summary. Studies pooled together found that the best taper lasted about two weeks. The amount of training was cut by 41 to 60%, and the pace stayed the same.",
    "sources": [
     "bosquet2007"
    ],
@@ -31348,7 +31348,7 @@
    "chapter": "endurance-training",
    "chapterTitle": "Endurance training in depth",
    "blockType": "note",
-   "text": "Evidence: moderate. A review of carbohydrate during exercise found that in sessions of about an hour, a mouth rinse or small amounts of carbohydrate can help. For longer sessions, a single carbohydrate source can be used at up to about 60 g an hour, and ultra-endurance events call for about 90 g an hour, which needs a mix of carbohydrate types such as glucose with fructose.. These numbers come from trained athletes who race; slower people need less. The author worked for a sports drink company's institute.",
+   "text": "Evidence: moderate. A review of carbohydrate during exercise found that in sessions of about an hour, a mouth rinse or small amounts of carbohydrate can help. For longer sessions, a single kind of carbohydrate can be used at up to about 60 g an hour. Events of many hours call for about 90 g an hour, which needs a mix, such as glucose with fructose.. These numbers come from trained athletes who race; slower people need less. The author worked for a sports drink company's institute.",
    "sources": [
     "jeukendrup2014"
    ],
@@ -31487,7 +31487,7 @@
    "chapter": "periodization",
    "chapterTitle": "Periodisation and peaking",
    "blockType": "note",
-   "text": "Evidence: contested; both reviews read in their published summaries. A meta-analysis of studies that matched total training volume found that periodised training gave larger gains in one-rep max (1RM) strength than non-periodised training, but muscle growth did not differ.. Undulating periodisation gave larger 1RM gains than linear periodisation, an advantage seen in trained participants but not in untrained ones, and muscle growth did not differ between the two.",
+   "text": "Evidence: contested; both reviews read in their published summaries. Pooled studies in which everyone did the same amount of training found that periodised plans gave larger gains in one-rep max (1RM) strength than plans that stay the same. Muscle growth did not differ.. Changing reps and weight within the week (undulating) gave larger 1RM gains than going steadily from light to heavy (linear). Only trained people had this gain, not untrained ones. Muscle growth did not differ between the two.",
    "sources": [
     "moesgaard2022"
    ],
@@ -31511,7 +31511,7 @@
    "chapter": "periodization",
    "chapterTitle": "Periodisation and peaking",
    "blockType": "note",
-   "text": "Evidence: moderate, from an earlier review. An earlier meta-analysis of 18 studies also found larger 1RM gains after periodised than non-periodised training.",
+   "text": "Evidence: moderate, from an earlier review. An earlier look at 18 studies also found larger 1RM gains with periodised plans.",
    "sources": [
     "williams2017"
    ],
@@ -31752,7 +31752,7 @@
    "chapter": "strong-for-life",
    "chapterTitle": "Strong for life: training in your 50s, 60s and beyond",
    "blockType": "note",
-   "text": "Evidence: consensus statement. A European consensus describes sarcopenia, the loss of muscle strength and mass, as a muscle disease rooted in adverse muscle changes that build up across a lifetime, and says nutrition and exercise training seem to slow or reverse these changes.",
+   "text": "Evidence: a joint statement of experts. European experts describe sarcopenia, the loss of muscle strength and mass, as a muscle disease that builds up across a lifetime. They say that good food and exercise seem to slow it or turn it back.",
    "sources": [
     "cruzjentoft2019"
    ],
@@ -31802,7 +31802,7 @@
    "chapter": "strong-for-life",
    "chapterTitle": "Strong for life: training in your 50s, 60s and beyond",
    "blockType": "p",
-   "text": "A simple sign from the same consensus: if five rises from a chair, arms crossed, take you more than 15 seconds, your legs may be weak. Tell your doctor, and train them.",
+   "text": "A simple sign from the same experts: if five rises from a chair, arms crossed, take you more than 15 seconds, your legs may be weak. Tell your doctor, and train them.",
    "sources": [
     "cruzjentoft2019"
    ],
@@ -31826,7 +31826,7 @@
    "chapter": "strong-for-life",
    "chapterTitle": "Strong for life: training in your 50s, 60s and beyond",
    "blockType": "note",
-   "text": "Evidence: position statement, read in a summary. For healthy older adults, the NSCA advises resistance training on 2 to 3 days a week, building towards 2 to 3 sets per muscle group of 6 to 12 repetitions at moderate to high effort, eventually around 70 to 85% of your one-rep max. Beginners can start with one set.. The same statement encourages power training: lifting a lighter load, about 40 to 60% of your one-rep max, quickly and with control.",
+   "text": "Evidence: position statement, read in a summary. For healthy older adults, the NSCA advises strength training on 2 to 3 days a week. Build towards 2 to 3 sets for each muscle group, of 6 to 12 reps, with moderate to high effort. The weight can rise in time to around 70 to 85% of your one-rep max. Beginners can start with one set.. The same statement encourages power training: lifting a lighter load, about 40 to 60% of your one-rep max, quickly and with control.",
    "sources": [
     "fragala2019"
    ],
@@ -32002,7 +32002,7 @@
    "chapter": "strong-for-life",
    "chapterTitle": "Strong for life: training in your 50s, 60s and beyond",
    "blockType": "note",
-   "text": "Evidence: expert position paper. The PROT-AGE study group recommends that older people eat at least 1.0 to 1.2 g of protein per kg of body weight a day, and 1.2 g per kg or more for those who exercise or are otherwise active.",
+   "text": "Evidence: expert position paper. An expert group on protein for older people (PROT-AGE) recommends at least 1.0 to 1.2 g of protein per kg of body weight a day. Those who exercise or are active otherwise need 1.2 g per kg or more.",
    "sources": [
     "bauer2013"
    ],
@@ -32049,7 +32049,7 @@
    "chapter": "strong-for-life",
    "chapterTitle": "Strong for life: training in your 50s, 60s and beyond",
    "blockType": "note",
-   "text": "Check with your doctor. If you have heart, lung, kidney or metabolic disease, low bone density, or symptoms such as chest pain or breathlessness on effort, check with your doctor before you start hard training. Safe to start has the full list.",
+   "text": "Check with your doctor. If you have a heart, lung or kidney disease, diabetes, weak bones, or symptoms such as chest pain or breathlessness on effort, check with your doctor before you start hard training. Safe to start has the full list.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -32143,7 +32143,7 @@
    "chapter": "womens-training",
    "chapterTitle": "Women's training in depth: the cycle, energy and menopause",
    "blockType": "note",
-   "text": "Evidence: moderate, from a meta-analysis. A meta-analysis found exercise performance might be trivially lower in the early follicular phase, around your period, and recommended a personalised approach based on each woman's own response.",
+   "text": "Evidence: moderate, from many studies pooled together. Studies pooled together found that performance might be a tiny bit lower in the first days of the cycle, around your period. The authors advise each woman to go by her own response.",
    "sources": [
     "mcnulty2020"
    ],
@@ -32167,7 +32167,7 @@
    "chapter": "womens-training",
    "chapterTitle": "Women's training in depth: the cycle, energy and menopause",
    "blockType": "p",
-   "text": "So there is no need to plan your training around cycle phases. This is a Levlofit tip: train by how you feel, and on days with heavy symptoms lower the load or choose a lighter session.",
+   "text": "So there is no need to plan your training around cycle phases. This is a Levlofit tip: train by how you feel, and on days with heavy symptoms take less weight or choose a lighter session.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -32258,7 +32258,7 @@
    "chapter": "womens-training",
    "chapterTitle": "Women's training in depth: the cycle, energy and menopause",
    "blockType": "note",
-   "text": "Evidence: moderate, from a meta-analysis. A meta-analysis of 75 exercise studies with 5,300 women after menopause found a significant but small effect of exercise on bone density at the spine and hip.. Most of those programmes used weight-bearing exercise such as brisk walking or stepping, progressive resistance training, or both. The authors could not say which training is best, and bone density is not the same as fewer broken bones.",
+   "text": "Evidence: moderate, from many studies pooled together. In 75 exercise studies with 5,300 women after menopause, exercise made the bones of the spine and hip a little denser. The effect was small but sure.. Most of those programmes used weight-bearing exercise such as brisk walking or stepping, progressive resistance training, or both. The authors could not say which training is best, and bone density is not the same as fewer broken bones.",
    "sources": [
     "shojaa2020"
    ],
@@ -32367,7 +32367,7 @@
    "chapter": "training-splits",
    "chapterTitle": "Training splits compared",
    "blockType": "note",
-   "text": "Evidence: moderate, from a meta-analysis. A meta-analysis of 14 studies with 392 people found that split and full-body routines gave similar gains in strength and in muscle size, as long as total training volume was the same.",
+   "text": "Evidence: moderate, from many studies pooled together. In 14 studies with 392 people, split and full-body routines gave similar gains in strength and in muscle size, as long as the total amount of training was the same.",
    "sources": [
     "ramoscampo2024"
    ],
@@ -32388,7 +32388,7 @@
    "chapter": "training-splits",
    "chapterTitle": "Training splits compared",
    "blockType": "note",
-   "text": "Evidence: strong, from an overview of reviews. The American College of Sports Medicine's overview found that muscle growth did not depend on training a muscle once versus more than five times a week when total volume was equal, while strength improved with training at least twice a week.",
+   "text": "Evidence: strong, from an overview of reviews. The American College of Sports Medicine looked at many reviews. With the same amount of training, muscles grew the same whether they were trained once or more than five times a week. Strength improved with training at least twice a week.",
    "sources": [
     "acsm2026"
    ],
@@ -32633,7 +32633,7 @@
    "chapter": "power-and-speed",
    "chapterTitle": "Power, speed and Olympic lifting",
    "blockType": "note",
-   "text": "Evidence: moderate. A review of 43 studies found that adding cardio to strength training cost some explosive strength, more so when both were done in the same session than when they were at least 3 hours apart.",
+   "text": "Evidence: moderate. A review of 43 studies found that adding cardio to strength training cost some explosive strength. It cost more when both were done in the same session than when they were at least 3 hours apart.",
    "sources": [
     "schumann2022"
    ],
@@ -32657,7 +32657,7 @@
    "chapter": "power-and-speed",
    "chapterTitle": "Power, speed and Olympic lifting",
    "blockType": "p",
-   "text": "This is a Levlofit tip: put jumps, sprints and fast lifts early in a session, keep each set short (1 to 6 reps), rest 2 to 5 minutes, and stop a set as soon as it slows down.",
+   "text": "This is a Levlofit tip. Put jumps, sprints and fast lifts early in a session. Keep each set short (1 to 6 reps), rest 2 to 5 minutes, and stop a set as soon as it slows down.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -32678,7 +32678,7 @@
    "chapter": "power-and-speed",
    "chapterTitle": "Power, speed and Olympic lifting",
    "blockType": "note",
-   "text": "Evidence: moderate, read in its published summary. A meta-analysis of 56 studies found the largest gains in jump height came from programmes longer than 10 weeks, with more than 20 sessions and more than 50 jumps a session, combining jump types.. For runners, jumps alone gave no sure gain; heavy lifting did.",
+   "text": "Evidence: moderate, read in its published summary. In 56 studies pooled together, people gained the most jump height from programmes longer than 10 weeks. The best ones had more than 20 sessions in all, more than 50 jumps a session, and different kinds of jumps.. For runners, jumps alone gave no sure gain; heavy lifting did.",
    "sources": [
     "llanos2024",
     "saez2009"
@@ -32770,7 +32770,7 @@
    "chapter": "power-and-speed",
    "chapterTitle": "Power, speed and Olympic lifting",
    "blockType": "note",
-   "text": "Evidence: strong, in male footballers. A meta-analysis of 8,459 athletes, almost all of them male footballers, found about half as many hamstring injuries with prevention programmes that include the Nordic hamstring exercise. The two studies in women showed no clear effect.",
+   "text": "Evidence: strong, in male footballers. In studies with 8,459 athletes, almost all of them male footballers, prevention programmes that include the Nordic hamstring exercise went with about half as many hamstring injuries. The two studies in women showed no clear effect.",
    "sources": [
     "vandyk2019"
    ],
@@ -33037,7 +33037,7 @@
    "chapter": "muscle-toolkit",
    "chapterTitle": "The muscle-building toolkit",
    "blockType": "note",
-   "text": "Evidence: early, from six small studies. A meta-analysis found no significant difference in muscle growth between drop sets and traditional sets, and some drop-set methods took a half to a third of the time.. Supersets, two exercises back to back, made sessions about 37% shorter, with no clear loss of strength or size. Only three studies followed people for weeks, and supersets feel harder. Pair opposite muscles: the same muscle twice loses repetitions.",
+   "text": "Evidence: early, from six small studies. Studies pooled together found no sure difference in muscle growth between drop sets and normal sets, and some drop-set methods took a half to a third of the time.. Supersets, two exercises back to back, made sessions about 37% shorter, with no clear loss of strength or size. Only three studies followed people for weeks, and supersets feel harder. Pair opposite muscles: the same muscle twice loses repetitions.",
    "sources": [
     "sodal2023",
     "zhang2025"
@@ -33266,7 +33266,7 @@
    "chapter": "conditioning",
    "chapterTitle": "Conditioning: circuits, CrossFit-style and strongman",
    "blockType": "note",
-   "text": "Evidence: one small study. In the original study, seven people did seven to eight sets of 20 seconds at about 170% of the effort that matches their VO2max, with 10 seconds' rest between, 5 days a week for 6 weeks. Their VO2max rose by 7 ml/kg/min and their anaerobic capacity by 28%.",
+   "text": "Evidence: one small study. In the original study, seven people did seven to eight sets of 20 seconds of extremely hard cycling, far above a pace they could keep up, with 10 seconds' rest between. They did this 5 days a week for 6 weeks. Their VO2max, the most oxygen the body can use, rose by 7 ml/kg/min, and what they could do in very hard short efforts rose by 28%.",
    "sources": [
     "tabata1996"
    ],
@@ -33406,7 +33406,7 @@
    "chapter": "conditioning",
    "chapterTitle": "Conditioning: circuits, CrossFit-style and strongman",
    "blockType": "note",
-   "text": "Evidence: systematic review. A review of 11 studies measured how strongman exercises move and load the body. Its authors expect them to be useful to coaches and to people in manual and military work. It did not test whether training with them makes people stronger.",
+   "text": "Evidence: a review of the studies. A review of 11 studies measured how strongman exercises move and load the body. Its authors expect them to be useful to coaches and to people in manual and military work. It did not test whether training with them makes people stronger.",
    "sources": [
     "hindle2019"
    ],
@@ -33549,7 +33549,7 @@
    "chapter": "yoga-and-pilates",
    "chapterTitle": "Yoga, Pilates and foam rolling",
    "blockType": "note",
-   "text": "Evidence: moderate, from a meta-analysis. A meta-analysis of 12 studies in older adults found yoga had moderate positive effects on muscle strength, balance, mobility and lower-body flexibility.. The same analysis found no significant effect on cardiorespiratory endurance.",
+   "text": "Evidence: moderate, from many studies pooled together. In 12 studies of older adults, yoga moderately improved muscle strength, balance, mobility and how flexible the legs were.. The same analysis found no significant effect on cardiorespiratory endurance.",
    "sources": [
     "shin2021"
    ],
@@ -33591,7 +33591,7 @@
    "chapter": "yoga-and-pilates",
    "chapterTitle": "Yoga, Pilates and foam rolling",
    "blockType": "note",
-   "text": "Evidence: low, from a systematic review. A review of 16 studies, mostly of people around 60, found no clear difference between Pilates and other forms of exercise for strength, balance or flexibility. The authors rate the evidence as low to very low.",
+   "text": "Evidence: low, from a review of the studies. A review of 16 studies, mostly of people around 60, found no clear difference between Pilates and other forms of exercise for strength, balance or flexibility. The authors rate the evidence as low to very low.",
    "sources": [
     "pinto2022"
    ],
@@ -33632,7 +33632,7 @@
    "chapter": "yoga-and-pilates",
    "chapterTitle": "Yoga, Pilates and foam rolling",
    "blockType": "note",
-   "text": "Evidence: moderate, from a meta-analysis. A meta-analysis found that foam rolling before exercise gave a small, short-term gain in flexibility of about 4%, without reducing muscle performance, and that rolling reduced how sore muscles felt by about 6%.. The authors described the overall effects as rather minor.",
+   "text": "Evidence: moderate, from many studies pooled together. Studies pooled together found that foam rolling before exercise made people about 4% more flexible for a short time, without making the muscles weaker. Rolling also made sore muscles feel about 6% less sore.. The authors described the overall effects as rather minor.",
    "sources": [
     "wiewelhove2019"
    ],
@@ -33674,7 +33674,7 @@
    "chapter": "yoga-and-pilates",
    "chapterTitle": "Yoga, Pilates and foam rolling",
    "blockType": "note",
-   "text": "Check with your doctor. If you have glaucoma, high blood pressure that is not controlled, recent eye surgery or osteoporosis, or you are pregnant, ask your doctor which poses and positions to avoid, such as upside-down poses and deep forward bends.",
+   "text": "Check with your doctor. Ask your doctor which poses to avoid, such as upside-down poses and deep forward bends, if any of these is true: you have glaucoma, high blood pressure that is not controlled or osteoporosis, you had eye surgery recently, or you are pregnant.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -33901,7 +33901,7 @@
    "chapter": "fitness-benchmarks",
    "chapterTitle": "Fitness benchmarks: a full test battery and targets",
    "blockType": "note",
-   "text": "Evidence: validation study. Its authors published performance standards for men and women aged 60 to 94, meant to show the fitness needed to stay physically independent into later life, with reliability and validity indicators between .79 and .97.",
+   "text": "Evidence: validation study. Its authors published standards for men and women aged 60 to 94. They show the fitness you need to live on your own later in life. The test gave steady and fitting results when it was checked.",
    "sources": [
     "rikli2013"
    ],
@@ -34113,7 +34113,7 @@
    "chapter": "health-conditions",
    "chapterTitle": "Training with a health condition",
    "blockType": "note",
-   "text": "Evidence: guideline. WHO advises adults living with high blood pressure, type 2 diabetes, HIV or after cancer to do 150 to 300 minutes of moderate activity a week if they are able, and strength training on 2 or more days. That is the same amount as for everyone else. When you cannot reach it, do what your condition allows.",
+   "text": "Evidence: guideline. WHO gives the same advice to adults with high blood pressure or type 2 diabetes, with HIV, or after cancer: 150 to 300 minutes of moderate activity a week if you are able, and strength training on 2 or more days. That is the same amount as for everyone else. When you cannot reach it, do what your condition allows.",
    "sources": [
     "who2020"
    ],
@@ -34590,7 +34590,7 @@
    "chapter": "health-conditions",
    "chapterTitle": "Training with a health condition",
    "blockType": "note",
-   "text": "Evidence: expert consensus. UK experts advise strength and impact exercise for the bones, balance work against falls, and exercises that strengthen the back. People with osteoporosis should do more, not less.",
+   "text": "Evidence: experts agree. UK experts advise strength and impact exercise for the bones, balance work against falls, and exercises that strengthen the back. People with osteoporosis should do more, not less.",
    "sources": [
     "brookewavell2022"
    ],
@@ -36549,7 +36549,7 @@
    "chapter": "glossary",
    "chapterTitle": "Glossary, A to Z",
    "blockType": "p",
-   "text": "This glossary explains the words used across the Handbook, in plain language. Welcome lists the few words that have a special meaning inside the Levlofit app.",
+   "text": "This glossary explains the words of the Handbook in plain language. Each chapter also starts with a short box, \"Words to know first\", with the words you need there. Welcome lists the few words that have a special meaning inside the Levlofit app.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [],
@@ -36564,12 +36564,12 @@
    "chapter": "glossary",
    "chapterTitle": "Glossary, A to Z",
    "blockType": "rows",
-   "text": "Term | Meaning. Term: 1RM; Meaning: One-rep max: the most you can lift once with good form. Term: Accessory exercise; Meaning: A supporting exercise that strengthens a weak point of a main lift. Term: Aerobic; Meaning: Using oxygen; steady effort you can keep up for a long time. Term: AMRAP; Meaning: As many reps or rounds as possible in a set time. Term: Anaerobic; Meaning: Hard efforts that rely partly on energy made without oxygen, lasting seconds to about two minutes. Term: Autoregulation; Meaning: Adjusting the load to how ready you are that day, often using RIR or RPE. Term: Block periodisation; Meaning: Training in blocks of a few weeks, each focused on one quality, such as volume, then strength, then peaking. Term: Bracing; Meaning: Breathing in and tightening your trunk before and during a heavy lift. Term: Bro split; Meaning: Training one body part a day, each once a week. Term: Calisthenics; Meaning: Strength training and skills using your own body weight. Term: Compound exercise; Meaning: An exercise that moves several joints, such as a squat, row or press. Term: Concurrent training; Meaning: Training strength and endurance in the same programme. Term: Deload; Meaning: A lighter week to shed fatigue, planned or taken when you need it. Term: DOMS; Meaning: Delayed-onset muscle soreness, felt about one to three days after hard or new training. Term: Double progression; Meaning: Add reps within a range first, then add weight and start again at the bottom of the range. Term: Drop set; Meaning: A set taken close to failure, then continued straight away with a lighter weight. Term: Eccentric; Meaning: The lowering part of a lift. Term: EMOM; Meaning: Every minute, on the minute: do a set at the start of each minute and rest for the rest of it. Term: Energy availability; Meaning: The food energy left for your body's needs after the energy used in exercise. Term: Farmer's walk; Meaning: Walking while holding a heavy weight in each hand. Term: Ferritin; Meaning: A blood marker of the body's iron stores. Term: Foam rolling; Meaning: Rolling a muscle over a firm foam cylinder, as a form of self-massage. Term: Hinge; Meaning: A movement led by the hips, such as a deadlift or kettlebell swing. Term: HIIT; Meaning: High-intensity interval training: hard efforts with easier recovery between. Term: Hybrid athlete; Meaning: Someone who trains strength and endurance seriously at the same time. Term: Hypertrophy; Meaning: Growth in muscle size. Term: Isolation exercise; Meaning: An exercise that moves one joint, such as a curl or leg extension. Term: Isometric; Meaning: Muscle effort without movement, such as a plank or wall sit. Term: Lactate threshold; Meaning: The effort above which lactate builds up quickly in the blood. Term: Linear periodisation; Meaning: Moving steadily from lighter, higher-rep training to heavier, lower-rep training over weeks. Term: Linear progression; Meaning: Adding a small amount of weight every session or week. Term: Mobility; Meaning: How far you can move a joint actively, with control. Term: Muscle-up; Meaning: A pull-up that continues into a dip above the bar or rings. Term: NEAT; Meaning: Energy used in daily movement that is not exercise, such as walking, standing and chores. Term: Nordic hamstring curl; Meaning: A kneeling exercise in which you lower your body forward slowly, using your hamstrings as brakes. Term: Olympic lifts; Meaning: The snatch and the clean and jerk, which move a bar from the floor to overhead fast. Term: Overreaching; Meaning: A short-term overload that lowers performance before you recover. Term: Periodisation; Meaning: Planned changes in training over time. Term: Pilates; Meaning: An exercise method of controlled mat or machine movements focused on the trunk, posture and control. Term: Plyometrics; Meaning: Jump and bound training that uses a quick stretch before each push. Term: Polarised training; Meaning: An endurance plan with mostly easy work, some very hard work and little in between. Term: PPL; Meaning: A push, pull and legs split. Term: Progressive overload; Meaning: Gradually increasing what your training asks of you. Term: Pyramidal training; Meaning: An endurance plan with mostly easy work, less threshold work and the least hard work. Term: RED-S; Meaning: Relative energy deficiency in sport: harm to health and performance from eating too little for your training. Term: RIR; Meaning: Reps in reserve: how many more good reps you could have done. Term: RPE; Meaning: Rating of perceived exertion, usually on a 1 to 10 scale. Term: Running economy; Meaning: How much oxygen you use to run at a given speed; better economy means less effort. Term: Sarcopenia; Meaning: The loss of muscle strength and mass with age. Term: SIT; Meaning: Sprint interval training: very short, all-out sprints with long recovery. Term: Superset; Meaning: Two exercises done back to back with little rest. Term: Tabata; Meaning: 20 seconds of very hard work and 10 seconds' rest, repeated about eight times. Term: Taper; Meaning: A planned cut in training before a test or race. Term: TDEE; Meaning: Total daily energy expenditure: all the energy you use in a day. Term: Tempo run; Meaning: A steady, comfortably hard run near your threshold. Term: Undulating periodisation; Meaning: Changing reps and load within the week, for example heavy, light and medium days. Term: VO2max; Meaning: The most oxygen your body can use per minute, a key marker of aerobic fitness. Term: Volume; Meaning: How much training you do, usually counted as hard sets per muscle a week, or distance. Term: Zone 2; Meaning: Easy, conversational aerobic effort, just below the first threshold",
+   "text": "Term | Meaning. Term: 1RM; Meaning: One-rep max: the most weight you can lift once with good form. If that is 50 kg, then 80% of your 1RM is 40 kg. Term: Accessory exercise; Meaning: A smaller exercise that helps a big lift, such as curls after rows. Term: ACSM; Meaning: The American College of Sports Medicine, a large body of sports doctors and scientists that publishes training advice. Term: Aerobic; Meaning: Steady activity that makes you breathe harder but that you can keep up for a long time, such as fast walking, cycling or easy running. Term: Amino acids; Meaning: The building blocks of protein. Your body takes them from food and builds muscle with them. Term: AMRAP; Meaning: As many reps or rounds as possible in a set time. Term: Anaerobic; Meaning: Very hard effort that you can keep up only for seconds to about two minutes, such as a sprint. Term: Autoregulation; Meaning: Choosing the weight by how ready you feel that day, not by a fixed plan. Term: Block periodisation; Meaning: Training in blocks of a few weeks, each with one aim: first more sets, then heavier weights, then a test. Term: BMI; Meaning: Body mass index: your weight compared with your height. You divide your weight in kilos by your height in metres, twice. Term: BMR; Meaning: The energy your body uses at complete rest, just to stay alive. Term: Body composition; Meaning: How much of your body is fat and how much is muscle, bone and water. Term: Bracing; Meaning: Breathing in and tightening your belly and back before and during a heavy lift. Term: Bro split; Meaning: Training one body part a day, each once a week. Term: Calisthenics; Meaning: Strength training and skills with your own body weight, such as push-ups and pull-ups. Term: Calorie deficit; Meaning: Eating less energy than you use. This is what makes you lose weight. Term: Calorie surplus; Meaning: Eating more energy than you use. This is what makes you gain weight. Term: Compound exercise; Meaning: An exercise that moves several joints at once, such as a squat, row or push-up. Term: Concurrent training; Meaning: Training strength and endurance in the same plan. Levlofit calls it hybrid training. Term: Core; Meaning: The muscles around your belly, sides and lower back that hold your body steady. Term: Creatine; Meaning: A powder that fills up a store of quick energy in your muscles for short, hard efforts. Term: Deload; Meaning: A lighter week that lets tiredness fade, taken when you need it. Term: Delts; Meaning: The shoulder muscles: front, side and rear. Term: DOMS; Meaning: Muscle soreness that comes about one to three days after hard or new training. Term: Double progression; Meaning: First you add reps, for example from 8 to 12. When every set reaches 12, you add weight and start at 8 again. Term: Drop set; Meaning: A hard set that you continue at once with a lighter weight. Term: Eccentric; Meaning: The lowering part of a lift, such as going down in a squat. Term: Electrolytes; Meaning: Salts in your body fluids, such as sodium and potassium. You lose some in sweat. Term: EMOM; Meaning: Every minute, on the minute: do a set at the start of each minute and rest for the rest of it. Term: Energy availability; Meaning: The food energy left for your body's needs after the energy used in exercise. Term: Failure; Meaning: The point in a set where you cannot do one more rep with good form, even if you try. Term: Farmer's walk; Meaning: Walking while holding a heavy weight in each hand. Term: Ferritin; Meaning: A blood value that shows how much iron your body has in store. Term: Foam rolling; Meaning: Rolling a muscle over a firm foam cylinder, as a form of self-massage. Term: g per kg; Meaning: Grams for each kilo you weigh. At 60 kg, 1.6 g per kg is 96 g a day. Term: Glutes; Meaning: The muscles of your bottom. Term: Glycogen; Meaning: The carbohydrate stored in your muscles and liver, together with water. Term: Hamstrings; Meaning: The muscles at the back of your thigh. Term: HIIT; Meaning: High-intensity interval training: short hard efforts with easy breaks between. Term: Hinge; Meaning: Bending at the hips with a flat back and pushing your bottom back, as in a deadlift. Term: Hybrid athlete; Meaning: Someone who trains strength and endurance seriously at the same time. Term: Hypertrophy; Meaning: The growth of a muscle in size. Term: ICMR-NIN; Meaning: India's National Institute of Nutrition, part of the Indian Council of Medical Research. It writes India's food guidelines. Term: Isolation exercise; Meaning: An exercise that moves one joint, such as a curl or a leg extension. Term: Isometric; Meaning: Working a muscle while holding still, such as a plank or wall sit. Term: ISSN; Meaning: The International Society of Sports Nutrition, a group of scientists that publishes advice on food and supplements for training. Term: kcal; Meaning: Kilocalories, the unit for energy in food. In daily life people just say calories. Term: Lactate threshold; Meaning: The fastest pace you could hold for about an hour. Above it, tiredness builds up quickly. Term: Lats; Meaning: The big muscles at the sides of your back, which pull your arms down and back. Term: Lean mass; Meaning: Everything in your body that is not fat: muscle with its water, bone and organs. Term: Leucine; Meaning: One of the building blocks of protein. It helps to switch on muscle building after a meal. Term: Linear periodisation; Meaning: Moving steadily from lighter weights and more reps to heavier weights and fewer reps, over weeks. Term: Linear progression; Meaning: Adding a small amount of weight every session or week. Term: Load; Meaning: How heavy the weight is. Term: Macros; Meaning: Protein, carbohydrate and fat: the parts of food that give energy. Term: Maintenance; Meaning: The calories at which your weight stays the same. Term: Micronutrients; Meaning: Vitamins and minerals. You need them in tiny amounts, and they give no energy. Term: Mobility; Meaning: How far you can move a joint by yourself, with control. Term: Muscle-up; Meaning: A pull-up that continues into a dip above the bar or rings. Term: NEAT; Meaning: The energy you use in the day by moving about without training: walking, standing, housework. Term: Nordic hamstring curl; Meaning: A kneeling exercise in which you lower your body forward slowly, using your hamstrings as brakes. Term: NSCA; Meaning: The National Strength and Conditioning Association, an American body of strength coaches and scientists. Term: Olympic lifts; Meaning: The snatch and the clean and jerk, which move a bar from the floor to overhead fast. Term: Overreaching; Meaning: Training so much for a short time that you get weaker, until you rest and recover. Term: Pecs; Meaning: The chest muscles. Term: Periodisation; Meaning: A plan that changes your training over weeks and months, for example first lighter, then heavier. Term: Pilates; Meaning: An exercise method with slow, controlled movements on a mat or machine, mostly for the belly, back and posture. Term: Plyometrics; Meaning: Jumping and bounding drills. Term: Polarised training; Meaning: An endurance plan with mostly easy work, some very hard work and little in between. Term: PPL; Meaning: Push, pull and legs: three kinds of session that take turns. Term: Progressive overload; Meaning: Asking a little more of your muscles over time: more reps, more weight or more sets. Term: Pyramidal training; Meaning: An endurance plan with mostly easy work, less medium-hard work and the least very hard work. Term: Quads; Meaning: The muscles at the front of your thigh. Term: Range of motion; Meaning: How far a joint moves in an exercise, for example how deep you squat. Term: Recomposition; Meaning: Losing fat and gaining muscle at the same time. Term: RED-S; Meaning: Harm to health and performance from eating too little for the training you do. Term: Rep and set; Meaning: A rep is one full movement, such as one squat down and up. A set is a group of reps without a rest. \"3 sets of 10\" means 10 reps, rest, 10 reps, rest, 10 reps. Term: RIR; Meaning: Reps in reserve: how many more good reps you could have done when you stopped the set. 2 RIR means two were left. Term: RPE; Meaning: How hard an effort feels, on a scale from 1 (very easy) to 10 (nothing left). Term: Running economy; Meaning: How much oxygen you use at a given speed. Better economy means the same speed feels easier. Term: Sarcopenia; Meaning: The loss of muscle and strength with age. Term: SIT; Meaning: Sprint interval training: very short, all-out sprints with long breaks. Term: Split; Meaning: How you share your muscles out over the days of the week, for example upper body one day and legs the next. Term: Superset; Meaning: Two exercises done back to back with little rest. Term: Tabata; Meaning: 20 seconds of very hard work and 10 seconds' rest, repeated about eight times. Term: Taper; Meaning: Training less in the last days or weeks before a race or test, so that you start fresh. Term: TDEE; Meaning: All the energy you use in a day, at rest and moving. Term: Tempo run; Meaning: A steady run at a pace that is hard but that you control. Term: Training max; Meaning: A weight a little below your real best, usually 90% of it, from which a plan works out your weights. Term: Triceps; Meaning: The muscle at the back of your upper arm, which straightens your elbow. Term: Ultra-processed; Meaning: Packaged factory food made with things you would not use at home, such as chips, soft drinks and many biscuits. Term: Undulating periodisation; Meaning: Changing reps and weight within the week, for example a heavy, a light and a medium day. Term: VO2max; Meaning: The most oxygen your body can use in a minute, a measure of how fit your heart and lungs are. Term: Volume; Meaning: How much training you do, usually counted as hard sets for each muscle in a week. Term: WHO; Meaning: The World Health Organization, the health agency of the United Nations. Term: Working set; Meaning: A hard set that counts, after your lighter warm-up sets. Term: Zone 2; Meaning: Easy, steady effort at which you can still talk in full sentences",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [],
    "evidence": "editorial",
-   "clinicalReview": false,
+   "clinicalReview": true,
    "claimIds": [
     "glossary:b03:head",
     "glossary:b03:rows[0]",
@@ -36630,7 +36630,45 @@
     "glossary:b03:rows[55]",
     "glossary:b03:rows[56]",
     "glossary:b03:rows[57]",
-    "glossary:b03:rows[58]"
+    "glossary:b03:rows[58]",
+    "glossary:b03:rows[59]",
+    "glossary:b03:rows[60]",
+    "glossary:b03:rows[61]",
+    "glossary:b03:rows[62]",
+    "glossary:b03:rows[63]",
+    "glossary:b03:rows[64]",
+    "glossary:b03:rows[65]",
+    "glossary:b03:rows[66]",
+    "glossary:b03:rows[67]",
+    "glossary:b03:rows[68]",
+    "glossary:b03:rows[69]",
+    "glossary:b03:rows[70]",
+    "glossary:b03:rows[71]",
+    "glossary:b03:rows[72]",
+    "glossary:b03:rows[73]",
+    "glossary:b03:rows[74]",
+    "glossary:b03:rows[75]",
+    "glossary:b03:rows[76]",
+    "glossary:b03:rows[77]",
+    "glossary:b03:rows[78]",
+    "glossary:b03:rows[79]",
+    "glossary:b03:rows[80]",
+    "glossary:b03:rows[81]",
+    "glossary:b03:rows[82]",
+    "glossary:b03:rows[83]",
+    "glossary:b03:rows[84]",
+    "glossary:b03:rows[85]",
+    "glossary:b03:rows[86]",
+    "glossary:b03:rows[87]",
+    "glossary:b03:rows[88]",
+    "glossary:b03:rows[89]",
+    "glossary:b03:rows[90]",
+    "glossary:b03:rows[91]",
+    "glossary:b03:rows[92]",
+    "glossary:b03:rows[93]",
+    "glossary:b03:rows[94]",
+    "glossary:b03:rows[95]",
+    "glossary:b03:rows[96]"
    ]
   }
  ]

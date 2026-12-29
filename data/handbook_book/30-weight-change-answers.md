@@ -11,7 +11,7 @@ They eat more than they think: oil, drinks, snacks, sauces and weekends add up |
 Their energy use is lower than the calculator said | Their energy use is higher than the calculator said
 Calories "burned" by a watch were eaten back | Extra activity was not covered with extra food
 ::
-In a classic study, ten people who said they could not lose weight on very little food had written down only about half of what they ate, and had moved less than they reported. {lichtman1992} This is normal human error, not dishonesty. The fix is the same both ways: track honestly for two to three weeks and adjust by the trend.
+In a classic study, ten people said they could not lose weight on very little food. They had written down only about half of what they ate, and had moved less than they reported. {lichtman1992} This is normal human error, not dishonesty. The fix is the same both ways: track honestly for two to three weeks and adjust by the trend.
 
 ## Setting your calories
 :: steps Finding the number that works for you

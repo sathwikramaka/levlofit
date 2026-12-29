@@ -6,8 +6,8 @@ summary: Where the evidence disagrees with the usual story.
 > The familiar story says certain postures are "poor", weak backs and tight chests cause them, and exercises correct them. The evidence does not support that story as stated. Posture is associated with some outcomes, and has not been shown to cause them. Most of the practical advice stays. What changes is why: comfort, strength and appearance, not correction.
 
 ## Posture and back pain
-> evidence: Evidence: no consensus on cause
-> A review of 41 systematic reviews looked at spine posture, physical activity and low back pain. They reported both positive and null associations for spine posture, prolonged standing, sitting, bending and twisting, awkward postures and heavy physical work. {swain2020}
+> evidence: Evidence: experts do not agree on a cause
+> One study put 41 reviews on posture, activity and low back pain together. For posture, long standing or sitting, bending and twisting, awkward positions and heavy work, some reviews found a link with back pain and others found none. {swain2020}
 > Its authors found no agreement that any of these causes back pain. Links have been recorded, and a link does not explain the cause. {swain2020}
 This does not say posture never matters, and it is no recommendation to slouch. It says the confident story, where bad posture causes your pain and fixing it cures your pain, is not established.
 
@@ -55,7 +55,7 @@ The missing link in adolescents is interesting. If this posture simply caused ne
 - **Using posture work instead of getting pain checked.**
 
 ## Key takeaways
-- There is no consensus that posture or physical exposure causes low back pain.
+- Experts do not agree that posture or heavy physical work causes low back pain.
 - Forward head posture is linked with neck pain in adults in only three small studies that disagree, and not in adolescents.
 - Train your upper back for training reasons.
 - Move often. No single position is established as correct.

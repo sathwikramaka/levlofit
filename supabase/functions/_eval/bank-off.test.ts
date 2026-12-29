@@ -383,7 +383,7 @@ test('what they ate comes from the food diary, with an empty diary said plainly'
 });
 
 test('gym words come from the glossary, and a saved injury is named when the question loads it', async () => {
-  for (const [say, want] of [['What is a drop set?', /^\*\*Drop set:\*\* a set taken close to failure/], ['EMOM kya hota hai?', /^\*\*EMOM:\*\*/], ['What is BMR?', /at complete rest/], ['What are macros?', /^\*\*Macros:\*\* protein, carbohydrate and fat/]] as [string, RegExp][]) {
+  for (const [say, want] of [['What is a drop set?', /^\*\*Drop set:\*\* a hard set that you continue/], ['EMOM kya hota hai?', /^\*\*EMOM:\*\*/], ['What is BMR?', /at complete rest/], ['What are macros?', /^\*\*Macros:\*\* protein, carbohydrate and fat/]] as [string, RegExp][]) {
     const a = await ask('rohan', 'train', say);
     assert.match(a.reply, want, say);
     assert.equal(a.calls, 0, say);

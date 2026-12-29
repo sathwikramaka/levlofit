@@ -13,8 +13,8 @@ Stretching does not make muscles longer. Fascicle length did not change after on
 
 ## Resistance training improves range of motion
 > evidence: Evidence: moderate
-> A review of 55 studies found that resistance training increased range of motion (effect size 0.73). It showed no significant difference from stretching (0.08, p = 0.79). Combining the two did no better than stretching alone (-0.001, p = 0.99). The authors conclude that stretching before or after resistance training may not be necessary to improve flexibility. {alizadeh2023}
-> Untrained and sedentary people gained more (1.042) than trained or active people (0.43). Using only body mass did not significantly improve range. {alizadeh2023}
+> A review of 55 studies found that strength training clearly increased how far joints can move. It found no sure difference from stretching, and doing both was no better than stretching alone. The authors conclude that you may not need to stretch before or after lifting to get more flexible. {alizadeh2023}
+> People who were not training gained more than twice as much as trained or active people. Training with only body weight gave no sure gain in range. {alizadeh2023}
 > tip: What this means for you
 > If you train with external load through a full range, a separate stretching routine may add little. Full range on your working sets can also be part of your mobility work, so cutting depth to add load costs you twice.
 

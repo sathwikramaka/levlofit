@@ -12,12 +12,12 @@ So for most people the fastest route to more power is getting stronger, then lea
 
 ## Keep power work fresh
 > evidence: Evidence: moderate
-> A review of 43 studies found that adding cardio to strength training cost some explosive strength, more so when both were done in the same session than when they were at least 3 hours apart. {schumann2022}
-This is a Levlofit tip: put jumps, sprints and fast lifts early in a session, keep each set short (1 to 6 reps), rest 2 to 5 minutes, and stop a set as soon as it slows down.
+> A review of 43 studies found that adding cardio to strength training cost some explosive strength. It cost more when both were done in the same session than when they were at least 3 hours apart. {schumann2022}
+This is a Levlofit tip. Put jumps, sprints and fast lifts early in a session. Keep each set short (1 to 6 reps), rest 2 to 5 minutes, and stop a set as soon as it slows down.
 
 ## Jumps and plyometrics
 > evidence: Evidence: moderate, read in its published summary
-> A meta-analysis of 56 studies found the largest gains in jump height came from programmes longer than 10 weeks, with more than 20 sessions and more than 50 jumps a session, combining jump types. {saez2009}
+> In 56 studies pooled together, people gained the most jump height from programmes longer than 10 weeks. The best ones had more than 20 sessions in all, more than 50 jumps a session, and different kinds of jumps. {saez2009}
 > For runners, jumps alone gave no sure gain; heavy lifting did. {llanos2024}
 These are common coaching amounts for a session, counted in foot contacts. Start at the low end.
 | Level | Examples | Foot contacts a session |
@@ -30,7 +30,7 @@ This is common coaching practice. Sprint 10 to 40 metres at full speed, rest abo
 
 ## Protect your hamstrings
 > evidence: Evidence: strong, in male footballers
-> A meta-analysis of 8,459 athletes, almost all of them male footballers, found about half as many hamstring injuries with prevention programmes that include the Nordic hamstring exercise. The two studies in women showed no clear effect. {vandyk2019}
+> In studies with 8,459 athletes, almost all of them male footballers, prevention programmes that include the Nordic hamstring exercise went with about half as many hamstring injuries. The two studies in women showed no clear effect. {vandyk2019}
 To do a Nordic curl: kneel with your ankles held, keep your body straight from knees to head, and lower yourself forward as slowly as you can, catching yourself with your hands. Start with a few slow reps once or twice a week.
 
 ## The Olympic lifts

@@ -166,7 +166,7 @@ def extract(module) -> list[dict]:
     rows = []
     for c in module.CHAPTERS:
         listed = list(c["sources"])
-        for bi, block in enumerate(c["blocks"]):
+        for bi, block in enumerate(b for b in c["blocks"] if not b.get("auto")):  # auto: a box built from reviewed rows
             unit_suffix = f" [{block['unit']}]" if block.get("unit") else ""
             for field, item in _units(block):
                 if field == "unit":

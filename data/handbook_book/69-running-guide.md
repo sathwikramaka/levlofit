@@ -24,9 +24,9 @@ That is about health. Easy running first is common coaching practice: a week of 
 > Overuse injuries rose when one single run was more than 10% longer than the longest run of the last 30 days. Rises in the weekly total showed no such link. {frandsen2025}
 > evidence: Evidence: limited, in new runners
 > In 532 new runners, building up slowly by 10% a week did not lower injuries: about 1 in 5 got hurt with either plan, mostly at the knee and lower leg. {buist2008}
-> evidence: Evidence: uncertain, from one exploratory study
+> evidence: Evidence: uncertain, from one early study
 > A one-year study followed 874 novice runners. Overall, injury rates did not differ significantly between those increasing weekly distance by under 10%, 10 to 30%, or over 30%. {nielsen2014}
-> For distance-related injuries specifically, those increasing by more than 30% had a higher rate than those under 10% (hazard ratio 1.59), but the interval included no effect (0.96 to 2.66). Those increases were counted over two weeks. {nielsen2014}
+> For injuries that come from distance, runners who added more than 30% were hurt more often than those who added less than 10%, but the difference could be chance. Those increases were counted over two weeks. {nielsen2014}
 So no percentage is proven safe, including the popular "10% rule". Watch your longest single run most, and change one thing at a time: distance, number of sessions or intensity. Take knee and shin pain seriously early: ease off at once, and get pain checked if it continues or gets worse.
 > warn: Stop when quality drops
 > If a hard session has fallen well below your intended pace, you are training a slower pace while tired. End it early. Stop right away if you feel chest pain, dizziness or unusual breathlessness.

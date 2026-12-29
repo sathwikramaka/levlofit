@@ -7,7 +7,7 @@ This chapter adds no new evidence. Each answer repeats a finding from this volum
 
 ## The myth that costs the most
 > evidence: "Ice baths speed up recovery, so they must help."
-> Regular cold-water immersion at 15 °C or below had a harmful effect on strength adaptations from training (effect size -0.60, -0.87 to -0.33), and did not appear to affect aerobic performance. {malta2021}
+> People who trained and often sat in water of 15 °C or colder gained clearly less strength, while their endurance did not seem to suffer. {malta2021}
 > Eight articles is a small base. But this is the only recovery tool in this volume with evidence of making a training result worse.
 
 ## Recovery myths
@@ -20,7 +20,7 @@ This chapter adds no new evidence. Each answer repeats a finding from this volum
 | "Catch up on sleep at the weekend." | The recommendation is regular sleep. {aasm2015} Full catch-up is not established. |
 | "Poor sleep will get you injured." | Current evidence does not support it as an independent risk factor. {dobrosielski2021} |
 | "Rest days are wasted days." | Recovery is part of training. |
-| "Exercise is the cure for stress." | Stress predicted less activity in most prospective studies. {stults2014} Exercise may help your mood, and it does not replace care. {noetel2024} |
+| "Exercise is the cure for stress." | In most studies that followed people over time, those under stress moved less. {stults2014} Exercise may help your mood, and it does not replace care. {noetel2024} |
 | "It takes 21 days to build a habit." | Median times were 59 to 66 days, with individuals from 4 to 335 days. {smith2024} |
 
 ## Common questions

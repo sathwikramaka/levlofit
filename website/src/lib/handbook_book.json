@@ -57,7 +57,7 @@
      ],
      [
       "VII. Reference",
-      "Deeper chapters to dip into: endurance, periodisation, training for life, women's training, splits, power and speed, muscle-building methods, conditioning, yoga and Pilates, fitness benchmarks, training with a health condition, fasting, breaks and illness, alcohol and shift work, common body worries, first days after a sprain, a glossary and the full list of sources"
+      "Deeper chapters to dip into: long-distance training, planning over months, training for life, training as a woman, ways to split your week, power and speed, ways to build muscle, conditioning, yoga and Pilates, and fitness tests. Also health conditions, fasting, breaks and illness, alcohol and shift work, common body worries, sprains, a glossary and the list of sources"
      ]
     ]
    },
@@ -232,6 +232,29 @@
       "source": "who2020"
      }
     ]
+   },
+   {
+    "t": "h2",
+    "text": "Words to know first",
+    "auto": true
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Word",
+     "What it means"
+    ],
+    "rows": [
+     [
+      "Rep and set",
+      "A rep is one full movement, such as one squat down and up. A set is a group of reps without a rest. \"3 sets of 10\" means 10 reps, rest, 10 reps, rest, 10 reps"
+     ],
+     [
+      "Failure",
+      "The point in a set where you cannot do one more rep with good form, even if you try"
+     ]
+    ],
+    "auto": true
    },
    {
     "t": "h2",
@@ -606,6 +629,29 @@
    },
    {
     "t": "h2",
+    "text": "Words to know first",
+    "auto": true
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Word",
+     "What it means"
+    ],
+    "rows": [
+     [
+      "Hinge",
+      "Bending at the hips with a flat back and pushing your bottom back, as in a deadlift"
+     ],
+     [
+      "Rep and set",
+      "A rep is one full movement, such as one squat down and up. A set is a group of reps without a rest. \"3 sets of 10\" means 10 reps, rest, 10 reps, rest, 10 reps"
+     ]
+    ],
+    "auto": true
+   },
+   {
+    "t": "h2",
     "text": "Two questions, one plan"
    },
    {
@@ -806,6 +852,29 @@
    },
    {
     "t": "h2",
+    "text": "Words to know first",
+    "auto": true
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Word",
+     "What it means"
+    ],
+    "rows": [
+     [
+      "Load",
+      "How heavy the weight is"
+     ],
+     [
+      "Rep and set",
+      "A rep is one full movement, such as one squat down and up. A set is a group of reps without a rest. \"3 sets of 10\" means 10 reps, rest, 10 reps, rest, 10 reps"
+     ]
+    ],
+    "auto": true
+   },
+   {
+    "t": "h2",
     "text": "What this Handbook is"
    },
    {
@@ -851,7 +920,7 @@
     "rows": [
      [
       "Strong",
-      "Several good reviews, or a current position stand from a recognised body.",
+      "Several good reviews, or up-to-date advice from a recognised group of experts.",
       "\"Evidence shows\""
      ],
      [
@@ -982,7 +1051,7 @@
     "title": "What this Handbook is not",
     "paras": [
      "This is general information for healthy adults. It does not diagnose conditions, read medical or lab results, or give individual medical, psychological or clinical nutrition advice.",
-     "See a qualified health professional before starting or continuing if you have a diagnosed condition, are pregnant or have recently given birth, are managing an injury, have pain during exercise, or have a history of disordered eating. Nothing here should delay care you would otherwise seek."
+     "See a qualified health professional before you start or go on if any of these is true: you have a diagnosed condition, you are pregnant or gave birth recently, you have an injury, exercise hurts, or you have had an eating disorder. Nothing here should delay care you would otherwise seek."
     ]
    },
    {
@@ -1043,6 +1112,41 @@
    {
     "t": "p",
     "text": "This chapter explains the signal and the few variables that control it. Read it once, then come back whenever a later recommendation seems arbitrary."
+   },
+   {
+    "t": "h2",
+    "text": "Words to know first",
+    "auto": true
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Word",
+     "What it means"
+    ],
+    "rows": [
+     [
+      "Load",
+      "How heavy the weight is"
+     ],
+     [
+      "Rep and set",
+      "A rep is one full movement, such as one squat down and up. A set is a group of reps without a rest. \"3 sets of 10\" means 10 reps, rest, 10 reps, rest, 10 reps"
+     ],
+     [
+      "Working set",
+      "A hard set that counts, after your lighter warm-up sets"
+     ],
+     [
+      "Triceps",
+      "The muscle at the back of your upper arm, which straightens your elbow"
+     ],
+     [
+      "Compound exercise",
+      "An exercise that moves several joints at once, such as a squat, row or push-up"
+     ]
+    ],
+    "auto": true
    },
    {
     "t": "h2",
@@ -1114,7 +1218,7 @@
     "kind": "evidence",
     "title": "Evidence: moderate",
     "paras": [
-     "In ten young men followed through ten weeks of training, muscle damage and protein synthesis were both highest in the first week, but neither was related to muscle growth. By weeks three and ten, damage had fallen and the rise in protein synthesis correlated strongly with growth (r about 0.9). This is one small study of mechanisms. {damas2016}"
+     "Ten young men trained for ten weeks. In the first week, muscle damage and the building of new muscle protein were both at their highest, but neither had anything to do with how much muscle they gained. By weeks three and ten the damage had fallen. From then on, those whose muscles built more protein also grew more. This is one small study of how it works inside the muscle. {damas2016}"
     ]
    },
    {
@@ -1149,7 +1253,7 @@
     "kind": "evidence",
     "title": "Evidence: strong for more volume, moderate for the shape of the curve",
     "paras": [
-     "The American College of Sports Medicine (ACSM) position stand found that growth was enhanced by 10 or more sets per muscle group per week, with a dose-response. {acsm2026}",
+     "The American College of Sports Medicine (ACSM) found that muscles grew more with 10 or more sets per muscle a week, and that more sets gave more growth. {acsm2026}",
      "A review of 67 studies found that size and strength both rise with volume, with diminishing returns that are much stronger for strength. Counting an assisting set as half a set predicted results best. {pelland2025}",
      "In that review about 4 sets a week already worked, and 5 to 10 gave the best return for each set. Studies above 25 sets are few. {pelland2025}"
     ]
@@ -1183,8 +1287,8 @@
     "kind": "evidence",
     "title": "Evidence: moderate that hard training is enough; insufficient that failure adds anything",
     "paras": [
-     "A review of 15 studies found no advantage for growth from training to momentary failure over stopping short (effect size 0.12, confidence interval -0.13 to 0.37). A looser definition of failure gave a trivial advantage (0.19, 0.00 to 0.37). The authors suggest a possible non-linear relationship. {refalo2023}",
-     "A later analysis found growth improved as sets ended closer to failure, while strength barely changed. Its authors call it exploratory, because the RIR values were estimated. {robinson2024}",
+     "A review of 15 studies found no sure gain in muscle from training until not one more rep was possible, compared with stopping short. When a looser meaning of failure was used, the gain was tiny. The authors think that getting closer may help up to a point, and not in a straight line. {refalo2023}",
+     "A later analysis found muscles grew more as sets ended closer to failure, while strength barely changed. Its authors call it a first look, because they had to estimate how many reps were left. {robinson2024}",
      "The ACSM reports that training to momentary fatigue did not consistently affect outcomes, and its main recommendation is to train with high effort. {acsm2026}"
     ]
    },
@@ -1235,7 +1339,7 @@
     "kind": "evidence",
     "title": "Evidence: moderate for a small benefit past about a minute; insufficient that short rest harms growth",
     "paras": [
-     "A review of 9 studies found intervals crossing zero at every site: arm 0.13 (-0.27 to 0.51), thigh 0.17 (-0.13 to 0.43), whole body -0.08 (-0.45 to 0.29). The authors read this as a small benefit from resting more than 60 seconds, and no clear further gain past 90 seconds. Six of the studies used untrained people, and they ran for only 5 to 10 weeks. {schoenfeld2024}",
+     "A review of 9 studies found no sure difference for the arms, the thighs or the whole body. The authors read it as a small gain from resting more than 60 seconds, and no clear further gain past 90 seconds. Six of the studies used untrained people, and they ran for only 5 to 10 weeks. {schoenfeld2024}",
      "The ACSM found no strength difference between rest under and over one minute, and not enough data to say whether rest length affects growth. {acsm2026}",
      "An earlier review concluded that the research does not support needing shorter rest for growth than for strength. {henselmans2014}",
      "For the heaviest lifts experts differ: one review found that trained people need more than 2 minutes for their best strength gains, while 1 to 2 minutes were enough for beginners. {grgic2018}"
@@ -1334,6 +1438,73 @@
    {
     "t": "p",
     "text": "Knowing which muscle does what makes every plan easier to read: why a session has the moves it has, and what to swap in when you cannot do one. Names here follow standard anatomy. {openstax2022}"
+   },
+   {
+    "t": "h2",
+    "text": "Words to know first",
+    "auto": true
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Word",
+     "What it means"
+    ],
+    "rows": [
+     [
+      "Lats",
+      "The big muscles at the sides of your back, which pull your arms down and back"
+     ],
+     [
+      "Triceps",
+      "The muscle at the back of your upper arm, which straightens your elbow"
+     ],
+     [
+      "Quads",
+      "The muscles at the front of your thigh"
+     ],
+     [
+      "Hamstrings",
+      "The muscles at the back of your thigh"
+     ],
+     [
+      "Glutes",
+      "The muscles of your bottom"
+     ],
+     [
+      "Bracing",
+      "Breathing in and tightening your belly and back before and during a heavy lift"
+     ],
+     [
+      "Load",
+      "How heavy the weight is"
+     ],
+     [
+      "Hinge",
+      "Bending at the hips with a flat back and pushing your bottom back, as in a deadlift"
+     ],
+     [
+      "Working set",
+      "A hard set that counts, after your lighter warm-up sets"
+     ],
+     [
+      "Compound exercise",
+      "An exercise that moves several joints at once, such as a squat, row or push-up"
+     ],
+     [
+      "Isolation exercise",
+      "An exercise that moves one joint, such as a curl or a leg extension"
+     ],
+     [
+      "Rep and set",
+      "A rep is one full movement, such as one squat down and up. A set is a group of reps without a rest. \"3 sets of 10\" means 10 reps, rest, 10 reps, rest, 10 reps"
+     ],
+     [
+      "Failure",
+      "The point in a set where you cannot do one more rep with good form, even if you try"
+     ]
+    ],
+    "auto": true
    },
    {
     "t": "h2",
@@ -1623,6 +1794,37 @@
    },
    {
     "t": "h2",
+    "text": "Words to know first",
+    "auto": true
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Word",
+     "What it means"
+    ],
+    "rows": [
+     [
+      "WHO",
+      "The World Health Organization, the health agency of the United Nations"
+     ],
+     [
+      "RIR",
+      "Reps in reserve: how many more good reps you could have done when you stopped the set. 2 RIR means two were left"
+     ],
+     [
+      "Rep and set",
+      "A rep is one full movement, such as one squat down and up. A set is a group of reps without a rest. \"3 sets of 10\" means 10 reps, rest, 10 reps, rest, 10 reps"
+     ],
+     [
+      "Load",
+      "How heavy the weight is"
+     ]
+    ],
+    "auto": true
+   },
+   {
+    "t": "h2",
     "text": "Effort out of 10"
    },
    {
@@ -1655,7 +1857,7 @@
     "kind": "evidence",
     "title": "Evidence: strong",
     "paras": [
-     "WHO rates light activity at 2 to 4, moderate at 5 or 6 and vigorous at 7 or 8 on a 0 to 10 scale of perceived exertion, relative to each person's capacity. {who2020}"
+     "WHO uses a scale from 0 (sitting still) to 10 (the hardest you can go). Light activity is 2 to 4, moderate is 5 or 6 and hard is 7 or 8. It is about how hard it feels for you, not for someone else. {who2020}"
     ]
    },
    {
@@ -1940,7 +2142,7 @@
    },
    {
     "t": "p",
-    "text": "In a test of seven popular wrist devices, heart rate was fairly accurate but none measured energy burned well; even the best was off by about a quarter. {shcherbina2017} Gym machines and class estimates use averages that ignore your size and fitness, so they are no better. Treat calories-burned numbers as rough, and never \"eat back\" all of them. Judge your intake by the trend in your body weight instead."
+    "text": "In a test of seven popular wrist devices, heart rate was fairly accurate but none measured energy burned well; even the best was off by about a quarter. {shcherbina2017} Gym machines and class estimates use averages that ignore your size and fitness, so they are no better. Treat calories-burned numbers as rough, and never \"eat back\" all of them. Judge how much you eat by the trend in your body weight instead."
    },
    {
     "t": "h2",
@@ -2024,6 +2226,45 @@
    {
     "t": "p",
     "text": "Good technique means repeating the same movement, under control, through a range you own. Learn each lift light, and add weight only when every rep looks and feels the same."
+   },
+   {
+    "t": "h2",
+    "text": "Words to know first",
+    "auto": true
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Word",
+     "What it means"
+    ],
+    "rows": [
+     [
+      "Rep and set",
+      "A rep is one full movement, such as one squat down and up. A set is a group of reps without a rest. \"3 sets of 10\" means 10 reps, rest, 10 reps, rest, 10 reps"
+     ],
+     [
+      "Hinge",
+      "Bending at the hips with a flat back and pushing your bottom back, as in a deadlift"
+     ],
+     [
+      "Hamstrings",
+      "The muscles at the back of your thigh"
+     ],
+     [
+      "Triceps",
+      "The muscle at the back of your upper arm, which straightens your elbow"
+     ],
+     [
+      "RIR",
+      "Reps in reserve: how many more good reps you could have done when you stopped the set. 2 RIR means two were left"
+     ],
+     [
+      "Failure",
+      "The point in a set where you cannot do one more rep with good form, even if you try"
+     ]
+    ],
+    "auto": true
    },
    {
     "t": "h2",
@@ -2177,6 +2418,25 @@
    {
     "t": "p",
     "text": "The first weeks decide whether you keep going. Most worries beginners have are common, normal and easy to handle once you know what to expect."
+   },
+   {
+    "t": "h2",
+    "text": "Words to know first",
+    "auto": true
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Word",
+     "What it means"
+    ],
+    "rows": [
+     [
+      "Rep and set",
+      "A rep is one full movement, such as one squat down and up. A set is a group of reps without a rest. \"3 sets of 10\" means 10 reps, rest, 10 reps, rest, 10 reps"
+     ]
+    ],
+    "auto": true
    },
    {
     "t": "h2",
@@ -2464,6 +2724,53 @@
    },
    {
     "t": "h2",
+    "text": "Words to know first",
+    "auto": true
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Word",
+     "What it means"
+    ],
+    "rows": [
+     [
+      "Mobility",
+      "How far you can move a joint by yourself, with control"
+     ],
+     [
+      "Load",
+      "How heavy the weight is"
+     ],
+     [
+      "Working set",
+      "A hard set that counts, after your lighter warm-up sets"
+     ],
+     [
+      "Rep and set",
+      "A rep is one full movement, such as one squat down and up. A set is a group of reps without a rest. \"3 sets of 10\" means 10 reps, rest, 10 reps, rest, 10 reps"
+     ],
+     [
+      "Glutes",
+      "The muscles of your bottom"
+     ],
+     [
+      "Range of motion",
+      "How far a joint moves in an exercise, for example how deep you squat"
+     ],
+     [
+      "Triceps",
+      "The muscle at the back of your upper arm, which straightens your elbow"
+     ],
+     [
+      "Lats",
+      "The big muscles at the sides of your back, which pull your arms down and back"
+     ]
+    ],
+    "auto": true
+   },
+   {
+    "t": "h2",
     "text": "What a warm-up does"
    },
    {
@@ -2544,7 +2851,7 @@
     "title": "Injury risk",
     "paras": [
      "\"Warm up so you do not get injured\" is the most repeated reason, and not a secure one. Do not count on a warm-up or stretching to protect you.",
-     "The stronger evidence points to strength training itself. Across six randomised trials with 7,738 people aged 12 to 40, it cut sports injury risk by about two thirds (relative risk 0.338, 0.238 to 0.480), and more training was linked with more protection. Five of the six trials were in footballers and one was in soldiers, so applying this to gym training is a reasonable step, not a tested one. {lauersen2018}"
+     "The stronger evidence points to strength training itself. In six trials with 7,738 people aged 12 to 40, strength training cut sports injuries to about a third. More training went with more protection. Five of the six trials were in footballers and one was in soldiers. So applying this to gym training is a reasonable step, not a tested one. {lauersen2018}"
     ]
    },
    {
@@ -2585,7 +2892,7 @@
     "kind": "evidence",
     "title": "Evidence: moderate",
     "paras": [
-     "This comes from a network analysis of 35 studies, with dynamic stretching for 7 to 10 minutes showing the largest effect. Most studies were not randomised and few used blinding, so treat the ranking as a guide. {li2023}",
+     "This comes from a comparison of 35 studies, with dynamic stretching for 7 to 10 minutes showing the largest effect. Most studies did not share people out by chance, and few hid who did what, so treat the ranking as a guide. {li2023}",
      "Hold length matters too. Static stretching of 60 seconds or more per muscle cut performance by 4.6%, against 1.1% for under 60 seconds. {behm2016}"
     ]
    },
@@ -2787,6 +3094,49 @@
    },
    {
     "t": "h2",
+    "text": "Words to know first",
+    "auto": true
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Word",
+     "What it means"
+    ],
+    "rows": [
+     [
+      "Rep and set",
+      "A rep is one full movement, such as one squat down and up. A set is a group of reps without a rest. \"3 sets of 10\" means 10 reps, rest, 10 reps, rest, 10 reps"
+     ],
+     [
+      "Working set",
+      "A hard set that counts, after your lighter warm-up sets"
+     ],
+     [
+      "Load",
+      "How heavy the weight is"
+     ],
+     [
+      "Volume",
+      "How much training you do, usually counted as hard sets for each muscle in a week"
+     ],
+     [
+      "Range of motion",
+      "How far a joint moves in an exercise, for example how deep you squat"
+     ],
+     [
+      "ACSM",
+      "The American College of Sports Medicine, a large body of sports doctors and scientists that publishes training advice"
+     ],
+     [
+      "Double progression",
+      "First you add reps, for example from 8 to 12. When every set reaches 12, you add weight and start at 8 again"
+     ]
+    ],
+    "auto": true
+   },
+   {
+    "t": "h2",
     "text": "What needs to progress"
    },
    {
@@ -2863,7 +3213,7 @@
     "title": "Cutting rest",
     "paras": [
      "Shorter rest makes a session feel much harder, which is why it gets mistaken for progress. With less rest you usually do less work on the next set, and recording that as improvement is a bookkeeping error.",
-     "It is also not proven to cost you muscle. A review of 9 studies found intervals crossing zero, with a small benefit past 60 seconds and no clear gain past 90. The ACSM found not enough data on rest and growth. So cutting rest is not progress, and short rest does not ruin your results. {schoenfeld2024} {acsm2026}",
+     "It is also not proven to cost you muscle. A review of 9 studies found no sure difference, with a small gain from resting more than 60 seconds and no clear gain past 90. The ACSM found not enough data on rest and growth. So cutting rest is not progress, and short rest does not ruin your results. {schoenfeld2024} {acsm2026}",
      "Log it as fitting the session into less time."
     ]
    },
@@ -3074,6 +3424,69 @@
    },
    {
     "t": "h2",
+    "text": "Words to know first",
+    "auto": true
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Word",
+     "What it means"
+    ],
+    "rows": [
+     [
+      "Rep and set",
+      "A rep is one full movement, such as one squat down and up. A set is a group of reps without a rest. \"3 sets of 10\" means 10 reps, rest, 10 reps, rest, 10 reps"
+     ],
+     [
+      "ACSM",
+      "The American College of Sports Medicine, a large body of sports doctors and scientists that publishes training advice"
+     ],
+     [
+      "Split",
+      "How you share your muscles out over the days of the week, for example upper body one day and legs the next"
+     ],
+     [
+      "Core",
+      "The muscles around your belly, sides and lower back that hold your body steady"
+     ],
+     [
+      "Lats",
+      "The big muscles at the sides of your back, which pull your arms down and back"
+     ],
+     [
+      "1RM",
+      "One-rep max: the most weight you can lift once with good form. If that is 50 kg, then 80% of your 1RM is 40 kg"
+     ],
+     [
+      "Deload",
+      "A lighter week that lets tiredness fade, taken when you need it"
+     ],
+     [
+      "Triceps",
+      "The muscle at the back of your upper arm, which straightens your elbow"
+     ],
+     [
+      "Failure",
+      "The point in a set where you cannot do one more rep with good form, even if you try"
+     ],
+     [
+      "Isolation exercise",
+      "An exercise that moves one joint, such as a curl or a leg extension"
+     ],
+     [
+      "Compound exercise",
+      "An exercise that moves several joints at once, such as a squat, row or push-up"
+     ],
+     [
+      "Working set",
+      "A hard set that counts, after your lighter warm-up sets"
+     ]
+    ],
+    "auto": true
+   },
+   {
+    "t": "h2",
     "text": "What a good programme gives you"
    },
    {
@@ -3153,7 +3566,7 @@
    },
    {
     "t": "p",
-    "text": "For muscle growth, your weekly sets matter more than how many days you spread them over. An older review favoured training a muscle twice a week over once {schoenfeld2016f}, but the larger, newer ones found no difference when total sets were equal. {acsm2026} {pelland2025} For strength, the ACSM found 2 or more sessions a week helped, and with weekly sets equal, extra days may help a little more; pick the layout that fits your week. {acsm2026} {grgic2018f} A split that hits each muscle only once a week (\"bro split\") can build muscle too when the sets are equal, but it has to fit them all into one long session, which is hard to do well."
+    "text": "For muscle growth, your weekly sets matter more than how many days you spread them over. An older review favoured training a muscle twice a week over once {schoenfeld2016f}, but the larger, newer ones found no difference when total sets were equal. {acsm2026} {pelland2025} For strength, the ACSM found 2 or more sessions a week helped, and with weekly sets equal, extra days may help a little more; pick the layout that fits your week. {acsm2026} {grgic2018f} Training each muscle only once a week (a \"bro split\") can build muscle too when the sets are equal. But all the sets then have to fit into one long session, which is hard to do well."
    },
    {
     "t": "h2",
@@ -3418,7 +3831,7 @@
    },
    {
     "t": "p",
-    "text": "A three-day layout: squat and bench press on day 1, deadlift and overhead press on day 2, bench press and squat on day 3. Each day also gets 50 to 100 reps each of one push (dips, push-ups, dumbbell press), one pull (chin-ups, rows, face pulls) and one single-leg or core move (lunges, step-ups, ab work), in any sets you like."
+    "text": "A three-day layout: squat and bench press on day 1, deadlift and overhead press on day 2, bench press and squat on day 3. Each day also gets 50 to 100 reps each of one push, one pull and one single-leg or belly move, in any sets you like. A push is a dip, push-up or dumbbell press. A pull is a chin-up, row or face pull. The third is a lunge, step-up or ab exercise."
    },
    {
     "t": "steps",
@@ -3763,6 +4176,49 @@
    },
    {
     "t": "h2",
+    "text": "Words to know first",
+    "auto": true
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Word",
+     "What it means"
+    ],
+    "rows": [
+     [
+      "Working set",
+      "A hard set that counts, after your lighter warm-up sets"
+     ],
+     [
+      "Volume",
+      "How much training you do, usually counted as hard sets for each muscle in a week"
+     ],
+     [
+      "Failure",
+      "The point in a set where you cannot do one more rep with good form, even if you try"
+     ],
+     [
+      "Compound exercise",
+      "An exercise that moves several joints at once, such as a squat, row or push-up"
+     ],
+     [
+      "Isolation exercise",
+      "An exercise that moves one joint, such as a curl or a leg extension"
+     ],
+     [
+      "Load",
+      "How heavy the weight is"
+     ],
+     [
+      "Rep and set",
+      "A rep is one full movement, such as one squat down and up. A set is a group of reps without a rest. \"3 sets of 10\" means 10 reps, rest, 10 reps, rest, 10 reps"
+     ]
+    ],
+    "auto": true
+   },
+   {
+    "t": "h2",
     "text": "What recovery is"
    },
    {
@@ -3786,7 +4242,7 @@
     "kind": "evidence",
     "title": "Evidence: moderate",
     "paras": [
-     "A review of 69 publications found sleep loss lowered exercise performance by about 7.6% on average, across every category tested. Performance fell about 0.4% for each extra hour awake before exercise. The effects were consistent for going without sleep or waking earlier than normal, and less consistent for going to bed late. Results varied widely between studies and 89% of participants were men, so the size for any one person is uncertain. {craven2022}"
+     "A review of 69 publications found sleep loss lowered exercise performance by about 7.6% on average, across every category tested. Performance fell about 0.4% for each extra hour awake before exercise. The effects were consistent for going without sleep or waking earlier than normal, and less consistent for going to bed late. Results varied widely between studies and 89% of the people were men, so the size for any one person is uncertain. {craven2022}"
     ]
    },
    {
@@ -3798,7 +4254,7 @@
     "kind": "evidence",
     "title": "Evidence: insufficient on sleep and injury",
     "paras": [
-     "You will often hear that poor sleep raises injury risk. A review of 12 cohort studies concluded that current evidence does not support poor sleep as an independent risk factor for injury in adult athletes, while noting the studies were too mixed to settle the question. {dobrosielski2021}"
+     "You will often hear that poor sleep raises injury risk. A review of 12 studies that followed adult athletes over time did not find that poor sleep by itself leads to more injuries. It also noted that the studies were too mixed to settle the question. {dobrosielski2021}"
     ]
    },
    {
@@ -3930,7 +4386,7 @@
     "t": "list",
     "items": [
      "**Soreness is not a recovery reading.** It often reflects unfamiliar work.",
-     "**Recovery tools are not recovery.** Do not expect massage guns or similar tools to replace sleep and food. Regular cold-water immersion had a harmful effect on strength gains from resistance training in one review (effect size -0.60, -0.87 to -0.33), so avoid making it a habit if strength is your goal. {malta2021}",
+     "**Recovery tools are not recovery.** Do not expect massage guns or similar tools to replace sleep and food. In one review, people who often sat in cold water after lifting gained clearly less strength, so avoid making it a habit if strength is your goal. {malta2021}",
      "**Total inactivity is not required.** Light movement is fine.",
      "**Supplements do not replace the basics.** They do not make up for too little sleep or food."
     ]
@@ -3948,7 +4404,7 @@
      "Sharp, localised or lasting pain, especially at rest or at night.",
      "Numbness, tingling or weakness in a specific pattern.",
      "Fatigue, unexplained weight loss or falling performance that continues after several weeks of truly reduced training.",
-     "Missed periods, frequent illness or bone pain alongside low food intake. These may point to low energy availability, which is a medical concern.",
+     "Missed periods, frequent illness or bone pain while you eat little. These may mean that you eat too little for your training, which is a medical concern.",
      "Distress about food, weight or missed sessions that affects daily life.",
      "This Handbook does not diagnose and does not replace individual care."
     ]
@@ -4000,6 +4456,61 @@
    {
     "t": "p",
     "text": "Your Levlofit plan builds your sessions for you. This chapter teaches the reasoning, so you can judge a session, swap an exercise sensibly, or build one for your own equipment."
+   },
+   {
+    "t": "h2",
+    "text": "Words to know first",
+    "auto": true
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Word",
+     "What it means"
+    ],
+    "rows": [
+     [
+      "Triceps",
+      "The muscle at the back of your upper arm, which straightens your elbow"
+     ],
+     [
+      "ACSM",
+      "The American College of Sports Medicine, a large body of sports doctors and scientists that publishes training advice"
+     ],
+     [
+      "Quads",
+      "The muscles at the front of your thigh"
+     ],
+     [
+      "Isolation exercise",
+      "An exercise that moves one joint, such as a curl or a leg extension"
+     ],
+     [
+      "Load",
+      "How heavy the weight is"
+     ],
+     [
+      "Working set",
+      "A hard set that counts, after your lighter warm-up sets"
+     ],
+     [
+      "Failure",
+      "The point in a set where you cannot do one more rep with good form, even if you try"
+     ],
+     [
+      "Rep and set",
+      "A rep is one full movement, such as one squat down and up. A set is a group of reps without a rest. \"3 sets of 10\" means 10 reps, rest, 10 reps, rest, 10 reps"
+     ],
+     [
+      "Double progression",
+      "First you add reps, for example from 8 to 12. When every set reaches 12, you add weight and start at 8 again"
+     ],
+     [
+      "1RM",
+      "One-rep max: the most weight you can lift once with good form. If that is 50 kg, then 80% of your 1RM is 40 kg"
+     ]
+    ],
+    "auto": true
    },
    {
     "t": "h2",
@@ -4121,7 +4632,7 @@
    },
    {
     "t": "p",
-    "text": "An older ACSM guideline advises at least 48 hours between sessions for the same muscle group {garber2011}, while the 2026 one found that the number of days makes no difference to muscle size when the weekly sets are equal. {acsm2026} So take a day between hard sessions for the same muscle as a sensible habit, not a law. It varies with the person, the exercise and the work done. Use the signals in [[recovery|Recovery]]."
+    "text": "An older ACSM guideline advises at least 48 hours between sessions for the same muscle group. {garber2011} The 2026 one found that the number of days makes no difference to muscle size when the weekly sets are equal. {acsm2026} So take a day between hard sessions for the same muscle as a sensible habit, not a law. It varies with the person, the exercise and the work done. Use the signals in [[recovery|Recovery]]."
    },
    {
     "t": "p",
@@ -4320,6 +4831,41 @@
    {
     "t": "p",
     "text": "Back training is often sold as a fix for desk posture. It is **not established** that strengthening your back changes your usual posture, or that doing so would bring a health or performance benefit. Train your back because it is a large part of your muscle, because balanced development is a fair goal, and because pulling strength is worth having."
+   },
+   {
+    "t": "h2",
+    "text": "Words to know first",
+    "auto": true
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Word",
+     "What it means"
+    ],
+    "rows": [
+     [
+      "Lats",
+      "The big muscles at the sides of your back, which pull your arms down and back"
+     ],
+     [
+      "Load",
+      "How heavy the weight is"
+     ],
+     [
+      "Volume",
+      "How much training you do, usually counted as hard sets for each muscle in a week"
+     ],
+     [
+      "Rep and set",
+      "A rep is one full movement, such as one squat down and up. A set is a group of reps without a rest. \"3 sets of 10\" means 10 reps, rest, 10 reps, rest, 10 reps"
+     ],
+     [
+      "Range of motion",
+      "How far a joint moves in an exercise, for example how deep you squat"
+     ]
+    ],
+    "auto": true
    },
    {
     "t": "h2",
@@ -4552,6 +5098,65 @@
    },
    {
     "t": "h2",
+    "text": "Words to know first",
+    "auto": true
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Word",
+     "What it means"
+    ],
+    "rows": [
+     [
+      "Quads",
+      "The muscles at the front of your thigh"
+     ],
+     [
+      "Hamstrings",
+      "The muscles at the back of your thigh"
+     ],
+     [
+      "Glutes",
+      "The muscles of your bottom"
+     ],
+     [
+      "Isolation exercise",
+      "An exercise that moves one joint, such as a curl or a leg extension"
+     ],
+     [
+      "Hinge",
+      "Bending at the hips with a flat back and pushing your bottom back, as in a deadlift"
+     ],
+     [
+      "Load",
+      "How heavy the weight is"
+     ],
+     [
+      "ACSM",
+      "The American College of Sports Medicine, a large body of sports doctors and scientists that publishes training advice"
+     ],
+     [
+      "Range of motion",
+      "How far a joint moves in an exercise, for example how deep you squat"
+     ],
+     [
+      "Rep and set",
+      "A rep is one full movement, such as one squat down and up. A set is a group of reps without a rest. \"3 sets of 10\" means 10 reps, rest, 10 reps, rest, 10 reps"
+     ],
+     [
+      "1RM",
+      "One-rep max: the most weight you can lift once with good form. If that is 50 kg, then 80% of your 1RM is 40 kg"
+     ],
+     [
+      "Working set",
+      "A hard set that counts, after your lighter warm-up sets"
+     ]
+    ],
+    "auto": true
+   },
+   {
+    "t": "h2",
     "text": "Slots and coverage"
    },
    {
@@ -4640,7 +5245,7 @@
     "kind": "evidence",
     "title": "Evidence: moderate for long over short; insufficient for partials over full range",
     "paras": [
-     "In a review of 8 studies, training at longer muscle lengths, the stretched part of a movement, gave more growth than training at shorter lengths (effect size 0.283, 0.04 to 0.52). The advantage was clear at the far and central parts of the muscle. {strey2026}",
+     "A review of 8 studies compared the stretched part of a movement, such as the bottom of a squat, with the shortened part. Training in the stretched part gave a little more growth. The gain was clear in the middle and the far end of the muscle. {strey2026}",
      "The review compared these two partial ranges with each other. It does not show that partials beat a full range."
     ]
    },
@@ -4822,6 +5427,53 @@
    },
    {
     "t": "h2",
+    "text": "Words to know first",
+    "auto": true
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Word",
+     "What it means"
+    ],
+    "rows": [
+     [
+      "ACSM",
+      "The American College of Sports Medicine, a large body of sports doctors and scientists that publishes training advice"
+     ],
+     [
+      "Periodisation",
+      "A plan that changes your training over weeks and months, for example first lighter, then heavier"
+     ],
+     [
+      "Progressive overload",
+      "Asking a little more of your muscles over time: more reps, more weight or more sets"
+     ],
+     [
+      "Volume",
+      "How much training you do, usually counted as hard sets for each muscle in a week"
+     ],
+     [
+      "Isolation exercise",
+      "An exercise that moves one joint, such as a curl or a leg extension"
+     ],
+     [
+      "Triceps",
+      "The muscle at the back of your upper arm, which straightens your elbow"
+     ],
+     [
+      "Load",
+      "How heavy the weight is"
+     ],
+     [
+      "Rep and set",
+      "A rep is one full movement, such as one squat down and up. A set is a group of reps without a rest. \"3 sets of 10\" means 10 reps, rest, 10 reps, rest, 10 reps"
+     ]
+    ],
+    "auto": true
+   },
+   {
+    "t": "h2",
     "text": "What the evidence says"
    },
    {
@@ -4892,7 +5544,7 @@
      [
       "\"Muscle confusion\"",
       "Insufficient",
-      "Not a demonstrated mechanism, and not a reason."
+      "Nobody has shown that it works this way, and it is not a reason."
      ]
     ]
    },
@@ -5014,7 +5666,7 @@
    {
     "t": "list",
     "items": [
-     "Variation is not required. The ACSM found periodised plans not clearly better for healthy adults, though one meta-analysis found a modest strength advantage; for muscle, the difference is unclear. {acsm2026} {williams2017}",
+     "Variation is not required. The ACSM found that plans which change on a schedule are not clearly better for healthy adults, though one review of many studies found a modest gain in strength; for muscle, the difference is unclear. {acsm2026} {williams2017}",
      "Changing costs you your reference numbers and some practice time. Keep what is still working.",
      "Good reasons: joint irritation, equipment, coverage, a true stall, or honest motivation.",
      "Slots, volume, effort, frequency, progression and warm-up stay the same when an exercise changes.",
@@ -5046,6 +5698,41 @@
    {
     "t": "p",
     "text": "[[push-variation|Changing push exercises]] sets out the position: variation is not required. {acsm2026} This chapter gives a second good way to fill the pull slots, and says when that is worth the cost."
+   },
+   {
+    "t": "h2",
+    "text": "Words to know first",
+    "auto": true
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Word",
+     "What it means"
+    ],
+    "rows": [
+     [
+      "Volume",
+      "How much training you do, usually counted as hard sets for each muscle in a week"
+     ],
+     [
+      "Lats",
+      "The big muscles at the sides of your back, which pull your arms down and back"
+     ],
+     [
+      "Load",
+      "How heavy the weight is"
+     ],
+     [
+      "Range of motion",
+      "How far a joint moves in an exercise, for example how deep you squat"
+     ],
+     [
+      "Rep and set",
+      "A rep is one full movement, such as one squat down and up. A set is a group of reps without a rest. \"3 sets of 10\" means 10 reps, rest, 10 reps, rest, 10 reps"
+     ]
+    ],
+    "auto": true
    },
    {
     "t": "h2",
@@ -5208,6 +5895,57 @@
    },
    {
     "t": "h2",
+    "text": "Words to know first",
+    "auto": true
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Word",
+     "What it means"
+    ],
+    "rows": [
+     [
+      "Load",
+      "How heavy the weight is"
+     ],
+     [
+      "Quads",
+      "The muscles at the front of your thigh"
+     ],
+     [
+      "Hinge",
+      "Bending at the hips with a flat back and pushing your bottom back, as in a deadlift"
+     ],
+     [
+      "Compound exercise",
+      "An exercise that moves several joints at once, such as a squat, row or push-up"
+     ],
+     [
+      "Isolation exercise",
+      "An exercise that moves one joint, such as a curl or a leg extension"
+     ],
+     [
+      "Volume",
+      "How much training you do, usually counted as hard sets for each muscle in a week"
+     ],
+     [
+      "Rep and set",
+      "A rep is one full movement, such as one squat down and up. A set is a group of reps without a rest. \"3 sets of 10\" means 10 reps, rest, 10 reps, rest, 10 reps"
+     ],
+     [
+      "Hamstrings",
+      "The muscles at the back of your thigh"
+     ],
+     [
+      "Split",
+      "How you share your muscles out over the days of the week, for example upper body one day and legs the next"
+     ]
+    ],
+    "auto": true
+   },
+   {
+    "t": "h2",
     "text": "Reasons specific to legs"
    },
    {
@@ -5235,8 +5973,8 @@
     "kind": "evidence",
     "title": "Evidence: moderate for strength being specific; insufficient for a difference in growth",
     "paras": [
-     "A review of 9 studies found you get stronger at the version you train. Two-leg training gave more two-leg strength (effect size 0.56, 0.16 to 0.96), and single-leg training gave more single-leg strength (-0.65, -0.93 to -0.37). {kassiano2025}",
-     "For muscle growth it found no significant difference (-0.21, -3.56 to 3.13). That interval is very wide, so this does not show the two are equal. It shows the research cannot yet tell. The authors call the literature limited. {kassiano2025}"
+     "A review of 9 studies found you get stronger at the version you train. Two-leg training gave more two-leg strength, and single-leg training gave more single-leg strength. {kassiano2025}",
+     "For muscle growth it found no sure difference. The results were so spread out that this does not show the two are equal. It shows that the research cannot tell yet. The authors say there are too few studies. {kassiano2025}"
     ]
    },
    {
@@ -5408,11 +6146,54 @@
    },
    {
     "t": "h2",
+    "text": "Words to know first",
+    "auto": true
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Word",
+     "What it means"
+    ],
+    "rows": [
+     [
+      "Deload",
+      "A lighter week that lets tiredness fade, taken when you need it"
+     ],
+     [
+      "Rep and set",
+      "A rep is one full movement, such as one squat down and up. A set is a group of reps without a rest. \"3 sets of 10\" means 10 reps, rest, 10 reps, rest, 10 reps"
+     ],
+     [
+      "Taper",
+      "Training less in the last days or weeks before a race or test, so that you start fresh"
+     ],
+     [
+      "Load",
+      "How heavy the weight is"
+     ],
+     [
+      "Volume",
+      "How much training you do, usually counted as hard sets for each muscle in a week"
+     ],
+     [
+      "Working set",
+      "A hard set that counts, after your lighter warm-up sets"
+     ],
+     [
+      "Triceps",
+      "The muscle at the back of your upper arm, which straightens your elbow"
+     ]
+    ],
+    "auto": true
+   },
+   {
+    "t": "h2",
     "text": "What a deload is"
    },
    {
     "t": "p",
-    "text": "The panel's definition: \"a period of reduced training stress designed to mitigate physiological and psychological fatigue, promote recovery, and enhance preparedness for subsequent training.\" {bell2023}"
+    "text": "The experts describe it as a time with less training, planned to let tiredness of body and mind fade, so that you recover and are ready for the training that follows. {bell2023}"
    },
    {
     "t": "p",
@@ -5664,6 +6445,61 @@
    },
    {
     "t": "h2",
+    "text": "Words to know first",
+    "auto": true
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Word",
+     "What it means"
+    ],
+    "rows": [
+     [
+      "Rep and set",
+      "A rep is one full movement, such as one squat down and up. A set is a group of reps without a rest. \"3 sets of 10\" means 10 reps, rest, 10 reps, rest, 10 reps"
+     ],
+     [
+      "Double progression",
+      "First you add reps, for example from 8 to 12. When every set reaches 12, you add weight and start at 8 again"
+     ],
+     [
+      "Load",
+      "How heavy the weight is"
+     ],
+     [
+      "Hinge",
+      "Bending at the hips with a flat back and pushing your bottom back, as in a deadlift"
+     ],
+     [
+      "Triceps",
+      "The muscle at the back of your upper arm, which straightens your elbow"
+     ],
+     [
+      "Volume",
+      "How much training you do, usually counted as hard sets for each muscle in a week"
+     ],
+     [
+      "Working set",
+      "A hard set that counts, after your lighter warm-up sets"
+     ],
+     [
+      "Failure",
+      "The point in a set where you cannot do one more rep with good form, even if you try"
+     ],
+     [
+      "ACSM",
+      "The American College of Sports Medicine, a large body of sports doctors and scientists that publishes training advice"
+     ],
+     [
+      "Isolation exercise",
+      "An exercise that moves one joint, such as a curl or a leg extension"
+     ]
+    ],
+    "auto": true
+   },
+   {
+    "t": "h2",
     "text": "What is normal"
    },
    {
@@ -5858,6 +6694,41 @@
    },
    {
     "t": "h2",
+    "text": "Words to know first",
+    "auto": true
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Word",
+     "What it means"
+    ],
+    "rows": [
+     [
+      "Load",
+      "How heavy the weight is"
+     ],
+     [
+      "Volume",
+      "How much training you do, usually counted as hard sets for each muscle in a week"
+     ],
+     [
+      "Rep and set",
+      "A rep is one full movement, such as one squat down and up. A set is a group of reps without a rest. \"3 sets of 10\" means 10 reps, rest, 10 reps, rest, 10 reps"
+     ],
+     [
+      "Failure",
+      "The point in a set where you cannot do one more rep with good form, even if you try"
+     ],
+     [
+      "Working set",
+      "A hard set that counts, after your lighter warm-up sets"
+     ]
+    ],
+    "auto": true
+   },
+   {
+    "t": "h2",
     "text": "The best-supported protection is training itself"
    },
    {
@@ -5865,7 +6736,7 @@
     "kind": "evidence",
     "title": "Evidence: strong, in footballers and soldiers",
     "paras": [
-     "Across six randomised trials with 7,738 people aged 12 to 40 and 177 injuries, strength training cut sports injury risk (relative risk 0.338, 0.238 to 0.480). The authors rated the evidence as strong. On average, 10% more strength training went with a risk about four percentage points lower. {lauersen2018}",
+     "In six trials with 7,738 people aged 12 to 40 and 177 injuries, those who did strength training had about a third of the sports injuries of the others. The authors rated the evidence as strong. On average, 10% more strength training went with a risk about four percentage points lower. {lauersen2018}",
      "Limits: five of the trials were in footballers and one was in soldiers, with no gym members and no runners. It shows regular strength training is protective in those groups. It does not tell you how often a given gym exercise hurts people."
     ]
    },
@@ -6006,7 +6877,7 @@
      "Swelling, a joint giving way, or sudden loss of range.",
      "Any pain that has not improved after two weeks of truly reduced loading.",
      "Fatigue or falling performance that continues after several weeks of reduced training.",
-     "Missed periods, frequent illness or bone pain alongside low food intake. These may point to low energy availability, a medical concern.",
+     "Missed periods, frequent illness or bone pain while you eat little. These may mean that you eat too little for your training, a medical concern.",
      "Distress about food, weight or missed sessions that affects daily life.",
      "Getting checked early is not too cautious. It helps protect the consistency that matters most."
     ]
@@ -6076,6 +6947,45 @@
    {
     "t": "p",
     "text": "This chapter sets out that order and the words the rest of this volume uses."
+   },
+   {
+    "t": "h2",
+    "text": "Words to know first",
+    "auto": true
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Word",
+     "What it means"
+    ],
+    "rows": [
+     [
+      "kcal",
+      "Kilocalories, the unit for energy in food. In daily life people just say calories"
+     ],
+     [
+      "Amino acids",
+      "The building blocks of protein. Your body takes them from food and builds muscle with them"
+     ],
+     [
+      "Working set",
+      "A hard set that counts, after your lighter warm-up sets"
+     ],
+     [
+      "g per kg",
+      "Grams for each kilo you weigh. At 60 kg, 1.6 g per kg is 96 g a day"
+     ],
+     [
+      "Body composition",
+      "How much of your body is fat and how much is muscle, bone and water"
+     ],
+     [
+      "WHO",
+      "The World Health Organization, the health agency of the United Nations"
+     ]
+    ],
+    "auto": true
    },
    {
     "t": "h2",
@@ -6167,7 +7077,7 @@
     "kind": "evidence",
     "title": "Evidence: strong",
     "paras": [
-     "The International Society of Sports Nutrition (ISSN) states that fat loss is driven by a sustained calorie deficit, and that a wide range of diets, from low-fat to low-carbohydrate and ketogenic, can be similarly effective for body composition. {aragon2017}",
+     "The International Society of Sports Nutrition (ISSN) states that you lose fat by eating less energy than you use, over a long time. Many kinds of diet, from low-fat to low-carbohydrate and ketogenic (almost no carbohydrate), can work about equally well. {aragon2017}",
      "The same paper says the apparent advantage of low-carbohydrate and ketogenic diets comes from their higher protein content. Intermittent fasting showed no significant advantage over daily calorie restriction. {aragon2017}",
      "Its authors note a shortage of research in women and older people. {aragon2017}",
      "A newer review of 99 trials agrees on fasting: eating within a few hours a day did no better than ordinary dieting, and the small lead of fasting every other day was gone in trials of 24 weeks and longer. {semnani2025}"
@@ -6197,7 +7107,7 @@
      [
       "Carbohydrate",
       "About 4 kcal per gram",
-      "A main fuel for repeated hard sets. Very low intake can show up as later sets fading. {fao2003}"
+      "A main fuel for repeated hard sets. Eating very little of it can show up as later sets fading. {fao2003}"
      ],
      [
       "Fat",
@@ -6272,7 +7182,7 @@
    },
    {
     "t": "p",
-    "text": "One meal does not undo your progress, and one meal does not create it. Your body responds to what you do most weeks, over months. This does not mean intake does not matter. It means choosing the right timescale, and it argues against the all-or-nothing pattern that ends many diets."
+    "text": "One meal does not undo your progress, and one meal does not create it. Your body responds to what you do most weeks, over months. What you eat still matters. Look at weeks, not at single meals, and stay away from the all-or-nothing thinking that ends many diets."
    },
    {
     "t": "h2",
@@ -6335,6 +7245,33 @@
    {
     "t": "p",
     "text": "You do not need to weigh every meal to eat well. A plate split into the right parts gets most meals close: half vegetables and fruit, a quarter grains, a quarter protein, a little healthy fat, and water to drink. The idea comes from Harvard's Healthy Eating Plate {harvardplate}; the amounts below come from ICMR-NIN's guidelines for Indian diets. {icmrdg2024}"
+   },
+   {
+    "t": "h2",
+    "text": "Words to know first",
+    "auto": true
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Word",
+     "What it means"
+    ],
+    "rows": [
+     [
+      "ICMR-NIN",
+      "India's National Institute of Nutrition, part of the Indian Council of Medical Research. It writes India's food guidelines"
+     ],
+     [
+      "kcal",
+      "Kilocalories, the unit for energy in food. In daily life people just say calories"
+     ],
+     [
+      "WHO",
+      "The World Health Organization, the health agency of the United Nations"
+     ]
+    ],
+    "auto": true
    },
    {
     "t": "h2",
@@ -6626,7 +7563,7 @@
     "t": "list",
     "items": [
      "Half vegetables and fruit, a quarter grains, a quarter protein, a little healthy oil, water to drink.",
-     "ICMR's day for 2,000 kcal: 400 g vegetables, 250 g cereals, 300 ml milk, 100 g fruit, 85 g pulses (30 g of it can be meat, fish or eggs), 35 g nuts, 27 g oil, and at most 25 g added sugar and 5 g salt.",
+     "ICMR's day for 2,000 kcal: 400 g vegetables, 250 g cereals, 300 ml milk, 100 g fruit and 85 g pulses (30 g of it can be meat, fish or eggs). Also 35 g nuts, 27 g oil, and at most 25 g added sugar and 5 g salt.",
      "Protein in every meal, extras planned not banned, and changes you can keep."
     ]
    }
@@ -6668,12 +7605,55 @@
    },
    {
     "t": "h2",
+    "text": "Words to know first",
+    "auto": true
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Word",
+     "What it means"
+    ],
+    "rows": [
+     [
+      "Macros",
+      "Protein, carbohydrate and fat: the parts of food that give energy"
+     ],
+     [
+      "Amino acids",
+      "The building blocks of protein. Your body takes them from food and builds muscle with them"
+     ],
+     [
+      "g per kg",
+      "Grams for each kilo you weigh. At 60 kg, 1.6 g per kg is 96 g a day"
+     ],
+     [
+      "Body composition",
+      "How much of your body is fat and how much is muscle, bone and water"
+     ],
+     [
+      "Lean mass",
+      "Everything in your body that is not fat: muscle with its water, bone and organs"
+     ],
+     [
+      "Recomposition",
+      "Losing fat and gaining muscle at the same time"
+     ],
+     [
+      "Leucine",
+      "One of the building blocks of protein. It helps to switch on muscle building after a meal"
+     ]
+    ],
+    "auto": true
+   },
+   {
+    "t": "h2",
     "text": "How much"
    },
    {
     "t": "note",
     "kind": "evidence",
-    "title": "Evidence: position stand",
+    "title": "Evidence: advice from an expert society",
     "paras": [
      "The International Society of Sports Nutrition states that **1.4 to 2.0 g of protein per kg of body weight per day is sufficient for most exercising people** for building and keeping muscle. {issnprotein}",
      "The same paper calls the evidence for intakes above 3.0 g per kg novel. It may help body composition in resistance-trained people, but it is not established. {issnprotein}"
@@ -6683,8 +7663,8 @@
     "t": "rows",
     "head": [
      "Situation",
-     "Daily intake",
-     "Standing"
+     "Protein a day",
+     "How sure"
     ],
     "rows": [
      [
@@ -6695,7 +7675,7 @@
      [
       "Training, building or keeping muscle",
       "1.4 to 2.0 g per kg",
-      "Position stand. {issnprotein}"
+      "Advice from an expert society. {issnprotein}"
      ],
      [
       "Already lean, resistance training, eating below your needs",
@@ -6711,9 +7691,9 @@
    {
     "t": "note",
     "kind": "evidence",
-    "title": "Evidence: moderate, from a meta-analysis",
+    "title": "Evidence: moderate, from many studies pooled together",
     "paras": [
-     "In a meta-analysis of 49 studies, muscle gains from training levelled off at about 1.6 g of protein per kg a day. The range ran from 1.0 to 2.2 g per kg, and the levelling-off point itself was not statistically certain. {morton2018}",
+     "In 49 studies pooled together, muscle gains from training levelled off at about 1.6 g of protein per kg a day. The exact point is not sure: it could lie anywhere from 1.0 to 2.2 g per kg. {morton2018}",
      "Training does most of the work. Over about 13 weeks it added 1.1 kg of lean mass, and extra protein another 0.3 kg. Trained people gained clearly from the extra protein; beginners did not. {morton2018}"
     ]
    },
@@ -6733,7 +7713,7 @@
     "t": "rows",
     "head": [
      "Question",
-     "What the position stand says"
+     "What the expert society says"
     ],
     "rows": [
      [
@@ -6773,7 +7753,7 @@
    {
     "t": "note",
     "kind": "evidence",
-    "title": "Evidence: position stand",
+    "title": "Evidence: advice from an expert society",
     "paras": [
      "The best time is likely a matter of what you tolerate, since benefits come from eating before or after training. **The effect of exercise lasts at least 24 hours**, though it likely fades with time. {issnprotein}"
     ]
@@ -6792,7 +7772,7 @@
    },
    {
     "t": "p",
-    "text": "Proteins that digest quickly and are high in essential amino acids and leucine stimulate muscle protein synthesis most. The position stand suggests focusing on whole foods that contain all the essential amino acids. {issnprotein}"
+    "text": "Proteins that digest quickly and are rich in essential amino acids and leucine switch on muscle building the most. Essential means that your body cannot make them, so they must come from food. The society suggests whole foods that contain all of them. {issnprotein}"
    },
    {
     "t": "rows",
@@ -6880,7 +7860,7 @@
      ],
      [
       "\"Protein powder is necessary.\"",
-      "False. The position stand calls it a practical option, and says daily needs can be met from whole foods. {issnprotein}"
+      "False. The expert society calls it a practical option, and says daily needs can be met from whole foods. {issnprotein}"
      ]
     ]
    },
@@ -6889,7 +7869,7 @@
     "kind": "warn",
     "title": "If you have kidney disease",
     "paras": [
-     "Your doctor should set your protein intake. Levlofit does not advise on it."
+     "Your doctor should set how much protein you eat. Levlofit does not advise on it."
     ]
    },
    {
@@ -6903,7 +7883,7 @@
      "Build each main meal around a protein source.",
      "If you are often short, add curd or milk at breakfast, dal or soya at one main meal, and eggs if you eat them.",
      "Use powder if it makes the target easier to reach. It is not a better food, and India's food guidelines advise against using it regularly to build muscle. {shah2025}",
-     "The position stand comes from a society partly funded by supplement companies, and most of its authors have been paid by them. {issnprotein} Its daily range agrees with the independent review above."
+     "This advice comes from a society partly funded by supplement companies, and most of its authors have been paid by them. {issnprotein} Its daily range agrees with the independent review above."
     ]
    },
    {
@@ -6946,6 +7926,25 @@
    {
     "t": "p",
     "text": "Vegetarian and vegan diets can support muscle gain when protein is planned carefully: protein-dense foods at every meal and a mix of sources. Direct evidence in vegan diets is limited."
+   },
+   {
+    "t": "h2",
+    "text": "Words to know first",
+    "auto": true
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Word",
+     "What it means"
+    ],
+    "rows": [
+     [
+      "kcal",
+      "Kilocalories, the unit for energy in food. In daily life people just say calories"
+     ]
+    ],
+    "auto": true
    },
    {
     "t": "h2",
@@ -7116,7 +8115,54 @@
    },
    {
     "t": "p",
-    "text": "Body composition is the balance of muscle and fat in your body. It changes for two reasons: your training, and your energy intake. This chapter covers choosing a direction, setting a pace, estimating your starting point, and measuring the result well enough to know if it is working."
+    "text": "Body composition is the balance of muscle and fat in your body. It changes for two reasons: your training, and how much energy you eat. This chapter covers choosing a direction, setting a pace, estimating your starting point, and measuring the result well enough to know if it is working."
+   },
+   {
+    "t": "h2",
+    "text": "Words to know first",
+    "auto": true
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Word",
+     "What it means"
+    ],
+    "rows": [
+     [
+      "Body composition",
+      "How much of your body is fat and how much is muscle, bone and water"
+     ],
+     [
+      "Calorie deficit",
+      "Eating less energy than you use. This is what makes you lose weight"
+     ],
+     [
+      "Calorie surplus",
+      "Eating more energy than you use. This is what makes you gain weight"
+     ],
+     [
+      "Maintenance",
+      "The calories at which your weight stays the same"
+     ],
+     [
+      "ISSN",
+      "The International Society of Sports Nutrition, a group of scientists that publishes advice on food and supplements for training"
+     ],
+     [
+      "Lean mass",
+      "Everything in your body that is not fat: muscle with its water, bone and organs"
+     ],
+     [
+      "Recomposition",
+      "Losing fat and gaining muscle at the same time"
+     ],
+     [
+      "kcal",
+      "Kilocalories, the unit for energy in food. In daily life people just say calories"
+     ]
+    ],
+    "auto": true
    },
    {
     "t": "h2",
@@ -7420,6 +8466,53 @@
    },
    {
     "t": "h2",
+    "text": "Words to know first",
+    "auto": true
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Word",
+     "What it means"
+    ],
+    "rows": [
+     [
+      "Maintenance",
+      "The calories at which your weight stays the same"
+     ],
+     [
+      "kcal",
+      "Kilocalories, the unit for energy in food. In daily life people just say calories"
+     ],
+     [
+      "Glycogen",
+      "The carbohydrate stored in your muscles and liver, together with water"
+     ],
+     [
+      "Calorie surplus",
+      "Eating more energy than you use. This is what makes you gain weight"
+     ],
+     [
+      "Recomposition",
+      "Losing fat and gaining muscle at the same time"
+     ],
+     [
+      "Lean mass",
+      "Everything in your body that is not fat: muscle with its water, bone and organs"
+     ],
+     [
+      "Body composition",
+      "How much of your body is fat and how much is muscle, bone and water"
+     ],
+     [
+      "g per kg",
+      "Grams for each kilo you weigh. At 60 kg, 1.6 g per kg is 96 g a day"
+     ]
+    ],
+    "auto": true
+   },
+   {
+    "t": "h2",
     "text": "The two estimates that go wrong"
    },
    {
@@ -7444,7 +8537,7 @@
    },
    {
     "t": "p",
-    "text": "In a classic study, ten people who said they could not lose weight on very little food had written down only about half of what they ate, and had moved less than they reported. {lichtman1992} This is normal human error, not dishonesty. The fix is the same both ways: track honestly for two to three weeks and adjust by the trend."
+    "text": "In a classic study, ten people said they could not lose weight on very little food. They had written down only about half of what they ate, and had moved less than they reported. {lichtman1992} This is normal human error, not dishonesty. The fix is the same both ways: track honestly for two to three weeks and adjust by the trend."
    },
    {
     "t": "h2",
@@ -7665,6 +8758,41 @@
    },
    {
     "t": "h2",
+    "text": "Words to know first",
+    "auto": true
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Word",
+     "What it means"
+    ],
+    "rows": [
+     [
+      "Calorie surplus",
+      "Eating more energy than you use. This is what makes you gain weight"
+     ],
+     [
+      "Maintenance",
+      "The calories at which your weight stays the same"
+     ],
+     [
+      "kcal",
+      "Kilocalories, the unit for energy in food. In daily life people just say calories"
+     ],
+     [
+      "Lean mass",
+      "Everything in your body that is not fat: muscle with its water, bone and organs"
+     ],
+     [
+      "g per kg",
+      "Grams for each kilo you weigh. At 60 kg, 1.6 g per kg is 96 g a day"
+     ]
+    ],
+    "auto": true
+   },
+   {
+    "t": "h2",
     "text": "How fast to gain"
    },
    {
@@ -7701,7 +8829,7 @@
     "kind": "evidence",
     "title": "Evidence: limited",
     "paras": [
-     "These numbers are the judgement of experts, with few studies of lifters who are gaining. In trained athletes, 500 to 600 extra kcal a day gave 1.7 kg of lean mass against 1.2 kg, which was not a sure difference, and 1.1 kg of fat against 0.2 kg. {iraki2019}",
+     "These numbers are the judgement of experts, with few studies of lifters who are gaining. In one study of trained athletes, eating 500 to 600 extra kcal a day gave 1.7 kg of lean mass against 1.2 kg, which was not a sure difference. It also gave 1.1 kg of fat against 0.2 kg. {iraki2019}",
      "A bigger surplus is all right for beginners and for people who move a lot without noticing. {iraki2019} {aragon2017}"
     ]
    },
@@ -7714,7 +8842,7 @@
     "kind": "evidence",
     "title": "Evidence: moderate",
     "paras": [
-     "In a meta-analysis of 49 trials, protein beyond about 1.6 g per kg a day gave no further average gain in muscle from training. The levelling-off point was not statistically certain, and its range ran from 1.0 to 2.2 g per kg. {morton2018}",
+     "In 49 trials pooled together, protein beyond about 1.6 g per kg a day gave no further average gain in muscle from training. The exact point is not sure: it could lie anywhere from 1.0 to 2.2 g per kg. {morton2018}",
      "So 1.6 g is a sensible target and 2.2 g a sensible top."
     ]
    },
@@ -7797,6 +8925,37 @@
    {
     "t": "p",
     "text": "Eating too little for too long costs muscle, energy and health. Levlofit never sets your calories below your resting burn, but you are the first to notice when eating has become a struggle."
+   },
+   {
+    "t": "h2",
+    "text": "Words to know first",
+    "auto": true
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Word",
+     "What it means"
+    ],
+    "rows": [
+     [
+      "BMR",
+      "The energy your body uses at complete rest, just to stay alive"
+     ],
+     [
+      "Calorie deficit",
+      "Eating less energy than you use. This is what makes you lose weight"
+     ],
+     [
+      "BMI",
+      "Body mass index: your weight compared with your height. You divide your weight in kilos by your height in metres, twice"
+     ],
+     [
+      "Maintenance",
+      "The calories at which your weight stays the same"
+     ]
+    ],
+    "auto": true
    },
    {
     "t": "h2",
@@ -7926,6 +9085,33 @@
    },
    {
     "t": "h2",
+    "text": "Words to know first",
+    "auto": true
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Word",
+     "What it means"
+    ],
+    "rows": [
+     [
+      "Body composition",
+      "How much of your body is fat and how much is muscle, bone and water"
+     ],
+     [
+      "ISSN",
+      "The International Society of Sports Nutrition, a group of scientists that publishes advice on food and supplements for training"
+     ],
+     [
+      "Glycogen",
+      "The carbohydrate stored in your muscles and liver, together with water"
+     ]
+    ],
+    "auto": true
+   },
+   {
+    "t": "h2",
     "text": "Where timing sits"
    },
    {
@@ -7987,7 +9173,7 @@
     "title": "Evidence: moderate",
     "paras": [
      "The ISSN protein paper says the best time is likely a matter of what you tolerate, since benefits come from eating before or after training. The effect of exercise lasts at least 24 hours, though it likely fades with time. {issnprotein}",
-     "The ISSN timing paper says protein within two hours after exercise strongly stimulates muscle protein synthesis, and that the size and timing of your meal before training affects how much post-training protein matters. {kerksick2017}",
+     "The ISSN paper on timing says that protein within two hours after exercise strongly switches on muscle building. How big your meal before training was, and when you ate it, decides how much the meal afterwards matters. {kerksick2017}",
      "Across 23 trials, protein close to training looked slightly better until the daily total was counted. Then no clear difference was left. {schoenfeld2013t}"
     ]
    },
@@ -8152,6 +9338,25 @@
     "paras": [
      "Prices and availability vary by city, season and household, so most of this chapter is practical advice rather than research. The protein figures come from food composition tables."
     ]
+   },
+   {
+    "t": "h2",
+    "text": "Words to know first",
+    "auto": true
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Word",
+     "What it means"
+    ],
+    "rows": [
+     [
+      "Calorie deficit",
+      "Eating less energy than you use. This is what makes you lose weight"
+     ]
+    ],
+    "auto": true
    },
    {
     "t": "h2",
@@ -8422,6 +9627,49 @@
    },
    {
     "t": "h2",
+    "text": "Words to know first",
+    "auto": true
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Word",
+     "What it means"
+    ],
+    "rows": [
+     [
+      "ISSN",
+      "The International Society of Sports Nutrition, a group of scientists that publishes advice on food and supplements for training"
+     ],
+     [
+      "Creatine",
+      "A powder that fills up a store of quick energy in your muscles for short, hard efforts"
+     ],
+     [
+      "Lean mass",
+      "Everything in your body that is not fat: muscle with its water, bone and organs"
+     ],
+     [
+      "WHO",
+      "The World Health Organization, the health agency of the United Nations"
+     ],
+     [
+      "Electrolytes",
+      "Salts in your body fluids, such as sodium and potassium. You lose some in sweat"
+     ],
+     [
+      "Calorie deficit",
+      "Eating less energy than you use. This is what makes you lose weight"
+     ],
+     [
+      "Amino acids",
+      "The building blocks of protein. Your body takes them from food and builds muscle with them"
+     ]
+    ],
+    "auto": true
+   },
+   {
+    "t": "h2",
     "text": "Before buying anything"
    },
    {
@@ -8483,7 +9731,7 @@
      "The ISSN says caffeine \"has been shown to acutely enhance various aspects of exercise performance in many but not all studies\". Endurance improves most reliably, by about 2 to 4% on average. Benefits for strength and muscular endurance are smaller and less consistent. {issncaffeine}",
      "**Dose:** 3 to 6 mg per kg of body weight has consistently improved performance. The minimum may be as low as 2 mg per kg. Very high doses, such as 9 mg per kg, bring more side effects and do not seem to be needed. {issncaffeine} Start small. For healthy adults, up to 200 mg at once and 400 mg in a day raise no safety concern, coffee and tea included; in pregnancy the limit is lower, so ask your doctor. {efsa2015}",
      "**Timing:** most commonly about 60 minutes before exercise. {issncaffeine}",
-     "**Differences between people:** genes and your usual caffeine intake may change how you respond, including effects on sleep and anxiety. In one study 13 of 20 people improved and some got slower. {issncaffeine}"
+     "**Differences between people:** genes and how much caffeine you usually have may change how you respond, including effects on sleep and anxiety. In one study 13 of 20 people improved and some got slower. {issncaffeine}"
     ]
    },
    {
@@ -8570,7 +9818,7 @@
     "head": [
      "Supplement",
      "Best time",
-     "Reference intake (adults)",
+     "Advised for adults",
      "Upper limit"
     ],
     "rows": [
@@ -8589,7 +9837,7 @@
      [
       "Omega-3 (EPA plus DHA)",
       "With a meal, to absorb it and avoid fishy burps",
-      "No Indian reference intake; capsules give 250 to 1,000 mg",
+      "No Indian figure; capsules give 250 to 1,000 mg",
       "Up to 5 g a day from supplements raises no safety concern {efsa2012}; ask a doctor first if you take blood thinners or have a heart rhythm problem"
      ],
      [
@@ -8753,7 +10001,7 @@
     "kind": "warn",
     "title": "The label is not a guarantee",
     "paras": [
-     "Supplements are checked less strictly than medicines. Labels may be inaccurate, and contamination or undeclared ingredients can happen. In a test of 34 protein powders sold in India, 15 of the 18 sold as medical nutrition were more than 5% off their label, and heavy metals turned up in 25% of the sports powders and 38% of the medical ones. Finding a metal is not the same as an unsafe amount, and only one batch of each was tested. {philips2025}",
+     "Supplements are checked less strictly than medicines. Labels may be wrong, and a product may contain things it does not name. In a test of 34 protein powders sold in India, 15 of the 18 sold as medical nutrition were more than 5% off their label. Heavy metals turned up in 25% of the sports powders and 38% of the medical ones. Finding a metal is not the same as an unsafe amount, and only one batch of each was tested. {philips2025}",
      "Prefer products with independent third-party testing, where available.",
      "Prefer single ingredients with clear doses over blends.",
      "Be sceptical of promises of fast or dramatic results, and of unofficial sellers.",
@@ -8842,6 +10090,29 @@
    {
     "t": "p",
     "text": "One common claim says drink constantly and hit a fixed daily target. Another says thirst handles everything. The evidence is more contextual. Past a certain point, losing fluid impairs performance. Thirst is a good guide in some conditions and a poor one in others. And drinking too much can be dangerous."
+   },
+   {
+    "t": "h2",
+    "text": "Words to know first",
+    "auto": true
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Word",
+     "What it means"
+    ],
+    "rows": [
+     [
+      "Aerobic",
+      "Steady activity that makes you breathe harder but that you can keep up for a long time, such as fast walking, cycling or easy running"
+     ],
+     [
+      "Electrolytes",
+      "Salts in your body fluids, such as sodium and potassium. You lose some in sweat"
+     ]
+    ],
+    "auto": true
    },
    {
     "t": "h2",
@@ -8951,7 +10222,7 @@
    },
    {
     "t": "h2",
-    "text": "Daily intake"
+    "text": "How much a day"
    },
    {
     "t": "p",
@@ -9107,6 +10378,33 @@
    },
    {
     "t": "h2",
+    "text": "Words to know first",
+    "auto": true
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Word",
+     "What it means"
+    ],
+    "rows": [
+     [
+      "ISSN",
+      "The International Society of Sports Nutrition, a group of scientists that publishes advice on food and supplements for training"
+     ],
+     [
+      "Body composition",
+      "How much of your body is fat and how much is muscle, bone and water"
+     ],
+     [
+      "kcal",
+      "Kilocalories, the unit for energy in food. In daily life people just say calories"
+     ]
+    ],
+    "auto": true
+   },
+   {
+    "t": "h2",
     "text": "Timescale is the whole argument"
    },
    {
@@ -9228,7 +10526,7 @@
    },
    {
     "t": "p",
-    "text": "A missed week of training does not undo months of work. The bigger risk is returning at your old loads straight away, so ease back in."
+    "text": "A missed week of training does not undo months of work. The bigger risk is returning at your old weights straight away, so ease back in."
    },
    {
     "t": "h2",
@@ -9345,6 +10643,45 @@
    },
    {
     "t": "h2",
+    "text": "Words to know first",
+    "auto": true
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Word",
+     "What it means"
+    ],
+    "rows": [
+     [
+      "Calorie deficit",
+      "Eating less energy than you use. This is what makes you lose weight"
+     ],
+     [
+      "WHO",
+      "The World Health Organization, the health agency of the United Nations"
+     ],
+     [
+      "g per kg",
+      "Grams for each kilo you weigh. At 60 kg, 1.6 g per kg is 96 g a day"
+     ],
+     [
+      "Body composition",
+      "How much of your body is fat and how much is muscle, bone and water"
+     ],
+     [
+      "Electrolytes",
+      "Salts in your body fluids, such as sodium and potassium. You lose some in sweat"
+     ],
+     [
+      "Maintenance",
+      "The calories at which your weight stays the same"
+     ]
+    ],
+    "auto": true
+   },
+   {
+    "t": "h2",
     "text": "Energy and macronutrients"
    },
    {
@@ -9360,7 +10697,7 @@
      ],
      [
       "\"Eating after a certain hour causes fat gain.\"",
-      "Not supported as a rule. Your total intake over weeks decides your direction. {aragon2017}"
+      "Not supported as a rule. What you eat in total over weeks decides your direction. {aragon2017}"
      ],
      [
       "\"You must avoid sugar completely.\"",
@@ -9649,7 +10986,7 @@
    {
     "t": "note",
     "kind": "evidence",
-    "title": "Evidence: strong, by consensus",
+    "title": "Evidence: strong, experts agree",
     "paras": [
      "A joint statement from the American Academy of Sleep Medicine and the Sleep Research Society supports 7 or more hours a night, regularly, for adults aged 18 to 60. {aasm2015}"
     ]
@@ -9745,7 +11082,7 @@
    },
    {
     "t": "p",
-    "text": "You will often hear that poor sleep causes injury. A review of 12 cohort studies concluded that current evidence does not support poor sleep as an independent risk factor for injury in adult athletes, and that the studies were too mixed to settle the question. {dobrosielski2021}"
+    "text": "You will often hear that poor sleep causes injury. A review of 12 studies that followed adult athletes over time did not find that poor sleep by itself leads to more injuries. It also said that the studies were too mixed to settle the question. {dobrosielski2021}"
    },
    {
     "t": "p",
@@ -9769,7 +11106,7 @@
    },
    {
     "t": "p",
-    "text": "The consensus recommendation is for regular sleep. {aasm2015} It is **not established** that weekend catch-up fully reverses a week of short nights. Treat extra sleep as useful and partial: better than nothing, and worse than not building the debt."
+    "text": "The experts agree on regular sleep. {aasm2015} It is **not established** that weekend catch-up fully reverses a week of short nights. Treat extra sleep as useful and partial: better than nothing, and worse than not building the debt."
    },
    {
     "t": "h2",
@@ -9847,6 +11184,25 @@
    },
    {
     "t": "h2",
+    "text": "Words to know first",
+    "auto": true
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Word",
+     "What it means"
+    ],
+    "rows": [
+     [
+      "Volume",
+      "How much training you do, usually counted as hard sets for each muscle in a week"
+     ]
+    ],
+    "auto": true
+   },
+   {
+    "t": "h2",
     "text": "What stress does to training"
    },
    {
@@ -9854,7 +11210,7 @@
     "kind": "evidence",
     "title": "Evidence: weak to moderate for the effect on behaviour",
     "paras": [
-     "Of 55 prospective studies, 76.4% found that psychological stress predicted less physical activity or more sitting. Among higher-quality studies, it was 85.7%. {stults2014}",
+     "Of 55 studies that followed people over time, about three in four found that people under stress later moved less or sat more. Among the better studies, it was 86 in 100. {stults2014}",
      "Some studies, 18.2%, found the opposite, with stress leading to more exercise. The authors note that habitually active people exercise more under stress, while those just starting exercise less. {stults2014}"
     ]
    },
@@ -10008,7 +11364,7 @@
    {
     "t": "list",
     "items": [
-     "In most prospective studies, stress predicted less activity.",
+     "In most studies that followed people over time, those under stress moved less.",
      "People just starting tend to lose sessions to stress. Habitually active people often train more.",
      "Reduce on purpose and keep your schedule, rather than missing weeks.",
      "Exercise may help your mood, and it does not replace care.",
@@ -10044,6 +11400,41 @@
    },
    {
     "t": "h2",
+    "text": "Words to know first",
+    "auto": true
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Word",
+     "What it means"
+    ],
+    "rows": [
+     [
+      "Mobility",
+      "How far you can move a joint by yourself, with control"
+     ],
+     [
+      "Load",
+      "How heavy the weight is"
+     ],
+     [
+      "Working set",
+      "A hard set that counts, after your lighter warm-up sets"
+     ],
+     [
+      "Hinge",
+      "Bending at the hips with a flat back and pushing your bottom back, as in a deadlift"
+     ],
+     [
+      "Hamstrings",
+      "The muscles at the back of your thigh"
+     ]
+    ],
+    "auto": true
+   },
+   {
+    "t": "h2",
     "text": "Definitions"
    },
    {
@@ -10076,8 +11467,8 @@
     "kind": "evidence",
     "title": "Evidence: moderate",
     "paras": [
-     "A review of 55 studies found that resistance training increased range of motion (effect size 0.73). It showed no significant difference from stretching (0.08, p = 0.79). Combining the two did no better than stretching alone (-0.001, p = 0.99). The authors conclude that stretching before or after resistance training may not be necessary to improve flexibility. {alizadeh2023}",
-     "Untrained and sedentary people gained more (1.042) than trained or active people (0.43). Using only body mass did not significantly improve range. {alizadeh2023}"
+     "A review of 55 studies found that strength training clearly increased how far joints can move. It found no sure difference from stretching, and doing both was no better than stretching alone. The authors conclude that you may not need to stretch before or after lifting to get more flexible. {alizadeh2023}",
+     "People who were not training gained more than twice as much as trained or active people. Training with only body weight gave no sure gain in range. {alizadeh2023}"
     ]
    },
    {
@@ -10303,6 +11694,33 @@
    },
    {
     "t": "h2",
+    "text": "Words to know first",
+    "auto": true
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Word",
+     "What it means"
+    ],
+    "rows": [
+     [
+      "Load",
+      "How heavy the weight is"
+     ],
+     [
+      "Volume",
+      "How much training you do, usually counted as hard sets for each muscle in a week"
+     ],
+     [
+      "Rep and set",
+      "A rep is one full movement, such as one squat down and up. A set is a group of reps without a rest. \"3 sets of 10\" means 10 reps, rest, 10 reps, rest, 10 reps"
+     ]
+    ],
+    "auto": true
+   },
+   {
+    "t": "h2",
     "text": "What soreness is"
    },
    {
@@ -10338,7 +11756,7 @@
     "kind": "evidence",
     "title": "Evidence: moderate for direction, with a serious quality warning",
     "paras": [
-     "A review of 29 systematic reviews, covering 863 trials and 24 treatments, reported effects on soreness at various time points from cooling therapy, cryostimulation, contrast therapy, massage, phototherapy and kinesiotaping. Evidence for stretching, exercise and electrical stimulation was weak. {wiecha2025}",
+     "One large review put 29 other reviews together, with 863 trials of 24 treatments. Some things made people less sore for a time: cold, very cold air, hot and cold in turn, massage, light treatment and stretchy tape. The evidence for stretching, exercise and electrical stimulation was weak. {wiecha2025}",
      "**Seventeen of the 29 reviews were of critically low quality, and only two were high quality.** The authors say the evidence has uncertainties and weaknesses. {wiecha2025}"
     ]
    },
@@ -10547,6 +11965,29 @@
    },
    {
     "t": "h2",
+    "text": "Words to know first",
+    "auto": true
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Word",
+     "What it means"
+    ],
+    "rows": [
+     [
+      "Rep and set",
+      "A rep is one full movement, such as one squat down and up. A set is a group of reps without a rest. \"3 sets of 10\" means 10 reps, rest, 10 reps, rest, 10 reps"
+     ],
+     [
+      "Volume",
+      "How much training you do, usually counted as hard sets for each muscle in a week"
+     ]
+    ],
+    "auto": true
+   },
+   {
+    "t": "h2",
     "text": "Cold-water immersion: be careful"
    },
    {
@@ -10554,7 +11995,7 @@
     "kind": "evidence",
     "title": "Evidence: moderate, and negative for strength",
     "paras": [
-     "A review of eight articles on regular cold-water immersion, at 15 °C or below, alongside training found a harmful effect on one-repetition maximum, maximum isometric strength and strength endurance (effect size -0.60, -0.87 to -0.33). It did not appear to affect aerobic performance. {malta2021}"
+     "A review of eight articles looked at people who trained and often sat in water of 15 °C or colder. They gained clearly less strength: in the most they could lift once, in holding still, and in many reps. Endurance did not seem to suffer. {malta2021}"
     ]
    },
    {
@@ -10783,6 +12224,25 @@
    },
    {
     "t": "h2",
+    "text": "Words to know first",
+    "auto": true
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Word",
+     "What it means"
+    ],
+    "rows": [
+     [
+      "Volume",
+      "How much training you do, usually counted as hard sets for each muscle in a week"
+     ]
+    ],
+    "auto": true
+   },
+   {
+    "t": "h2",
     "text": "Your reasons matter"
    },
    {
@@ -10840,7 +12300,7 @@
      ],
      [
       "Life stress",
-      "Stress predicted less activity in most prospective studies. {stults2014}"
+      "In most studies that followed people over time, those under stress moved less. {stults2014}"
      ],
      [
       "Training volume",
@@ -10981,6 +12441,25 @@
    },
    {
     "t": "h2",
+    "text": "Words to know first",
+    "auto": true
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Word",
+     "What it means"
+    ],
+    "rows": [
+     [
+      "Rep and set",
+      "A rep is one full movement, such as one squat down and up. A set is a group of reps without a rest. \"3 sets of 10\" means 10 reps, rest, 10 reps, rest, 10 reps"
+     ]
+    ],
+    "auto": true
+   },
+   {
+    "t": "h2",
     "text": "How long it takes"
    },
    {
@@ -10989,7 +12468,7 @@
     "title": "Evidence: moderate, with results that vary a lot",
     "paras": [
      "A review of 20 studies with 2,601 people looked at health habits. Four studies reported timing: median times of 59 to 66 days, mean times of 106 to 154 days, and individuals ranging from 4 to 335 days. In one of the four, fewer than one person in four got there at all. {smith2024}",
-     "Habit scores improved overall (effect size 0.69, 0.49 to 0.88): physical activity 0.69, diet 0.57, flossing 1.11. {smith2024}",
+     "People in these studies clearly built stronger habits, most of all for flossing their teeth, and about equally for moving more and eating better. {smith2024}",
      "Most studies had a high risk of bias, and the authors note the number of studies was small. {smith2024}"
     ]
    },
@@ -11043,7 +12522,7 @@
     "kind": "evidence",
     "title": "Evidence: moderate, with a small effect",
     "paras": [
-     "Ten studies found habit formation programmes increased physical activity habit strength (effect size 0.31, 0.14 to 0.48), more in the first 12 weeks (0.40) than later (0.17). Problem solving was linked with better results (0.36, 0.17 to 0.55). Social reward was linked with worse results after adjustment, based on only two studies. {ma2023}"
+     "Ten studies found that habit programmes made moving more a stronger habit, more in the first 12 weeks than later. Programmes that taught people to solve problems did better. Those with social rewards did worse, but only two studies tested that. {ma2023}"
     ]
    },
    {
@@ -11079,7 +12558,7 @@
      ],
      [
       "Missed a week for exams, work or illness",
-      "Return at a manageable load. Do not try to make up the sessions."
+      "Return with a weight you can manage. Do not try to make up the sessions."
      ],
      [
       "Missed a month or more",
@@ -11278,6 +12757,33 @@
    },
    {
     "t": "h2",
+    "text": "Words to know first",
+    "auto": true
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Word",
+     "What it means"
+    ],
+    "rows": [
+     [
+      "Rep and set",
+      "A rep is one full movement, such as one squat down and up. A set is a group of reps without a rest. \"3 sets of 10\" means 10 reps, rest, 10 reps, rest, 10 reps"
+     ],
+     [
+      "Mobility",
+      "How far you can move a joint by yourself, with control"
+     ],
+     [
+      "Volume",
+      "How much training you do, usually counted as hard sets for each muscle in a week"
+     ]
+    ],
+    "auto": true
+   },
+   {
+    "t": "h2",
     "text": "The myth that costs the most"
    },
    {
@@ -11285,7 +12791,7 @@
     "kind": "evidence",
     "title": "\"Ice baths speed up recovery, so they must help.\"",
     "paras": [
-     "Regular cold-water immersion at 15 °C or below had a harmful effect on strength adaptations from training (effect size -0.60, -0.87 to -0.33), and did not appear to affect aerobic performance. {malta2021}",
+     "People who trained and often sat in water of 15 °C or colder gained clearly less strength, while their endurance did not seem to suffer. {malta2021}",
      "Eight articles is a small base. But this is the only recovery tool in this volume with evidence of making a training result worse."
     ]
    },
@@ -11334,7 +12840,7 @@
      ],
      [
       "\"Exercise is the cure for stress.\"",
-      "Stress predicted less activity in most prospective studies. {stults2014} Exercise may help your mood, and it does not replace care. {noetel2024}"
+      "In most studies that followed people over time, those under stress moved less. {stults2014} Exercise may help your mood, and it does not replace care. {noetel2024}"
      ],
      [
       "\"It takes 21 days to build a habit.\"",
@@ -11487,6 +12993,37 @@
    },
    {
     "t": "h2",
+    "text": "Words to know first",
+    "auto": true
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Word",
+     "What it means"
+    ],
+    "rows": [
+     [
+      "Rep and set",
+      "A rep is one full movement, such as one squat down and up. A set is a group of reps without a rest. \"3 sets of 10\" means 10 reps, rest, 10 reps, rest, 10 reps"
+     ],
+     [
+      "Range of motion",
+      "How far a joint moves in an exercise, for example how deep you squat"
+     ],
+     [
+      "Load",
+      "How heavy the weight is"
+     ],
+     [
+      "kcal",
+      "Kilocalories, the unit for energy in food. In daily life people just say calories"
+     ]
+    ],
+    "auto": true
+   },
+   {
+    "t": "h2",
     "text": "Toning, spot reduction and abs"
    },
    {
@@ -11625,7 +13162,7 @@
    },
    {
     "t": "p",
-    "text": "Creatine monohydrate (3 to 5 g a day) has strong evidence; caffeine helps performance; vitamin D, B12 and omega-3 are worth it only to fix a low intake or a measured deficiency. Vegans need B12, and vegetarians should have it checked. Most other products are mostly marketing. Levlofit's Supplement guide covers timing and safe amounts. See [[supplements-guide|Supplements]]."
+    "text": "Creatine monohydrate (3 to 5 g a day) has strong evidence; caffeine helps performance; vitamin D, B12 and omega-3 are worth it only if you eat too little of them or a blood test shows that you lack them. Vegans need B12, and vegetarians should have it checked. Most other products are mostly marketing. Levlofit's Supplement guide covers timing and safe amounts. See [[supplements-guide|Supplements]]."
    },
    {
     "t": "h2",
@@ -11675,6 +13212,25 @@
    {
     "t": "p",
     "text": "Two things carried real weight: sleep, and how much training you schedule in the first place."
+   },
+   {
+    "t": "h2",
+    "text": "Words to know first",
+    "auto": true
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Word",
+     "What it means"
+    ],
+    "rows": [
+     [
+      "Mobility",
+      "How far you can move a joint by yourself, with control"
+     ]
+    ],
+    "auto": true
    },
    {
     "t": "h2",
@@ -11732,7 +13288,7 @@
      [
       "Well supported",
       "Regular, sufficient sleep",
-      "Consensus on duration, and a measured cost from sleep loss. {aasm2015} {craven2022}"
+      "Experts agree on how long, and studies measured what losing sleep costs. {aasm2015} {craven2022}"
      ],
      [
       "Well supported",
@@ -11837,6 +13393,41 @@
    },
    {
     "t": "h2",
+    "text": "Words to know first",
+    "auto": true
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Word",
+     "What it means"
+    ],
+    "rows": [
+     [
+      "Calorie deficit",
+      "Eating less energy than you use. This is what makes you lose weight"
+     ],
+     [
+      "Lean mass",
+      "Everything in your body that is not fat: muscle with its water, bone and organs"
+     ],
+     [
+      "ISSN",
+      "The International Society of Sports Nutrition, a group of scientists that publishes advice on food and supplements for training"
+     ],
+     [
+      "g per kg",
+      "Grams for each kilo you weigh. At 60 kg, 1.6 g per kg is 96 g a day"
+     ],
+     [
+      "Load",
+      "How heavy the weight is"
+     ]
+    ],
+    "auto": true
+   },
+   {
+    "t": "h2",
     "text": "The pace of loss"
    },
    {
@@ -11893,7 +13484,7 @@
     "kind": "evidence",
     "title": "Evidence: moderate, from one study",
     "paras": [
-     "Three body-fat scanners using electrical impedance were compared with a DEXA scan in 93 people. Agreement was unacceptable for a consumer scale (0.61), poor for a gym analyser (0.88) and moderate for a medical analyser (0.91). {merrigan2022}",
+     "Three devices that send a weak current through the body to guess body fat were compared with a DEXA scan (a precise X-ray scan) in 93 people. A home scale was too far off to use, a gym machine was poor, and a medical machine was fair. {merrigan2022}",
      "The home scale was about 6 percentage points off on average. When 36 people retested after 12 weeks, the subtle changes in body fat did not agree between these devices and DEXA. {merrigan2022}",
      "All three repeated well within a session. Consistent is not the same as accurate. {merrigan2022}"
     ]
@@ -11946,9 +13537,9 @@
    {
     "t": "note",
     "kind": "evidence",
-    "title": "Evidence: consensus statement",
+    "title": "Evidence: a joint statement of experts",
     "paras": [
-     "The International Olympic Committee describes Relative Energy Deficiency in Sport as a syndrome of harmful health and performance outcomes in female and male athletes exposed to low energy availability, meaning too little food for the exercise they do. {mountjoy2023}",
+     "The International Olympic Committee calls this Relative Energy Deficiency in Sport. It harms the health and performance of women and men who eat too little for the exercise they do. {mountjoy2023}",
      "That statement is about athletes, so it is used here for its warning signs, not for numbers about you."
     ]
    },
@@ -12098,6 +13689,49 @@
    },
    {
     "t": "h2",
+    "text": "Words to know first",
+    "auto": true
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Word",
+     "What it means"
+    ],
+    "rows": [
+     [
+      "Rep and set",
+      "A rep is one full movement, such as one squat down and up. A set is a group of reps without a rest. \"3 sets of 10\" means 10 reps, rest, 10 reps, rest, 10 reps"
+     ],
+     [
+      "Failure",
+      "The point in a set where you cannot do one more rep with good form, even if you try"
+     ],
+     [
+      "Range of motion",
+      "How far a joint moves in an exercise, for example how deep you squat"
+     ],
+     [
+      "Lats",
+      "The big muscles at the sides of your back, which pull your arms down and back"
+     ],
+     [
+      "Glutes",
+      "The muscles of your bottom"
+     ],
+     [
+      "Load",
+      "How heavy the weight is"
+     ],
+     [
+      "Volume",
+      "How much training you do, usually counted as hard sets for each muscle in a week"
+     ]
+    ],
+    "auto": true
+   },
+   {
+    "t": "h2",
     "text": "Training your whole body"
    },
    {
@@ -12208,7 +13842,7 @@
     "kind": "evidence",
     "title": "Evidence: emerging, from a small literature",
     "paras": [
-     "Muscle dysmorphia is a body image disorder with an obsessive preoccupation with muscularity, along with behaviours such as excessive exercise, rigid dieting and frequent body checking. A review of ten studies found symptoms moderately linked with obsessive-compulsive traits (r about 0.24), and higher among steroid users than non-users (d about 0.45). {cinaroglu2025}"
+     "Muscle dysmorphia is a disorder of how you see your body: you cannot stop thinking that you are not muscular enough. Signs are too much exercise, rigid dieting and checking your body often. A review of ten studies found that people with stronger signs also had somewhat more obsessive and compulsive habits. The signs were more common in people who use steroids than in those who do not. {cinaroglu2025}"
     ]
    },
    {
@@ -12323,6 +13957,33 @@
    {
     "t": "p",
     "text": "Wanting one is an aesthetic preference, not a health or performance target. This chapter is about what is achievable, not whether it is worth achieving."
+   },
+   {
+    "t": "h2",
+    "text": "Words to know first",
+    "auto": true
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Word",
+     "What it means"
+    ],
+    "rows": [
+     [
+      "Lats",
+      "The big muscles at the sides of your back, which pull your arms down and back"
+     ],
+     [
+      "Load",
+      "How heavy the weight is"
+     ],
+     [
+      "Working set",
+      "A hard set that counts, after your lighter warm-up sets"
+     ]
+    ],
+    "auto": true
    },
    {
     "t": "h2",
@@ -12470,7 +14131,7 @@
     "t": "list",
     "items": [
      "Bone is fixed, muscle responds to training, and fat cannot be lost selectively.",
-     "Shoulders and lats grow on the same dose-response as anything else.",
+     "Shoulders and lats grow like any other muscle: more hard sets give more growth, up to a point.",
      "Vary your exercises sensibly, but do not plan around sculpting.",
      "Your waist responds to overall fat loss.",
      "Two people with the same effort will still look different."
@@ -12502,6 +14163,33 @@
    {
     "t": "p",
     "text": "Bringing up a weak muscle is a popular topic with little direct research. This chapter gives you the one lever with evidence, what it costs, and what the rest of the usual advice is worth."
+   },
+   {
+    "t": "h2",
+    "text": "Words to know first",
+    "auto": true
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Word",
+     "What it means"
+    ],
+    "rows": [
+     [
+      "Volume",
+      "How much training you do, usually counted as hard sets for each muscle in a week"
+     ],
+     [
+      "ACSM",
+      "The American College of Sports Medicine, a large body of sports doctors and scientists that publishes training advice"
+     ],
+     [
+      "Range of motion",
+      "How far a joint moves in an exercise, for example how deep you squat"
+     ]
+    ],
+    "auto": true
    },
    {
     "t": "h2",
@@ -12722,9 +14410,9 @@
    {
     "t": "note",
     "kind": "evidence",
-    "title": "Evidence: no consensus on cause",
+    "title": "Evidence: experts do not agree on a cause",
     "paras": [
-     "A review of 41 systematic reviews looked at spine posture, physical activity and low back pain. They reported both positive and null associations for spine posture, prolonged standing, sitting, bending and twisting, awkward postures and heavy physical work. {swain2020}",
+     "One study put 41 reviews on posture, activity and low back pain together. For posture, long standing or sitting, bending and twisting, awkward positions and heavy work, some reviews found a link with back pain and others found none. {swain2020}",
      "Its authors found no agreement that any of these causes back pain. Links have been recorded, and a link does not explain the cause. {swain2020}"
     ]
    },
@@ -12870,7 +14558,7 @@
    {
     "t": "list",
     "items": [
-     "There is no consensus that posture or physical exposure causes low back pain.",
+     "Experts do not agree that posture or heavy physical work causes low back pain.",
      "Forward head posture is linked with neck pain in adults in only three small studies that disagree, and not in adolescents.",
      "Train your upper back for training reasons.",
      "Move often. No single position is established as correct.",
@@ -12918,6 +14606,45 @@
    },
    {
     "t": "h2",
+    "text": "Words to know first",
+    "auto": true
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Word",
+     "What it means"
+    ],
+    "rows": [
+     [
+      "Rep and set",
+      "A rep is one full movement, such as one squat down and up. A set is a group of reps without a rest. \"3 sets of 10\" means 10 reps, rest, 10 reps, rest, 10 reps"
+     ],
+     [
+      "Core",
+      "The muscles around your belly, sides and lower back that hold your body steady"
+     ],
+     [
+      "Calorie deficit",
+      "Eating less energy than you use. This is what makes you lose weight"
+     ],
+     [
+      "Lean mass",
+      "Everything in your body that is not fat: muscle with its water, bone and organs"
+     ],
+     [
+      "Creatine",
+      "A powder that fills up a store of quick energy in your muscles for short, hard efforts"
+     ],
+     [
+      "Periodisation",
+      "A plan that changes your training over weeks and months, for example first lighter, then heavier"
+     ]
+    ],
+    "auto": true
+   },
+   {
+    "t": "h2",
     "text": "Myths"
    },
    {
@@ -12941,7 +14668,7 @@
      ],
      [
       "\"Bad posture causes back pain.\"",
-      "No consensus on cause. {swain2020}"
+      "Experts do not agree on a cause. {swain2020}"
      ],
      [
       "\"Forward head posture causes neck pain.\"",
@@ -13023,15 +14750,15 @@
     "rows": [
      [
       "Resistance training helps preserve muscle in a deficit",
-      "Strong, position stand. {aragon2017}"
+      "Strong, advice from an expert society. {aragon2017}"
      ],
      [
       "More protein may help lean lifters in a deficit",
-      "Position stand, \"may be required\". {aragon2017}"
+      "An expert society says it \"may be required\". {aragon2017}"
      ],
      [
       "Sticking with it decides long-term results",
-      "Position stand. {aragon2017}"
+      "Advice from an expert society. {aragon2017}"
      ],
      [
       "More weekly sets grow more muscle, with shrinking returns",
@@ -13050,12 +14777,12 @@
       "Emerging. {cinaroglu2025}"
      ],
      [
-      "Low energy availability harms health and performance in athletes",
-      "Consensus. {mountjoy2023}"
+      "Eating too little for your training harms health and performance in athletes",
+      "Experts agree. {mountjoy2023}"
      ],
      [
       "Posture causes back pain",
-      "No consensus. {swain2020}"
+      "Experts do not agree. {swain2020}"
      ],
      [
       "Exercises can sculpt one region",
@@ -13125,6 +14852,29 @@
    },
    {
     "t": "h2",
+    "text": "Words to know first",
+    "auto": true
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Word",
+     "What it means"
+    ],
+    "rows": [
+     [
+      "Load",
+      "How heavy the weight is"
+     ],
+     [
+      "Rep and set",
+      "A rep is one full movement, such as one squat down and up. A set is a group of reps without a rest. \"3 sets of 10\" means 10 reps, rest, 10 reps, rest, 10 reps"
+     ]
+    ],
+    "auto": true
+   },
+   {
+    "t": "h2",
     "text": "Measuring alone is not enough"
    },
    {
@@ -13136,8 +14886,8 @@
     "kind": "evidence",
     "title": "Evidence: moderate",
     "paras": [
-     "A review of randomised trials looked at self-weighing for weight loss. Only one study tested self-weighing alone, and there was no evidence it worked (-0.5 kg, -1.3 to 0.3). {madigan2015}",
-     "Adding self-weighing to a behaviour programme helped (-1.7 kg, -2.6 to -0.8). Programmes that included it beat minimal support (-3.4 kg, -4.2 to -2.6). {madigan2015}"
+     "A review looked at trials of weighing yourself to lose weight. Only one of them tested weighing alone, and it found no sure effect: 0.5 kg less, which could be chance. {madigan2015}",
+     "Adding it to a programme that teaches new habits helped: people lost about 1.7 kg more. Whole programmes that included it beat very little support by about 3.4 kg. {madigan2015}"
     ]
    },
    {
@@ -13165,7 +14915,7 @@
      ],
      [
       "Accountability",
-      "Programmes with accountability lost more weight (-3.6 kg against -2.3 kg, p = 0.03). {madigan2015}"
+      "Programmes in which people had to answer to someone lost more weight: 3.6 kg against 2.3 kg. {madigan2015}"
      ],
      [
       "Motivating you",
@@ -13606,7 +15356,7 @@
     "kind": "evidence",
     "title": "Evidence: moderate, from one small study",
     "paras": [
-     "In 41 mothers of young children, self-measured waist, hip and neck measurements were compared with a trained technician's. Agreement was high (0.97, 0.96 and 0.84). At home the waist came out about half an inch (1.3 cm) larger on average. {barrios2016}",
+     "In 41 mothers of young children, self-measured waist, hip and neck measurements were compared with a trained technician's. They agreed well, a little less for the neck. At home the waist came out about half an inch, or 1.3 cm, larger on average. {barrios2016}",
      "For waist, 93% of home measurements were within 10% of the technician's, but only 68% were within 5%. {barrios2016}",
      "Duplicate measurements differed by 0.08 to 0.76 inches. {barrios2016}"
     ]
@@ -13832,6 +15582,25 @@
    },
    {
     "t": "h2",
+    "text": "Words to know first",
+    "auto": true
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Word",
+     "What it means"
+    ],
+    "rows": [
+     [
+      "Lean mass",
+      "Everything in your body that is not fat: muscle with its water, bone and organs"
+     ]
+    ],
+    "auto": true
+   },
+   {
+    "t": "h2",
     "text": "The rule"
    },
    {
@@ -13897,7 +15666,7 @@
     "title": "Evidence: moderate",
     "paras": [
      "In the self-weighing review, daily and weekly weighing showed no significant difference in weight loss. {madigan2015}",
-     "Self-weighing alone showed no evidence of working (-0.5 kg, -1.3 to 0.3). It helped as part of a programme. {madigan2015}"
+     "Weighing yourself alone was not shown to work: 0.5 kg less, which could be chance. It helped as part of a programme. {madigan2015}"
     ]
    },
    {
@@ -14117,6 +15886,53 @@
    },
    {
     "t": "h2",
+    "text": "Words to know first",
+    "auto": true
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Word",
+     "What it means"
+    ],
+    "rows": [
+     [
+      "Rep and set",
+      "A rep is one full movement, such as one squat down and up. A set is a group of reps without a rest. \"3 sets of 10\" means 10 reps, rest, 10 reps, rest, 10 reps"
+     ],
+     [
+      "Load",
+      "How heavy the weight is"
+     ],
+     [
+      "Working set",
+      "A hard set that counts, after your lighter warm-up sets"
+     ],
+     [
+      "Failure",
+      "The point in a set where you cannot do one more rep with good form, even if you try"
+     ],
+     [
+      "Lats",
+      "The big muscles at the sides of your back, which pull your arms down and back"
+     ],
+     [
+      "Calorie deficit",
+      "Eating less energy than you use. This is what makes you lose weight"
+     ],
+     [
+      "RIR",
+      "Reps in reserve: how many more good reps you could have done when you stopped the set. 2 RIR means two were left"
+     ],
+     [
+      "Volume",
+      "How much training you do, usually counted as hard sets for each muscle in a week"
+     ]
+    ],
+    "auto": true
+   },
+   {
+    "t": "h2",
     "text": "Why the log beats the other tools"
    },
    {
@@ -14304,7 +16120,7 @@
    },
    {
     "t": "p",
-    "text": "This is the one field here that is estimated. The main analysis of it is exploratory, and its RIR values were estimated rather than measured. {robinson2024} Log it if it helps you manage effort. Do not treat it as equal to load and repetitions."
+    "text": "This is the one field here that is estimated. The main study of it is a first look, and it had to estimate how many reps were left (RIR) instead of measuring them. {robinson2024} Log it if it helps you manage effort. Do not treat it as equal to load and repetitions."
    },
    {
     "t": "h2",
@@ -14389,6 +16205,37 @@
    },
    {
     "t": "h2",
+    "text": "Words to know first",
+    "auto": true
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Word",
+     "What it means"
+    ],
+    "rows": [
+     [
+      "Lean mass",
+      "Everything in your body that is not fat: muscle with its water, bone and organs"
+     ],
+     [
+      "Volume",
+      "How much training you do, usually counted as hard sets for each muscle in a week"
+     ],
+     [
+      "Load",
+      "How heavy the weight is"
+     ],
+     [
+      "Rep and set",
+      "A rep is one full movement, such as one squat down and up. A set is a group of reps without a rest. \"3 sets of 10\" means 10 reps, rest, 10 reps, rest, 10 reps"
+     ]
+    ],
+    "auto": true
+   },
+   {
+    "t": "h2",
     "text": "The evidence here"
    },
    {
@@ -14396,7 +16243,7 @@
     "kind": "evidence",
     "title": "Evidence: moderate",
     "paras": [
-     "Across ten studies of habit programmes, problem solving was linked with better results (0.36, 0.17 to 0.55). Action planning, self-monitoring and prompts were common. {ma2023}"
+     "Across ten studies of habit programmes, those that taught people to solve problems went with better results. Action planning, self-monitoring and prompts were common. {ma2023}"
     ]
    },
    {
@@ -14598,6 +16445,25 @@
    },
    {
     "t": "h2",
+    "text": "Words to know first",
+    "auto": true
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Word",
+     "What it means"
+    ],
+    "rows": [
+     [
+      "Volume",
+      "How much training you do, usually counted as hard sets for each muscle in a week"
+     ]
+    ],
+    "auto": true
+   },
+   {
+    "t": "h2",
     "text": "SMART goals are a drafting aid"
    },
    {
@@ -14613,7 +16479,7 @@
     "kind": "evidence",
     "title": "Evidence: moderate",
     "paras": [
-     "In ten studies of habit programmes for physical activity, problem solving was linked with better results (0.36, 0.17 to 0.55), and action planning was among the common techniques. The overall effect was small to medium (0.31, 0.14 to 0.48). {ma2023}"
+     "In ten studies of habit programmes for physical activity, those that taught people to solve problems went with better results. Planning what to do and when was among the common methods. The overall effect was small to medium. {ma2023}"
     ]
    },
    {
@@ -14742,7 +16608,7 @@
    },
    {
     "t": "p",
-    "text": "A year contains illness, travel, deadlines and obligations. Stress predicted less activity in most prospective studies. {stults2014} Missing one opportunity did not materially affect habit formation. {lally2010}"
+    "text": "A year contains illness, travel, deadlines and obligations. In most studies that followed people over time, those under stress moved less. {stults2014} Missing one day hardly mattered for building a habit. {lally2010}"
    },
    {
     "t": "p",
@@ -14807,6 +16673,29 @@
    },
    {
     "t": "h2",
+    "text": "Words to know first",
+    "auto": true
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Word",
+     "What it means"
+    ],
+    "rows": [
+     [
+      "Volume",
+      "How much training you do, usually counted as hard sets for each muscle in a week"
+     ],
+     [
+      "Load",
+      "How heavy the weight is"
+     ]
+    ],
+    "auto": true
+   },
+   {
+    "t": "h2",
     "text": "Your reasons"
    },
    {
@@ -14835,7 +16724,7 @@
    },
    {
     "t": "p",
-    "text": "Stress predicted less physical activity in 76.4% of 55 prospective studies. Some found the opposite, with habitually active people exercising more under stress. {stults2014} So the years you have already put in may help protect you."
+    "text": "In about three in four of 55 studies that followed people over time, those under stress moved less. Some found the opposite, with habitually active people exercising more under stress. {stults2014} So the years you have already put in may help protect you."
    },
    {
     "t": "p",
@@ -14967,6 +16856,29 @@
    },
    {
     "t": "h2",
+    "text": "Words to know first",
+    "auto": true
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Word",
+     "What it means"
+    ],
+    "rows": [
+     [
+      "1RM",
+      "One-rep max: the most weight you can lift once with good form. If that is 50 kg, then 80% of your 1RM is 40 kg"
+     ],
+     [
+      "Rep and set",
+      "A rep is one full movement, such as one squat down and up. A set is a group of reps without a rest. \"3 sets of 10\" means 10 reps, rest, 10 reps, rest, 10 reps"
+     ]
+    ],
+    "auto": true
+   },
+   {
+    "t": "h2",
     "text": "What a field test can tell you"
    },
    {
@@ -15052,6 +16964,25 @@
    {
     "t": "p",
     "text": "For lifelong health, do some of everything: lift twice a week, move your heart most days, and sit less."
+   },
+   {
+    "t": "h2",
+    "text": "Words to know first",
+    "auto": true
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Word",
+     "What it means"
+    ],
+    "rows": [
+     [
+      "Mobility",
+      "How far you can move a joint by yourself, with control"
+     ]
+    ],
+    "auto": true
    },
    {
     "t": "h2",
@@ -15192,6 +17123,53 @@
    },
    {
     "t": "h2",
+    "text": "Words to know first",
+    "auto": true
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Word",
+     "What it means"
+    ],
+    "rows": [
+     [
+      "Load",
+      "How heavy the weight is"
+     ],
+     [
+      "ACSM",
+      "The American College of Sports Medicine, a large body of sports doctors and scientists that publishes training advice"
+     ],
+     [
+      "Failure",
+      "The point in a set where you cannot do one more rep with good form, even if you try"
+     ],
+     [
+      "Bracing",
+      "Breathing in and tightening your belly and back before and during a heavy lift"
+     ],
+     [
+      "Triceps",
+      "The muscle at the back of your upper arm, which straightens your elbow"
+     ],
+     [
+      "Glutes",
+      "The muscles of your bottom"
+     ],
+     [
+      "RIR",
+      "Reps in reserve: how many more good reps you could have done when you stopped the set. 2 RIR means two were left"
+     ],
+     [
+      "Rep and set",
+      "A rep is one full movement, such as one squat down and up. A set is a group of reps without a rest. \"3 sets of 10\" means 10 reps, rest, 10 reps, rest, 10 reps"
+     ]
+    ],
+    "auto": true
+   },
+   {
+    "t": "h2",
     "text": "Load and rest"
    },
    {
@@ -15203,7 +17181,7 @@
     "kind": "evidence",
     "title": "Evidence: strong, from an overview of reviews",
     "paras": [
-     "For strength, the ACSM points to loads of 80% of your best lift or more, two to three sets, at least two sessions a week, and the main lift first in the session. Going to failure was not needed. {acsm2026}"
+     "For strength, the ACSM points to weights of 80% of your best lift or more, for two to three sets, at least two sessions a week. Do the main lift first in the session. Going to failure was not needed. {acsm2026}"
     ]
    },
    {
@@ -15375,6 +17353,29 @@
    },
    {
     "t": "h2",
+    "text": "Words to know first",
+    "auto": true
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Word",
+     "What it means"
+    ],
+    "rows": [
+     [
+      "Running economy",
+      "How much oxygen you use at a given speed. Better economy means the same speed feels easier"
+     ],
+     [
+      "WHO",
+      "The World Health Organization, the health agency of the United Nations"
+     ]
+    ],
+    "auto": true
+   },
+   {
+    "t": "h2",
     "text": "What it actually costs"
    },
    {
@@ -15382,8 +17383,8 @@
     "kind": "evidence",
     "title": "Evidence: moderate, from one large review",
     "paras": [
-     "A review of 43 studies compared combined aerobic and strength training with strength training alone. It found no meaningful loss in maximal strength (effect size -0.06, -0.20 to 0.09) or muscle growth (-0.01, -0.16 to 0.18). Well-trained people were not looked at separately. {schumann2022}",
-     "The gain that did suffer was explosive strength (-0.28, -0.48 to -0.08), more so when both were done in the same session than when sessions were at least 3 hours apart. {schumann2022}"
+     "A review of 43 studies compared cardio and strength training together with strength training alone. It found no real loss in how much people could lift or how much muscle they gained. Well-trained people were not looked at separately. {schumann2022}",
+     "What did suffer a little was explosive strength, such as jumping. It suffered more when both were done in the same session than when the sessions were at least 3 hours apart. {schumann2022}"
     ]
    },
    {
@@ -15391,9 +17392,9 @@
     "kind": "evidence",
     "title": "Evidence: mixed, from three other reviews",
     "paras": [
-     "The newest and largest, with 59 trials, found that leg strength grew a little less in men who added cardio (-0.43, -0.64 to -0.22) but not in women (0.08, -0.34 to 0.49). Upper-body strength held up in both. There were far fewer studies of women. {huiberts2024}",
+     "The newest and largest, with 59 trials, found that leg strength grew a little less in men who added cardio, but not in women. Upper-body strength held up in both. There were far fewer studies of women. {huiberts2024}",
      "Across 21 studies, running but not cycling went with lower muscle growth and strength, and more frequent or longer endurance training went with smaller gains in size, strength and power. {wilson2012}",
-     "Across 15 studies, single muscle fibres grew slightly less with added cardio (-0.23, -0.46 to 0.00), and in slow-twitch fibres the cost showed up for running but not for cycling. {lundberg2022}"
+     "Across 15 studies, the single fibres inside a muscle grew slightly less with added cardio. In the slow fibres, which work in long easy efforts, this showed up for running but not for cycling. {lundberg2022}"
     ]
    },
    {
@@ -15409,8 +17410,8 @@
     "kind": "evidence",
     "title": "Evidence: moderate, from one review",
     "paras": [
-     "A review of 27 studies found that adding endurance training lowered lower-body maximal strength in trained people (effect size -0.35), but not in untrained people (0.03) or moderately trained people (-0.20, not statistically significant). {petre2021}",
-     "In trained people the cost appeared only when both were done in the same session (-0.66, against -0.10 when they were in different sessions). {petre2021}"
+     "A review of 27 studies found that adding endurance training held back leg strength somewhat in trained people. It did not in untrained people. In people with some training the difference was not sure. {petre2021}",
+     "In trained people the cost was clear only when both were done in the same session. In different sessions it was close to nothing. {petre2021}"
     ]
    },
    {
@@ -15426,9 +17427,9 @@
     "kind": "evidence",
     "title": "Evidence: moderate for lifting before a run or other cardio",
     "paras": [
-     "Across 10 studies of at least 5 weeks, with running, cycling or water-based cardio, lifting before cardio in the same session gave larger lower-body strength gains than cardio first (a 6.91% difference, 95% CI 1.96 to 11.87). Muscle size and aerobic fitness did not differ. {eddens2018}",
-     "A second review agreed on strength: lower-body maximal strength was about 4 kg higher when lifting came first (95% CI 0.81 to 7.10 kg), and aerobic capacity did not depend on the order. {murlasits2018}",
-     "A third, with 19 trials, found the same direction but a small effect (0.19, 0.02 to 0.37), so treat the order as a preference, not a strict rule. {gao2023}"
+     "In 10 studies of at least 5 weeks, people lifted before or after a run or other cardio (cycling or water-based) in the same session. Lifting before cardio gave about 7% more leg strength than lifting after it. Muscle size and endurance did not differ. {eddens2018}",
+     "A second review agreed on strength: people could lift about 4 kg more with the legs when lifting came before the run or ride, not after it, and the true gain could be anywhere from 1 to 7 kg. How fit people got for endurance did not depend on the order. {murlasits2018}",
+     "A third, with 19 trials, found the same direction but only a small effect, so treat the order as a preference, not a strict rule. {gao2023}"
     ]
    },
    {
@@ -15537,9 +17538,9 @@
     "kind": "evidence",
     "title": "Evidence: moderate",
     "paras": [
-     "A review of 28 studies found that adding a strength training block improved middle and long-distance performance in running, cycling, skiing and swimming (0.52, 0.33 to 0.70), mainly through a lower energy cost, more power and more strength. Training for maximal force did best. {berryman2018}",
+     "A review of 28 studies found that adding a block of strength training made people faster over middle and long distances in running, cycling, skiing and swimming. They used less energy at the same speed and had more power and strength. Training with heavy weights did best. {berryman2018}",
      "A review of 24 studies in runners with at least six months of experience found that running economy usually improved by 2 to 8%, though not in every study. Two strength sessions a week were enough. {blagrove2018}",
-     "The newest review, with 38 studies, found that heavy lifting improved race times or time to exhaustion by a moderate amount (-0.47, -0.87 to -0.07). Jumps alone gave no sure gain. {llanos2024}"
+     "The newest review, with 38 studies, found that heavy lifting made race times or time to exhaustion moderately better. Jumps alone gave no sure gain. {llanos2024}"
     ]
    },
    {
@@ -15619,7 +17620,7 @@
    },
    {
     "t": "p",
-    "text": "Whatever your goal, WHO recommends all adults do 150 to 300 minutes a week of moderate aerobic activity, or 75 to 150 minutes of vigorous activity, or a mix, along with regular muscle-strengthening activity. {who2020}"
+    "text": "Whatever your goal, WHO recommends all adults do 150 to 300 minutes a week of moderate cardio, 75 to 150 minutes of hard cardio, or a mix. Add regular strength training. {who2020}"
    },
    {
     "t": "h2",
@@ -15664,6 +17665,37 @@
    {
     "t": "p",
     "text": "These ladders are a practical guide to the order of difficulty. Levlofit's level checks for calisthenics are set in the app."
+   },
+   {
+    "t": "h2",
+    "text": "Words to know first",
+    "auto": true
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Word",
+     "What it means"
+    ],
+    "rows": [
+     [
+      "Load",
+      "How heavy the weight is"
+     ],
+     [
+      "Rep and set",
+      "A rep is one full movement, such as one squat down and up. A set is a group of reps without a rest. \"3 sets of 10\" means 10 reps, rest, 10 reps, rest, 10 reps"
+     ],
+     [
+      "Core",
+      "The muscles around your belly, sides and lower back that hold your body steady"
+     ],
+     [
+      "Range of motion",
+      "How far a joint moves in an exercise, for example how deep you squat"
+     ]
+    ],
+    "auto": true
    },
    {
     "t": "h2",
@@ -15869,6 +17901,29 @@
    },
    {
     "t": "h2",
+    "text": "Words to know first",
+    "auto": true
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Word",
+     "What it means"
+    ],
+    "rows": [
+     [
+      "Aerobic",
+      "Steady activity that makes you breathe harder but that you can keep up for a long time, such as fast walking, cycling or easy running"
+     ],
+     [
+      "WHO",
+      "The World Health Organization, the health agency of the United Nations"
+     ]
+    ],
+    "auto": true
+   },
+   {
+    "t": "h2",
     "text": "Three kinds of session"
    },
    {
@@ -15947,10 +18002,10 @@
    {
     "t": "note",
     "kind": "evidence",
-    "title": "Evidence: uncertain, from one exploratory study",
+    "title": "Evidence: uncertain, from one early study",
     "paras": [
      "A one-year study followed 874 novice runners. Overall, injury rates did not differ significantly between those increasing weekly distance by under 10%, 10 to 30%, or over 30%. {nielsen2014}",
-     "For distance-related injuries specifically, those increasing by more than 30% had a higher rate than those under 10% (hazard ratio 1.59), but the interval included no effect (0.96 to 2.66). Those increases were counted over two weeks. {nielsen2014}"
+     "For injuries that come from distance, runners who added more than 30% were hurt more often than those who added less than 10%, but the difference could be chance. Those increases were counted over two weeks. {nielsen2014}"
     ]
    },
    {
@@ -16041,6 +18096,25 @@
    },
    {
     "t": "h2",
+    "text": "Words to know first",
+    "auto": true
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Word",
+     "What it means"
+    ],
+    "rows": [
+     [
+      "Volume",
+      "How much training you do, usually counted as hard sets for each muscle in a week"
+     ]
+    ],
+    "auto": true
+   },
+   {
+    "t": "h2",
     "text": "Plyometrics"
    },
    {
@@ -16048,7 +18122,7 @@
     "kind": "evidence",
     "title": "Evidence: moderate, read in its published summary",
     "paras": [
-     "A meta-analysis of 56 studies on jump training found the largest gains in jump height came from programmes longer than 10 weeks, with more than 20 sessions, and with more than 50 jumps a session. Combining jump types beat using only one. Adding weight gave no extra benefit. {saez2009}"
+     "In 56 studies on jump training pooled together, people gained the most jump height from programmes longer than 10 weeks. The best ones had more than 20 sessions in all, and more than 50 jumps a session. Combining jump types beat using only one. Adding weight gave no extra benefit. {saez2009}"
     ]
    },
    {
@@ -16385,6 +18459,29 @@
    },
    {
     "t": "h2",
+    "text": "Words to know first",
+    "auto": true
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Word",
+     "What it means"
+    ],
+    "rows": [
+     [
+      "Hinge",
+      "Bending at the hips with a flat back and pushing your bottom back, as in a deadlift"
+     ],
+     [
+      "Glutes",
+      "The muscles of your bottom"
+     ]
+    ],
+    "auto": true
+   },
+   {
+    "t": "h2",
     "text": "The main moves"
    },
    {
@@ -16498,6 +18595,41 @@
    {
     "t": "p",
     "text": "Much fitness content assumes a full gym and treats everything else as a compromise. Levlofit asks what you actually have, and builds your plan around that. This chapter explains the thinking, so you can make good swaps yourself."
+   },
+   {
+    "t": "h2",
+    "text": "Words to know first",
+    "auto": true
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Word",
+     "What it means"
+    ],
+    "rows": [
+     [
+      "ACSM",
+      "The American College of Sports Medicine, a large body of sports doctors and scientists that publishes training advice"
+     ],
+     [
+      "Rep and set",
+      "A rep is one full movement, such as one squat down and up. A set is a group of reps without a rest. \"3 sets of 10\" means 10 reps, rest, 10 reps, rest, 10 reps"
+     ],
+     [
+      "Load",
+      "How heavy the weight is"
+     ],
+     [
+      "Range of motion",
+      "How far a joint moves in an exercise, for example how deep you squat"
+     ],
+     [
+      "Mobility",
+      "How far you can move a joint by yourself, with control"
+     ]
+    ],
+    "auto": true
    },
    {
     "t": "h2",
@@ -16615,6 +18747,29 @@
    },
    {
     "t": "h2",
+    "text": "Words to know first",
+    "auto": true
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Word",
+     "What it means"
+    ],
+    "rows": [
+     [
+      "Load",
+      "How heavy the weight is"
+     ],
+     [
+      "WHO",
+      "The World Health Organization, the health agency of the United Nations"
+     ]
+    ],
+    "auto": true
+   },
+   {
+    "t": "h2",
     "text": "Myths and evidence"
    },
    {
@@ -16643,7 +18798,7 @@
     "kind": "evidence",
     "title": "Evidence: moderate",
     "paras": [
-     "A meta-analysis of 78 studies found performance may be slightly lower in the early follicular phase, but effects were trivial and varied, so general phase-based rules are not supported. {mcnulty2020}"
+     "In 78 studies pooled together, performance may have been slightly lower in the first days of the cycle, during the period. The effect was tiny and different from woman to woman, so the studies do not support general rules for each phase. {mcnulty2020}"
     ]
    },
    {
@@ -16667,7 +18822,7 @@
     "kind": "evidence",
     "title": "Evidence: guideline",
     "paras": [
-     "WHO advises pregnant and postpartum women without contraindications to stay active throughout pregnancy and after birth, with at least 150 minutes of moderate aerobic activity a week and a mix of aerobic and muscle-strengthening work. Women who were active before pregnancy can usually continue. {who2020}"
+     "WHO advises women to stay active through pregnancy and after birth, unless a doctor has told them not to. Aim for at least 150 minutes of moderate activity a week, and mix cardio with strength training. Women who were active before pregnancy can usually continue. {who2020}"
     ]
    },
    {
@@ -16720,7 +18875,7 @@
     "kind": "evidence",
     "title": "Evidence: new guideline, moderate certainty",
     "paras": [
-     "A 2025 Canadian guideline found that activity, less sitting and good sleep in the first year after birth improve mood, the pelvic floor and fitness, and lower tiredness, without added harm. {davenport2025} An Asia-Pacific consensus says to start again step by step, as soon as it is medically safe. That depends on the birth and on any problems after it. {lee2021}"
+     "A 2025 Canadian guideline found that activity, less sitting and good sleep in the first year after birth improve mood, the pelvic floor and fitness, and lower tiredness, without added harm. {davenport2025} Experts from Asia and the Pacific say to start again step by step, as soon as it is medically safe. That depends on the birth and on any problems after it. {lee2021}"
     ]
    },
    {
@@ -16764,6 +18919,33 @@
    {
     "t": "p",
     "text": "Muscle and balance fade with age unless you train them. It is never too late: older adults gain strength well."
+   },
+   {
+    "t": "h2",
+    "text": "Words to know first",
+    "auto": true
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Word",
+     "What it means"
+    ],
+    "rows": [
+     [
+      "WHO",
+      "The World Health Organization, the health agency of the United Nations"
+     ],
+     [
+      "Rep and set",
+      "A rep is one full movement, such as one squat down and up. A set is a group of reps without a rest. \"3 sets of 10\" means 10 reps, rest, 10 reps, rest, 10 reps"
+     ],
+     [
+      "ACSM",
+      "The American College of Sports Medicine, a large body of sports doctors and scientists that publishes training advice"
+     ]
+    ],
+    "auto": true
    },
    {
     "t": "h2",
@@ -16844,7 +19026,7 @@
     "kind": "warn",
     "title": "Check first",
     "paras": [
-     "Levlofit builds plans for ages 18 to 80. Age alone is not a reason to see a doctor first. {riebe2015} A heart, metabolic or kidney disease is, and so are warning signs such as chest pain, fainting or breathlessness with little effort. Read [[safety-first|Safe to start]] again."
+     "Levlofit builds plans for ages 18 to 80. Age alone is not a reason to see a doctor first. {riebe2015} A heart or kidney disease or diabetes is, and so are warning signs such as chest pain, fainting or breathlessness with little effort. Read [[safety-first|Safe to start]] again."
     ]
    },
    {
@@ -16882,6 +19064,37 @@
    {
     "t": "p",
     "text": "This closing chapter puts the book into one week, maps out your first twelve weeks, shows how to tell it is working, and answers common questions. It is practical guidance built on the rest of this Handbook. Your Levlofit plan does this for you, and this chapter helps you understand and adjust it."
+   },
+   {
+    "t": "h2",
+    "text": "Words to know first",
+    "auto": true
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Word",
+     "What it means"
+    ],
+    "rows": [
+     [
+      "Hinge",
+      "Bending at the hips with a flat back and pushing your bottom back, as in a deadlift"
+     ],
+     [
+      "WHO",
+      "The World Health Organization, the health agency of the United Nations"
+     ],
+     [
+      "Load",
+      "How heavy the weight is"
+     ],
+     [
+      "Rep and set",
+      "A rep is one full movement, such as one squat down and up. A set is a group of reps without a rest. \"3 sets of 10\" means 10 reps, rest, 10 reps, rest, 10 reps"
+     ]
+    ],
+    "auto": true
    },
    {
     "t": "h2",
@@ -17074,7 +19287,46 @@
    },
    {
     "t": "p",
-    "text": "Endurance comes mostly from a lot of easy aerobic work, plus a smaller amount of hard intervals, built up gradually so your muscles, tendons and bones keep pace with your heart and lungs. This chapter goes deeper than [[running-guide|Running]] and [[cardio-intensity|Easy, moderate and hard cardio]]. It applies to running, cycling, swimming, rowing and walking alike."
+    "text": "Endurance comes mostly from a lot of easy work and a smaller amount of hard intervals. Build up gradually, so that your muscles, tendons and bones keep pace with your heart and lungs. This chapter goes deeper than [[running-guide|Running]] and [[cardio-intensity|Easy, moderate and hard cardio]]. It applies to running, cycling, swimming, rowing and walking alike."
+   },
+   {
+    "t": "h2",
+    "text": "Words to know first",
+    "auto": true
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Word",
+     "What it means"
+    ],
+    "rows": [
+     [
+      "Volume",
+      "How much training you do, usually counted as hard sets for each muscle in a week"
+     ],
+     [
+      "Lactate threshold",
+      "The fastest pace you could hold for about an hour. Above it, tiredness builds up quickly"
+     ],
+     [
+      "WHO",
+      "The World Health Organization, the health agency of the United Nations"
+     ],
+     [
+      "HIIT",
+      "High-intensity interval training: short hard efforts with easy breaks between"
+     ],
+     [
+      "Running economy",
+      "How much oxygen you use at a given speed. Better economy means the same speed feels easier"
+     ],
+     [
+      "Failure",
+      "The point in a set where you cannot do one more rep with good form, even if you try"
+     ]
+    ],
+    "auto": true
    },
    {
     "t": "h2",
@@ -17094,7 +19346,7 @@
     "kind": "evidence",
     "title": "Evidence: no clear winner",
     "paras": [
-     "A 2025 analysis of 13 studies in endurance-trained athletes found no difference in maximal oxygen uptake or time-trial performance between a polarised split (mostly easy, some very hard, little in between) and a pyramidal split. {rosenblat2025}"
+     "A 2025 analysis of 13 studies in endurance-trained athletes compared two ways to share out the work. One was mostly easy, some very hard and little in between. The other was mostly easy, less medium and the least very hard. Fitness and race performance came out the same. {rosenblat2025}"
     ]
    },
    {
@@ -17126,7 +19378,7 @@
     "kind": "evidence",
     "title": "Evidence: moderate",
     "paras": [
-     "A meta-analysis of controlled trials found that high-intensity interval training (HIT) raised maximal oxygen uptake (VO2max) a little more than continuous endurance training. {milanovic2015}"
+     "In trials pooled together, high-intensity interval training (HIT) raised VO2max, the most oxygen the body can use, a little more than steady endurance training. {milanovic2015}"
     ]
    },
    {
@@ -17183,9 +19435,9 @@
    {
     "t": "note",
     "kind": "evidence",
-    "title": "Evidence: moderate, from one large cohort",
+    "title": "Evidence: moderate, from one large study",
     "paras": [
-     "In a study of more than 5,200 runners, most of them with years of experience, overuse injuries rose when a single run was more than 10% longer than the longest run of the previous 30 days. The week-to-week change in distance showed no link. {frandsen2025}"
+     "A study followed more than 5,200 runners, most of them with years of experience. Overuse injuries rose when a single run was more than 10% longer than the longest run of the previous 30 days. The week-to-week change in distance showed no link. {frandsen2025}"
     ]
    },
    {
@@ -17205,7 +19457,7 @@
     "kind": "evidence",
     "title": "Evidence: moderate",
     "paras": [
-     "A review of 24 studies in runners with at least six months of experience found that adding strength training usually improved running economy by 2 to 8%, and tended to improve time-trial performance over 1.5 to 10 km, without harming body composition. Two strength sessions a week are enough, one keeps the gain, and sets to failure were not needed. {blagrove2018}",
+     "A review of 24 studies looked at runners with at least six months of experience. Adding strength training usually improved running economy by 2 to 8% and tended to make them faster over 1.5 to 10 km. It did not make them gain fat or lose muscle. Two strength sessions a week are enough, one keeps the gain, and going to failure was not needed. {blagrove2018}",
      "A newer review of 38 studies found the same for heavy lifting; jumps alone gave no sure gain. {llanos2024} No study here was in beginners."
     ]
    },
@@ -17271,7 +19523,7 @@
     "kind": "evidence",
     "title": "Evidence: moderate, in competitive athletes, read in its published summary",
     "paras": [
-     "A meta-analysis found that the best taper lasted about two weeks, with training volume cut by 41 to 60% and training intensity kept the same. {bosquet2007}"
+     "Studies pooled together found that the best taper lasted about two weeks. The amount of training was cut by 41 to 60%, and the pace stayed the same. {bosquet2007}"
     ]
    },
    {
@@ -17287,7 +19539,7 @@
     "kind": "evidence",
     "title": "Evidence: moderate",
     "paras": [
-     "A review of carbohydrate during exercise found that in sessions of about an hour, a mouth rinse or small amounts of carbohydrate can help. For longer sessions, a single carbohydrate source can be used at up to about 60 g an hour, and ultra-endurance events call for about 90 g an hour, which needs a mix of carbohydrate types such as glucose with fructose. {jeukendrup2014}",
+     "A review of carbohydrate during exercise found that in sessions of about an hour, a mouth rinse or small amounts of carbohydrate can help. For longer sessions, a single kind of carbohydrate can be used at up to about 60 g an hour. Events of many hours call for about 90 g an hour, which needs a mix, such as glucose with fructose. {jeukendrup2014}",
      "These numbers come from trained athletes who race; slower people need less. The author worked for a sports drink company's institute. {jeukendrup2014}"
     ]
    },
@@ -17342,6 +19594,57 @@
    },
    {
     "t": "h2",
+    "text": "Words to know first",
+    "auto": true
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Word",
+     "What it means"
+    ],
+    "rows": [
+     [
+      "Periodisation",
+      "A plan that changes your training over weeks and months, for example first lighter, then heavier"
+     ],
+     [
+      "1RM",
+      "One-rep max: the most weight you can lift once with good form. If that is 50 kg, then 80% of your 1RM is 40 kg"
+     ],
+     [
+      "Rep and set",
+      "A rep is one full movement, such as one squat down and up. A set is a group of reps without a rest. \"3 sets of 10\" means 10 reps, rest, 10 reps, rest, 10 reps"
+     ],
+     [
+      "ACSM",
+      "The American College of Sports Medicine, a large body of sports doctors and scientists that publishes training advice"
+     ],
+     [
+      "Working set",
+      "A hard set that counts, after your lighter warm-up sets"
+     ],
+     [
+      "Volume",
+      "How much training you do, usually counted as hard sets for each muscle in a week"
+     ],
+     [
+      "Load",
+      "How heavy the weight is"
+     ],
+     [
+      "RIR",
+      "Reps in reserve: how many more good reps you could have done when you stopped the set. 2 RIR means two were left"
+     ],
+     [
+      "Double progression",
+      "First you add reps, for example from 8 to 12. When every set reaches 12, you add weight and start at 8 again"
+     ]
+    ],
+    "auto": true
+   },
+   {
+    "t": "h2",
     "text": "What the research shows"
    },
    {
@@ -17349,8 +19652,8 @@
     "kind": "evidence",
     "title": "Evidence: contested; both reviews read in their published summaries",
     "paras": [
-     "A meta-analysis of studies that matched total training volume found that periodised training gave larger gains in one-rep max (1RM) strength than non-periodised training, but muscle growth did not differ. {moesgaard2022}",
-     "Undulating periodisation gave larger 1RM gains than linear periodisation, an advantage seen in trained participants but not in untrained ones, and muscle growth did not differ between the two. {moesgaard2022}"
+     "Pooled studies in which everyone did the same amount of training found that periodised plans gave larger gains in one-rep max (1RM) strength than plans that stay the same. Muscle growth did not differ. {moesgaard2022}",
+     "Changing reps and weight within the week (undulating) gave larger 1RM gains than going steadily from light to heavy (linear). Only trained people had this gain, not untrained ones. Muscle growth did not differ between the two. {moesgaard2022}"
     ]
    },
    {
@@ -17358,7 +19661,7 @@
     "kind": "evidence",
     "title": "Evidence: moderate, from an earlier review",
     "paras": [
-     "An earlier meta-analysis of 18 studies also found larger 1RM gains after periodised than non-periodised training. {williams2017}"
+     "An earlier look at 18 studies also found larger 1RM gains with periodised plans. {williams2017}"
     ]
    },
    {
@@ -17473,7 +19776,7 @@
   "volume": "Volume VII · Reference",
   "title": "Strong for life: training in your 50s, 60s and beyond",
   "summary": "Why muscle and power fade with age, how strength, power and balance training slow it, and how much protein helps.",
-  "minutes": 3,
+  "minutes": 4,
   "sources": {
    "cruzjentoft2019": "Cruz-Jentoft AJ et al. Sarcopenia: revised European consensus on definition and diagnosis. Age Ageing 2019;48(1):16-31. doi:10.1093/ageing/afy169",
    "fragala2019": "Fragala MS, Cadore EL, Dorgo S, Izquierdo M, Kraemer WJ, Peterson MD, Ryan ED. Resistance training for older adults: position statement from the National Strength and Conditioning Association. J Strength Cond Res 2019;33(8):2019-2052. doi:10.1519/JSC.0000000000003230",
@@ -17493,14 +19796,45 @@
    },
    {
     "t": "h2",
+    "text": "Words to know first",
+    "auto": true
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Word",
+     "What it means"
+    ],
+    "rows": [
+     [
+      "Rep and set",
+      "A rep is one full movement, such as one squat down and up. A set is a group of reps without a rest. \"3 sets of 10\" means 10 reps, rest, 10 reps, rest, 10 reps"
+     ],
+     [
+      "1RM",
+      "One-rep max: the most weight you can lift once with good form. If that is 50 kg, then 80% of your 1RM is 40 kg"
+     ],
+     [
+      "WHO",
+      "The World Health Organization, the health agency of the United Nations"
+     ],
+     [
+      "g per kg",
+      "Grams for each kilo you weigh. At 60 kg, 1.6 g per kg is 96 g a day"
+     ]
+    ],
+    "auto": true
+   },
+   {
+    "t": "h2",
     "text": "Why muscle matters with age"
    },
    {
     "t": "note",
     "kind": "evidence",
-    "title": "Evidence: consensus statement",
+    "title": "Evidence: a joint statement of experts",
     "paras": [
-     "A European consensus describes sarcopenia, the loss of muscle strength and mass, as a muscle disease rooted in adverse muscle changes that build up across a lifetime, and says nutrition and exercise training seem to slow or reverse these changes. {cruzjentoft2019}"
+     "European experts describe sarcopenia, the loss of muscle strength and mass, as a muscle disease that builds up across a lifetime. They say that good food and exercise seem to slow it or turn it back. {cruzjentoft2019}"
     ]
    },
    {
@@ -17513,7 +19847,7 @@
    },
    {
     "t": "p",
-    "text": "A simple sign from the same consensus: if five rises from a chair, arms crossed, take you more than 15 seconds, your legs may be weak. Tell your doctor, and train them. {cruzjentoft2019}"
+    "text": "A simple sign from the same experts: if five rises from a chair, arms crossed, take you more than 15 seconds, your legs may be weak. Tell your doctor, and train them. {cruzjentoft2019}"
    },
    {
     "t": "h2",
@@ -17524,7 +19858,7 @@
     "kind": "evidence",
     "title": "Evidence: position statement, read in a summary",
     "paras": [
-     "For healthy older adults, the NSCA advises resistance training on 2 to 3 days a week, building towards 2 to 3 sets per muscle group of 6 to 12 repetitions at moderate to high effort, eventually around 70 to 85% of your one-rep max. Beginners can start with one set. {fragala2019}",
+     "For healthy older adults, the NSCA advises strength training on 2 to 3 days a week. Build towards 2 to 3 sets for each muscle group, of 6 to 12 reps, with moderate to high effort. The weight can rise in time to around 70 to 85% of your one-rep max. Beginners can start with one set. {fragala2019}",
      "The same statement encourages power training: lifting a lighter load, about 40 to 60% of your one-rep max, quickly and with control. {fragala2019}"
     ]
    },
@@ -17625,7 +19959,7 @@
     "kind": "evidence",
     "title": "Evidence: expert position paper",
     "paras": [
-     "The PROT-AGE study group recommends that older people eat at least 1.0 to 1.2 g of protein per kg of body weight a day, and 1.2 g per kg or more for those who exercise or are otherwise active. {bauer2013}"
+     "An expert group on protein for older people (PROT-AGE) recommends at least 1.0 to 1.2 g of protein per kg of body weight a day. Those who exercise or are active otherwise need 1.2 g per kg or more. {bauer2013}"
     ]
    },
    {
@@ -17641,7 +19975,7 @@
     "kind": "warn",
     "title": "Check with your doctor",
     "paras": [
-     "If you have heart, lung, kidney or metabolic disease, low bone density, or symptoms such as chest pain or breathlessness on effort, check with your doctor before you start hard training. [[safety-first|Safe to start]] has the full list."
+     "If you have a heart, lung or kidney disease, diabetes, weak bones, or symptoms such as chest pain or breathlessness on effort, check with your doctor before you start hard training. [[safety-first|Safe to start]] has the full list."
     ]
    },
    {
@@ -17700,14 +20034,14 @@
    {
     "t": "note",
     "kind": "evidence",
-    "title": "Evidence: moderate, from a meta-analysis",
+    "title": "Evidence: moderate, from many studies pooled together",
     "paras": [
-     "A meta-analysis found exercise performance might be trivially lower in the early follicular phase, around your period, and recommended a personalised approach based on each woman's own response. {mcnulty2020}"
+     "Studies pooled together found that performance might be a tiny bit lower in the first days of the cycle, around your period. The authors advise each woman to go by her own response. {mcnulty2020}"
     ]
    },
    {
     "t": "p",
-    "text": "So there is no need to plan your training around cycle phases. This is a Levlofit tip: train by how you feel, and on days with heavy symptoms lower the load or choose a lighter session."
+    "text": "So there is no need to plan your training around cycle phases. This is a Levlofit tip: train by how you feel, and on days with heavy symptoms take less weight or choose a lighter session."
    },
    {
     "t": "h2",
@@ -17745,9 +20079,9 @@
    {
     "t": "note",
     "kind": "evidence",
-    "title": "Evidence: moderate, from a meta-analysis",
+    "title": "Evidence: moderate, from many studies pooled together",
     "paras": [
-     "A meta-analysis of 75 exercise studies with 5,300 women after menopause found a significant but small effect of exercise on bone density at the spine and hip. {shojaa2020}",
+     "In 75 exercise studies with 5,300 women after menopause, exercise made the bones of the spine and hip a little denser. The effect was small but sure. {shojaa2020}",
      "Most of those programmes used weight-bearing exercise such as brisk walking or stepping, progressive resistance training, or both. The authors could not say which training is best, and bone density is not the same as fewer broken bones. {shojaa2020}"
     ]
    },
@@ -17798,14 +20132,45 @@
    },
    {
     "t": "h2",
+    "text": "Words to know first",
+    "auto": true
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Word",
+     "What it means"
+    ],
+    "rows": [
+     [
+      "Split",
+      "How you share your muscles out over the days of the week, for example upper body one day and legs the next"
+     ],
+     [
+      "Working set",
+      "A hard set that counts, after your lighter warm-up sets"
+     ],
+     [
+      "Volume",
+      "How much training you do, usually counted as hard sets for each muscle in a week"
+     ],
+     [
+      "Rep and set",
+      "A rep is one full movement, such as one squat down and up. A set is a group of reps without a rest. \"3 sets of 10\" means 10 reps, rest, 10 reps, rest, 10 reps"
+     ]
+    ],
+    "auto": true
+   },
+   {
+    "t": "h2",
     "text": "What the research shows"
    },
    {
     "t": "note",
     "kind": "evidence",
-    "title": "Evidence: moderate, from a meta-analysis",
+    "title": "Evidence: moderate, from many studies pooled together",
     "paras": [
-     "A meta-analysis of 14 studies with 392 people found that split and full-body routines gave similar gains in strength and in muscle size, as long as total training volume was the same. {ramoscampo2024}"
+     "In 14 studies with 392 people, split and full-body routines gave similar gains in strength and in muscle size, as long as the total amount of training was the same. {ramoscampo2024}"
     ]
    },
    {
@@ -17813,7 +20178,7 @@
     "kind": "evidence",
     "title": "Evidence: strong, from an overview of reviews",
     "paras": [
-     "The American College of Sports Medicine's overview found that muscle growth did not depend on training a muscle once versus more than five times a week when total volume was equal, while strength improved with training at least twice a week. {acsm2026}"
+     "The American College of Sports Medicine looked at many reviews. With the same amount of training, muscles grew the same whether they were trained once or more than five times a week. Strength improved with training at least twice a week. {acsm2026}"
     ]
    },
    {
@@ -17992,6 +20357,33 @@
    },
    {
     "t": "h2",
+    "text": "Words to know first",
+    "auto": true
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Word",
+     "What it means"
+    ],
+    "rows": [
+     [
+      "Hamstrings",
+      "The muscles at the back of your thigh"
+     ],
+     [
+      "Rep and set",
+      "A rep is one full movement, such as one squat down and up. A set is a group of reps without a rest. \"3 sets of 10\" means 10 reps, rest, 10 reps, rest, 10 reps"
+     ],
+     [
+      "Mobility",
+      "How far you can move a joint by yourself, with control"
+     ]
+    ],
+    "auto": true
+   },
+   {
+    "t": "h2",
     "text": "Strength comes first"
    },
    {
@@ -18015,12 +20407,12 @@
     "kind": "evidence",
     "title": "Evidence: moderate",
     "paras": [
-     "A review of 43 studies found that adding cardio to strength training cost some explosive strength, more so when both were done in the same session than when they were at least 3 hours apart. {schumann2022}"
+     "A review of 43 studies found that adding cardio to strength training cost some explosive strength. It cost more when both were done in the same session than when they were at least 3 hours apart. {schumann2022}"
     ]
    },
    {
     "t": "p",
-    "text": "This is a Levlofit tip: put jumps, sprints and fast lifts early in a session, keep each set short (1 to 6 reps), rest 2 to 5 minutes, and stop a set as soon as it slows down."
+    "text": "This is a Levlofit tip. Put jumps, sprints and fast lifts early in a session. Keep each set short (1 to 6 reps), rest 2 to 5 minutes, and stop a set as soon as it slows down."
    },
    {
     "t": "h2",
@@ -18031,7 +20423,7 @@
     "kind": "evidence",
     "title": "Evidence: moderate, read in its published summary",
     "paras": [
-     "A meta-analysis of 56 studies found the largest gains in jump height came from programmes longer than 10 weeks, with more than 20 sessions and more than 50 jumps a session, combining jump types. {saez2009}",
+     "In 56 studies pooled together, people gained the most jump height from programmes longer than 10 weeks. The best ones had more than 20 sessions in all, more than 50 jumps a session, and different kinds of jumps. {saez2009}",
      "For runners, jumps alone gave no sure gain; heavy lifting did. {llanos2024}"
     ]
    },
@@ -18081,7 +20473,7 @@
     "kind": "evidence",
     "title": "Evidence: strong, in male footballers",
     "paras": [
-     "A meta-analysis of 8,459 athletes, almost all of them male footballers, found about half as many hamstring injuries with prevention programmes that include the Nordic hamstring exercise. The two studies in women showed no clear effect. {vandyk2019}"
+     "In studies with 8,459 athletes, almost all of them male footballers, prevention programmes that include the Nordic hamstring exercise went with about half as many hamstring injuries. The two studies in women showed no clear effect. {vandyk2019}"
     ]
    },
    {
@@ -18180,6 +20572,73 @@
    },
    {
     "t": "h2",
+    "text": "Words to know first",
+    "auto": true
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Word",
+     "What it means"
+    ],
+    "rows": [
+     [
+      "Working set",
+      "A hard set that counts, after your lighter warm-up sets"
+     ],
+     [
+      "Failure",
+      "The point in a set where you cannot do one more rep with good form, even if you try"
+     ],
+     [
+      "Rep and set",
+      "A rep is one full movement, such as one squat down and up. A set is a group of reps without a rest. \"3 sets of 10\" means 10 reps, rest, 10 reps, rest, 10 reps"
+     ],
+     [
+      "Triceps",
+      "The muscle at the back of your upper arm, which straightens your elbow"
+     ],
+     [
+      "Drop set",
+      "A hard set that you continue at once with a lighter weight"
+     ],
+     [
+      "Compound exercise",
+      "An exercise that moves several joints at once, such as a squat, row or push-up"
+     ],
+     [
+      "Isolation exercise",
+      "An exercise that moves one joint, such as a curl or a leg extension"
+     ],
+     [
+      "Lats",
+      "The big muscles at the sides of your back, which pull your arms down and back"
+     ],
+     [
+      "Quads",
+      "The muscles at the front of your thigh"
+     ],
+     [
+      "Hamstrings",
+      "The muscles at the back of your thigh"
+     ],
+     [
+      "Glutes",
+      "The muscles of your bottom"
+     ],
+     [
+      "Core",
+      "The muscles around your belly, sides and lower back that hold your body steady"
+     ],
+     [
+      "Load",
+      "How heavy the weight is"
+     ]
+    ],
+    "auto": true
+   },
+   {
+    "t": "h2",
     "text": "Weekly sets by level"
    },
    {
@@ -18239,7 +20698,7 @@
     "kind": "evidence",
     "title": "Evidence: early, from six small studies",
     "paras": [
-     "A meta-analysis found no significant difference in muscle growth between drop sets and traditional sets, and some drop-set methods took a half to a third of the time. {sodal2023}",
+     "Studies pooled together found no sure difference in muscle growth between drop sets and normal sets, and some drop-set methods took a half to a third of the time. {sodal2023}",
      "Supersets, two exercises back to back, made sessions about 37% shorter, with no clear loss of strength or size. Only three studies followed people for weeks, and supersets feel harder. Pair opposite muscles: the same muscle twice loses repetitions. {zhang2025}"
     ]
    },
@@ -18388,6 +20847,25 @@
    },
    {
     "t": "h2",
+    "text": "Words to know first",
+    "auto": true
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Word",
+     "What it means"
+    ],
+    "rows": [
+     [
+      "Load",
+      "How heavy the weight is"
+     ]
+    ],
+    "auto": true
+   },
+   {
+    "t": "h2",
     "text": "Workout formats"
    },
    {
@@ -18438,7 +20916,7 @@
     "kind": "evidence",
     "title": "Evidence: one small study",
     "paras": [
-     "In the original study, seven people did seven to eight sets of 20 seconds at about 170% of the effort that matches their VO2max, with 10 seconds' rest between, 5 days a week for 6 weeks. Their VO2max rose by 7 ml/kg/min and their anaerobic capacity by 28%. {tabata1996}"
+     "In the original study, seven people did seven to eight sets of 20 seconds of extremely hard cycling, far above a pace they could keep up, with 10 seconds' rest between. They did this 5 days a week for 6 weeks. Their VO2max, the most oxygen the body can use, rose by 7 ml/kg/min, and what they could do in very hard short efforts rose by 28%. {tabata1996}"
     ]
    },
    {
@@ -18485,7 +20963,7 @@
    {
     "t": "note",
     "kind": "evidence",
-    "title": "Evidence: systematic review",
+    "title": "Evidence: a review of the studies",
     "paras": [
      "A review of 11 studies measured how strongman exercises move and load the body. Its authors expect them to be useful to coaches and to people in manual and military work. It did not test whether training with them makes people stronger. {hindle2019}"
     ]
@@ -18569,14 +21047,41 @@
    },
    {
     "t": "h2",
+    "text": "Words to know first",
+    "auto": true
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Word",
+     "What it means"
+    ],
+    "rows": [
+     [
+      "Range of motion",
+      "How far a joint moves in an exercise, for example how deep you squat"
+     ],
+     [
+      "Mobility",
+      "How far you can move a joint by yourself, with control"
+     ],
+     [
+      "Rep and set",
+      "A rep is one full movement, such as one squat down and up. A set is a group of reps without a rest. \"3 sets of 10\" means 10 reps, rest, 10 reps, rest, 10 reps"
+     ]
+    ],
+    "auto": true
+   },
+   {
+    "t": "h2",
     "text": "Yoga"
    },
    {
     "t": "note",
     "kind": "evidence",
-    "title": "Evidence: moderate, from a meta-analysis",
+    "title": "Evidence: moderate, from many studies pooled together",
     "paras": [
-     "A meta-analysis of 12 studies in older adults found yoga had moderate positive effects on muscle strength, balance, mobility and lower-body flexibility. {shin2021}",
+     "In 12 studies of older adults, yoga moderately improved muscle strength, balance, mobility and how flexible the legs were. {shin2021}",
      "The same analysis found no significant effect on cardiorespiratory endurance. {shin2021}"
     ]
    },
@@ -18591,7 +21096,7 @@
    {
     "t": "note",
     "kind": "evidence",
-    "title": "Evidence: low, from a systematic review",
+    "title": "Evidence: low, from a review of the studies",
     "paras": [
      "A review of 16 studies, mostly of people around 60, found no clear difference between Pilates and other forms of exercise for strength, balance or flexibility. The authors rate the evidence as low to very low. {pinto2022}"
     ]
@@ -18607,9 +21112,9 @@
    {
     "t": "note",
     "kind": "evidence",
-    "title": "Evidence: moderate, from a meta-analysis",
+    "title": "Evidence: moderate, from many studies pooled together",
     "paras": [
-     "A meta-analysis found that foam rolling before exercise gave a small, short-term gain in flexibility of about 4%, without reducing muscle performance, and that rolling reduced how sore muscles felt by about 6%. {wiewelhove2019}",
+     "Studies pooled together found that foam rolling before exercise made people about 4% more flexible for a short time, without making the muscles weaker. Rolling also made sore muscles feel about 6% less sore. {wiewelhove2019}",
      "The authors described the overall effects as rather minor. {wiewelhove2019}"
     ]
    },
@@ -18622,7 +21127,7 @@
     "kind": "warn",
     "title": "Check with your doctor",
     "paras": [
-     "If you have glaucoma, high blood pressure that is not controlled, recent eye surgery or osteoporosis, or you are pregnant, ask your doctor which poses and positions to avoid, such as upside-down poses and deep forward bends."
+     "Ask your doctor which poses to avoid, such as upside-down poses and deep forward bends, if any of these is true: you have glaucoma, high blood pressure that is not controlled or osteoporosis, you had eye surgery recently, or you are pregnant."
     ]
    },
    {
@@ -18702,6 +21207,37 @@
    {
     "t": "p",
     "text": "A good coach tests before planning and retests to see what is working. [[baseline-tests|Baseline tests]] gives six simple tests to start with. This chapter widens them to one test for each fitness quality, adds targets to aim for, and covers the tests used for older adults."
+   },
+   {
+    "t": "h2",
+    "text": "Words to know first",
+    "auto": true
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Word",
+     "What it means"
+    ],
+    "rows": [
+     [
+      "1RM",
+      "One-rep max: the most weight you can lift once with good form. If that is 50 kg, then 80% of your 1RM is 40 kg"
+     ],
+     [
+      "Rep and set",
+      "A rep is one full movement, such as one squat down and up. A set is a group of reps without a rest. \"3 sets of 10\" means 10 reps, rest, 10 reps, rest, 10 reps"
+     ],
+     [
+      "Aerobic",
+      "Steady activity that makes you breathe harder but that you can keep up for a long time, such as fast walking, cycling or easy running"
+     ],
+     [
+      "Mobility",
+      "How far you can move a joint by yourself, with control"
+     ]
+    ],
+    "auto": true
    },
    {
     "t": "h2",
@@ -18870,7 +21406,7 @@
     "kind": "evidence",
     "title": "Evidence: validation study",
     "paras": [
-     "Its authors published performance standards for men and women aged 60 to 94, meant to show the fitness needed to stay physically independent into later life, with reliability and validity indicators between .79 and .97. {rikli2013}"
+     "Its authors published standards for men and women aged 60 to 94. They show the fitness you need to live on your own later in life. The test gave steady and fitting results when it was checked. {rikli2013}"
     ]
    },
    {
@@ -18967,6 +21503,25 @@
    },
    {
     "t": "h2",
+    "text": "Words to know first",
+    "auto": true
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Word",
+     "What it means"
+    ],
+    "rows": [
+     [
+      "WHO",
+      "The World Health Organization, the health agency of the United Nations"
+     ]
+    ],
+    "auto": true
+   },
+   {
+    "t": "h2",
     "text": "What Levlofit does with your answers"
    },
    {
@@ -19007,7 +21562,7 @@
     "kind": "evidence",
     "title": "Evidence: guideline",
     "paras": [
-     "WHO advises adults living with high blood pressure, type 2 diabetes, HIV or after cancer to do 150 to 300 minutes of moderate activity a week if they are able, and strength training on 2 or more days. {who2020} That is the same amount as for everyone else. When you cannot reach it, do what your condition allows. {who2020}"
+     "WHO gives the same advice to adults with high blood pressure or type 2 diabetes, with HIV, or after cancer: 150 to 300 minutes of moderate activity a week if you are able, and strength training on 2 or more days. {who2020} That is the same amount as for everyone else. When you cannot reach it, do what your condition allows. {who2020}"
     ]
    },
    {
@@ -19129,7 +21684,7 @@
    {
     "t": "note",
     "kind": "evidence",
-    "title": "Evidence: expert consensus",
+    "title": "Evidence: experts agree",
     "paras": [
      "UK experts advise strength and impact exercise for the bones, balance work against falls, and exercises that strengthen the back. {brookewavell2022} People with osteoporosis should do more, not less. {brookewavell2022}"
     ]
@@ -19245,6 +21800,25 @@
    {
     "t": "p",
     "text": "Millions of people fast for their faith, and many of them train. You do not have to choose between the two. Fasting for faith is your decision. This chapter is only about keeping your training and your food in shape while you do."
+   },
+   {
+    "t": "h2",
+    "text": "Words to know first",
+    "auto": true
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Word",
+     "What it means"
+    ],
+    "rows": [
+     [
+      "Rep and set",
+      "A rep is one full movement, such as one squat down and up. A set is a group of reps without a rest. \"3 sets of 10\" means 10 reps, rest, 10 reps, rest, 10 reps"
+     ]
+    ],
+    "auto": true
    },
    {
     "t": "h2",
@@ -19420,6 +21994,25 @@
    },
    {
     "t": "h2",
+    "text": "Words to know first",
+    "auto": true
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Word",
+     "What it means"
+    ],
+    "rows": [
+     [
+      "Rep and set",
+      "A rep is one full movement, such as one squat down and up. A set is a group of reps without a rest. \"3 sets of 10\" means 10 reps, rest, 10 reps, rest, 10 reps"
+     ]
+    ],
+    "auto": true
+   },
+   {
+    "t": "h2",
     "text": "What a long break really costs"
    },
    {
@@ -19589,6 +22182,29 @@
    {
     "t": "p",
     "text": "You train for a few hours a week. The other hours count too. This chapter is not here to judge you. It shows what is known, and the most useful next step."
+   },
+   {
+    "t": "h2",
+    "text": "Words to know first",
+    "auto": true
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Word",
+     "What it means"
+    ],
+    "rows": [
+     [
+      "WHO",
+      "The World Health Organization, the health agency of the United Nations"
+     ],
+     [
+      "kcal",
+      "Kilocalories, the unit for energy in food. In daily life people just say calories"
+     ]
+    ],
+    "auto": true
    },
    {
     "t": "h2",
@@ -19876,6 +22492,25 @@
    },
    {
     "t": "h2",
+    "text": "Words to know first",
+    "auto": true
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Word",
+     "What it means"
+    ],
+    "rows": [
+     [
+      "Load",
+      "How heavy the weight is"
+     ]
+    ],
+    "auto": true
+   },
+   {
+    "t": "h2",
     "text": "How your plan reacts to pain"
    },
    {
@@ -19995,8 +22630,8 @@
   "partTitle": "Reference",
   "volume": "Volume VII · Reference",
   "title": "Glossary, A to Z",
-  "summary": "Plain meanings for the training, nutrition and recovery words used across the Handbook.",
-  "minutes": 4,
+  "summary": "Plain meanings for every training, food and recovery word used in the Handbook.",
+  "minutes": 8,
   "sources": {},
   "blocks": [
    {
@@ -20005,7 +22640,7 @@
    },
    {
     "t": "p",
-    "text": "This glossary explains the words used across the Handbook, in plain language. [[welcome|Welcome]] lists the few words that have a special meaning inside the Levlofit app."
+    "text": "This glossary explains the words of the Handbook in plain language. Each chapter also starts with a short box, \"Words to know first\", with the words you need there. [[welcome|Welcome]] lists the few words that have a special meaning inside the Levlofit app."
    },
    {
     "t": "h2",
@@ -20020,15 +22655,23 @@
     "rows": [
      [
       "1RM",
-      "One-rep max: the most you can lift once with good form"
+      "One-rep max: the most weight you can lift once with good form. If that is 50 kg, then 80% of your 1RM is 40 kg"
      ],
      [
       "Accessory exercise",
-      "A supporting exercise that strengthens a weak point of a main lift"
+      "A smaller exercise that helps a big lift, such as curls after rows"
+     ],
+     [
+      "ACSM",
+      "The American College of Sports Medicine, a large body of sports doctors and scientists that publishes training advice"
      ],
      [
       "Aerobic",
-      "Using oxygen; steady effort you can keep up for a long time"
+      "Steady activity that makes you breathe harder but that you can keep up for a long time, such as fast walking, cycling or easy running"
+     ],
+     [
+      "Amino acids",
+      "The building blocks of protein. Your body takes them from food and builds muscle with them"
      ],
      [
       "AMRAP",
@@ -20036,19 +22679,31 @@
      ],
      [
       "Anaerobic",
-      "Hard efforts that rely partly on energy made without oxygen, lasting seconds to about two minutes"
+      "Very hard effort that you can keep up only for seconds to about two minutes, such as a sprint"
      ],
      [
       "Autoregulation",
-      "Adjusting the load to how ready you are that day, often using RIR or RPE"
+      "Choosing the weight by how ready you feel that day, not by a fixed plan"
      ],
      [
       "Block periodisation",
-      "Training in blocks of a few weeks, each focused on one quality, such as volume, then strength, then peaking"
+      "Training in blocks of a few weeks, each with one aim: first more sets, then heavier weights, then a test"
+     ],
+     [
+      "BMI",
+      "Body mass index: your weight compared with your height. You divide your weight in kilos by your height in metres, twice"
+     ],
+     [
+      "BMR",
+      "The energy your body uses at complete rest, just to stay alive"
+     ],
+     [
+      "Body composition",
+      "How much of your body is fat and how much is muscle, bone and water"
      ],
      [
       "Bracing",
-      "Breathing in and tightening your trunk before and during a heavy lift"
+      "Breathing in and tightening your belly and back before and during a heavy lift"
      ],
      [
       "Bro split",
@@ -20056,35 +22711,59 @@
      ],
      [
       "Calisthenics",
-      "Strength training and skills using your own body weight"
+      "Strength training and skills with your own body weight, such as push-ups and pull-ups"
+     ],
+     [
+      "Calorie deficit",
+      "Eating less energy than you use. This is what makes you lose weight"
+     ],
+     [
+      "Calorie surplus",
+      "Eating more energy than you use. This is what makes you gain weight"
      ],
      [
       "Compound exercise",
-      "An exercise that moves several joints, such as a squat, row or press"
+      "An exercise that moves several joints at once, such as a squat, row or push-up"
      ],
      [
       "Concurrent training",
-      "Training strength and endurance in the same programme"
+      "Training strength and endurance in the same plan. Levlofit calls it hybrid training"
+     ],
+     [
+      "Core",
+      "The muscles around your belly, sides and lower back that hold your body steady"
+     ],
+     [
+      "Creatine",
+      "A powder that fills up a store of quick energy in your muscles for short, hard efforts"
      ],
      [
       "Deload",
-      "A lighter week to shed fatigue, planned or taken when you need it"
+      "A lighter week that lets tiredness fade, taken when you need it"
+     ],
+     [
+      "Delts",
+      "The shoulder muscles: front, side and rear"
      ],
      [
       "DOMS",
-      "Delayed-onset muscle soreness, felt about one to three days after hard or new training"
+      "Muscle soreness that comes about one to three days after hard or new training"
      ],
      [
       "Double progression",
-      "Add reps within a range first, then add weight and start again at the bottom of the range"
+      "First you add reps, for example from 8 to 12. When every set reaches 12, you add weight and start at 8 again"
      ],
      [
       "Drop set",
-      "A set taken close to failure, then continued straight away with a lighter weight"
+      "A hard set that you continue at once with a lighter weight"
      ],
      [
       "Eccentric",
-      "The lowering part of a lift"
+      "The lowering part of a lift, such as going down in a squat"
+     ],
+     [
+      "Electrolytes",
+      "Salts in your body fluids, such as sodium and potassium. You lose some in sweat"
      ],
      [
       "EMOM",
@@ -20095,24 +22774,44 @@
       "The food energy left for your body's needs after the energy used in exercise"
      ],
      [
+      "Failure",
+      "The point in a set where you cannot do one more rep with good form, even if you try"
+     ],
+     [
       "Farmer's walk",
       "Walking while holding a heavy weight in each hand"
      ],
      [
       "Ferritin",
-      "A blood marker of the body's iron stores"
+      "A blood value that shows how much iron your body has in store"
      ],
      [
       "Foam rolling",
       "Rolling a muscle over a firm foam cylinder, as a form of self-massage"
      ],
      [
-      "Hinge",
-      "A movement led by the hips, such as a deadlift or kettlebell swing"
+      "g per kg",
+      "Grams for each kilo you weigh. At 60 kg, 1.6 g per kg is 96 g a day"
+     ],
+     [
+      "Glutes",
+      "The muscles of your bottom"
+     ],
+     [
+      "Glycogen",
+      "The carbohydrate stored in your muscles and liver, together with water"
+     ],
+     [
+      "Hamstrings",
+      "The muscles at the back of your thigh"
      ],
      [
       "HIIT",
-      "High-intensity interval training: hard efforts with easier recovery between"
+      "High-intensity interval training: short hard efforts with easy breaks between"
+     ],
+     [
+      "Hinge",
+      "Bending at the hips with a flat back and pushing your bottom back, as in a deadlift"
      ],
      [
       "Hybrid athlete",
@@ -20120,31 +22819,71 @@
      ],
      [
       "Hypertrophy",
-      "Growth in muscle size"
+      "The growth of a muscle in size"
+     ],
+     [
+      "ICMR-NIN",
+      "India's National Institute of Nutrition, part of the Indian Council of Medical Research. It writes India's food guidelines"
      ],
      [
       "Isolation exercise",
-      "An exercise that moves one joint, such as a curl or leg extension"
+      "An exercise that moves one joint, such as a curl or a leg extension"
      ],
      [
       "Isometric",
-      "Muscle effort without movement, such as a plank or wall sit"
+      "Working a muscle while holding still, such as a plank or wall sit"
+     ],
+     [
+      "ISSN",
+      "The International Society of Sports Nutrition, a group of scientists that publishes advice on food and supplements for training"
+     ],
+     [
+      "kcal",
+      "Kilocalories, the unit for energy in food. In daily life people just say calories"
      ],
      [
       "Lactate threshold",
-      "The effort above which lactate builds up quickly in the blood"
+      "The fastest pace you could hold for about an hour. Above it, tiredness builds up quickly"
+     ],
+     [
+      "Lats",
+      "The big muscles at the sides of your back, which pull your arms down and back"
+     ],
+     [
+      "Lean mass",
+      "Everything in your body that is not fat: muscle with its water, bone and organs"
+     ],
+     [
+      "Leucine",
+      "One of the building blocks of protein. It helps to switch on muscle building after a meal"
      ],
      [
       "Linear periodisation",
-      "Moving steadily from lighter, higher-rep training to heavier, lower-rep training over weeks"
+      "Moving steadily from lighter weights and more reps to heavier weights and fewer reps, over weeks"
      ],
      [
       "Linear progression",
       "Adding a small amount of weight every session or week"
      ],
      [
+      "Load",
+      "How heavy the weight is"
+     ],
+     [
+      "Macros",
+      "Protein, carbohydrate and fat: the parts of food that give energy"
+     ],
+     [
+      "Maintenance",
+      "The calories at which your weight stays the same"
+     ],
+     [
+      "Micronutrients",
+      "Vitamins and minerals. You need them in tiny amounts, and they give no energy"
+     ],
+     [
       "Mobility",
-      "How far you can move a joint actively, with control"
+      "How far you can move a joint by yourself, with control"
      ],
      [
       "Muscle-up",
@@ -20152,11 +22891,15 @@
      ],
      [
       "NEAT",
-      "Energy used in daily movement that is not exercise, such as walking, standing and chores"
+      "The energy you use in the day by moving about without training: walking, standing, housework"
      ],
      [
       "Nordic hamstring curl",
       "A kneeling exercise in which you lower your body forward slowly, using your hamstrings as brakes"
+     ],
+     [
+      "NSCA",
+      "The National Strength and Conditioning Association, an American body of strength coaches and scientists"
      ],
      [
       "Olympic lifts",
@@ -20164,19 +22907,23 @@
      ],
      [
       "Overreaching",
-      "A short-term overload that lowers performance before you recover"
+      "Training so much for a short time that you get weaker, until you rest and recover"
+     ],
+     [
+      "Pecs",
+      "The chest muscles"
      ],
      [
       "Periodisation",
-      "Planned changes in training over time"
+      "A plan that changes your training over weeks and months, for example first lighter, then heavier"
      ],
      [
       "Pilates",
-      "An exercise method of controlled mat or machine movements focused on the trunk, posture and control"
+      "An exercise method with slow, controlled movements on a mat or machine, mostly for the belly, back and posture"
      ],
      [
       "Plyometrics",
-      "Jump and bound training that uses a quick stretch before each push"
+      "Jumping and bounding drills"
      ],
      [
       "Polarised training",
@@ -20184,39 +22931,59 @@
      ],
      [
       "PPL",
-      "A push, pull and legs split"
+      "Push, pull and legs: three kinds of session that take turns"
      ],
      [
       "Progressive overload",
-      "Gradually increasing what your training asks of you"
+      "Asking a little more of your muscles over time: more reps, more weight or more sets"
      ],
      [
       "Pyramidal training",
-      "An endurance plan with mostly easy work, less threshold work and the least hard work"
+      "An endurance plan with mostly easy work, less medium-hard work and the least very hard work"
+     ],
+     [
+      "Quads",
+      "The muscles at the front of your thigh"
+     ],
+     [
+      "Range of motion",
+      "How far a joint moves in an exercise, for example how deep you squat"
+     ],
+     [
+      "Recomposition",
+      "Losing fat and gaining muscle at the same time"
      ],
      [
       "RED-S",
-      "Relative energy deficiency in sport: harm to health and performance from eating too little for your training"
+      "Harm to health and performance from eating too little for the training you do"
+     ],
+     [
+      "Rep and set",
+      "A rep is one full movement, such as one squat down and up. A set is a group of reps without a rest. \"3 sets of 10\" means 10 reps, rest, 10 reps, rest, 10 reps"
      ],
      [
       "RIR",
-      "Reps in reserve: how many more good reps you could have done"
+      "Reps in reserve: how many more good reps you could have done when you stopped the set. 2 RIR means two were left"
      ],
      [
       "RPE",
-      "Rating of perceived exertion, usually on a 1 to 10 scale"
+      "How hard an effort feels, on a scale from 1 (very easy) to 10 (nothing left)"
      ],
      [
       "Running economy",
-      "How much oxygen you use to run at a given speed; better economy means less effort"
+      "How much oxygen you use at a given speed. Better economy means the same speed feels easier"
      ],
      [
       "Sarcopenia",
-      "The loss of muscle strength and mass with age"
+      "The loss of muscle and strength with age"
      ],
      [
       "SIT",
-      "Sprint interval training: very short, all-out sprints with long recovery"
+      "Sprint interval training: very short, all-out sprints with long breaks"
+     ],
+     [
+      "Split",
+      "How you share your muscles out over the days of the week, for example upper body one day and legs the next"
      ],
      [
       "Superset",
@@ -20228,31 +22995,51 @@
      ],
      [
       "Taper",
-      "A planned cut in training before a test or race"
+      "Training less in the last days or weeks before a race or test, so that you start fresh"
      ],
      [
       "TDEE",
-      "Total daily energy expenditure: all the energy you use in a day"
+      "All the energy you use in a day, at rest and moving"
      ],
      [
       "Tempo run",
-      "A steady, comfortably hard run near your threshold"
+      "A steady run at a pace that is hard but that you control"
+     ],
+     [
+      "Training max",
+      "A weight a little below your real best, usually 90% of it, from which a plan works out your weights"
+     ],
+     [
+      "Triceps",
+      "The muscle at the back of your upper arm, which straightens your elbow"
+     ],
+     [
+      "Ultra-processed",
+      "Packaged factory food made with things you would not use at home, such as chips, soft drinks and many biscuits"
      ],
      [
       "Undulating periodisation",
-      "Changing reps and load within the week, for example heavy, light and medium days"
+      "Changing reps and weight within the week, for example a heavy, a light and a medium day"
      ],
      [
       "VO2max",
-      "The most oxygen your body can use per minute, a key marker of aerobic fitness"
+      "The most oxygen your body can use in a minute, a measure of how fit your heart and lungs are"
      ],
      [
       "Volume",
-      "How much training you do, usually counted as hard sets per muscle a week, or distance"
+      "How much training you do, usually counted as hard sets for each muscle in a week"
+     ],
+     [
+      "WHO",
+      "The World Health Organization, the health agency of the United Nations"
+     ],
+     [
+      "Working set",
+      "A hard set that counts, after your lighter warm-up sets"
      ],
      [
       "Zone 2",
-      "Easy, conversational aerobic effort, just below the first threshold"
+      "Easy, steady effort at which you can still talk in full sentences"
      ]
     ]
    }

@@ -28,7 +28,7 @@ Best with 2 or 3 days a week | Best with 4 to 6 days a week
 Each muscle 2 to 3 times a week | Each muscle about twice a week when well designed
 Simple for beginners: every move is practised often | Suits more sets per muscle as you advance
 ::
-For muscle growth, your weekly sets matter more than how many days you spread them over. An older review favoured training a muscle twice a week over once {schoenfeld2016f}, but the larger, newer ones found no difference when total sets were equal. {acsm2026} {pelland2025} For strength, the ACSM found 2 or more sessions a week helped, and with weekly sets equal, extra days may help a little more; pick the layout that fits your week. {acsm2026} {grgic2018f} A split that hits each muscle only once a week ("bro split") can build muscle too when the sets are equal, but it has to fit them all into one long session, which is hard to do well.
+For muscle growth, your weekly sets matter more than how many days you spread them over. An older review favoured training a muscle twice a week over once {schoenfeld2016f}, but the larger, newer ones found no difference when total sets were equal. {acsm2026} {pelland2025} For strength, the ACSM found 2 or more sessions a week helped, and with weekly sets equal, extra days may help a little more; pick the layout that fits your week. {acsm2026} {grgic2018f} Training each muscle only once a week (a "bro split") can build muscle too when the sets are equal. But all the sets then have to fit into one long session, which is hard to do well.
 
 ## Well-known programmes, in plain words
 These are widely used. Few have been tested against each other, so well known does not mean proven better: in a review of 192 studies, 91% of the comparisons between kinds of plan showed no sure difference. {currier2023} Levlofit does not copy them; it uses the same principles.
@@ -82,7 +82,7 @@ All weights come from a training max: work up to a weight you can lift 3 to 5 ti
 | 1 | 5 at 65% | 5 at 75% | 5 or more at 85% | 65% |
 | 2 | 3 at 70% | 3 at 80% | 3 or more at 90% | 70% |
 | 3 | 5 at 75% | 3 at 85% | 1 or more at 95% | 75% |
-A three-day layout: squat and bench press on day 1, deadlift and overhead press on day 2, bench press and squat on day 3. Each day also gets 50 to 100 reps each of one push (dips, push-ups, dumbbell press), one pull (chin-ups, rows, face pulls) and one single-leg or core move (lunges, step-ups, ab work), in any sets you like.
+A three-day layout: squat and bench press on day 1, deadlift and overhead press on day 2, bench press and squat on day 3. Each day also gets 50 to 100 reps each of one push, one pull and one single-leg or belly move, in any sets you like. A push is a dip, push-up or dumbbell press. A pull is a chin-up, row or face pull. The third is a lunge, step-up or ab exercise.
 :: steps Training-max rules
 Each 3-week cycle | Raise the training max by 2.5 kg on bench and overhead press, 5 kg on squat and deadlift.
 Test every 3 cycles | Raise the max as usual, then work up to a set at 100% of it: 3 or more reps means it is right; fewer means re-estimate your max from that set and reset.

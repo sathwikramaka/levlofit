@@ -7,7 +7,7 @@ Athletic training here means power: moving your own body quickly and forcefully.
 
 ## Plyometrics
 > evidence: Evidence: moderate, read in its published summary
-> A meta-analysis of 56 studies on jump training found the largest gains in jump height came from programmes longer than 10 weeks, with more than 20 sessions, and with more than 50 jumps a session. Combining jump types beat using only one. Adding weight gave no extra benefit. {saez2009}
+> In 56 studies on jump training pooled together, people gained the most jump height from programmes longer than 10 weeks. The best ones had more than 20 sessions in all, and more than 50 jumps a session. Combining jump types beat using only one. Adding weight gave no extra benefit. {saez2009}
 Those are amounts for maximising jump height, not a starting point. If you are new to jumping, start with far less, and build up.
 It makes practical sense to do this work fresh, since the quality of each jump matters.
 

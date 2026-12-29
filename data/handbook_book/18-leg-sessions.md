@@ -29,7 +29,7 @@ A barbell back squat and a hack squat can replace each other. Both are squat pat
 Full range is the default. The ACSM found strength improved with a complete range of motion, though it found not enough data on range and growth. Load gained by shortening your range is not progress. {acsm2026}
 "Partial repetitions are always wrong" goes too far, though.
 > evidence: Evidence: moderate for long over short; insufficient for partials over full range
-> In a review of 8 studies, training at longer muscle lengths, the stretched part of a movement, gave more growth than training at shorter lengths (effect size 0.283, 0.04 to 0.52). The advantage was clear at the far and central parts of the muscle. {strey2026}
+> A review of 8 studies compared the stretched part of a movement, such as the bottom of a squat, with the shortened part. Training in the stretched part gave a little more growth. The gain was clear in the middle and the far end of the muscle. {strey2026}
 > The review compared these two partial ranges with each other. It does not show that partials beat a full range.
 In practice:
 - Train through a full range by default.

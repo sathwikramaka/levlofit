@@ -20,7 +20,7 @@ These are coaching ranges built on the research in [[exercise-science|Exercise s
 
 ## Saving time: drop sets and more
 > evidence: Evidence: early, from six small studies
-> A meta-analysis found no significant difference in muscle growth between drop sets and traditional sets, and some drop-set methods took a half to a third of the time. {sodal2023}
+> Studies pooled together found no sure difference in muscle growth between drop sets and normal sets, and some drop-set methods took a half to a third of the time. {sodal2023}
 > Supersets, two exercises back to back, made sessions about 37% shorter, with no clear loss of strength or size. Only three studies followed people for weeks, and supersets feel harder. Pair opposite muscles: the same muscle twice loses repetitions. {zhang2025}
 This is Levlofit guidance: use them when you are short of time, not as a secret to faster growth. Keep drop sets for machines and small muscles, not for heavy free weights, and leave them out as a beginner.
 

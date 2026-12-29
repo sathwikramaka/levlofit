@@ -6,10 +6,10 @@ summary: Full body, upper and lower, push pull legs and body-part splits side by
 A split is how you divide your muscles across the week. When the total number of hard sets is the same, the split matters far less than whether you keep doing it. [[choosing-a-programme|Choosing a programme]] covers the principles; this chapter puts the common splits side by side.
 
 ## What the research shows
-> evidence: Evidence: moderate, from a meta-analysis
-> A meta-analysis of 14 studies with 392 people found that split and full-body routines gave similar gains in strength and in muscle size, as long as total training volume was the same. {ramoscampo2024}
+> evidence: Evidence: moderate, from many studies pooled together
+> In 14 studies with 392 people, split and full-body routines gave similar gains in strength and in muscle size, as long as the total amount of training was the same. {ramoscampo2024}
 > evidence: Evidence: strong, from an overview of reviews
-> The American College of Sports Medicine's overview found that muscle growth did not depend on training a muscle once versus more than five times a week when total volume was equal, while strength improved with training at least twice a week. {acsm2026}
+> The American College of Sports Medicine looked at many reviews. With the same amount of training, muscles grew the same whether they were trained once or more than five times a week. Strength improved with training at least twice a week. {acsm2026}
 So pick the split that fits your week. For strength, practising each main lift at least twice a week helps.
 
 ## The splits side by side

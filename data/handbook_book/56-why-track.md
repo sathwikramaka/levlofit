@@ -9,15 +9,15 @@ Tracking does not build muscle or remove fat. It reduces the error in your own j
 ## Measuring alone is not enough
 "You cannot improve what you never measure" is a management slogan. The closest evidence here suggests something more careful.
 > evidence: Evidence: moderate
-> A review of randomised trials looked at self-weighing for weight loss. Only one study tested self-weighing alone, and there was no evidence it worked (-0.5 kg, -1.3 to 0.3). {madigan2015}
-> Adding self-weighing to a behaviour programme helped (-1.7 kg, -2.6 to -0.8). Programmes that included it beat minimal support (-3.4 kg, -4.2 to -2.6). {madigan2015}
+> A review looked at trials of weighing yourself to lose weight. Only one of them tested weighing alone, and it found no sure effect: 0.5 kg less, which could be chance. {madigan2015}
+> Adding it to a programme that teaches new habits helped: people lost about 1.7 kg more. Whole programmes that included it beat very little support by about 3.4 kg. {madigan2015}
 So tracking does not do the work. It helps you steer the training and eating you are already doing.
 
 ## What tracking is for
 | Purpose | Status |
 | Seeing change too slow to notice | The core reason. Muscle and fat change slowly. |
 | Deciding whether to change something | A measurement earns its place if some result would change what you do. |
-| Accountability | Programmes with accountability lost more weight (-3.6 kg against -2.3 kg, p = 0.03). {madigan2015} |
+| Accountability | Programmes in which people had to answer to someone lost more weight: 3.6 kg against 2.3 kg. {madigan2015} |
 | Motivating you | Not established. Numbers you feel you must satisfy may not help. {teixeira2012} |
 | Proving your plan works | Too much to ask. It can show whether you are progressing. |
 

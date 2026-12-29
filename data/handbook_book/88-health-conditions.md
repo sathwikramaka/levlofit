@@ -17,7 +17,7 @@ A yes to normal training is not a yes to eating less or more. Levlofit asks abou
 
 ## What the guideline says
 > evidence: Evidence: guideline
-> WHO advises adults living with high blood pressure, type 2 diabetes, HIV or after cancer to do 150 to 300 minutes of moderate activity a week if they are able, and strength training on 2 or more days. {who2020} That is the same amount as for everyone else. When you cannot reach it, do what your condition allows. {who2020}
+> WHO gives the same advice to adults with high blood pressure or type 2 diabetes, with HIV, or after cancer: 150 to 300 minutes of moderate activity a week if you are able, and strength training on 2 or more days. {who2020} That is the same amount as for everyone else. When you cannot reach it, do what your condition allows. {who2020}
 
 ## Condition by condition
 ### Heart disease
@@ -56,7 +56,7 @@ Food matters more here, and triggers differ. Do not skip meals, eat slowly, and 
 Tiredness, breathlessness, a pounding heart and pale skin can be signs of iron deficiency anaemia. A blood test shows it. {nhsanaemia} Do not train harder to get over that tiredness, and do not take iron on your own. Your doctor also has to find the reason. New breathlessness locks your sessions until a doctor has cleared you.
 
 ### Weak bones (osteoporosis)
-> evidence: Evidence: expert consensus
+> evidence: Evidence: experts agree
 > UK experts advise strength and impact exercise for the bones, balance work against falls, and exercises that strengthen the back. {brookewavell2022} People with osteoporosis should do more, not less. {brookewavell2022}
 Avoid bending the spine far forward, above all with a weight, and that includes sit-ups. If you have had a spine fracture or several fractures, keep impact to brisk walking and ask a physiotherapist. {brookewavell2022}
 

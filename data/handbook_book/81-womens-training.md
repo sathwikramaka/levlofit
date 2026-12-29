@@ -9,9 +9,9 @@ Women gain strength and muscle from the same training as men, and most training 
 > evidence: Evidence: moderate, from an umbrella review
 > A review of the evidence concluded that, so far, short-term changes in reproductive hormones across the menstrual cycle have not been shown to affect strength performance, muscle growth or strength gains appreciably. {colenso2023}
 > The authors state that building resistance training plans around cyclical hormone changes is not an evidence-based approach. {colenso2023}
-> evidence: Evidence: moderate, from a meta-analysis
-> A meta-analysis found exercise performance might be trivially lower in the early follicular phase, around your period, and recommended a personalised approach based on each woman's own response. {mcnulty2020}
-So there is no need to plan your training around cycle phases. This is a Levlofit tip: train by how you feel, and on days with heavy symptoms lower the load or choose a lighter session.
+> evidence: Evidence: moderate, from many studies pooled together
+> Studies pooled together found that performance might be a tiny bit lower in the first days of the cycle, around your period. The authors advise each woman to go by her own response. {mcnulty2020}
+So there is no need to plan your training around cycle phases. This is a Levlofit tip: train by how you feel, and on days with heavy symptoms take less weight or choose a lighter session.
 
 ## Missed periods are a signal
 > warn: See a doctor
@@ -24,8 +24,8 @@ So there is no need to plan your training around cycle phases. This is a Levlofi
 If your periods are heavy and you feel unusually tired, weak or out of breath, ask your doctor for a blood test rather than taking iron on your own; [[supplements-guide|Supplements]] explains why. This is Levlofit guidance.
 
 ## Menopause
-> evidence: Evidence: moderate, from a meta-analysis
-> A meta-analysis of 75 exercise studies with 5,300 women after menopause found a significant but small effect of exercise on bone density at the spine and hip. {shojaa2020}
+> evidence: Evidence: moderate, from many studies pooled together
+> In 75 exercise studies with 5,300 women after menopause, exercise made the bones of the spine and hip a little denser. The effect was small but sure. {shojaa2020}
 > Most of those programmes used weight-bearing exercise such as brisk walking or stepping, progressive resistance training, or both. The authors could not say which training is best, and bone density is not the same as fewer broken bones. {shojaa2020}
 This is a Levlofit tip: keep lifting progressively heavier weights and add some weight-bearing exercise each week, so that you protect muscle as well as bone. Hormone therapy and bone density scans are questions for your doctor.
 [[strong-for-life|Strong for life]] covers strength, power and balance training as you get older.

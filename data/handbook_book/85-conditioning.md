@@ -16,7 +16,7 @@ These are the common formats you will see in gyms and apps. They are ways of arr
 
 ## What Tabata really was
 > evidence: Evidence: one small study
-> In the original study, seven people did seven to eight sets of 20 seconds at about 170% of the effort that matches their VO2max, with 10 seconds' rest between, 5 days a week for 6 weeks. Their VO2max rose by 7 ml/kg/min and their anaerobic capacity by 28%. {tabata1996}
+> In the original study, seven people did seven to eight sets of 20 seconds of extremely hard cycling, far above a pace they could keep up, with 10 seconds' rest between. They did this 5 days a week for 6 weeks. Their VO2max, the most oxygen the body can use, rose by 7 ml/kg/min, and what they could do in very hard short efforts rose by 28%. {tabata1996}
 That effort is far above what most gym "Tabata" sessions ask for, and the study was very small. This is a Levlofit tip: treat any 20 seconds on, 10 seconds off workout as a hard interval session, not a shortcut.
 
 ## Pacing and technique
@@ -31,7 +31,7 @@ This is a Levlofit tip: if you train this way, balance the random workouts with 
 
 ## Carries and strongman
 Strongman events include the farmer's walk, yoke carry, log press, sandbag carry and tyre flip.
-> evidence: Evidence: systematic review
+> evidence: Evidence: a review of the studies
 > A review of 11 studies measured how strongman exercises move and load the body. Its authors expect them to be useful to coaches and to people in manual and military work. It did not test whether training with them makes people stronger. {hindle2019}
 Carries suit almost any programme: they train grip, the trunk and whole-body work. This is Levlofit guidance: add one or two carry sets at the end of a session, and learn heavy implements such as stones and logs with a coach.
 

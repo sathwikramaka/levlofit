@@ -37,7 +37,7 @@ Sweat cools you down. How much you sweat depends on heat, humidity, your genes, 
 Most accurate device | 27 | still off by about a quarter
 Least accurate device | 93 | nearly double or near zero
 ::
-In a test of seven popular wrist devices, heart rate was fairly accurate but none measured energy burned well; even the best was off by about a quarter. {shcherbina2017} Gym machines and class estimates use averages that ignore your size and fitness, so they are no better. Treat calories-burned numbers as rough, and never "eat back" all of them. Judge your intake by the trend in your body weight instead.
+In a test of seven popular wrist devices, heart rate was fairly accurate but none measured energy burned well; even the best was off by about a quarter. {shcherbina2017} Gym machines and class estimates use averages that ignore your size and fitness, so they are no better. Treat calories-burned numbers as rough, and never "eat back" all of them. Judge how much you eat by the trend in your body weight instead.
 
 ## Cardio and lifting together
 :: steps Mixing the two well

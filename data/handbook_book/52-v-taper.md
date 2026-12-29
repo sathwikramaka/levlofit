@@ -47,7 +47,7 @@ How you stand changes how you look in a photo. That is a claim about appearance,
 
 ## Key takeaways
 - Bone is fixed, muscle responds to training, and fat cannot be lost selectively.
-- Shoulders and lats grow on the same dose-response as anything else.
+- Shoulders and lats grow like any other muscle: more hard sets give more growth, up to a point.
 - Vary your exercises sensibly, but do not plan around sculpting.
 - Your waist responds to overall fat loss.
 - Two people with the same effort will still look different.

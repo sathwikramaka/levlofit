@@ -10,7 +10,7 @@ A deload is a planned or chosen period of less training stress. The idea is near
 > In 19 beginners, two lighter weeks out of eight made no clear difference to size or to strength over ten repetitions, with 18% fewer sets. {pancar2026} Neither trial tested a lighter week taken only when you are worn out.
 
 ## What a deload is
-The panel's definition: "a period of reduced training stress designed to mitigate physiological and psychological fatigue, promote recovery, and enhance preparedness for subsequent training." {bell2023}
+The experts describe it as a time with less training, planned to let tiredness of body and mind fade, so that you recover and are ready for the training that follows. {bell2023}
 So you keep training, with less stress. Its purpose is to prepare you for what comes next. It does not build anything by itself. It is also different from a **taper**, which peaks you for a competition.
 
 ## Why deload, claim by claim

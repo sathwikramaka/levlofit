@@ -19,7 +19,7 @@ Meal timing is oversold, though it is not nothing either. It helps in some situa
 The claim is that you must have protein within about 30 minutes of training or the session is wasted. The position stands do not support that.
 > evidence: Evidence: moderate
 > The ISSN protein paper says the best time is likely a matter of what you tolerate, since benefits come from eating before or after training. The effect of exercise lasts at least 24 hours, though it likely fades with time. {issnprotein}
-> The ISSN timing paper says protein within two hours after exercise strongly stimulates muscle protein synthesis, and that the size and timing of your meal before training affects how much post-training protein matters. {kerksick2017}
+> The ISSN paper on timing says that protein within two hours after exercise strongly switches on muscle building. How big your meal before training was, and when you ate it, decides how much the meal afterwards matters. {kerksick2017}
 > Across 23 trials, protein close to training looked slightly better until the daily total was counted. Then no clear difference was left. {schoenfeld2013t}
 So think in hours, not minutes, and remember the meal before training counts as well.
 

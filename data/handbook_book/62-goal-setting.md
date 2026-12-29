@@ -10,7 +10,7 @@ SMART means specific, measurable, achievable, relevant and time-bound. No eviden
 
 ## What has evidence
 > evidence: Evidence: moderate
-> In ten studies of habit programmes for physical activity, problem solving was linked with better results (0.36, 0.17 to 0.55), and action planning was among the common techniques. The overall effect was small to medium (0.31, 0.14 to 0.48). {ma2023}
+> In ten studies of habit programmes for physical activity, those that taught people to solve problems went with better results. Planning what to do and when was among the common methods. The overall effect was small to medium. {ma2023}
 > evidence: Evidence: moderate, from two more sources
 > **Whose goal it is matters.** A review of 66 studies found consistent support for a link between more autonomous motivation and exercise. {teixeira2012}
 > **Choosing your own helps.** In a review of 20 studies, self-selected habits generally gave stronger habits. {smith2024}
@@ -43,7 +43,7 @@ SMART means specific, measurable, achievable, relevant and time-bound. No eviden
 > A 1 cm waist target is smaller than the error between duplicate tape measurements can be. {barrios2016} That goal is close to a coin flip you will read as failure.
 
 ## Planning around life
-A year contains illness, travel, deadlines and obligations. Stress predicted less activity in most prospective studies. {stults2014} Missing one opportunity did not materially affect habit formation. {lally2010}
+A year contains illness, travel, deadlines and obligations. In most studies that followed people over time, those under stress moved less. {stults2014} Missing one day hardly mattered for building a habit. {lally2010}
 So decide now what your reduced week looks like. Then a bad week is a choice between your full plan and a smaller one, not your full plan and nothing.
 
 ## Common mistakes

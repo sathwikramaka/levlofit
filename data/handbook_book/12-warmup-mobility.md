@@ -24,7 +24,7 @@ The aim is to get ready, not tired.
 | Less injury | Not settled | Do not treat this as your reason to warm up. See below. |
 > warn: Injury risk
 > "Warm up so you do not get injured" is the most repeated reason, and not a secure one. Do not count on a warm-up or stretching to protect you.
-> The stronger evidence points to strength training itself. Across six randomised trials with 7,738 people aged 12 to 40, it cut sports injury risk by about two thirds (relative risk 0.338, 0.238 to 0.480), and more training was linked with more protection. Five of the six trials were in footballers and one was in soldiers, so applying this to gym training is a reasonable step, not a tested one. {lauersen2018}
+> The stronger evidence points to strength training itself. In six trials with 7,738 people aged 12 to 40, strength training cut sports injuries to about a third. More training went with more protection. Five of the six trials were in footballers and one was in soldiers. So applying this to gym training is a reasonable step, not a tested one. {lauersen2018}
 
 ## Dynamic and static stretching
 **Dynamic stretching** moves a joint through its range under control, such as leg swings, arm circles, bodyweight squats and walking lunges. **Static stretching** holds a stretched position still.
@@ -34,7 +34,7 @@ The aim is to get ready, not tired.
 | Static alone, just before | Ranked lowest for jump height, and made sprint time worse. |
 | Foam rolling | No significant difference from no warm-up has been shown. {li2023} |
 > evidence: Evidence: moderate
-> This comes from a network analysis of 35 studies, with dynamic stretching for 7 to 10 minutes showing the largest effect. Most studies were not randomised and few used blinding, so treat the ranking as a guide. {li2023}
+> This comes from a comparison of 35 studies, with dynamic stretching for 7 to 10 minutes showing the largest effect. Most studies did not share people out by chance, and few hid who did what, so treat the ranking as a guide. {li2023}
 > Hold length matters too. Static stretching of 60 seconds or more per muscle cut performance by 4.6%, against 1.1% for under 60 seconds. {behm2016}
 In practice:
 - If a stretch lets you reach a position you otherwise cannot, use it, keep it short, then do dynamic movement and warm-up sets.

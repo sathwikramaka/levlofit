@@ -11,7 +11,7 @@ In brief: muscle and body fat are the two things you can train here, and you can
 | "You can burn fat from one area." | Do not rely on it. Overall fat loss is what matters. |
 | "This exercise builds the upper chest or outer thigh." | Thin evidence. One lower-body study. {burke2025} |
 | "Slow, controlled reps build more muscle." | Growth was similar from 0.5 to 8 seconds per repetition. {schoenfeld2015} |
-| "Bad posture causes back pain." | No consensus on cause. {swain2020} |
+| "Bad posture causes back pain." | Experts do not agree on a cause. {swain2020} |
 | "Forward head posture causes neck pain." | Linked in adults in only three small studies that disagree, not in adolescents, and cause is not shown. {mahmoud2019} |
 | "Training your core thickens your waist." | Not established. |
 | "Training widens your shoulders." | The muscle over the frame grows. Your bones stop growing in length in early adulthood. |
@@ -31,15 +31,15 @@ In brief: muscle and body fat are the two things you can train here, and you can
 
 ## How firm each finding is
 | Finding | Grade |
-| Resistance training helps preserve muscle in a deficit | Strong, position stand. {aragon2017} |
-| More protein may help lean lifters in a deficit | Position stand, "may be required". {aragon2017} |
-| Sticking with it decides long-term results | Position stand. {aragon2017} |
+| Resistance training helps preserve muscle in a deficit | Strong, advice from an expert society. {aragon2017} |
+| More protein may help lean lifters in a deficit | An expert society says it "may be required". {aragon2017} |
+| Sticking with it decides long-term results | Advice from an expert society. {aragon2017} |
 | More weekly sets grow more muscle, with shrinking returns | Moderate. {pelland2025} |
 | Repetition length from 0.5 to 8 seconds does not change growth | Moderate. {schoenfeld2015} |
 | Body-fat scanners are poor at tracking change | Moderate, one study. {merrigan2022} |
 | Muscle dysmorphia is linked with steroid use and obsessive traits | Emerging. {cinaroglu2025} |
-| Low energy availability harms health and performance in athletes | Consensus. {mountjoy2023} |
-| Posture causes back pain | No consensus. {swain2020} |
+| Eating too little for your training harms health and performance in athletes | Experts agree. {mountjoy2023} |
+| Posture causes back pain | Experts do not agree. {swain2020} |
 | Exercises can sculpt one region | Thin. {burke2025} |
 | Proportion, taper and symmetry as goals | Preference. |
 

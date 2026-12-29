@@ -25,7 +25,7 @@ These are not a menu to rotate for variety. Over the long term: technique and ra
 ## What is not overload
 > warn: Cutting rest
 > Shorter rest makes a session feel much harder, which is why it gets mistaken for progress. With less rest you usually do less work on the next set, and recording that as improvement is a bookkeeping error.
-> It is also not proven to cost you muscle. A review of 9 studies found intervals crossing zero, with a small benefit past 60 seconds and no clear gain past 90. The ACSM found not enough data on rest and growth. So cutting rest is not progress, and short rest does not ruin your results. {schoenfeld2024} {acsm2026}
+> It is also not proven to cost you muscle. A review of 9 studies found no sure difference, with a small gain from resting more than 60 seconds and no clear gain past 90. The ACSM found not enough data on rest and growth. So cutting rest is not progress, and short rest does not ruin your results. {schoenfeld2024} {acsm2026}
 > Log it as fitting the session into less time.
 Three more things look like progress and are not:
 - **Adding exercises.** A longer session is not a harder one for each muscle. Exercises that repeat a pattern add fatigue and time.

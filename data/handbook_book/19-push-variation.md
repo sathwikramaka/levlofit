@@ -22,7 +22,7 @@ If you are still progressing on an exercise, keep it.
 | Coverage | Emerging | A different exercise may develop a different part of the muscle. {burke2025} {kassiano2022} |
 | True stall on one exercise | Practical | First rule out the causes in [[progressive-overload|Progressive overload]]. |
 | Motivation | Practical | Fair. Change something, note it, and accept that your numbers reset. |
-| "Muscle confusion" | Insufficient | Not a demonstrated mechanism, and not a reason. |
+| "Muscle confusion" | Insufficient | Nobody has shown that it works this way, and it is not a reason. |
 
 ## What stays the same
 The slots from [[push-sessions|Building a push session]] do not change. Only the exercise in each slot does, chosen with the same four tests. Volume, effort, frequency, progression and warm-up all stay.
@@ -53,7 +53,7 @@ This is a second good selection, not an upgrade. Running the first example for a
 - **Using variety instead of overload.** Something new is not the same as something harder.
 
 ## Key takeaways
-- Variation is not required. The ACSM found periodised plans not clearly better for healthy adults, though one meta-analysis found a modest strength advantage; for muscle, the difference is unclear. {acsm2026} {williams2017}
+- Variation is not required. The ACSM found that plans which change on a schedule are not clearly better for healthy adults, though one review of many studies found a modest gain in strength; for muscle, the difference is unclear. {acsm2026} {williams2017}
 - Changing costs you your reference numbers and some practice time. Keep what is still working.
 - Good reasons: joint irritation, equipment, coverage, a true stall, or honest motivation.
 - Slots, volume, effort, frequency, progression and warm-up stay the same when an exercise changes.

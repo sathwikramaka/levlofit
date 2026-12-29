@@ -17,7 +17,7 @@ There is also evidence behind this. In one small study, muscle damage peaked ear
 
 ## What reduces soreness
 > evidence: Evidence: moderate for direction, with a serious quality warning
-> A review of 29 systematic reviews, covering 863 trials and 24 treatments, reported effects on soreness at various time points from cooling therapy, cryostimulation, contrast therapy, massage, phototherapy and kinesiotaping. Evidence for stretching, exercise and electrical stimulation was weak. {wiecha2025}
+> One large review put 29 other reviews together, with 863 trials of 24 treatments. Some things made people less sore for a time: cold, very cold air, hot and cold in turn, massage, light treatment and stretchy tape. The evidence for stretching, exercise and electrical stimulation was weak. {wiecha2025}
 > **Seventeen of the 29 reviews were of critically low quality, and only two were high quality.** The authors say the evidence has uncertainties and weaknesses. {wiecha2025}
 > warn: Less pain is not the same as better results
 > These findings are about soreness, a feeling. They do not show that a treatment speeds up your performance recovery or improves your results. Feeling better is a fair goal. It is just a different goal.

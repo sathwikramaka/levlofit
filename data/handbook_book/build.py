@@ -25,32 +25,20 @@ Chapter file format:
 import importlib.util
 import json
 import re
+import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import plain_check  # noqa: E402
+
 OUT = HERE.parents[1] / "website" / "src" / "lib" / "handbook_book.json"
 # Each content release writes a new migration; earlier ones are applied and never rewritten.
 MIGRATION = HERE.parents[1] / "supabase" / "migrations" / "20261228110000_handbook_paper_reading.sql"
-# The chapters this release changes. It upserts them by id and never deletes: handbook_reads.chapter_id references
+# This release changes every chapter (the box "Words to know first"). It upserts them by id and never deletes: handbook_reads.chapter_id references
 # handbook_chapters on delete cascade (game layer, 20261129100000), so a delete-and-reinsert release like the earlier ones
 # would erase every person's read history. Ids are reading order: a new chapter goes in before the glossary, and MOVED
 # says which closing chapters step back for it, so their readers' history goes with them.
-RELEASE_SLUGS = [
-    "welcome", "start-here", "safety-first", "how-levlofit-works", "exercise-science", "muscle-map",
-    "heart-rate-calories", "warmup-mobility", "progressive-overload", "choosing-a-programme", "push-sessions", "push-variation",
-    "leg-sessions", "leg-variation", "deload-week", "plateaus", "injury-prevention", "nutrition-fundamentals",
-    "healthy-plate", "protein", "veg-protein", "calories-body-composition", "weight-change-answers",
-    "muscle-gain", "under-eating", "nutrient-timing", "budget-nutrition", "supplements-guide", "hydration",
-    "eating-out", "nutrition-myths", "sleep-guide", "stress-management", "mobility-flexibility", "recovery-tools", "recovery",
-    "motivation", "sustainable-habits", "daily-steps", "recovery-myths", "training-answers", "recovery-summary",
-    "body-fat-lean", "posture", "physique-myths", "body-measurements", "body-weight", "goal-setting",
-    "staying-consistent", "general-fitness", "get-stronger", "combining-training", "calisthenics-ladders",
-    "running-guide", "athletic-power", "hyrox-guide", "boxing-solo", "kettlebells", "home-training-guide",
-    "cardio-intensity", "health-conditions", "fasting-and-festivals", "breaks-and-illness", "smoking-alcohol-shifts",
-    "body-worries", "aches-and-sprains", "women", "over-40", "building-a-week", "endurance-training", "periodization", "strong-for-life",
-    "womens-training", "training-splits", "power-and-speed", "muscle-toolkit", "conditioning", "yoga-and-pilates",
-    "fitness-benchmarks", "baseline-tests", "technique", "gym-first-weeks", "muscle-soreness", "v-taper", "glossary", "sources",
-]
 MOVED = {"glossary": (88, 94), "sources": (89, 95)}  # slug: (id before this release, id now)
 # What this release changes and the order to apply it in; written into the migration's header.
 RELEASE_NOTE = """corrections after reading the cited studies in full (2026-12-28, docs/content/PAPER_READING_NOTES.md):
@@ -60,6 +48,7 @@ RELEASE_NOTE = """corrections after reading the cited studies in full (2026-12-2
 -- weight change, supplement figures and limits, sleep, steps, running, kettlebells, body weight, training after 40;
 -- and six new chapters (health conditions, fasting and food traditions, breaks and illness, smoking, alcohol and night
 -- shifts, body worries, aches and sprains) with the glossary and sources moved behind them.
+-- Every chapter now starts with the words a beginner needs, and study results are said without statistics (2026-12-29).
 -- Order at release: any time after 20261227400000; needs the coach-chat deploy for the coach to quote the new text."""
 ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII"]
 BANNED = re.compile(r"\bAPS\b|Chapter \d|—|earlier editions", re.I)
@@ -212,6 +201,13 @@ def build():
                 assert all(len(r) == len(b["head"]) for r in b["rows"]), f"{path.name}: uneven table: {b['head']}"
         assert sum(b["t"] == "h2" for b in blocks) >= 2, f"{path.name}: too few sections"
         words = sum(len(s.split()) for b in blocks for s in texts(b))
+        # "Words to know first", after the overview: the terms this chapter uses without explaining them, from the glossary.
+        # `auto` keeps the box out of the evidence register and the block ids (extract_claims.py): the glossary's rows are reviewed.
+        if meta["slug"] not in plain_check.SKIP | {"welcome"} and (terms := plain_check.unexplained(path.read_text(encoding="utf-8"))):
+            meanings = plain_check.glossary()
+            at = [i for i, b in enumerate(blocks) if b["t"] == "h2"][1]
+            blocks[at:at] = [{"t": "h2", "text": "Words to know first", "auto": True},
+                             {"t": "rows", "head": ["Word", "What it means"], "rows": [[t, meanings[t]] for t in terms], "auto": True}]
         chapters.append({
             "slug": meta["slug"],
             "number": len(chapters) + 1,
@@ -275,14 +271,11 @@ NL = ",\n"  # an f-string expression cannot hold a backslash before Python 3.12
 def migration():
     rows = []
     for c in CHAPTERS:
-        if c["slug"] not in RELEASE_SLUGS:
-            continue
         cited = "array[" + ", ".join(q(v) for v in c["sources"].values()) + "]::text[]"
         blocks = json.dumps({"sources": c["sources"], "blocks": c["blocks"]}, ensure_ascii=False)
         rows.append(f"({c['number']}, {q(c['slug'])}, {q(c['part'])}, {q(c['partTitle'])}, {q(c['title'])}, {q(c['summary'])}, "
                     f"{c['minutes']}, {q(plain(c))}, {cited}, {q(blocks)}::jsonb)")
-    assert len(rows) == len(RELEASE_SLUGS), "a release slug is not a chapter"
-    return f"""-- Handbook book: {len(rows)} chapter{"" if len(rows) == 1 else "s"} changed; the other {len(CHAPTERS) - len(rows)} are untouched. Generated by
+    return f"""-- Handbook book: all {len(rows)} chapters. Generated by
 -- data/handbook_book/build.py; edit that folder, not this file. Not clinician-reviewed. The evidence register is
 -- data/handbook_book/claims_register.csv.
 -- Upsert by id, no delete: handbook_reads references these rows with on delete cascade, so deleting would erase read history.
