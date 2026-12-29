@@ -26,6 +26,19 @@ WHO treats 75 vigorous minutes as matching 150 moderate minutes, so one vigorous
 - **Add up.** 90 + 2 x 30 = 150. The minimum is met.
 Running uses a talk test for the same idea; see [[running-guide|Running]]. Lifting uses a different scale, reps in reserve; see [[exercise-science|Exercise science]].
 
+## Which kind of cardio?
+The one you will do. For general health, no kind has to be running.
+> evidence: Evidence: a link, not proof of cause
+> In long-term studies, people who walked or cycled about as much as WHO asks for had a risk of early death about 10% lower than people who did not. {kelly2014}
+| Kind | Good for | Keep in mind |
+| Brisk walking | Everyone, and rest days | Go fast enough to breathe harder |
+| Cycling | Sore knees and heavier people, because the seat carries you | Raise the seat until the knee is almost straight at the bottom |
+| Swimming | Little load on the joints | It loads the bones less, so lift as well |
+| Skipping rope | Little space and time | Hard on calves and shins: start with 5 rounds of 30 seconds |
+| Rowing machine | Legs, back and lungs together | Learn the order first: legs, back, arms |
+| Stairs | No equipment at all | Hold the rail when you are tired |
+The notes in this table are practical guidance, not study results.
+
 ## Key takeaways
 - Rate cardio effort 0 to 10: 5 or 6 is moderate, 7 or 8 is vigorous.
 - WHO treats 75 vigorous minutes as matching 150 moderate minutes.

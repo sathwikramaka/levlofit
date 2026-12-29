@@ -11,11 +11,11 @@ Adaptation is a change in your body that makes a hard demand easier. Lift a load
 | Adaptation | What changes | Roughly how fast |
 | Nervous system | Better coordination and confidence under load. The muscle is not bigger yet. | Days to weeks |
 | Muscle | Muscle fibres grow thicker. | Weeks to months |
-| Connective tissue | Tendons and ligaments slowly adapt. | Months |
+| Connective tissue | Tendons grow stiffer and stronger with heavy loads. {bohm2015} | About 3 months or more |
 These timescales are a teaching guide, not measured limits for you. The order still matters. Early strength gains come quickly and often before your body visibly changes, so do not expect the mirror to keep up with the bar in the first weeks.
 
 ## Tension: the main signal
-The leading explanation for muscle growth is **mechanical tension**: the force a muscle fibre experiences as it works against resistance. Fibres that are recruited and work hard receive the signal to build.
+The leading explanation for muscle growth is **mechanical tension**: the force a muscle fibre experiences as it works against resistance. Fibres that are recruited and work hard receive the signal to build. {wackerhage2019}
 The practical point is this: judge a set by whether its last repetitions were truly hard with acceptable technique. A set stopped far short of that is likely to do less.
 > tip: In practice
 > "Feeling the muscle" and "getting a pump" are sensations. They do not tell you by themselves that a set will build muscle.
@@ -71,7 +71,7 @@ Your body adapts to what you actually do. Heavy, low-repetition work builds the 
 It also applies to movements. You mostly get better at the exercise you practise, so keep exercises long enough to progress on them.
 
 ## Individual differences
-People respond differently to the same training. Genes play a part. So do sleep, food, stress, history and skill, and those you can influence. Averages tell you where to start, not where you will end up. Your own log, over months, becomes the better guide.
+People respond differently to the same training. In 287 people on similar lifting programmes, muscle size changed by anything from 11% less to 30% more. Genes play a part. So do sleep, food, stress, history and skill, and those you can influence. Averages tell you where to start, not where you will end up. Your own log, over months, becomes the better guide. {ahtiainen2016}
 
 ## Limits of this chapter
 Most of this comes from studies lasting weeks to months, mostly in young adults, often men. The direction is fairly consistent. The precision is not, which is why you will see ranges rather than exact numbers.

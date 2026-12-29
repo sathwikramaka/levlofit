@@ -753,16 +753,16 @@ Rest after each pair as long as the app shows for one exercise.`,
   {
     id: 'belly-fat', need: [/\b(?:belly|stomach|tummy|pet|love handles|side|spot|face|chest|arm|thigh)s?\b/, /\b(?:fat|charbi|reduc\w+|useless|love handles)\b/], words: 'pet ki charbi kam kare karu kaise ko only get rid off belly stomach tummy love handles side spot face chest arm arms thigh thighs fat reduce reducing reduction lose losing loss burn remove exercise exercises crunches abs ab situps sit-ups plank fast quickly target',
     anyone: true,
-    fact: 'Fat cannot be lost from one chosen place: training a body part did not take fat off that part in studies. It comes off all over with a calorie gap, strength training and walking.',
-    answer: `You cannot choose where fat comes off first. In a study, six weeks of ab exercises alone did not reduce belly fat, and in another, training one leg took no extra fat off that leg.
+    fact: 'Nobody should count on losing fat from one chosen place: two older trials found no such effect, two newer small ones (30 people together) found some with a lot of ab work. It comes off all over with a calorie gap, strength training and walking.',
+    answer: `Do not count on it. In one study, six weeks of ab exercises alone did not reduce belly fat, and in another, training one leg took no extra fat off that leg. Two newer studies found a little more fat loss around the middle, but only with a lot of ab work, and with just 30 people in all.
 
 Fat comes off all over, belly included, when you eat a little less than you use:
 - Keep to your plan's calories, with protein in every meal.
 - Do your strength sessions, so that you keep your muscle.
 - Walk more each day.
 
-Ab exercises are still good for a strong middle. They just do not melt the fat on top.`,
-    source: 'Vispute, 2011, and Ramírez-Campillo, 2013, Journal of Strength and Conditioning Research',
+Ab exercises are good for a strong middle. Do them for that.`,
+    source: 'Vispute, 2011, and Ramírez-Campillo, 2013, Journal of Strength and Conditioning Research; Paoli, 2021; Brobakken, Physiological Reports, 2023',
   },
   {
     id: 'sitting', need: [/\b(?:sit|sitting|desk|office)\b/, /\b(?:hours?|stiff|job|work|all day|long)\b/], words: '9to5 feel stiff tips from tight sit sitting desk office job work hours hour long 6 7 8 9 10 12 stand move moving healthy',

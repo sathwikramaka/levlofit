@@ -33,6 +33,10 @@ The Canadian guideline adds: avoid great heat, contact sports, scuba diving and 
 > warn: Ask first
 > Levlofit does not yet have an after-birth setting. Ask your doctor or midwife when and how to restart, especially after a caesarean or a difficult birth.
 
+> evidence: Evidence: new guideline, moderate certainty
+> A 2025 Canadian guideline found that activity, less sitting and good sleep in the first year after birth improve mood, the pelvic floor and fitness, and lower tiredness, without added harm. {davenport2025} An Asia-Pacific consensus says to start again step by step, as soon as it is medically safe. That depends on the birth and on any problems after it. {lee2021}
+In practice: begin with short walks and breathing with the pelvic floor, add light strength moves next, and leave running and jumping for later. Ask for a pelvic floor check if you leak urine, feel heaviness or pressure below, or see a ridge along the middle of your belly.
+
 ## Key takeaways
 - Women build muscle much as men do: similar percentage gains from the same training.
 - Menstrual cycle effects on performance are small and individual.

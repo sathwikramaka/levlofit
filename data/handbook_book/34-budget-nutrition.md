@@ -56,7 +56,7 @@ If your meals come from a mess or canteen, add to what is served: extra dal or c
 - **Make curd or paneer at home** if you can.
 - **Compare supplements with food before you buy.**
 > warn: Batch cooking and food safety
-> Batch cooking is a main budget strategy, but it can be risky if handled carelessly, particularly with cooked rice and pulses in hot weather.
+> Batch cooking is a main budget strategy. Food that stays out of the fridge too long, or is not reheated well, can make you ill. {medlinefood}
 > Cool cooked food quickly, refrigerate it promptly and reheat it thoroughly. Do not keep leftovers at room temperature for long. If your fridge is unreliable, cook smaller amounts more often.
 
 ## Common mistakes

@@ -7,8 +7,8 @@ Delayed-onset muscle soreness (DOMS) is the ache that appears a day or two after
 This chapter separates three questions: what soreness is, what reduces it, and whether reducing it does anything for your training.
 
 ## What soreness is
-Soreness usually peaks a day or two after a session, and it is most likely after unfamiliar work: a new plan, a return after a break, a new exercise or a jump in volume. Its exact cause is not settled, and nothing practical here depends on settling it.
-Repeat the same session a week or two later and you will usually be less sore, even with the same or more work. So soreness mostly tells you the work was unfamiliar. It does not tell you the work was productive.
+Soreness usually peaks one to three days after a session and is gone within a week. {hody2019} It is most likely after unfamiliar work: a new plan, a return after a break, a new exercise or a jump in volume. Its exact cause is not settled, and nothing practical here depends on settling it.
+Repeat the same session a week or two later and you will usually be less sore, even with the same or more work. {hody2019} So soreness mostly tells you the work was unfamiliar. It does not tell you the work was productive.
 
 ## Soreness is not a progress signal
 > tip: In practice
@@ -48,7 +48,7 @@ These are practical signs, not a diagnosis.
 | Both sides, if both were trained | One side or one specific point |
 | Stiff but able to move | Limited movement, joint involved or swelling |
 > warn: Urgent: when soreness is not soreness
-> Rarely, severe muscle damage after extreme or unaccustomed exercise causes rhabdomyolysis. Muscle contents enter the blood and can damage the kidneys. It is a medical emergency.
+> Rarely, severe muscle damage after extreme or unaccustomed exercise causes rhabdomyolysis. Muscle contents enter the blood and can damage the kidneys. It is a medical emergency. {medlinerhabdo}
 > Get urgent medical care if severe muscle pain comes with:
 > **Dark, cola or tea-coloured urine.**
 > Marked swelling of the muscles.

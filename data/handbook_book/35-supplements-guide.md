@@ -20,7 +20,7 @@ Ask yourself four questions. If any answer is no, your money is probably better 
 What follows in practice:
 - **Buy monohydrate.** It is the form the ISSN paper is about, and usually a low-cost one.
 - **Take it daily at any time you will remember.** Stores build over time, so exact timing matters little.
-- **Expect a small weight gain at first.** Creatine holds a little water. Your seven-day average may step up.
+- **Expect a small weight gain at first.** It is the one side effect that studies report. {kerksick2018} Your seven-day average may step up.
 > warn: The safety statement has a limit
 > That safety evidence is for healthy people. If you have kidney disease, any other diagnosed condition, or take prescription medicine, ask a clinician first. Levlofit does not advise on supplements alongside disease.
 
@@ -43,7 +43,7 @@ These are general notes, not advice for you personally.
 | Vitamin B12 | Needed on a fully plant-based diet. Often low in vegetarians too: about half of 119 healthy young vegetarians tested in Pune were. {naik2018} | Get a blood test. No expected benefit if your levels are already fine. |
 | Vitamin D | When sun exposure is limited or your levels are low. About two in three adults in studies from India were low. {siddiqee2021} | Get a blood test. Correcting a deficiency makes sense. Taking excess does not, and it is not proven to build muscle. |
 | Iron | Only for a confirmed deficiency. | **Do not self-prescribe.** Too much iron is harmful. Get a blood test and see a clinician. |
-| Omega-3 | When you eat little long-chain omega-3, particularly on plant-based diets. | Not a performance supplement. |
+| Omega-3 | When you eat little long-chain omega-3, particularly on plant-based diets: the body makes only a little from plant oils. {rogerson2017} | Not a performance supplement. |
 | Multivitamin | As low-cost cover for a narrow diet. | It does not replace food. |
 > warn: Blood results
 > Levlofit does not interpret blood results. The right order is a test, then a clinician's reading, then a dose if you need one. This matters even more during pregnancy or breastfeeding, with any diagnosed condition, or with prescription medicine.
@@ -65,14 +65,27 @@ Zinc and iron | Separate high doses; they compete for absorption.
 Caffeine and sleep | Levlofit tip: none within about 6 hours of bed.
 ::
 
+## The rest of the shelf
+These are in Levlofit's Supplement guide too. None of them is needed for results.
+| Product | What studies show | What to know |
+| Beta-alanine | Can help a little in hard efforts of 1 to 4 minutes. {trexler2015} | 4 to 6 g a day in small doses for at least 2 to 4 weeks. Tingling skin is common. {trexler2015} |
+| Citrulline malate | A small gain across 30 trials, and a very uncertain one. {wang2026c} | Can upset the stomach. |
+| Ashwagandha | Small trials suggest a little more strength and fitness {bonilla2021}, and slightly better sleep in 400 people. {cheah2021} | Safety over long use is poorly studied. {cheah2021} Not in pregnancy or with thyroid or liver disease unless your doctor agrees. |
+| Collagen | May ease joint pain together with exercise. It did not beat better protein for building muscle. {khatri2021} | Made from animals, so not vegetarian. |
+| Probiotics | Effects depend on the exact strain and dose. {jager2019} | Curd is food first. A label without a named strain tells you little. |
+| Vitamin C and E | No extra strength from lifting in the pooled trials. {dutra2020} | Fruit and vegetables cover vitamin C. |
+| Green tea for weight loss | A very small loss, too small to matter. {jurgens2012} | Fine as a drink without sugar. |
+| Folic acid | For women trying for a baby, WHO advises 400 mcg a day until week 12 of pregnancy. {whofolic} | Some women need a higher dose. Ask your doctor. |
+| Electrolytes and ORS | For long or very sweaty sessions, and for diarrhoea. See [[hydration|Hydration and electrolytes]]. | Not needed for a normal gym session. |
+
 ## Not worth your money
 These have no strong case behind them in this Handbook's sources. That is not proof they can never work, but the burden of proof sits with the product.
 | Product | Why not |
-| Testosterone boosters | No strong reason to expect a meaningful change in your body composition. |
+| Testosterone boosters | Of 50 products that promise more testosterone, only about 1 in 4 had any data behind it, and some went over safe vitamin limits. {clemesha2020} |
 | Fat burners | Fat loss is driven by a calorie deficit. {aragon2017} In a review of 315 trials of 14 kinds of product, none had strong evidence. {batsis2021} Some sold in Europe were reported for holding drugs that are not allowed. {koncz2020} |
-| Detox products | Your liver and kidneys already do this job. |
+| Detox products | No convincing research shows that they remove toxins or help with weight. Some are unsafe. {nccihdetox} |
 | BCAAs and EAAs, if your protein is enough | Protein already supplies them, and the ISSN suggests whole foods with all essential amino acids. {issnprotein} In the only two human studies of BCAAs alone, given by drip, muscle building went down. {wolfe2017} |
-| Glutamine for muscle growth | No strong reason to expect a benefit if your protein is adequate. |
+| Glutamine for muscle growth | No convincing evidence that it adds muscle. {kerksick2018} |
 | Proprietary blends | If a blend hides each ingredient's dose, it cannot be checked against evidence. |
 
 ## Quality and contamination
@@ -90,7 +103,7 @@ These have no strong case behind them in this Handbook's sources. That is not pr
 | "Creatine causes cramps and dehydration." | Not supported by studies in athletes. {issncreatine} |
 | "You must load creatine." | False. Loading is faster. A daily dose gets there more slowly. {issncreatine} |
 | "Protein powder is a steroid." | False. It is concentrated food protein. |
-| "Natural means safe." | False. Plant extracts can be active and can interact with medicines. |
+| "Natural means safe." | False. Some plant products have harmed the liver or the heart. {nccihnatural} |
 
 ## Key takeaways
 - Energy, protein, sticking with it and sleep come before any supplement.

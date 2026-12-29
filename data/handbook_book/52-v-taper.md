@@ -8,7 +8,7 @@ Wanting one is an aesthetic preference, not a health or performance target. This
 
 ## Three contributors, two of them trainable
 | Contributor | Trainable? | Status |
-| Skeleton: shoulder and hip width, rib cage | No, in adults | Bone width does not widen with training once you have finished growing. |
+| Skeleton: shoulder and hip width, rib cage | No, in adults | Your bones stop growing in length in early adulthood, and no lift changes that. {openstax2022} |
 | Muscle over the frame: shoulders, lats, upper back | Yes | Ordinary muscle growth. {pelland2025} |
 | Body fat, especially at the waist | Yes, but not selectively | You cannot train your waist lean. |
 So two people with the same plan and effort can end up with different tapers. Much of that difference is likely to be skeletal, and it is no failure of motivation.

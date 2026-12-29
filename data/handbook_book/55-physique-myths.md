@@ -14,7 +14,7 @@ In brief: muscle and body fat are the two things you can train here, and you can
 | "Bad posture causes back pain." | No consensus on cause. {swain2020} |
 | "Forward head posture causes neck pain." | Linked in adults in only three small studies that disagree, not in adolescents, and cause is not shown. {mahmoud2019} |
 | "Training your core thickens your waist." | Not established. |
-| "Training widens your shoulders." | Muscle over the frame grows. Adult bone width does not change with training. |
+| "Training widens your shoulders." | The muscle over the frame grows. Your bones stop growing in length in early adulthood. |
 | "A body-fat scale tells you your body fat." | It gives an estimate, and it tracked 12-week change poorly against DEXA. {merrigan2022} |
 | "Sweating more burns more fat." | Sweat is mostly fluid loss. Fat loss comes from a calorie deficit. {aragon2017} |
 | "Lifting will make you bulky by accident." | Muscle grows slowly, so this is unlikely. |

@@ -34,9 +34,9 @@ So use the eating pattern you can sustain. The pattern delivers the calories and
 
 ## The three macronutrients
 | Nutrient | Energy | Main role here |
-| Protein | About 4 kcal per gram | Supplies amino acids for repair and building muscle. |
-| Carbohydrate | About 4 kcal per gram | A main fuel for repeated hard sets. Very low intake can show up as later sets fading. |
-| Fat | About 9 kcal per gram | Needed for absorbing some vitamins and for normal health. You need enough, not as much as possible. |
+| Protein | About 4 kcal per gram | Supplies amino acids for repair and building muscle. {fao2003} |
+| Carbohydrate | About 4 kcal per gram | A main fuel for repeated hard sets. Very low intake can show up as later sets fading. {fao2003} |
+| Fat | About 9 kcal per gram | Needed for absorbing some vitamins and for normal health. You need enough, not as much as possible. {fao2003} |
 A practical way to set your food: set protein first, because it has a clear target. Set fat next, at a level that keeps meals adequate and pleasant. Let carbohydrate fill the rest.
 > warn: Carbohydrates are not the problem
 > Carbohydrate restriction has no shown advantage once calories and protein are matched. {aragon2017} This matters in India: rice, roti, millets and dals are the affordable base of most meals. Cutting them out can hurt your training and make your diet harder to keep up.
@@ -55,8 +55,8 @@ The top three rows decide body composition. Row four decides how you feel on the
 > A well-planned vegetarian or vegan diet can support training. Some nutrients need attention, especially on a fully plant-based diet:
 > **Vitamin B12.** Not reliably available from plant foods. Vegans need fortified foods or a supplement. Vegetarians who drink milk are often low too: about half of 119 healthy young vegetarians tested in Pune were. {naik2018} Ask for a blood test.
 > **Iron.** Iron from plants is less well absorbed. A vitamin C source with the meal helps, and tea or coffee with the meal can reduce absorption. Waiting about an hour helps; that rests on one study of 12 women. {ahmadfuzi2017}
-> **Zinc.** Absorption is lower from diets high in phytate, found in whole grains and pulses.
-> **Omega-3.** The body converts only a limited amount from plant sources.
+> **Zinc.** Absorption is lower from diets high in phytate, found in whole grains and pulses. {rogerson2017}
+> **Omega-3.** The body converts only a limited amount from plant sources. {rogerson2017}
 > **Vitamin D.** For most people this depends more on sun exposure than on food. About two in three adults in studies from India were low. {siddiqee2021}
 > If you suspect a deficiency, get a blood test and have a clinician interpret it. Do not guess and self-prescribe.
 

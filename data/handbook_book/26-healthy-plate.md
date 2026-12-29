@@ -59,6 +59,27 @@ Learn from repeats | Weigh a home serving of foods you eat often once, so your e
 ::
 See [[eating-out|Eating out, travel and occasions]].
 
+## Everyday foods: how much is too much?
+These are amounts for a healthy adult who eats about 2,000 kcal. Your plan sets your own portions.
+| Food | A sensible limit | Good to know |
+| Sugar, jaggery, honey, sweet drinks | Under 50 g a day in all, about 12 teaspoons. Less is better, and ICMR plans for 25 g. {whodiet} {icmrdg2024} | Jaggery and honey count as sugar. Fruit juice counts too, whole fruit does not. {whodiet} |
+| Salt | Under 5 g a day, just under a teaspoon. {whosalt} | Pickles, papad, namkeen, sauces and instant noodles hide a lot. |
+| Oil, ghee and butter | About 27 g a day in all. {icmrdg2024} | WHO prefers liquid plant oils to ghee, butter, palm and coconut oil. {whodiet} A teaspoon of ghee fits. |
+| Nuts | 15 to 30 g a day, a small handful. | In pooled studies, people who ate nuts had less heart disease. That is a link, not proof. {aune2016} |
+| Eggs | About one whole egg a day. Add whites if you want more. | At up to one a day, a review found no higher risk of heart disease overall. {drouin2020} With diabetes, heart disease or high cholesterol, ask your doctor. |
+| Milk and curd | About 300 ml a day is ICMR's plan. {icmrdg2024} | More is fine when it fits your day. |
+| Paneer | One helping a day, 75 to 100 g. | No official limit exists. This is Levlofit's own rule, because paneer is rich in saturated fat. |
+| Soya chunks | Up to 50 g dry a day. | Also Levlofit's own rule, and not a proven maximum. |
+| Instant noodles | Now and then, not as a daily meal. | Use half the spice sachet, and add vegetables and a protein food. |
+Aim for at least 25 g of fibre a day, from dal, vegetables, whole fruit and whole grains. {whodiet} Of the plant milks, soya milk is the usual choice for protein. For any other, read the label.
+
+## Hunger and cravings
+Some hunger is normal while you lose weight. In trials, a meal with more protein lowered hunger in the hours after it. Whether that lasts for months is not clear. {kohanmoo2020}
+- Put protein in every meal, breakfast too, and fill half the plate with vegetables.
+- Eat your planned meals at regular times. Do not save your calories for the evening.
+- Plan a small sweet after a meal instead of banning sweets, and do not keep them within reach.
+Hungry all day for more than a week, with poor sleep or little energy? Then the diet is too strict. Tell the coach, and eat a little more.
+
 ## Key takeaways
 - Half vegetables and fruit, a quarter grains, a quarter protein, a little healthy oil, water to drink.
 - ICMR's day for 2,000 kcal: 400 g vegetables, 250 g cereals, 300 ml milk, 100 g fruit, 85 g pulses (30 g of it can be meat, fish or eggs), 35 g nuts, 27 g oil, and at most 25 g added sugar and 5 g salt.

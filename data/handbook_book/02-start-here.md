@@ -61,7 +61,7 @@ A "toned" look, for example, is some muscle plus low enough body fat to see it. 
 :: compare Strength training gives you | It does not
 Slightly denser bones after menopause {shojaa2020}; fewer broken bones is not proven | Make you bulky by accident: building lots of muscle takes years of effort
 Fewer falls in older people when balance drills are added {sherrington2019} | Make you slow or inflexible when you train through a full range
-Lower blood pressure and better blood sugar | Need a gym: bands, bodyweight and dumbbells work
+Lower blood pressure, if yours is raised {xin2026} | Need a gym: bands, bodyweight and dumbbells work
 Easier daily life: lifting, carrying, climbing stairs | Replace cardio; you want both
 ::
 Cardio adds a stronger heart and lungs, better recovery between sets, mood and sleep. It takes little or nothing from your strength and muscle. See [[heart-rate-calories|Heart rate, sweat and calories burned]].

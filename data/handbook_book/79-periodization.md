@@ -28,7 +28,7 @@ Levlofit uses double progression: first more repetitions, then more weight. Heav
 ## Peaking for a test day
 This is common coaching practice, not a research finding. Use it before a maximal test, a meet or a sports trial.
 :: steps Three to four weeks out
-Cut volume | Three to four weeks out, do roughly a third to half fewer sets, while keeping the weights heavy.
+Cut volume | Three to four weeks out, do roughly a third to half fewer sets, while keeping the weights heavy. {travis2020}
 Last heavy single | Do your last heavy single 7 to 10 days before the test.
 Light final week | In the final week do only a few light sets, around 60 to 70% of your best.
 ::

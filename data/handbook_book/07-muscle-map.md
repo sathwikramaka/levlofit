@@ -6,6 +6,7 @@ summary: Every major muscle group, what it does, and the moves that train it, pl
 Knowing which muscle does what makes every plan easier to read: why a session has the moves it has, and what to swap in when you cannot do one. Names here follow standard anatomy. {openstax2022}
 
 ## Upper body
+What each muscle does comes from a university anatomy textbook. {openstax2022} The moves are common choices.
 | Muscle group | What it does | Main moves | Smaller moves |
 | Chest (pectorals) | Pushes the arms forward and across the body | Bench press, push-up, dips | Cable or dumbbell fly |
 | Front shoulders (anterior deltoid) | Raises the arm forward and overhead | Overhead press, incline press | Front raise |
@@ -20,6 +21,7 @@ Knowing which muscle does what makes every plan easier to read: why a session ha
 | Forearms and grip | Close the hand and move the wrist | Deadlift, carries, hangs | Wrist curl, reverse wrist curl |
 
 ## Lower body and trunk
+The same textbook is the source here. {openstax2022}
 | Muscle group | What it does | Main moves | Smaller moves |
 | Quadriceps (front thigh) | Straightens the knee | Squat, leg press, lunge, split squat | Leg extension |
 | Hamstrings (back thigh) | Bends the knee and extends the hip | Romanian deadlift, deadlift | Leg curl, Nordic curl |

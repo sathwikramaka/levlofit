@@ -15,7 +15,7 @@ Endurance comes mostly from a lot of easy aerobic work, plus a smaller amount of
 These numbers come from trained athletes. This is a Levlofit tip, not a research finding: whatever your level, keep easy days truly easy, and with three or four sessions a week make only one of them hard. Two or three hard sessions are for experienced athletes who train most days.
 
 ## Zone 2 and easy cardio
-"Zone 2" is a popular name for steady, easy cardio: a pace at which you can still talk in full sentences. Claims that it is uniquely good for burning fat are stronger on social media than in trials. Its real value is that it lets you do a lot of training without much fatigue. This is Levlofit guidance.
+"Zone 2" is a popular name for steady, easy cardio: a pace at which you can still talk in full sentences. A 2025 review found that it is not the best intensity for the general public: when you have little time, harder work improves fitness more. {storoschuk2025} Its value is that it lets you do a lot of training without much fatigue. That last part is Levlofit guidance.
 > evidence: Evidence: strong, for health
 > WHO recommends adults do 150 to 300 minutes of moderate aerobic activity a week, or 75 to 150 minutes of vigorous activity, or an equivalent combination. {who2020}
 

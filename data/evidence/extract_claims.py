@@ -67,10 +67,18 @@ STATUSES = {
     "needs_clinical_review",  # a qualified clinician or dietitian must decide
     "stale",  # the text changed after it was reviewed
     "editorial",  # Levlofit's own guidance (a decision step, a priority list, app advice); it claims no evidence
+    "restates",  # repeats a claim that is sourced elsewhere in the book; notes start "Repeats <claim_id>."
     "needs_source",  # a factual health or fitness claim with no citation; needs a source, or rewording as guidance
 }
 SUPPORTED = {"verified", "partly_supported"}
 REVIEWED = STATUSES - {"unreviewed", "stale"}
+REPEATS = re.compile(r"^Repeats ([a-z0-9-]+:b\d+:[^\s]+?)\.(?=\s|$)")
+
+
+def source_checked(row: dict) -> bool:
+    """The claim's own quoted source passage was checked (clinical sign-off may still be open)."""
+    status = row.get("evidence_status", "")
+    return status in SUPPORTED or (status == "needs_clinical_review" and bool(row.get("supporting_passage", "").strip()))
 
 NUMBER = re.compile(r"\d+(?:[.,]\d+)?")
 CLINICAL = re.compile(
@@ -264,6 +272,11 @@ def merge_claims(extracted: list[dict], existing: list[dict]) -> tuple[list[dict
             elif prev.get("text_sha") != r["text_sha"] and row["evidence_status"] == "auto_label" and r["auto_kind"] != "label":
                 row["evidence_status"] = "unreviewed"
         out.append(row)
+    moved = {p["claim_id"]: new for new, p in match.items()}
+    for row in out:  # a repeated claim that moved to another id keeps its link
+        m = REPEATS.match(row["notes"]) if row["evidence_status"] == "restates" else None
+        if m and m[1] in moved:
+            row["notes"] = f"Repeats {moved[m[1]]}." + row["notes"][m.end():]
     changes["removed"] = [i for i in old if i not in used]
     return out, changes
 
@@ -321,6 +334,10 @@ def check(module, claims: list[dict], sources: list[dict], strict: bool = False)
             for col in ("passage_locator", "passage_source", "reviewed_on"):
                 if not r.get(col, "").strip():
                     errors.append(f"{cid}: quoted passage without {col}")
+        if status == "restates":
+            m = REPEATS.match(r.get("notes", ""))
+            if not m or not source_checked(have.get(m[1], {})):
+                errors.append(f"{cid}: restates must name a claim whose own source passage was checked (notes 'Repeats <claim_id>.')")
         if r.get("passage_source") and r["passage_source"] not in src:
                 errors.append(f"{cid}: passage_source '{r['passage_source']}' is not a listed source")
         if status == "verified" and "clinical_review" in r.get("flags", "").split() and "clinical_done" not in r.get("review_needs", ""):
@@ -359,8 +376,9 @@ NAV_BLOCKS = {"next", "part", "h2", "h3"}
 # The book's closing list of sources is a bibliography, not knowledge for the coach to retrieve and quote.
 NOT_RETRIEVED_CHAPTERS = {"sources"}
 # Reviewed, but wrong for the coach: a list of myths or mistakes backs the mistake itself in the coach's claim check
-# ("only 30 g of protein per meal"), and the plate's drink line outranks Hydration for "how much water".
-NOT_RETRIEVED_PASSAGES = {"training-answers:b03", "training-answers:b20", "mobility-flexibility:b26", "healthy-plate:b04"}
+# ("only 30 g of protein per meal"), and the plate's and the alcohol chapter's "drink water" lines outrank Hydration for
+# "how much water".
+NOT_RETRIEVED_PASSAGES = {"training-answers:b03", "training-answers:b20", "mobility-flexibility:b26", "healthy-plate:b04", "smoking-alcohol-shifts:b09", "smoking-alcohol-shifts:b17"}
 
 
 def build_passages(module, claims: list[dict]) -> dict:
@@ -381,17 +399,15 @@ def build_passages(module, claims: list[dict]) -> dict:
         statuses = [reviewed.get(u["claim_id"], {}).get("evidence_status", "unreviewed") for u in claims_]
         # A claim whose source passage was checked but which still awaits clinical sign-off counts as partly
         # checked, never as checked.
-        source_checked = [
-            s in SUPPORTED or (s == "needs_clinical_review" and reviewed.get(u["claim_id"], {}).get("supporting_passage", "").strip())
-            for u, s in zip(claims_, statuses)
-        ]
+        # So does a claim that repeats a checked one.
+        backed = [s == "restates" or source_checked(reviewed.get(u["claim_id"], {})) for u, s in zip(claims_, statuses)]
         if not claims_:
             evidence = "no_claims"
         elif any(s in ("unsupported", "contradicted") for s in statuses):
             evidence = "disputed"
         elif all(s == "verified" for s in statuses):
             evidence = "checked"
-        elif any(source_checked):
+        elif any(backed):
             evidence = "partly_checked"
         elif any(s in ("unreviewed", "stale") for s in statuses):
             evidence = "unreviewed"

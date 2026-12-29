@@ -33,8 +33,8 @@ OUT = HERE.parents[1] / "website" / "src" / "lib" / "handbook_book.json"
 MIGRATION = HERE.parents[1] / "supabase" / "migrations" / "20261228110000_handbook_paper_reading.sql"
 # The chapters this release changes. It upserts them by id and never deletes: handbook_reads.chapter_id references
 # handbook_chapters on delete cascade (game layer, 20261129100000), so a delete-and-reinsert release like the earlier ones
-# would erase every person's read history. Ids are reading order, so a release that adds or moves a chapter needs its
-# own plan (a new chapter takes the next id, after 77) before it can use this.
+# would erase every person's read history. Ids are reading order: a new chapter goes in before the glossary, and MOVED
+# says which closing chapters step back for it, so their readers' history goes with them.
 RELEASE_SLUGS = [
     "welcome", "start-here", "safety-first", "how-levlofit-works", "exercise-science", "muscle-map",
     "heart-rate-calories", "warmup-mobility", "progressive-overload", "choosing-a-programme", "push-sessions",
@@ -46,16 +46,20 @@ RELEASE_SLUGS = [
     "body-fat-lean", "posture", "physique-myths", "body-measurements", "body-weight", "goal-setting",
     "staying-consistent", "general-fitness", "get-stronger", "combining-training", "calisthenics-ladders",
     "running-guide", "athletic-power", "hyrox-guide", "boxing-solo", "kettlebells", "home-training-guide",
-    "women", "over-40", "building-a-week", "endurance-training", "periodization", "strong-for-life",
+    "cardio-intensity", "health-conditions", "fasting-and-festivals", "breaks-and-illness", "smoking-alcohol-shifts",
+    "body-worries", "aches-and-sprains", "women", "over-40", "building-a-week", "endurance-training", "periodization", "strong-for-life",
     "womens-training", "training-splits", "power-and-speed", "muscle-toolkit", "conditioning", "yoga-and-pilates",
     "fitness-benchmarks", "glossary", "sources",
 ]
+MOVED = {"glossary": (88, 94), "sources": (89, 95)}  # slug: (id before this release, id now)
 # What this release changes and the order to apply it in; written into the migration's header.
 RELEASE_NOTE = """corrections after reading the cited studies in full (2026-12-28, docs/content/PAPER_READING_NOTES.md):
 -- how long habits take, how sure the stretching findings are, who the injury trials studied, two new trials on lighter
 -- weeks, training a muscle once or twice a week, falls and balance work, telling others a goal, lifting for the young,
 -- links that are not proof of cause; then the whole book (2026-12-29): how several goals train together, food and
--- weight change, supplement figures and limits, sleep, steps, running, kettlebells, body weight, training after 40.
+-- weight change, supplement figures and limits, sleep, steps, running, kettlebells, body weight, training after 40;
+-- and six new chapters (health conditions, fasting and food traditions, breaks and illness, smoking, alcohol and night
+-- shifts, body worries, aches and sprains) with the glossary and sources moved behind them.
 -- Order at release: any time after 20261227400000; needs the coach-chat deploy for the coach to quote the new text."""
 ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII"]
 BANNED = re.compile(r"\bAPS\b|Chapter \d|—|earlier editions", re.I)
@@ -220,13 +224,13 @@ def build():
             "sources": {k: sources[k] for k in keys},
             "blocks": blocks,
         })
-    back = HERE / "89-sources.md"
+    back = HERE / "95-sources.md"
     if back.exists():
         spec = importlib.util.spec_from_file_location("make_sources_chapter", HERE / "make_sources_chapter.py")
         maker = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(maker)
         assert back.read_text(encoding="utf-8") == maker.chapter_text(), (
-            "89-sources.md is out of step with sources.json: run python3 -I data/handbook_book/make_sources_chapter.py")
+            "95-sources.md is out of step with sources.json: run python3 -I data/handbook_book/make_sources_chapter.py")
     slugs = {c["slug"] for c in chapters}
     link = re.compile(r"\[\[([a-z0-9-]+)\|([^\]]+)\]\]")
     def resolve(s):
@@ -256,6 +260,15 @@ def plain(c):
     return re.sub(r"\[\[[a-z0-9-]+\|([^\]]+)\]\]", r"\1", re.sub(r"\s*\{[a-z0-9-]+\}", "", s)).replace("**", "")
 
 
+def moves():
+    """Copies a closing chapter to its new id and takes its reads and EXP along; the upsert then writes both ids."""
+    return "".join(f"""insert into public.handbook_chapters (id, slug, part, part_title, title, summary, minutes, body_md, sources, blocks)
+  select {new}, slug || '-moving', part, part_title, title, summary, minutes, body_md, sources, blocks from public.handbook_chapters where id = {old} and slug = '{slug}';
+update public.handbook_reads set chapter_id = {new} where chapter_id = {old} and exists (select 1 from public.handbook_chapters where id = {old} and slug = '{slug}');
+update public.exp_ledger set ref = '{new}' where action = 'handbook' and ref = '{old}' and exists (select 1 from public.handbook_chapters where id = {old} and slug = '{slug}');
+""" for slug, (old, new) in MOVED.items())
+
+
 NL = ",\n"  # an f-string expression cannot hold a backslash before Python 3.12
 
 
@@ -275,7 +288,7 @@ def migration():
 -- Upsert by id, no delete: handbook_reads references these rows with on delete cascade, so deleting would erase read history.
 -- The slug is unique, so a chapter whose id no longer matches fails loudly instead of overwriting another chapter.
 -- This release: {RELEASE_NOTE}
-insert into public.handbook_chapters (id, slug, part, part_title, title, summary, minutes, body_md, sources, blocks) values
+{moves()}insert into public.handbook_chapters (id, slug, part, part_title, title, summary, minutes, body_md, sources, blocks) values
 {NL.join(rows)}
 on conflict (id) do update set
   slug = excluded.slug, part = excluded.part, part_title = excluded.part_title, title = excluded.title, summary = excluded.summary,

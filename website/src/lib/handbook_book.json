@@ -57,7 +57,7 @@
      ],
      [
       "VII. Reference",
-      "Deeper chapters to dip into: endurance, periodisation, training for life, women's training, splits, power and speed, muscle-building methods, conditioning, yoga and Pilates, fitness benchmarks, a glossary and the full list of sources"
+      "Deeper chapters to dip into: endurance, periodisation, training for life, women's training, splits, power and speed, muscle-building methods, conditioning, yoga and Pilates, fitness benchmarks, training with a health condition, fasting, breaks and illness, alcohol and shift work, common body worries, first days after a sprain, a glossary and the full list of sources"
      ]
     ]
    },
@@ -72,6 +72,7 @@
      "**Evidence notes.** These say how strong the research is. [[foundations|Foundations]] explains the grades.",
      "**Levlofit rules.** A number Levlofit uses where research gives no exact figure. Treat it as a sensible starting point, not a research finding.",
      "**Source marks.** Numbered marks point to the full list at the end of each chapter.",
+     "**Lines without a mark.** They either sum up a marked line of the book, or they are coaching practice: sensible, used widely, but not proven by a study.",
      "**Key takeaways.** Each chapter ends with a short summary."
     ]
    },
@@ -194,6 +195,7 @@
    "refalo2025": "Refalo MC et al. Sex differences in absolute and relative changes in muscle size following resistance training in healthy adults: a systematic review with Bayesian meta-analysis. PeerJ 2025;13:e19042.",
    "shojaa2020": "Shojaa M, von Stengel S, Schoene D, et al. Effect of exercise training on bone mineral density in post-menopausal women: a systematic review and meta-analysis of intervention studies. Front Physiol 2020;11:652. doi:10.3389/fphys.2020.00652",
    "sherrington2019": "Sherrington C et al. Exercise for preventing falls in older people living in the community. Cochrane Database Syst Rev 2019;1(1):CD012424. doi:10.1002/14651858.CD012424.pub2",
+   "xin2026": "Xin X et al. Optimal Exercise Modalities and Dosages for Blood Pressure Reduction in Adults With Prehypertension and Established Hypertension: A Network Meta-Analysis and Dose-Response Relationship Study. J Am Heart Assoc 2026;15(10):e044003. doi:10.1161/jaha.125.044003",
    "gollwitzer2009": "Gollwitzer PM, Sheeran P, Michalski V, Seifert AE. When intentions go public: does social reality widen the intention-behavior gap? Psychol Sci 2009;20(5):612-618."
   },
   "blocks": [
@@ -389,7 +391,7 @@
      "items": [
       "Slightly denser bones after menopause {shojaa2020}; fewer broken bones is not proven",
       "Fewer falls in older people when balance drills are added {sherrington2019}",
-      "Lower blood pressure and better blood sugar",
+      "Lower blood pressure, if yours is raised {xin2026}",
       "Easier daily life: lifting, carrying, climbing stairs"
      ]
     },
@@ -712,6 +714,18 @@
     "text": "If you tell Levlofit about a warning sign such as chest pain or fainting, or about a long-term illness while you are not active yet, your plan says: doctor first. Any sessions it still shows are kept light and are for after that visit. From age 65, warm-ups also include balance work. [[safety-first|Safe to start]] explains who should wait."
    },
    {
+    "t": "p",
+    "text": "If you tell the coach in the chat about chest pain, fainting or breathlessness, your sessions lock too. They open again when you tap **A doctor has cleared me**. [[health-conditions|Training with a health condition]] shows what each answer changes."
+   },
+   {
+    "t": "h2",
+    "text": "When something hurts"
+   },
+   {
+    "t": "p",
+    "text": "Tell the coach, or stop the session and choose pain as the reason. Moves for a painful area can then stay out until you tap **My injury is better** on the Train tab. [[aches-and-sprains|Aches, sprains and cramps]] explains the steps."
+   },
+   {
     "t": "h2",
     "text": "What you can change"
    },
@@ -996,6 +1010,8 @@
   "summary": "Understanding why training works before learning how to train.",
   "minutes": 8,
   "sources": {
+   "bohm2015": "Bohm S et al. Human tendon adaptation in response to mechanical loading: a systematic review and meta-analysis of exercise intervention studies on healthy adults. Sports Med Open 2015;1(1):7. doi:10.1186/s40798-015-0009-9",
+   "wackerhage2019": "Wackerhage H et al. Stimuli and sensors that initiate skeletal muscle hypertrophy following resistance exercise. J Appl Physiol 2019;126(1):30-43. doi:10.1152/japplphysiol.00685.2018",
    "damas2016": "Damas F et al. Resistance training-induced changes in integrated myofibrillar protein synthesis are related to hypertrophy only after attenuation of muscle damage. J Physiol 2016;594(18):5209-5222. doi:10.1113/JP272472",
    "acsm2026": "Currier BS et al. American College of Sports Medicine position stand. Resistance training prescription for muscle function, hypertrophy, and physical performance in healthy adults: an overview of reviews. Med Sci Sports Exerc 2026;58(4):851-872. doi:10.1249/MSS.0000000000003897",
    "pelland2025": "Pelland JC et al. The resistance training dose response: meta-regressions exploring the effects of weekly volume and frequency on muscle hypertrophy and strength gains. Sports Med 2025;56(2):481-505. doi:10.1007/s40279-025-02344-w",
@@ -1004,7 +1020,8 @@
    "kikuchi2017": "Kikuchi N, Nakazato K. Low-load bench press and push-up induce similar muscle hypertrophy and strength gain. Journal of Exercise Science & Fitness 2017;15(1):37-42. doi:10.1016/j.jesf.2017.06.003",
    "schoenfeld2024": "Singer A et al. Give it a rest: a systematic review with Bayesian meta-analysis on the effect of inter-set rest interval duration on muscle hypertrophy. Front. Sports Act. Living 2024;6:1429789. doi:10.3389/fspor.2024.1429789",
    "henselmans2014": "Henselmans M, Schoenfeld BJ. The effect of inter-set rest intervals on resistance exercise-induced muscle hypertrophy. Sports Med 2014;44(12):1635-1643. doi:10.1007/s40279-014-0228-0",
-   "grgic2018": "Grgic J, Schoenfeld BJ, Skrepnik M, Davies TB, Mikulic P. Effects of rest interval duration in resistance training on measures of muscular strength: a systematic review. Sports Med 2018;48(1):137-151."
+   "grgic2018": "Grgic J, Schoenfeld BJ, Skrepnik M, Davies TB, Mikulic P. Effects of rest interval duration in resistance training on measures of muscular strength: a systematic review. Sports Med 2018;48(1):137-151.",
+   "ahtiainen2016": "Ahtiainen JP et al. Heterogeneity in resistance training-induced muscle strength and mass responses in men and women of different ages. Age (Dordr) 2016;38(1):10. doi:10.1007/s11357-015-9870-1"
   },
   "blocks": [
    {
@@ -1047,8 +1064,8 @@
      ],
      [
       "Connective tissue",
-      "Tendons and ligaments slowly adapt.",
-      "Months"
+      "Tendons grow stiffer and stronger with heavy loads. {bohm2015}",
+      "About 3 months or more"
      ]
     ]
    },
@@ -1062,7 +1079,7 @@
    },
    {
     "t": "p",
-    "text": "The leading explanation for muscle growth is **mechanical tension**: the force a muscle fibre experiences as it works against resistance. Fibres that are recruited and work hard receive the signal to build."
+    "text": "The leading explanation for muscle growth is **mechanical tension**: the force a muscle fibre experiences as it works against resistance. Fibres that are recruited and work hard receive the signal to build. {wackerhage2019}"
    },
    {
     "t": "p",
@@ -1250,7 +1267,7 @@
    },
    {
     "t": "p",
-    "text": "People respond differently to the same training. Genes play a part. So do sleep, food, stress, history and skill, and those you can influence. Averages tell you where to start, not where you will end up. Your own log, over months, becomes the better guide."
+    "text": "People respond differently to the same training. In 287 people on similar lifting programmes, muscle size changed by anything from 11% less to 30% more. Genes play a part. So do sleep, food, stress, history and skill, and those you can influence. Averages tell you where to start, not where you will end up. Your own log, over months, becomes the better guide. {ahtiainen2016}"
    },
    {
     "t": "h2",
@@ -1309,6 +1326,10 @@
    {
     "t": "h2",
     "text": "Upper body"
+   },
+   {
+    "t": "p",
+    "text": "What each muscle does comes from a university anatomy textbook. {openstax2022} The moves are common choices."
    },
    {
     "t": "rows",
@@ -1390,6 +1411,10 @@
    {
     "t": "h2",
     "text": "Lower body and trunk"
+   },
+   {
+    "t": "p",
+    "text": "The same textbook is the source here. {openstax2022}"
    },
    {
     "t": "rows",
@@ -1570,9 +1595,10 @@
   "volume": "Volume I · Training",
   "title": "Easy, moderate and hard cardio",
   "summary": "How to judge cardio effort on a 0 to 10 scale, and how moderate and vigorous minutes add up.",
-  "minutes": 1,
+  "minutes": 2,
   "sources": {
-   "who2020": "Bull FC et al. World Health Organization 2020 guidelines on physical activity and sedentary behaviour. Br J Sports Med 2020;54:1451-1462."
+   "who2020": "Bull FC et al. World Health Organization 2020 guidelines on physical activity and sedentary behaviour. Br J Sports Med 2020;54:1451-1462.",
+   "kelly2014": "Kelly P et al. Systematic review and meta-analysis of reduction in all-cause mortality from walking and cycling and shape of dose response relationship. Int J Behav Nutr Phys Act 2014;11:132. doi:10.1186/s12966-014-0132-x"
   },
   "blocks": [
    {
@@ -1667,6 +1693,66 @@
    },
    {
     "t": "h2",
+    "text": "Which kind of cardio?"
+   },
+   {
+    "t": "p",
+    "text": "The one you will do. For general health, no kind has to be running."
+   },
+   {
+    "t": "note",
+    "kind": "evidence",
+    "title": "Evidence: a link, not proof of cause",
+    "paras": [
+     "In long-term studies, people who walked or cycled about as much as WHO asks for had a risk of early death about 10% lower than people who did not. {kelly2014}"
+    ]
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Kind",
+     "Good for",
+     "Keep in mind"
+    ],
+    "rows": [
+     [
+      "Brisk walking",
+      "Everyone, and rest days",
+      "Go fast enough to breathe harder"
+     ],
+     [
+      "Cycling",
+      "Sore knees and heavier people, because the seat carries you",
+      "Raise the seat until the knee is almost straight at the bottom"
+     ],
+     [
+      "Swimming",
+      "Little load on the joints",
+      "It loads the bones less, so lift as well"
+     ],
+     [
+      "Skipping rope",
+      "Little space and time",
+      "Hard on calves and shins: start with 5 rounds of 30 seconds"
+     ],
+     [
+      "Rowing machine",
+      "Legs, back and lungs together",
+      "Learn the order first: legs, back, arms"
+     ],
+     [
+      "Stairs",
+      "No equipment at all",
+      "Hold the rail when you are tired"
+     ]
+    ]
+   },
+   {
+    "t": "p",
+    "text": "The notes in this table are practical guidance, not study results."
+   },
+   {
+    "t": "h2",
     "text": "Key takeaways"
    },
    {
@@ -1687,16 +1773,19 @@
   "volume": "Volume I · Training",
   "title": "Heart rate, sweat and calories burned",
   "summary": "Heart-rate zones, the fat-burning zone, what sweat means, how far to trust calorie counts, and how to mix cardio with lifting.",
-  "minutes": 3,
+  "minutes": 4,
   "sources": {
    "tanaka2001": "Tanaka H, Monahan KD, Seals DR. Age-predicted maximal heart rate revisited. J Am Coll Cardiol 2001;37(1):153-156.",
    "garber2011": "Garber CE et al. American College of Sports Medicine position stand. Quantity and quality of exercise for developing and maintaining cardiorespiratory, musculoskeletal, and neuromotor fitness in apparently healthy adults. Med Sci Sports Exerc 2011;43(7):1334-1359.",
+   "purdom2018": "Purdom T et al. Understanding the factors that effect maximal fat oxidation. J Int Soc Sports Nutr 2018;15:3. doi:10.1186/s12970-018-0207-1",
    "shcherbina2017": "Shcherbina A et al. Accuracy in wrist-worn, sensor-based measurements of heart rate and energy expenditure in a diverse cohort. J Pers Med 2017;7(2):3.",
    "schumann2022": "Schumann M et al. Compatibility of concurrent aerobic and strength training for skeletal muscle size and function: an updated systematic review and meta-analysis. Sports Med 2022;52(3):601-612. doi:10.1007/s40279-021-01587-7",
    "huiberts2024": "Huiberts RO, Wüst RCI, van der Zwaard S. Concurrent Strength and Endurance Training: A Systematic Review and Meta-Analysis on the Impact of Sex and Training Status. Sports Med 2024;54(2):485-503. doi:10.1007/s40279-023-01943-9",
    "murlasits2018": "Murlasits Z, Kneffel Z, Thalib L. The physiological effects of concurrent strength and endurance training sequence: a systematic review and meta-analysis. J Sports Sci 2018;36(11):1212-1219.",
    "gao2023": "Gao J, Yu L. Effects of concurrent training sequence on VO2max and lower limb strength performance: A systematic review and meta-analysis. Front. Physiol. 2023;14:1072679. doi:10.3389/fphys.2023.1072679",
-   "blagrove2018": "Blagrove RC, Howatson G, Hayes PR. Effects of strength training on the physiological determinants of middle- and long-distance running performance: a systematic review. Sports Med 2018;48(5):1117-1149. doi:10.1007/s40279-017-0835-7"
+   "blagrove2018": "Blagrove RC, Howatson G, Hayes PR. Effects of strength training on the physiological determinants of middle- and long-distance running performance: a systematic review. Sports Med 2018;48(5):1117-1149. doi:10.1007/s40279-017-0835-7",
+   "fuller2020": "Fuller D et al. Reliability and Validity of Commercially Available Wearable Devices for Measuring Steps, Energy Expenditure, and Heart Rate: Systematic Review. JMIR Mhealth Uhealth 2020;8(9):e18694. doi:10.2196/18694",
+   "baker2019": "Baker LB. Physiology of sweat gland function: The roles of sweating and sweat composition in human health. Temperature (Austin) 2019;6(3):211-259. doi:10.1080/23328940.2019.1632145"
   },
   "blocks": [
    {
@@ -1778,7 +1867,7 @@
    },
    {
     "t": "p",
-    "text": "Heart rate is most useful for steady cardio such as easy runs and cycling. During lifting and short intervals, wrist monitors lag and jump, so go by effort instead. Heat, caffeine, stress, poor sleep and illness all raise heart rate on a given day. See [[cardio-intensity|Easy, moderate and hard cardio]]."
+    "text": "Heart rate is most useful for steady cardio such as easy runs and cycling. During lifting and short intervals your pulse changes faster than a wrist monitor may show, so go by effort instead. Heat, caffeine, stress, poor sleep and illness all raise heart rate on a given day. See [[cardio-intensity|Easy, moderate and hard cardio]]."
    },
    {
     "t": "h2",
@@ -1789,8 +1878,8 @@
     "do": {
      "title": "What it really means",
      "items": [
-      "At easy effort, a higher share of the energy you use comes from fat.",
-      "Harder effort burns more energy per minute, so often as much fat or more in the same time.",
+      "At easy effort, a higher share of the energy you use comes from fat. {purdom2018}",
+      "Harder effort burns more energy per minute, and fat use per minute peaks at a moderate effort, not at the easiest one. {purdom2018}",
       "Easy effort lets you go longer and recover faster."
      ]
     },
@@ -1873,6 +1962,22 @@
    },
    {
     "t": "h2",
+    "text": "What a smartwatch gets right"
+   },
+   {
+    "t": "note",
+    "kind": "evidence",
+    "title": "Evidence: strong, from 158 publications",
+    "paras": [
+     "In the lab, common watches from Fitbit, Apple and Samsung counted steps well. Heart rate was more mixed, with Apple and Garmin closest. For calories burned, no brand was accurate. {fuller2020}"
+    ]
+   },
+   {
+    "t": "p",
+    "text": "Newer models may do better than the ones tested up to 2019. Use the steps and the trend of your heart rate. Do not eat back the calories a watch shows."
+   },
+   {
+    "t": "h2",
     "text": "Key takeaways"
    },
    {
@@ -1880,7 +1985,7 @@
     "items": [
      "Use 208 minus 0.7 times your age as a starting estimate of maximum heart rate.",
      "The fat-burning zone is about the share of fat, not the total; any cardio you keep up helps.",
-     "Sweat cools you; it does not measure effort.",
+     "Sweat cools you; it does not measure effort. {baker2019}",
      "Calories-burned numbers are rough; trust your weight trend.",
      "Lift first when both share a session; cardio costs your strength and muscle little or nothing."
     ]
@@ -1896,7 +2001,9 @@
   "title": "Learning a lift",
   "summary": "The six movement patterns, how to learn a new exercise, and when to add weight.",
   "minutes": 2,
-  "sources": {},
+  "sources": {
+   "hackett2013": "Hackett DA, Chow CM. The Valsalva maneuver: its effect on intra-abdominal pressure and safety issues during resistance exercise. J Strength Cond Res 2013;27(8):2338-2345. doi:10.1519/jsc.0b013e31827de07d"
+  },
   "blocks": [
    {
     "t": "h2",
@@ -2004,6 +2111,26 @@
    },
    {
     "t": "h2",
+    "text": "Breathing, bracing and belts"
+   },
+   {
+    "t": "p",
+    "text": "Before a heavy repetition, breathe in and make your middle firm, as if someone will poke it. A review found that holding the breath briefly raises the pressure inside the belly, which may help to keep the trunk stiff. It also raises blood pressure. {hackett2013}"
+   },
+   {
+    "t": "list",
+    "items": [
+     "Breathe in on the way down, and out as you push through the hardest part.",
+     "Do not hold your breath over several repetitions. With high blood pressure or a heart condition, do not hold it at all.",
+     "If you feel light-headed, stop the set and sit down."
+    ]
+   },
+   {
+    "t": "p",
+    "text": "You do not need a lifting belt for your plan. Some lifters like one for their heaviest squats and deadlifts. A belt is not a treatment for back pain: if your back hurts, stop that lift and tell the coach."
+   },
+   {
+    "t": "h2",
     "text": "Key takeaways"
    },
    {
@@ -2025,7 +2152,9 @@
   "title": "Your first weeks at the gym",
   "summary": "Nerves, gym manners, learning lifts, coming back after a break, bad days, illness and grip.",
   "minutes": 4,
-  "sources": {},
+  "sources": {
+   "hody2019": "Hody S et al. Eccentric Muscle Contractions: Risks and Benefits. Front Physiol 2019;10:536. doi:10.3389/fphys.2019.00536"
+  },
   "blocks": [
    {
     "t": "h2",
@@ -2218,9 +2347,9 @@
     "do": {
      "title": "Probably normal soreness",
      "items": [
-      "Starts 24 to 48 hours after training",
+      "Starts within a day of training",
       "A dull, spread-out ache in the muscle",
-      "Eases over 2 to 4 days",
+      "Peaks after 1 to 3 days and is gone within a week",
       "Moving gently helps"
      ]
     },
@@ -2229,14 +2358,14 @@
      "items": [
       "Starts during the session, often suddenly",
       "Sharp, in one spot, or in a joint",
-      "Lasts more than about 4 days, or gets worse",
+      "Lasts more than a week, or gets worse",
       "Swelling, bruising, clicking with pain, or weakness"
      ]
     }
    },
    {
     "t": "p",
-    "text": "Train through mild soreness with a good warm-up; it usually eases as you move. Not being sore does not mean the session failed: soreness only means something was new. See [[muscle-soreness|Muscle soreness]] and [[injury-prevention|Injury prevention]]. See a doctor or physiotherapist for anything in the right-hand column."
+    "text": "Train through mild soreness with a good warm-up; it usually eases as you move. Not being sore does not mean the session failed: soreness only means something was new. {hody2019} See [[muscle-soreness|Muscle soreness]] and [[injury-prevention|Injury prevention]]. See a doctor or physiotherapist for anything in the right-hand column."
    },
    {
     "t": "h2",
@@ -5698,7 +5827,8 @@
   "summary": "What protects you, and what only sounds as if it does.",
   "minutes": 4,
   "sources": {
-   "lauersen2018": "Lauersen JB, Andersen TE, Andersen LB. Strength training as superior, dose-dependent and safe prevention of acute and overuse sports injuries: a systematic review, qualitative analysis and meta-analysis. Br J Sports Med 2018;52(24):1557. doi:10.1136/bjsports-2018-099078"
+   "lauersen2018": "Lauersen JB, Andersen TE, Andersen LB. Strength training as superior, dose-dependent and safe prevention of acute and overuse sports injuries: a systematic review, qualitative analysis and meta-analysis. Br J Sports Med 2018;52(24):1557. doi:10.1136/bjsports-2018-099078",
+   "bohm2015": "Bohm S et al. Human tendon adaptation in response to mechanical loading: a systematic review and meta-analysis of exercise intervention studies on healthy adults. Sports Med Open 2015;1(1):7. doi:10.1186/s40798-015-0009-9"
   },
   "blocks": [
    {
@@ -5784,7 +5914,7 @@
      "**Take the smallest step available.** The percentage jump is what matters.",
      "**Do not raise load and volume in the same week.** If something starts hurting, you will not know why.",
      "**Treat a return from a break as a return.** Do not restart at the loads you left at.",
-     "**Be patient with tendons.** It is commonly explained that tendons adapt more slowly than muscle. No practical timeline is established, so treat this as a reason for patience, not a schedule.",
+     "**Be patient with tendons.** In studies with healthy adults, loading for longer than 12 weeks changed tendons more than shorter plans. {bohm2015} So judge a sore or new load over months, not weeks.",
      "**Cut back when several exercises fall together.** See [[recovery|Recovery]] and [[deload-week|Deload week]]."
     ]
    },
@@ -5908,10 +6038,12 @@
    "aragon2017": "Aragon AA et al. International Society of Sports Nutrition position stand: diets and body composition. J Int Soc Sports Nutr 2017;14:16. doi:10.1186/s12970-017-0174-y",
    "issnprotein": "Jager R et al. International Society of Sports Nutrition position stand: protein and exercise. J Int Soc Sports Nutr 2017;14:20. doi:10.1186/s12970-017-0177-8",
    "semnani2025": "Semnani-Azad Z et al. Intermittent fasting strategies and their effects on body weight and other cardiometabolic risk factors: systematic review and network meta-analysis of randomised clinical trials. BMJ 2025;389:e082007. doi:10.1136/bmj-2024-082007",
+   "fao2003": "Food and Agriculture Organization. Food energy: methods of analysis and conversion factors. FAO Food and Nutrition Paper 77. Rome: FAO, 2003.",
    "whocarb2023": "World Health Organization. Carbohydrate intake for adults and children: WHO guideline. Geneva: WHO, 2023.",
    "shah2025": "Manoj Shah R, Sachdeva G, Chaudhari UK. Dietary guidelines across different countries & comparisons to dietary guidelines for Indians, 2024. Indian J Med Res 2025;162:53-65. doi:10.25259/ijmr_1674_2024",
    "naik2018": "Naik S, Mahalle N, Bhide V. Identification of vitamin B12 deficiency in vegetarian Indians. Br J Nutr 2018;119(6):629-635. doi:10.1017/s0007114518000090",
    "ahmadfuzi2017": "Ahmad Fuzi SF et al. A 1-h time interval between a meal containing iron and consumption of tea attenuates the inhibitory effects on iron absorption: a controlled trial in a cohort of healthy UK women using a stable iron isotope. The American Journal of Clinical Nutrition 2017;106(6):1413-1421. doi:10.3945/ajcn.117.161364",
+   "rogerson2017": "Rogerson D. Vegan diets: practical advice for athletes and exercisers. J Int Soc Sports Nutr 2017;14:36. doi:10.1186/s12970-017-0192-9",
    "siddiqee2021": "Siddiqee MH et al. High prevalence of vitamin D deficiency among the South Asian adults: a systematic review and meta-analysis. BMC Public Health 2021;21(1):1823. doi:10.1186/s12889-021-11888-1"
   },
   "blocks": [
@@ -6042,17 +6174,17 @@
      [
       "Protein",
       "About 4 kcal per gram",
-      "Supplies amino acids for repair and building muscle."
+      "Supplies amino acids for repair and building muscle. {fao2003}"
      ],
      [
       "Carbohydrate",
       "About 4 kcal per gram",
-      "A main fuel for repeated hard sets. Very low intake can show up as later sets fading."
+      "A main fuel for repeated hard sets. Very low intake can show up as later sets fading. {fao2003}"
      ],
      [
       "Fat",
       "About 9 kcal per gram",
-      "Needed for absorbing some vitamins and for normal health. You need enough, not as much as possible."
+      "Needed for absorbing some vitamins and for normal health. You need enough, not as much as possible. {fao2003}"
      ]
     ]
    },
@@ -6102,8 +6234,8 @@
      "A well-planned vegetarian or vegan diet can support training. Some nutrients need attention, especially on a fully plant-based diet:",
      "**Vitamin B12.** Not reliably available from plant foods. Vegans need fortified foods or a supplement. Vegetarians who drink milk are often low too: about half of 119 healthy young vegetarians tested in Pune were. {naik2018} Ask for a blood test.",
      "**Iron.** Iron from plants is less well absorbed. A vitamin C source with the meal helps, and tea or coffee with the meal can reduce absorption. Waiting about an hour helps; that rests on one study of 12 women. {ahmadfuzi2017}",
-     "**Zinc.** Absorption is lower from diets high in phytate, found in whole grains and pulses.",
-     "**Omega-3.** The body converts only a limited amount from plant sources.",
+     "**Zinc.** Absorption is lower from diets high in phytate, found in whole grains and pulses. {rogerson2017}",
+     "**Omega-3.** The body converts only a limited amount from plant sources. {rogerson2017}",
      "**Vitamin D.** For most people this depends more on sun exposure than on food. About two in three adults in studies from India were low. {siddiqee2021}",
      "If you suspect a deficiency, get a blood test and have a clinician interpret it. Do not guess and self-prescribe."
     ]
@@ -6166,11 +6298,16 @@
   "volume": "Volume II · Nutrition",
   "title": "The healthy plate",
   "summary": "Build any meal in four parts, see what a day of Indian food looks like on ICMR's plate, and fix common plates.",
-  "minutes": 4,
+  "minutes": 6,
   "sources": {
    "harvardplate": "Harvard T.H. Chan School of Public Health, The Nutrition Source. Healthy Eating Plate. Boston: Harvard University, 2011.",
    "icmrdg2024": "ICMR-National Institute of Nutrition. Dietary Guidelines for Indians. Hyderabad: ICMR-NIN, 2024.",
-   "shah2025": "Manoj Shah R, Sachdeva G, Chaudhari UK. Dietary guidelines across different countries & comparisons to dietary guidelines for Indians, 2024. Indian J Med Res 2025;162:53-65. doi:10.25259/ijmr_1674_2024"
+   "shah2025": "Manoj Shah R, Sachdeva G, Chaudhari UK. Dietary guidelines across different countries & comparisons to dietary guidelines for Indians, 2024. Indian J Med Res 2025;162:53-65. doi:10.25259/ijmr_1674_2024",
+   "whodiet": "World Health Organization. Healthy diet. Fact sheet.",
+   "whosalt": "World Health Organization. Sodium reduction. Fact sheet.",
+   "aune2016": "Aune D et al. Nut consumption and risk of cardiovascular disease, total cancer, all-cause and cause-specific mortality: a systematic review and dose-response meta-analysis of prospective studies. BMC Med 2016;14(1):207. doi:10.1186/s12916-016-0730-3",
+   "drouin2020": "Drouin-Chartier JP et al. Egg consumption and risk of cardiovascular disease: three large prospective US cohort studies, systematic review, and updated meta-analysis. BMJ 2020;368:m513. doi:10.1136/bmj.m513",
+   "kohanmoo2020": "Kohanmoo A et al. Effect of short- and long-term protein consumption on appetite and appetite-regulating gastrointestinal hormones, a systematic review and meta-analysis of randomized controlled trials. Physiol Behav 2020;226:113123. doi:10.1016/j.physbeh.2020.113123"
   },
   "blocks": [
    {
@@ -6375,6 +6512,93 @@
    {
     "t": "p",
     "text": "See [[eating-out|Eating out, travel and occasions]]."
+   },
+   {
+    "t": "h2",
+    "text": "Everyday foods: how much is too much?"
+   },
+   {
+    "t": "p",
+    "text": "These are amounts for a healthy adult who eats about 2,000 kcal. Your plan sets your own portions."
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Food",
+     "A sensible limit",
+     "Good to know"
+    ],
+    "rows": [
+     [
+      "Sugar, jaggery, honey, sweet drinks",
+      "Under 50 g a day in all, about 12 teaspoons. Less is better, and ICMR plans for 25 g. {whodiet} {icmrdg2024}",
+      "Jaggery and honey count as sugar. Fruit juice counts too, whole fruit does not. {whodiet}"
+     ],
+     [
+      "Salt",
+      "Under 5 g a day, just under a teaspoon. {whosalt}",
+      "Pickles, papad, namkeen, sauces and instant noodles hide a lot."
+     ],
+     [
+      "Oil, ghee and butter",
+      "About 27 g a day in all. {icmrdg2024}",
+      "WHO prefers liquid plant oils to ghee, butter, palm and coconut oil. {whodiet} A teaspoon of ghee fits."
+     ],
+     [
+      "Nuts",
+      "15 to 30 g a day, a small handful.",
+      "In pooled studies, people who ate nuts had less heart disease. That is a link, not proof. {aune2016}"
+     ],
+     [
+      "Eggs",
+      "About one whole egg a day. Add whites if you want more.",
+      "At up to one a day, a review found no higher risk of heart disease overall. {drouin2020} With diabetes, heart disease or high cholesterol, ask your doctor."
+     ],
+     [
+      "Milk and curd",
+      "About 300 ml a day is ICMR's plan. {icmrdg2024}",
+      "More is fine when it fits your day."
+     ],
+     [
+      "Paneer",
+      "One helping a day, 75 to 100 g.",
+      "No official limit exists. This is Levlofit's own rule, because paneer is rich in saturated fat."
+     ],
+     [
+      "Soya chunks",
+      "Up to 50 g dry a day.",
+      "Also Levlofit's own rule, and not a proven maximum."
+     ],
+     [
+      "Instant noodles",
+      "Now and then, not as a daily meal.",
+      "Use half the spice sachet, and add vegetables and a protein food."
+     ]
+    ]
+   },
+   {
+    "t": "p",
+    "text": "Aim for at least 25 g of fibre a day, from dal, vegetables, whole fruit and whole grains. {whodiet} Of the plant milks, soya milk is the usual choice for protein. For any other, read the label."
+   },
+   {
+    "t": "h2",
+    "text": "Hunger and cravings"
+   },
+   {
+    "t": "p",
+    "text": "Some hunger is normal while you lose weight. In trials, a meal with more protein lowered hunger in the hours after it. Whether that lasts for months is not clear. {kohanmoo2020}"
+   },
+   {
+    "t": "list",
+    "items": [
+     "Put protein in every meal, breakfast too, and fill half the plate with vegetables.",
+     "Eat your planned meals at regular times. Do not save your calories for the evening.",
+     "Plan a small sweet after a meal instead of banning sweets, and do not keep them within reach."
+    ]
+   },
+   {
+    "t": "p",
+    "text": "Hungry all day for more than a week, with poor sleep or little energy? Then the diet is too strict. Tell the coach, and eat a little more."
    },
    {
     "t": "h2",
@@ -6691,6 +6915,7 @@
   "sources": {
    "usda174275": "U.S. Department of Agriculture, Agricultural Research Service. FoodData Central: Soy flour, defatted (FDC ID 174275, SR Legacy 16117).",
    "ifct2017": "Longvah T et al. Indian Food Composition Tables 2017. ICMR-National Institute of Nutrition, Hyderabad.",
+   "rogerson2017": "Rogerson D. Vegan diets: practical advice for athletes and exercisers. J Int Soc Sports Nutr 2017;14:36. doi:10.1186/s12970-017-0192-9",
    "soy2021": "Reed KE et al. Neither soy nor isoflavone intake affects male reproductive hormones: an expanded and updated meta-analysis of clinical studies. Reprod Toxicol 2021;100:60-67.",
    "messina2021": "Messina M et al. Neither soyfoods nor isoflavones warrant classification as endocrine disruptors: a technical review of the observational and clinical data. Critical Reviews in Food Science and Nutrition 2022;62(21):5824-5885. doi:10.1080/10408398.2021.1895054",
    "imai2022": "Imai H et al. Secondary Hypogonadism due to Excessive Ingestion of Isoflavone in a Man. Intern Med 2022;61(19):2899-2903. doi:10.2169/internalmedicine.8578-21"
@@ -6768,7 +6993,7 @@
      ],
      [
       "Lunch",
-      "Dal plus rajma or chana with roti; grains are short of lysine, which pulses have"
+      "Dal plus rajma or chana with roti; grains are short of lysine, which pulses have {rogerson2017}"
      ],
      [
       "Snack",
@@ -6860,6 +7085,8 @@
   "sources": {
    "iraki2019": "Iraki J, Fitschen P, Espinar S, Helms E. Nutrition recommendations for bodybuilders in the off-season: a narrative review. Sports 2019;7(7):154.",
    "aragon2017": "Aragon AA et al. International Society of Sports Nutrition position stand: diets and body composition. J Int Soc Sports Nutr 2017;14:16. doi:10.1186/s12970-017-0174-y",
+   "bhutani2017": "Bhutani S et al. Composition of two-week change in body weight under unrestricted free-living conditions. Physiol Rep 2017;5(13):e13336. doi:10.14814/phy2.13336",
+   "kanellakis2023": "Kanellakis S et al. Changes in body weight and body composition during the menstrual cycle. Am J Hum Biol 2023;35(11):e23951. doi:10.1002/ajhb.23951",
    "lopez2022": "Lopez P et al. Resistance training effectiveness on body composition and body weight outcomes in individuals with overweight and obesity across the lifespan: A systematic review and meta-analysis. Obesity Reviews 2022;23(5):e13428. doi:10.1111/obr.13428",
    "helms2014": "Helms ER, Aragon AA, Fitschen PJ. Evidence-based recommendations for natural bodybuilding contest preparation: nutrition and supplementation. J Int Soc Sports Nutr 2014;11:20.",
    "murphy2022": "Murphy C, Koehler K. Energy deficiency impairs resistance training gains in lean mass but not strength: A meta-analysis and meta-regression. Scandinavian Med Sci Sports 2022;32(1):125-137. doi:10.1111/sms.14075"
@@ -6962,7 +7189,7 @@
    },
    {
     "t": "p",
-    "text": "Daily body weight can swing by a kilogram or more from water, food in your gut, salt, carbohydrate and, for many women, the menstrual cycle. These swings are often larger than a week's real change, so one weigh-in tells you little."
+    "text": "Over days to weeks, body weight often swings by 1 to 2 kg. {bhutani2017} Most of that is water and food in your gut. In one study of 42 women it was about half a kilogram higher during the period, mostly from water. {kanellakis2023} These swings are often larger than a week's real change, so one weigh-in tells you little."
    },
    {
     "t": "note",
@@ -7222,7 +7449,7 @@
      },
      {
       "title": "Read the trend",
-      "text": "Compare weekly averages, not single days. Daily weight can swing by 1 to 2 kg from water, salt, food and glycogen."
+      "text": "Compare weekly averages, not single days. Weight can swing by 1 to 2 kg within days, from water, salt, food and glycogen."
      },
      {
       "title": "Adjust after 2 to 3 weeks",
@@ -7328,7 +7555,7 @@
      "items": [
       "Most of the difference in resting energy use between people is explained by body size and muscle; true outliers are rare and medical. {johnstone2005}",
       "For each kg you lose, your body uses about 20 to 30 kcal a day less and your appetite asks for about 100 kcal more, so a plateau is normal, not a fault. {hall2017} A moderate deficit still works.",
-      "Body types come from an old theory, not from nutrition research. Everyone follows the same energy balance.",
+      "Your build does not change the rule: eating more or less than you use decides your weight.",
       "Hard gainers who eat more, gain. Some people need far more food than they expect."
      ]
     },
@@ -7886,7 +8113,8 @@
   "sources": {
    "usda174275": "U.S. Department of Agriculture, Agricultural Research Service. FoodData Central: Soy flour, defatted (FDC ID 174275, SR Legacy 16117).",
    "ifct2017": "Longvah T et al. Indian Food Composition Tables 2017. ICMR-National Institute of Nutrition, Hyderabad.",
-   "philips2025": "Philips CA et al. The Citizens Protein Project 2: The first publicly crowd-funded observational study on exhaustive analysis of popular whey protein supplements in India reveal poor quality and deceptive marketing claims of medical pharmaceutical- compared to nutraceutical- industry powders. Medicine 2025;104(46):e45970. doi:10.1097/md.0000000000045970"
+   "philips2025": "Philips CA et al. The Citizens Protein Project 2: The first publicly crowd-funded observational study on exhaustive analysis of popular whey protein supplements in India reveal poor quality and deceptive marketing claims of medical pharmaceutical- compared to nutraceutical- industry powders. Medicine 2025;104(46):e45970. doi:10.1097/md.0000000000045970",
+   "medlinefood": "MedlinePlus Medical Encyclopedia, US National Library of Medicine. Food poisoning."
   },
   "blocks": [
    {
@@ -8078,7 +8306,7 @@
     "kind": "warn",
     "title": "Batch cooking and food safety",
     "paras": [
-     "Batch cooking is a main budget strategy, but it can be risky if handled carelessly, particularly with cooked rice and pulses in hot weather.",
+     "Batch cooking is a main budget strategy. Food that stays out of the fridge too long, or is not reheated well, can make you ill. {medlinefood}",
      "Cool cooked food quickly, refrigerate it promptly and reheat it thoroughly. Do not keep leftovers at room temperature for long. If your fridge is unreliable, cook smaller amounts more often."
     ]
    },
@@ -8122,9 +8350,10 @@
   "volume": "Volume II · Nutrition",
   "title": "Supplements",
   "summary": "A very short list that works, and a long one with little behind it.",
-  "minutes": 8,
+  "minutes": 10,
   "sources": {
    "issncreatine": "Kreider RB et al. International Society of Sports Nutrition position stand: safety and efficacy of creatine supplementation in exercise, sport, and medicine. J Int Soc Sports Nutr 2017;14:18.",
+   "kerksick2018": "Kerksick CM et al. ISSN exercise & sports nutrition review update: research & recommendations. J Int Soc Sports Nutr 2018;15(1):38. doi:10.1186/s12970-018-0242-y",
    "issncaffeine": "Guest NS et al. International Society of Sports Nutrition position stand: caffeine and exercise performance. J Int Soc Sports Nutr 2021;18:1.",
    "efsa2015": "EFSA Panel on Dietetic Products, Nutrition and Allergies. Scientific Opinion on the safety of caffeine. EFSA Journal 2015;13(5):4102. doi:10.2903/j.efsa.2015.4102",
    "craven2022": "Craven J et al. Effects of acute sleep loss on physical performance: a systematic and meta-analytical review. Sports Med 2022;52(11):2669-2690. doi:10.1007/s40279-022-01706-y",
@@ -8132,6 +8361,7 @@
    "shah2025": "Manoj Shah R, Sachdeva G, Chaudhari UK. Dietary guidelines across different countries & comparisons to dietary guidelines for Indians, 2024. Indian J Med Res 2025;162:53-65. doi:10.25259/ijmr_1674_2024",
    "naik2018": "Naik S, Mahalle N, Bhide V. Identification of vitamin B12 deficiency in vegetarian Indians. Br J Nutr 2018;119(6):629-635. doi:10.1017/s0007114518000090",
    "siddiqee2021": "Siddiqee MH et al. High prevalence of vitamin D deficiency among the South Asian adults: a systematic review and meta-analysis. BMC Public Health 2021;21(1):1823. doi:10.1186/s12889-021-11888-1",
+   "rogerson2017": "Rogerson D. Vegan diets: practical advice for athletes and exercisers. J Int Soc Sports Nutr 2017;14:36. doi:10.1186/s12970-017-0192-9",
    "icmr2020": "ICMR-National Institute of Nutrition. Nutrient Requirements for Indians (RDA and EAR), 2020.",
    "nihvitd": "NIH Office of Dietary Supplements. Vitamin D: Fact Sheet for Health Professionals.",
    "nihb12": "NIH Office of Dietary Supplements. Vitamin B12: Fact Sheet for Health Professionals.",
@@ -8140,11 +8370,23 @@
    "nihmagnesium": "NIH Office of Dietary Supplements. Magnesium: Fact Sheet for Health Professionals.",
    "iom2011": "Institute of Medicine. Dietary Reference Intakes for Calcium and Vitamin D. Washington, DC: National Academies Press; 2011. doi:10.17226/13050",
    "ahmadfuzi2017": "Ahmad Fuzi SF et al. A 1-h time interval between a meal containing iron and consumption of tea attenuates the inhibitory effects on iron absorption: a controlled trial in a cohort of healthy UK women using a stable iron isotope. The American Journal of Clinical Nutrition 2017;106(6):1413-1421. doi:10.3945/ajcn.117.161364",
+   "trexler2015": "Trexler ET et al. International society of sports nutrition position stand: Beta-Alanine. J Int Soc Sports Nutr 2015;12:30. doi:10.1186/s12970-015-0090-y",
+   "wang2026c": "Wang X et al. Effects of Citrulline Malate Supplementation on Exercise Performance: A Systematic Review and Three-Level Meta-Analysis. Nutrients 2026;18(12):1881. doi:10.3390/nu18121881",
+   "bonilla2021": "Bonilla DA et al. Effects of Ashwagandha (Withania somnifera) on Physical Performance: Systematic Review and Bayesian Meta-Analysis. J Funct Morphol Kinesiol 2021;6(1):20. doi:10.3390/jfmk6010020",
+   "cheah2021": "Cheah KL et al. Effect of Ashwagandha (Withania somnifera) extract on sleep: A systematic review and meta-analysis. PLoS One 2021;16(9):e0257843. doi:10.1371/journal.pone.0257843",
+   "khatri2021": "Khatri M et al. The effects of collagen peptide supplementation on body composition, collagen synthesis, and recovery from joint injury and exercise: a systematic review. Amino Acids 2021;53(10):1493-1506. doi:10.1007/s00726-021-03072-x",
+   "jager2019": "Jäger R et al. International Society of Sports Nutrition Position Stand: Probiotics. J Int Soc Sports Nutr 2019;16(1):62. doi:10.1186/s12970-019-0329-0",
+   "dutra2020": "Dutra MT et al. The Effects of Strength Training Combined with Vitamin C and E Supplementation on Skeletal Muscle Mass and Strength: A Systematic Review and Meta-Analysis. J Sports Med (Hindawi Publ Corp) 2020;2020:3505209. doi:10.1155/2020/3505209",
+   "jurgens2012": "Jurgens TM et al. Green tea for weight loss and weight maintenance in overweight or obese adults. Cochrane Database Syst Rev 2012;12:CD008650. doi:10.1002/14651858.cd008650.pub2",
+   "whofolic": "World Health Organization. Periconceptional folic acid supplementation to prevent neural tube defects. e-Library of Evidence for Nutrition Actions.",
+   "clemesha2020": "Clemesha CG et al. 'Testosterone Boosting' Supplements Composition and Claims Are not Supported by the Academic Literature. World J Mens Health 2020;38(1):115-122. doi:10.5534/wjmh.190043",
    "aragon2017": "Aragon AA et al. International Society of Sports Nutrition position stand: diets and body composition. J Int Soc Sports Nutr 2017;14:16. doi:10.1186/s12970-017-0174-y",
    "batsis2021": "Batsis JA et al. A Systematic Review of Dietary Supplements and Alternative Therapies for Weight Loss. Obesity 2021;29(7):1102-1113. doi:10.1002/oby.23110",
    "koncz2020": "Koncz D et al. A Systematic Review of the European Rapid Alert System for Food and Feed: Tendencies in Illegal Food Supplements for Weight Loss. Front. Pharmacol. 2021;11:611361. doi:10.3389/fphar.2020.611361",
+   "nccihdetox": "National Center for Complementary and Integrative Health. \"Detoxes\" and \"Cleanses\": What You Need To Know.",
    "wolfe2017": "Wolfe RR. Branched-chain amino acids and muscle protein synthesis in humans: myth or reality? Journal of the International Society of Sports Nutrition 2017;14(1):30. doi:10.1186/s12970-017-0184-9",
-   "philips2025": "Philips CA et al. The Citizens Protein Project 2: The first publicly crowd-funded observational study on exhaustive analysis of popular whey protein supplements in India reveal poor quality and deceptive marketing claims of medical pharmaceutical- compared to nutraceutical- industry powders. Medicine 2025;104(46):e45970. doi:10.1097/md.0000000000045970"
+   "philips2025": "Philips CA et al. The Citizens Protein Project 2: The first publicly crowd-funded observational study on exhaustive analysis of popular whey protein supplements in India reveal poor quality and deceptive marketing claims of medical pharmaceutical- compared to nutraceutical- industry powders. Medicine 2025;104(46):e45970. doi:10.1097/md.0000000000045970",
+   "nccihnatural": "National Center for Complementary and Integrative Health. Natural Doesn't Necessarily Mean Safer, or Better."
   },
   "blocks": [
    {
@@ -8195,7 +8437,7 @@
     "items": [
      "**Buy monohydrate.** It is the form the ISSN paper is about, and usually a low-cost one.",
      "**Take it daily at any time you will remember.** Stores build over time, so exact timing matters little.",
-     "**Expect a small weight gain at first.** Creatine holds a little water. Your seven-day average may step up."
+     "**Expect a small weight gain at first.** It is the one side effect that studies report. {kerksick2018} Your seven-day average may step up."
     ]
    },
    {
@@ -8274,7 +8516,7 @@
      ],
      [
       "Omega-3",
-      "When you eat little long-chain omega-3, particularly on plant-based diets.",
+      "When you eat little long-chain omega-3, particularly on plant-based diets: the body makes only a little from plant oils. {rogerson2017}",
       "Not a performance supplement."
      ],
      [
@@ -8377,6 +8619,69 @@
    },
    {
     "t": "h2",
+    "text": "The rest of the shelf"
+   },
+   {
+    "t": "p",
+    "text": "These are in Levlofit's Supplement guide too. None of them is needed for results."
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Product",
+     "What studies show",
+     "What to know"
+    ],
+    "rows": [
+     [
+      "Beta-alanine",
+      "Can help a little in hard efforts of 1 to 4 minutes. {trexler2015}",
+      "4 to 6 g a day in small doses for at least 2 to 4 weeks. Tingling skin is common. {trexler2015}"
+     ],
+     [
+      "Citrulline malate",
+      "A small gain across 30 trials, and a very uncertain one. {wang2026c}",
+      "Can upset the stomach."
+     ],
+     [
+      "Ashwagandha",
+      "Small trials suggest a little more strength and fitness {bonilla2021}, and slightly better sleep in 400 people. {cheah2021}",
+      "Safety over long use is poorly studied. {cheah2021} Not in pregnancy or with thyroid or liver disease unless your doctor agrees."
+     ],
+     [
+      "Collagen",
+      "May ease joint pain together with exercise. It did not beat better protein for building muscle. {khatri2021}",
+      "Made from animals, so not vegetarian."
+     ],
+     [
+      "Probiotics",
+      "Effects depend on the exact strain and dose. {jager2019}",
+      "Curd is food first. A label without a named strain tells you little."
+     ],
+     [
+      "Vitamin C and E",
+      "No extra strength from lifting in the pooled trials. {dutra2020}",
+      "Fruit and vegetables cover vitamin C."
+     ],
+     [
+      "Green tea for weight loss",
+      "A very small loss, too small to matter. {jurgens2012}",
+      "Fine as a drink without sugar."
+     ],
+     [
+      "Folic acid",
+      "For women trying for a baby, WHO advises 400 mcg a day until week 12 of pregnancy. {whofolic}",
+      "Some women need a higher dose. Ask your doctor."
+     ],
+     [
+      "Electrolytes and ORS",
+      "For long or very sweaty sessions, and for diarrhoea. See [[hydration|Hydration and electrolytes]].",
+      "Not needed for a normal gym session."
+     ]
+    ]
+   },
+   {
+    "t": "h2",
     "text": "Not worth your money"
    },
    {
@@ -8392,7 +8697,7 @@
     "rows": [
      [
       "Testosterone boosters",
-      "No strong reason to expect a meaningful change in your body composition."
+      "Of 50 products that promise more testosterone, only about 1 in 4 had any data behind it, and some went over safe vitamin limits. {clemesha2020}"
      ],
      [
       "Fat burners",
@@ -8400,7 +8705,7 @@
      ],
      [
       "Detox products",
-      "Your liver and kidneys already do this job."
+      "No convincing research shows that they remove toxins or help with weight. Some are unsafe. {nccihdetox}"
      ],
      [
       "BCAAs and EAAs, if your protein is enough",
@@ -8408,7 +8713,7 @@
      ],
      [
       "Glutamine for muscle growth",
-      "No strong reason to expect a benefit if your protein is adequate."
+      "No convincing evidence that it adds muscle. {kerksick2018}"
      ],
      [
       "Proprietary blends",
@@ -8465,7 +8770,7 @@
      ],
      [
       "\"Natural means safe.\"",
-      "False. Plant extracts can be active and can interact with medicines."
+      "False. Some plant products have harmed the liver or the heart. {nccihnatural}"
      ]
     ]
    },
@@ -8497,7 +8802,12 @@
   "minutes": 5,
   "sources": {
    "kenefick2018": "Kenefick RW. Drinking strategies: planned drinking versus drinking to thirst. Sports Med 2018;48:31-37. doi:10.1007/s40279-017-0844-6",
-   "racinais2015": "Racinais S et al. Consensus recommendations on training and competing in the heat. Br J Sports Med 2015;49(18):1164-1173. doi:10.1136/bjsports-2015-094915"
+   "racinais2015": "Racinais S et al. Consensus recommendations on training and competing in the heat. Br J Sports Med 2015;49(18):1164-1173. doi:10.1136/bjsports-2015-094915",
+   "nhsheat": "NHS. Heat exhaustion and heatstroke. Health A to Z.",
+   "hewbutler2017": "Hew-Butler T et al. Exercise-Associated Hyponatremia: 2017 Update. Front Med (Lausanne) 2017;4:21. doi:10.3389/fmed.2017.00021",
+   "nhsdehydration": "NHS. Dehydration. Health A to Z.",
+   "medlineurine": "MedlinePlus Medical Encyclopedia, US National Library of Medicine. Urine - abnormal color.",
+   "openstax2022": "Betts JG et al. Anatomy and Physiology, 2nd edition. Houston: OpenStax, Rice University, 2022."
   },
   "blocks": [
    {
@@ -8575,7 +8885,7 @@
     "kind": "warn",
     "title": "Heat stroke is an emergency",
     "paras": [
-     "Confusion, collapse, or a very hot body during exercise in heat: stop, call emergency services, and cool the whole body with cold water at once."
+     "Confusion, collapse, or a very hot body during exercise in heat: stop, call emergency services, and cool the whole body with cold water at once. {nhsheat}"
     ]
    },
    {
@@ -8587,7 +8897,7 @@
     "kind": "warn",
     "title": "Exercise-associated hyponatremia",
     "paras": [
-     "Drinking far more than your body can get rid of dilutes the sodium in your blood. This is mainly a risk in long endurance events rather than gym training, and it can be life-threatening.",
+     "Drinking far more than your body can get rid of dilutes the sodium in your blood. This is mainly a risk in long endurance events rather than gym training, and it can be life-threatening. {hewbutler2017}",
      "Its symptoms can look like dehydration: headache, nausea, confusion and dizziness. Swollen hands or face are also warning signs. Drinking more can make it worse.",
      "**A clear rule: never drink so much that you gain weight during exercise.** {kenefick2018}",
      "Suspected hyponatremia is a medical emergency. Get urgent medical care."
@@ -8633,7 +8943,7 @@
    },
    {
     "t": "p",
-    "text": "**Urine colour** is a rough check. Pale yellow suggests you are drinking enough, and consistently dark suggests otherwise. Some vitamins and medicines can change it."
+    "text": "**Urine colour** is a rough check. Pale yellow suggests you are drinking enough, and consistently dark suggests otherwise. {nhsdehydration} Some vitamins and medicines can change it. {medlineurine}"
    },
    {
     "t": "h2",
@@ -8641,7 +8951,7 @@
    },
    {
     "t": "p",
-    "text": "Electrolytes are minerals in your body fluids, involved in fluid balance and in nerve and muscle function."
+    "text": "Electrolytes are minerals in your body fluids, involved in fluid balance and in nerve and muscle function. {openstax2022}"
    },
    {
     "t": "rows",
@@ -8652,7 +8962,7 @@
     "rows": [
      [
       "Sodium",
-      "The main one lost in sweat, and the one involved in hyponatremia."
+      "The main one lost in sweat, and the one involved in hyponatremia. {openstax2022}"
      ],
      [
       "Potassium",
@@ -8752,6 +9062,8 @@
   "minutes": 4,
   "sources": {
    "aragon2017": "Aragon AA et al. International Society of Sports Nutrition position stand: diets and body composition. J Int Soc Sports Nutr 2017;14:16. doi:10.1186/s12970-017-0174-y",
+   "nhsalcohol": "NHS. Calories in alcohol.",
+   "gardiner2025": "Gardiner C et al. The effect of alcohol on subsequent sleep in healthy adults: A systematic review and meta-analysis. Sleep Med Rev 2025;80:102030. doi:10.1016/j.smrv.2024.102030",
    "parr2014": "Parr EB et al. Alcohol Ingestion Impairs Maximal Post-Exercise Rates of Myofibrillar Protein Synthesis following a Single Bout of Concurrent Training. PLoS ONE 2014;9(2):e88384. doi:10.1371/journal.pone.0088384"
   },
   "blocks": [
@@ -8860,9 +9172,9 @@
    {
     "t": "list",
     "items": [
-     "**It contains calories,** without much fullness, so they are easy to miss.",
-     "**Mixers add more,** especially soft drinks and juices.",
-     "**It can disturb your sleep,** even if it makes you drowsy.",
+     "**It contains calories,** without much fullness, so they are easy to miss. {nhsalcohol}",
+     "**Mixers add more,** especially soft drinks and juices. {nhsalcohol}",
+     "**It can disturb your sleep,** even two drinks, and even if you fall asleep faster. {gardiner2025}",
      "**It can loosen your food decisions** during and after drinking."
     ]
    },
@@ -8989,6 +9301,7 @@
    "issncreatine": "Kreider RB et al. International Society of Sports Nutrition position stand: safety and efficacy of creatine supplementation in exercise, sport, and medicine. J Int Soc Sports Nutr 2017;14:18.",
    "issncaffeine": "Guest NS et al. International Society of Sports Nutrition position stand: caffeine and exercise performance. J Int Soc Sports Nutr 2021;18:1.",
    "batsis2021": "Batsis JA et al. A Systematic Review of Dietary Supplements and Alternative Therapies for Weight Loss. Obesity 2021;29(7):1102-1113. doi:10.1002/oby.23110",
+   "nccihnatural": "National Center for Complementary and Integrative Health. Natural Doesn't Necessarily Mean Safer, or Better.",
    "kenefick2018": "Kenefick RW. Drinking strategies: planned drinking versus drinking to thirst. Sports Med 2018;48:31-37. doi:10.1007/s40279-017-0844-6",
    "helms2014": "Helms ER, Aragon AA, Fitschen PJ. Evidence-based recommendations for natural bodybuilding contest preparation: nutrition and supplementation. J Int Soc Sports Nutr 2014;11:20.",
    "barakat2020": "Barakat C, Pearson J, Escalante G, Campbell B, De Souza EO. Body recomposition: can trained individuals build muscle and lose fat at the same time? Strength Cond J 2020;42(5):7-21.",
@@ -9143,7 +9456,7 @@
      ],
      [
       "\"Natural means safe.\"",
-      "False. Plant extracts can be active and can interact with medicines."
+      "False. Some plant products have harmed the liver or the heart. {nccihnatural}"
      ]
     ]
    },
@@ -9289,6 +9602,7 @@
    "aasm2015": "Watson NF et al. Recommended amount of sleep for a healthy adult: a joint consensus statement of the AASM and SRS. J Clin Sleep Med 2015;11(6):591-592.",
    "cunha2023": "Cunha LA et al. The impact of sleep interventions on athletic performance: a systematic review. Sports Med Open 2023;9(1):58.",
    "issncaffeine": "Guest NS et al. International Society of Sports Nutrition position stand: caffeine and exercise performance. J Int Soc Sports Nutr 2021;18:1.",
+   "gardiner2025": "Gardiner C et al. The effect of alcohol on subsequent sleep in healthy adults: A systematic review and meta-analysis. Sleep Med Rev 2025;80:102030. doi:10.1016/j.smrv.2024.102030",
    "dobrosielski2021": "Dobrosielski DA et al. The association between poor sleep and the incidence of sport and physical training-related injuries in adult athletic populations: a systematic review. Sports Med 2021;51(4):777-793. doi:10.1007/s40279-020-01416-3",
    "craven2022": "Craven J et al. Effects of acute sleep loss on physical performance: a systematic and meta-analytical review. Sports Med 2022;52(11):2669-2690. doi:10.1007/s40279-022-01706-y"
   },
@@ -9386,7 +9700,7 @@
      ],
      [
       "Alcohol before bed",
-      "It can make you drowsy and still disturb your sleep."
+      "It can make you drowsy, yet even about two drinks cut your dream sleep. {gardiner2025}"
      ]
     ]
    },
@@ -9941,7 +10255,9 @@
   "minutes": 4,
   "sources": {
    "wiecha2025": "Wiecha S et al. Physical therapies for delayed-onset muscle soreness: an umbrella and mapping systematic review with meta-meta-analysis. Sports Med 2025;55:1183-1212. doi:10.1007/s40279-025-02187-5",
+   "hody2019": "Hody S et al. Eccentric Muscle Contractions: Risks and Benefits. Front Physiol 2019;10:536. doi:10.3389/fphys.2019.00536",
    "damas2016": "Damas F et al. Resistance training-induced changes in integrated myofibrillar protein synthesis are related to hypertrophy only after attenuation of muscle damage. J Physiol 2016;594(18):5209-5222. doi:10.1113/JP272472",
+   "medlinerhabdo": "MedlinePlus Medical Encyclopedia, US National Library of Medicine. Rhabdomyolysis.",
    "aasm2015": "Watson NF et al. Recommended amount of sleep for a healthy adult: a joint consensus statement of the AASM and SRS. J Clin Sleep Med 2015;11(6):591-592."
   },
   "blocks": [
@@ -9963,11 +10279,11 @@
    },
    {
     "t": "p",
-    "text": "Soreness usually peaks a day or two after a session, and it is most likely after unfamiliar work: a new plan, a return after a break, a new exercise or a jump in volume. Its exact cause is not settled, and nothing practical here depends on settling it."
+    "text": "Soreness usually peaks one to three days after a session and is gone within a week. {hody2019} It is most likely after unfamiliar work: a new plan, a return after a break, a new exercise or a jump in volume. Its exact cause is not settled, and nothing practical here depends on settling it."
    },
    {
     "t": "p",
-    "text": "Repeat the same session a week or two later and you will usually be less sore, even with the same or more work. So soreness mostly tells you the work was unfamiliar. It does not tell you the work was productive."
+    "text": "Repeat the same session a week or two later and you will usually be less sore, even with the same or more work. {hody2019} So soreness mostly tells you the work was unfamiliar. It does not tell you the work was productive."
    },
    {
     "t": "h2",
@@ -10118,7 +10434,7 @@
     "kind": "warn",
     "title": "Urgent: when soreness is not soreness",
     "paras": [
-     "Rarely, severe muscle damage after extreme or unaccustomed exercise causes rhabdomyolysis. Muscle contents enter the blood and can damage the kidneys. It is a medical emergency.",
+     "Rarely, severe muscle damage after extreme or unaccustomed exercise causes rhabdomyolysis. Muscle contents enter the blood and can damage the kidneys. It is a medical emergency. {medlinerhabdo}",
      "Get urgent medical care if severe muscle pain comes with:",
      "**Dark, cola or tea-coloured urine.**",
      "Marked swelling of the muscles.",
@@ -10187,7 +10503,9 @@
    "wiecha2025": "Wiecha S et al. Physical therapies for delayed-onset muscle soreness: an umbrella and mapping systematic review with meta-meta-analysis. Sports Med 2025;55:1183-1212. doi:10.1007/s40279-025-02187-5",
    "craven2022": "Craven J et al. Effects of acute sleep loss on physical performance: a systematic and meta-analytical review. Sports Med 2022;52(11):2669-2690. doi:10.1007/s40279-022-01706-y",
    "wiewelhove2019": "Wiewelhove T, Döweling A, Schneider C, et al. A meta-analysis of the effects of foam rolling on performance and recovery. Front Physiol 2019;10:376. doi:10.3389/fphys.2019.00376",
-   "li2023": "Li FY et al. A systematic review and net meta-analysis of the effects of different warm-up methods on the acute effects of lower limb explosive strength. BMC Sports Sci Med Rehabil 2023;15:106. doi:10.1186/s13102-023-00703-6"
+   "li2023": "Li FY et al. A systematic review and net meta-analysis of the effects of different warm-up methods on the acute effects of lower limb explosive strength. BMC Sports Sci Med Rehabil 2023;15:106. doi:10.1186/s13102-023-00703-6",
+   "tipton2017": "Tipton MJ et al. Cold water immersion: kill or cure? Exp Physiol 2017;102(11):1335-1355. doi:10.1113/ep086283",
+   "hussain2018": "Hussain J, Cohen M. Clinical Effects of Regular Dry Sauna Bathing: A Systematic Review. Evid Based Complement Alternat Med 2018;2018:1857413. doi:10.1155/2018/1857413"
   },
   "blocks": [
    {
@@ -10368,8 +10686,8 @@
     "kind": "warn",
     "title": "Use these tools sensibly",
     "paras": [
-     "**Cold immersion** carries risks from sudden cold and from staying in too long. If you have a heart condition, ask a clinician first. Do not immerse alone in open water.",
-     "**Saunas and hot baths** carry risks with dehydration, alcohol, pregnancy and some medical conditions.",
+     "**Cold immersion** carries risks from sudden cold and from staying in too long. If you have a heart condition, ask a clinician first. Do not immerse alone in open water. {tipton2017}",
+     "**Saunas and hot baths:** in Finland and Sweden, about half or more of the rare sauna deaths involved alcohol, and being alone was a common risk. {hussain2018} Ask your doctor first if you are pregnant or have a medical condition.",
      "**Massage guns and deep pressure** should not be used over an injury, joint, bone or the neck, or over an area that is numb, swollen or painful.",
      "**Compression** is not right for everyone, especially with circulation problems or a history of blood clots.",
      "If you have a diagnosed condition, ask a clinician before trying any of these."
@@ -11117,12 +11435,16 @@
   "minutes": 4,
   "sources": {
    "vispute2011": "Vispute SS, Smith JD, LeCheminant JD, Hurley KS. The effect of abdominal exercise on abdominal fat. J Strength Cond Res 2011;25(9):2559-2564.",
+   "brobakken2023": "Brobakken MF et al. Abdominal aerobic endurance exercise reveals spot reduction exists: A randomized controlled trial. Physiol Rep 2023;11(22):e15853. doi:10.14814/phy2.15853",
+   "kreher2012": "Kreher JB, Schwartz JB. Overtraining syndrome: a practical guide. Sports Health 2012;4(2):128-138. doi:10.1177/1941738111434406",
    "afonso2021": "Afonso J et al. Strength training versus stretching for improving range of motion: a systematic review and meta-analysis. Healthcare 2021;9(4):427.",
    "alizadeh2023": "Alizadeh S et al. Resistance training induces improvements in range of motion: a systematic review and meta-analysis. Sports Med 2023;53(3):707-722. doi:10.1007/s40279-022-01804-x",
    "faigenbaum2009": "Faigenbaum AD et al. Youth resistance training: updated position statement paper from the National Strength and Conditioning Association. J Strength Cond Res 2009;23(5 Suppl):S60-S79.",
    "noetel2024": "Noetel M et al. Effect of exercise for depression: systematic review and network meta-analysis of randomised controlled trials. BMJ 2024;384:e075847.",
+   "hody2019": "Hody S et al. Eccentric Muscle Contractions: Risks and Benefits. Front Physiol 2019;10:536. doi:10.3389/fphys.2019.00536",
    "schoenfeld2013t": "Schoenfeld BJ, Aragon AA, Krieger JW. The effect of protein timing on muscle strength and hypertrophy: a meta-analysis. J Int Soc Sports Nutr 2013;10:53.",
-   "trommelen2023": "Trommelen J et al. The anabolic response to protein ingestion during recovery from exercise has no upper limit in magnitude and duration in vivo in humans. Cell Rep Med 2023;4(12):101324."
+   "trommelen2023": "Trommelen J et al. The anabolic response to protein ingestion during recovery from exercise has no upper limit in magnitude and duration in vivo in humans. Cell Rep Med 2023;4(12):101324.",
+   "fao2003": "Food and Agriculture Organization. Food energy: methods of analysis and conversion factors. FAO Food and Nutrition Paper 77. Rome: FAO, 2003."
   },
   "blocks": [
    {
@@ -11143,7 +11465,7 @@
      "title": "Fact",
      "items": [
       "\"Toned\" is some muscle plus low enough body fat to see it: build the muscle, lose the fat",
-      "Training one area does not burn fat there: six weeks of ab exercises did not reduce belly fat. {vispute2011}",
+      "Do not count on losing fat where you train: six weeks of ab exercises did not reduce belly fat. {vispute2011} Two small newer trials found a little. {brobakken2023}",
       "Where you lose fat first and last is mostly outside your control",
       "Abs show when body fat is low enough; train them two or three times a week like any muscle"
      ]
@@ -11180,7 +11502,7 @@
    },
    {
     "t": "p",
-    "text": "Probably not. Feeling worn out for months despite rest is uncommon in people who train a few hours a week, and nobody can diagnose it from an app. Feeling flat for a week is short-term fatigue: sleep more, eat enough, and take a lighter week if it lasts. See [[deload-week|Deload week]]."
+    "text": "Probably not. Feeling worn out for months despite rest is a sign of overtraining, which appears to be extremely rare, {kreher2012} and nobody can diagnose it from an app. Feeling flat for a week is short-term fatigue: sleep more, eat enough, and take a lighter week if it lasts. See [[deload-week|Deload week]]."
    },
    {
     "t": "flow",
@@ -11230,7 +11552,7 @@
    },
    {
     "t": "p",
-    "text": "Soreness means you did something new, not that you trained well. It fades as your body adapts, so no soreness after a few weeks is normal. You can train a sore muscle after a good warm-up; it often feels better once you move. See [[muscle-soreness|Muscle soreness]]."
+    "text": "Soreness means you did something new, not that you trained well. {hody2019} It fades as your body adapts, so no soreness after a few weeks is normal. You can train a sore muscle after a good warm-up; it often feels better once you move. See [[muscle-soreness|Muscle soreness]]."
    },
    {
     "t": "h2",
@@ -11265,7 +11587,7 @@
    },
    {
     "t": "p",
-    "text": "Protein has 4 kcal per gram, so even 150 g a day is only 600 kcal. Build each meal around a protein food (dal, paneer, curd, eggs, chicken, fish, soya chunks, chana) and use a shake if you fall short. See [[protein|Protein]] and [[veg-protein|Vegetarian and vegan protein]]."
+    "text": "Protein has 4 kcal per gram {fao2003}, so even 150 g a day is only 600 kcal. Build each meal around a protein food (dal, paneer, curd, eggs, chicken, fish, soya chunks, chana) and use a shake if you fall short. See [[protein|Protein]] and [[veg-protein|Vegetarian and vegan protein]]."
    },
    {
     "t": "h2",
@@ -11282,7 +11604,7 @@
    {
     "t": "list",
     "items": [
-     "You cannot spot-reduce fat; \"toned\" is muscle plus low fat.",
+     "Do not count on spot reduction; \"toned\" is muscle plus low fat.",
      "You will not get big by accident; legs are not optional.",
      "Flat weeks need sleep, food and maybe a lighter week. If tiredness lasts despite rest, see a doctor.",
      "Full-range lifting improves flexibility; lifting with a trained adult watching is relatively safe for young people.",
@@ -11953,6 +12275,7 @@
   "summary": "What is trainable, what is skeletal, and what is marketing.",
   "minutes": 3,
   "sources": {
+   "openstax2022": "Betts JG et al. Anatomy and Physiology, 2nd edition. Houston: OpenStax, Rice University, 2022.",
    "pelland2025": "Pelland JC et al. The resistance training dose response: meta-regressions exploring the effects of weekly volume and frequency on muscle hypertrophy and strength gains. Sports Med 2025;56(2):481-505. doi:10.1007/s40279-025-02344-w",
    "burke2025": "Burke R et al. Exercise selection differentially influences lower body regional muscle development. J Sci Sport Exerc 2025;7:449-459. doi:10.1007/s42978-024-00299-4"
   },
@@ -11984,7 +12307,7 @@
      [
       "Skeleton: shoulder and hip width, rib cage",
       "No, in adults",
-      "Bone width does not widen with training once you have finished growing."
+      "Your bones stop growing in length in early adulthood, and no lift changes that. {openstax2022}"
      ],
      [
       "Muscle over the frame: shoulders, lats, upper back",
@@ -12597,7 +12920,7 @@
      ],
      [
       "\"Training widens your shoulders.\"",
-      "Muscle over the frame grows. Adult bone width does not change with training."
+      "The muscle over the frame grows. Your bones stop growing in length in early adulthood."
      ],
      [
       "\"A body-fat scale tells you your body fat.\"",
@@ -13458,7 +13781,9 @@
   "minutes": 4,
   "sources": {
    "helms2014": "Helms ER, Aragon AA, Fitschen PJ. Evidence-based recommendations for natural bodybuilding contest preparation: nutrition and supplementation. J Int Soc Sports Nutr 2014;11:20.",
+   "bhutani2017": "Bhutani S et al. Composition of two-week change in body weight under unrestricted free-living conditions. Physiol Rep 2017;5(13):e13336. doi:10.14814/phy2.13336",
    "madigan2015": "Madigan CD et al. Is self-weighing an effective tool for weight loss: a systematic literature review and meta-analysis. Int J Behav Nutr Phys Act 2015;12:104. doi:10.1186/s12966-015-0267-4",
+   "kanellakis2023": "Kanellakis S et al. Changes in body weight and body composition during the menstrual cycle. Am J Hum Biol 2023;35(11):e23951. doi:10.1002/ajhb.23951",
    "aragon2017": "Aragon AA et al. International Society of Sports Nutrition position stand: diets and body composition. J Int Soc Sports Nutr 2017;14:16. doi:10.1186/s12970-017-0174-y",
    "iraki2019": "Iraki J, Fitschen P, Espinar S, Helms E. Nutrition recommendations for bodybuilders in the off-season: a narrative review. Sports 2019;7(7):154."
   },
@@ -13512,7 +13837,7 @@
      ],
      [
       "Body water",
-      "Hours. Salt, heat, hormones and training move it."
+      "Hours. Salt, heat, hormones and training move it. {bhutani2017}"
      ],
      [
       "Stored carbohydrate and its water",
@@ -13577,7 +13902,7 @@
      "Same scale, on the same hard surface.",
      "Same clothing, or none.",
      "After a high-salt meal, large meal, long journey or alcohol, record the number and expect it to be high.",
-     "If you menstruate, expect a monthly pattern. Comparing the same point each month may tell you more than comparing nearby weeks."
+     "If you menstruate, expect small monthly shifts: about half a kilogram in one study of 42 women, mostly water. {kanellakis2023} Comparing the same point each month may tell you more than comparing nearby weeks."
     ]
    },
    {
@@ -15286,7 +15611,7 @@
   "volume": "Volume VI · Disciplines",
   "title": "Calisthenics ladders",
   "summary": "Progress without a barbell. Change the lever, not the load.",
-  "minutes": 2,
+  "minutes": 3,
   "sources": {
    "gouvali2005": "Gouvali MK, Boudolos K. Dynamic and electromyographical analysis in variants of push-up exercise. J Strength Cond Res 2005;19(1):146-151. doi:10.1519/14733.1",
    "kikuchi2017": "Kikuchi N, Nakazato K. Low-load bench press and push-up induce similar muscle hypertrophy and strength gain. Journal of Exercise Science & Fitness 2017;15(1):37-42. doi:10.1016/j.jesf.2017.06.003",
@@ -15410,6 +15735,55 @@
    },
    {
     "t": "h2",
+    "text": "The road to the big skills"
+   },
+   {
+    "t": "p",
+    "text": "These are the steps Levlofit uses. The order is coaching practice, and no study shows how long it takes."
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Skill",
+     "Now",
+     "Then",
+     "After that"
+    ],
+    "rows": [
+     [
+      "Muscle-up",
+      "Rows and slow lowering until 5 to 10 strict pull-ups are easy to repeat",
+      "Push-ups, then dips on parallel bars",
+      "Weighted pull-ups and dips, then the turn over the bar"
+     ],
+     [
+      "Front lever",
+      "Rows and hollow holds, then strict pull-ups",
+      "Hanging leg raises and weighted pull-ups",
+      "Tuck front lever, then advanced tuck"
+     ],
+     [
+      "Planche",
+      "Clean push-ups and a straight-arm support hold",
+      "Dips, decline and archer push-ups",
+      "Pseudo-planche push-up"
+     ],
+     [
+      "Pistol squat",
+      "Slow squats and split squats, both sides the same",
+      "Assisted pistol squat",
+      "The full one, as deep as the knee is free of pain"
+     ],
+     [
+      "Handstand",
+      "Push-ups and pike push-ups",
+      "Elevated pike push-up",
+      "Handstand hold against a wall"
+     ]
+    ]
+   },
+   {
+    "t": "h2",
     "text": "Range and mobility"
    },
    {
@@ -15439,12 +15813,16 @@
   "volume": "Volume VI · Disciplines",
   "title": "Running",
   "summary": "Easy running is the foundation, not the warm-up for the real session.",
-  "minutes": 3,
+  "minutes": 4,
   "sources": {
    "who2020": "Bull FC et al. World Health Organization 2020 guidelines on physical activity and sedentary behaviour. Br J Sports Med 2020;54:1451-1462.",
    "frandsen2025": "Frandsen JSB et al. How much running is too much? Identifying high-risk running sessions in a 5200-person cohort study. Br J Sports Med 2025;59(17):e109380. doi:10.1136/bjsports-2024-109380",
    "buist2008": "Buist I et al. No Effect of a Graded Training Program on the Number of Running-Related Injuries in Novice Runners. Am J Sports Med 2008;36(1):33-39. doi:10.1177/0363546507307505",
-   "nielsen2014": "Nielsen RO et al. Excessive progression in weekly running distance and risk of running-related injuries: an association which varies according to type of injury. J Orthop Sports Phys Ther 2014;44(10):739-747."
+   "nielsen2014": "Nielsen RO et al. Excessive progression in weekly running distance and risk of running-related injuries: an association which varies according to type of injury. J Orthop Sports Phys Ther 2014;44(10):739-747.",
+   "relph2022": "Relph N et al. Running shoes for preventing lower limb running injuries in adults. Cochrane Database Syst Rev 2022;8:CD013368. doi:10.1002/14651858.cd013368.pub2",
+   "morton2015": "Morton D et al. Exercise-related transient abdominal pain (ETAP). Sports Med 2015;45(1):23-35. doi:10.1007/s40279-014-0245-z",
+   "racinais2015": "Racinais S et al. Consensus recommendations on training and competing in the heat. Br J Sports Med 2015;49(18):1164-1173. doi:10.1136/bjsports-2015-094915",
+   "airnow": "AirNow, US Environmental Protection Agency. Air Quality Index (AQI) Basics; with the national air quality index of the Government of India, 2014."
   },
   "blocks": [
    {
@@ -15551,6 +15929,43 @@
     "title": "Stop when quality drops",
     "paras": [
      "If a hard session has fallen well below your intended pace, you are training a slower pace while tired. End it early. Stop right away if you feel chest pain, dizziness or unusual breathlessness."
+    ]
+   },
+   {
+    "t": "h2",
+    "text": "Starting with run and walk"
+   },
+   {
+    "t": "p",
+    "text": "Mixing the two is a good way in. One example, as common coaching practice: jog 1 minute, walk 2 minutes, 8 times, on three days a week. When that feels easy, jog longer and walk less. You should be able to talk the whole time."
+   },
+   {
+    "t": "h2",
+    "text": "Shoes"
+   },
+   {
+    "t": "note",
+    "kind": "evidence",
+    "title": "Evidence: moderate, in army recruits",
+    "paras": [
+     "Choosing shoes by the shape of your foot probably makes little or no difference to injuries. Whether one type of shoe is safer than another is not known. {relph2022}"
+    ]
+   },
+   {
+    "t": "p",
+    "text": "Buy the pair that feels comfortable from the first step, with room for your toes. Price was not tested."
+   },
+   {
+    "t": "h2",
+    "text": "Stitches, heat and bad air"
+   },
+   {
+    "t": "list",
+    "items": [
+     "**Stitch.** Leave about 2 hours after a large meal, and avoid very sweet drinks before you run. {morton2015}",
+     "**Heat.** Run early or late, go slower, and give your body 1 to 2 weeks to get used to the hot season. {racinais2015}",
+     "**Confusion, fainting or a very hot body in the heat is an emergency.** Call 112 in India and cool the person at once.",
+     "**Bad air.** Check the air quality number. On the Indian scale, go shorter and easier from 101 and train indoors above 300. On the US scale it is 151 and 200. {airnow} The match between the two scales is Levlofit's own careful reading."
     ]
    },
    {
@@ -16151,7 +16566,9 @@
    "refalo2025": "Refalo MC et al. Sex differences in absolute and relative changes in muscle size following resistance training in healthy adults: a systematic review with Bayesian meta-analysis. PeerJ 2025;13:e19042.",
    "mcnulty2020": "McNulty KL et al. The effects of menstrual cycle phase on exercise performance in eumenorrheic women: a systematic review and meta-analysis. Sports Med 2020;50(10):1813-1827.",
    "mottola2018": "Mottola MF et al. 2019 Canadian guideline for physical activity throughout pregnancy. Br J Sports Med 2018;52(21):1339-1346.",
-   "who2020": "Bull FC et al. World Health Organization 2020 guidelines on physical activity and sedentary behaviour. Br J Sports Med 2020;54:1451-1462."
+   "who2020": "Bull FC et al. World Health Organization 2020 guidelines on physical activity and sedentary behaviour. Br J Sports Med 2020;54:1451-1462.",
+   "davenport2025": "Davenport MH et al. 2025 Canadian guideline for physical activity, sedentary behaviour and sleep throughout the first year post partum. Br J Sports Med 2025; online first: bjsports-2025-109785. doi:10.1136/bjsports-2025-109785",
+   "lee2021": "Lee R et al. Asia-Pacific consensus on physical activity and exercise in pregnancy and the postpartum period. BMJ Open Sport Exerc Med 2021;7(2):e000967. doi:10.1136/bmjsem-2020-000967"
   },
   "blocks": [
    {
@@ -16263,6 +16680,18 @@
     "paras": [
      "Levlofit does not yet have an after-birth setting. Ask your doctor or midwife when and how to restart, especially after a caesarean or a difficult birth."
     ]
+   },
+   {
+    "t": "note",
+    "kind": "evidence",
+    "title": "Evidence: new guideline, moderate certainty",
+    "paras": [
+     "A 2025 Canadian guideline found that activity, less sitting and good sleep in the first year after birth improve mood, the pelvic floor and fitness, and lower tiredness, without added harm. {davenport2025} An Asia-Pacific consensus says to start again step by step, as soon as it is medically safe. That depends on the birth and on any problems after it. {lee2021}"
+    ]
+   },
+   {
+    "t": "p",
+    "text": "In practice: begin with short walks and breathing with the pelvic floor, add light strength moves next, and leave running and jumping for later. Ask for a pelvic floor check if you leak urine, feel heaviness or pressure below, or see a ridge along the middle of your belly."
    },
    {
     "t": "h2",
@@ -16594,6 +17023,7 @@
   "sources": {
    "stoggl2015": "Stöggl TL, Sperlich B. The training intensity distribution among well-trained and elite endurance athletes. Front Physiol 2015;6:295. doi:10.3389/fphys.2015.00295",
    "rosenblat2025": "Rosenblat MA et al. Which training intensity distribution intervention will produce the greatest improvements in maximal oxygen uptake and time-trial performance in endurance athletes? A systematic review and network meta-analysis of individual participant data. Sports Med 2025;55(3):655-673. doi:10.1007/s40279-024-02149-3",
+   "storoschuk2025": "Storoschuk KL et al. Much Ado About Zone 2: A Narrative Review Assessing the Efficacy of Zone 2 Training for Improving Mitochondrial Capacity and Cardiorespiratory Fitness in the General Population. Sports Med 2025;55(7):1611-1624. doi:10.1007/s40279-025-02261-y",
    "who2020": "Bull FC et al. World Health Organization 2020 guidelines on physical activity and sedentary behaviour. Br J Sports Med 2020;54:1451-1462.",
    "milanovic2015": "Milanović Z, Sporiš G, Weston M. Effectiveness of high-intensity interval training (HIT) and continuous endurance training for VO2max improvements: a systematic review and meta-analysis of controlled trials. Sports Med 2015;45:1469-1481. doi:10.1007/s40279-015-0365-0",
    "frandsen2025": "Frandsen JSB et al. How much running is too much? Identifying high-risk running sessions in a 5200-person cohort study. Br J Sports Med 2025;59(17):e109380. doi:10.1136/bjsports-2024-109380",
@@ -16643,7 +17073,7 @@
    },
    {
     "t": "p",
-    "text": "\"Zone 2\" is a popular name for steady, easy cardio: a pace at which you can still talk in full sentences. Claims that it is uniquely good for burning fat are stronger on social media than in trials. Its real value is that it lets you do a lot of training without much fatigue. This is Levlofit guidance."
+    "text": "\"Zone 2\" is a popular name for steady, easy cardio: a pace at which you can still talk in full sentences. A 2025 review found that it is not the best intensity for the general public: when you have little time, harder work improves fitness more. {storoschuk2025} Its value is that it lets you do a lot of training without much fatigue. That last part is Levlofit guidance."
    },
    {
     "t": "note",
@@ -16864,7 +17294,8 @@
   "sources": {
    "moesgaard2022": "Moesgaard L, Beck MM, Christiansen L, Aagaard P, Lundbye-Jensen J. Effects of periodization on strength and muscle hypertrophy in volume-equated resistance training programs: a systematic review and meta-analysis. Sports Med 2022;52(7):1647-1666. doi:10.1007/s40279-021-01636-1",
    "williams2017": "Williams TD, Tolusso DV, Fedewa MV, Esco MR. Comparison of periodized and non-periodized resistance training on maximal strength: a meta-analysis. Sports Med 2017;47(10):2083-2100. doi:10.1007/s40279-017-0734-y",
-   "acsm2026": "Currier BS et al. American College of Sports Medicine position stand. Resistance training prescription for muscle function, hypertrophy, and physical performance in healthy adults: an overview of reviews. Med Sci Sports Exerc 2026;58(4):851-872. doi:10.1249/MSS.0000000000003897"
+   "acsm2026": "Currier BS et al. American College of Sports Medicine position stand. Resistance training prescription for muscle function, hypertrophy, and physical performance in healthy adults: an overview of reviews. Med Sci Sports Exerc 2026;58(4):851-872. doi:10.1249/MSS.0000000000003897",
+   "travis2020": "Travis SK et al. Tapering and Peaking Maximal Strength for Powerlifting Performance: A Review. Sports (Basel) 2020;8(9):125. doi:10.3390/sports8090125"
   },
   "blocks": [
    {
@@ -16969,7 +17400,7 @@
     "items": [
      {
       "title": "Cut volume",
-      "text": "Three to four weeks out, do roughly a third to half fewer sets, while keeping the weights heavy."
+      "text": "Three to four weeks out, do roughly a third to half fewer sets, while keeping the weights heavy. {travis2020}"
      },
      {
       "title": "Last heavy single",
@@ -18455,8 +18886,1021 @@
   ]
  },
  {
-  "slug": "glossary",
+  "slug": "health-conditions",
   "number": 88,
+  "part": "VII",
+  "partTitle": "Reference",
+  "volume": "Volume VII · Reference",
+  "title": "Training with a health condition",
+  "summary": "Diabetes, blood pressure, asthma, thyroid, PCOS, weak bones, sore knees and back pain: what research says and how your plan reacts.",
+  "minutes": 5,
+  "sources": {
+   "who2020": "Bull FC et al. World Health Organization 2020 guidelines on physical activity and sedentary behaviour. Br J Sports Med 2020;54:1451-1462.",
+   "xin2026": "Xin X et al. Optimal Exercise Modalities and Dosages for Blood Pressure Reduction in Adults With Prehypertension and Established Hypertension: A Network Meta-Analysis and Dose-Response Relationship Study. J Am Heart Assoc 2026;15(10):e044003. doi:10.1161/jaha.125.044003",
+   "nhshypo": "NHS. Low blood sugar (hypoglycaemia). Health A to Z.",
+   "delima2023": "de Lima FF et al. Physical training in adults with asthma: An integrative approach on strategies, mechanisms, and benefits. Front Rehabil Sci 2023;4:1115352. doi:10.3389/fresc.2023.1115352",
+   "werneck2018": "Werneck FZ et al. Exercise training improves quality of life in women with subclinical hypothyroidism: a randomized clinical trial. Arch Endocrinol Metab 2018;62(5):530-536. doi:10.20945/2359-3997000000073",
+   "teede2023": "Teede HJ et al. Recommendations from the 2023 International Evidence-based Guideline for the Assessment and Management of Polycystic Ovary Syndrome. Hum Reprod 2023;38(9):1655-1679. doi:10.1093/humrep/dead156",
+   "brookewavell2022": "Brooke-Wavell K et al. Strong, steady and straight: UK consensus statement on physical activity and exercise for osteoporosis. Br J Sports Med 2022;56(15):837-846. doi:10.1136/bjsports-2021-104634",
+   "lawford2024": "Lawford BJ et al. Exercise for osteoarthritis of the knee. Cochrane Database Syst Rev 2024;12:CD004376. doi:10.1002/14651858.cd004376.pub4",
+   "hayden2021": "Hayden JA et al. Exercise therapy for chronic low back pain. Cochrane Database Syst Rev 2021;9:CD009790. doi:10.1002/14651858.cd009790.pub2",
+   "nhsback": "NHS. Back pain. Health A to Z.",
+   "mann2014": "Mann S et al. Differential effects of aerobic exercise, resistance training and combined exercise modalities on cholesterol and the lipid profile: review, synthesis and recommendations. Sports Med 2014;44(2):211-221. doi:10.1007/s40279-013-0110-5"
+  },
+  "blocks": [
+   {
+    "t": "h2",
+    "text": "Chapter overview"
+   },
+   {
+    "t": "p",
+    "text": "Most long-term conditions are a reason to train, not a reason to stop. They are also a reason to ask your doctor first. This chapter shows what research says about each one, and what Levlofit does when you tell it."
+   },
+   {
+    "t": "note",
+    "kind": "warn",
+    "title": "This does not replace your doctor",
+    "paras": [
+     "Levlofit does not diagnose or treat, and no doctor has reviewed this chapter. Never change or stop a medicine because of something you read here."
+    ]
+   },
+   {
+    "t": "h2",
+    "text": "What Levlofit does with your answers"
+   },
+   {
+    "t": "rows",
+    "head": [
+     "What you tell Levlofit",
+     "What your plan does"
+    ],
+    "rows": [
+     [
+      "Chest pain, fainting or dizziness, breathlessness, or a doctor's order to train only under supervision",
+      "Every session is locked, light ones too, until you say that a doctor has cleared you."
+     ],
+     [
+      "Weight lost without trying",
+      "Training stays light and food is not cut until a doctor has found the cause."
+     ],
+     [
+      "Any other condition or long-term medicine",
+      "Training stays light and your food target holds your weight. After your doctor's yes, tap **My doctor allows normal training** on the Train tab."
+     ],
+     [
+      "Pregnancy",
+      "Your plan follows its own pregnancy rules. See [[women|Training as a woman]]."
+     ]
+    ]
+   },
+   {
+    "t": "p",
+    "text": "A yes to normal training is not a yes to eating less or more. Levlofit asks about the two separately. If you tell the chat about chest pain, fainting or breathlessness, your sessions lock in the same way."
+   },
+   {
+    "t": "h2",
+    "text": "What the guideline says"
+   },
+   {
+    "t": "note",
+    "kind": "evidence",
+    "title": "Evidence: guideline",
+    "paras": [
+     "WHO advises adults living with high blood pressure, type 2 diabetes, HIV or after cancer to do 150 to 300 minutes of moderate activity a week if they are able, and strength training on 2 or more days. {who2020} That is the same amount as for everyone else. When you cannot reach it, do what your condition allows. {who2020}"
+    ]
+   },
+   {
+    "t": "h2",
+    "text": "Condition by condition"
+   },
+   {
+    "t": "h3",
+    "text": "High blood pressure"
+   },
+   {
+    "t": "note",
+    "kind": "evidence",
+    "title": "Evidence: many trials, exact numbers uncertain",
+    "paras": [
+     "A 2026 analysis of 105 trials found that every kind of exercise it tested lowered blood pressure in people with raised or high blood pressure. Strength and cardio together lowered the upper number most, by about 12 points. {xin2026}"
+    ]
+   },
+   {
+    "t": "p",
+    "text": "Do not hold your breath and strain on a heavy set. Breathe out on the effort. This is careful coaching practice, not a result of that analysis."
+   },
+   {
+    "t": "h3",
+    "text": "Diabetes"
+   },
+   {
+    "t": "p",
+    "text": "With diabetes, activity helps, and it also lowers blood sugar. If you use insulin or tablets that can cause low sugar, ask your doctor how to adjust them before you train more. Keep something sweet with you. Shaking, sweating or confusion during training means stop, eat it and check your sugar. {nhshypo}"
+   },
+   {
+    "t": "h3",
+    "text": "Asthma"
+   },
+   {
+    "t": "note",
+    "kind": "evidence",
+    "title": "Evidence: moderate, from a review",
+    "paras": [
+     "Physical training improves asthma symptoms, control, mood and sleep quality. {delima2023} The airways of 40 to 90% of people with asthma can narrow during or after exercise. {delima2023}"
+    ]
+   },
+   {
+    "t": "p",
+    "text": "Warm up slowly, because that helps to avoid it. {delima2023} Keep your reliever inhaler with you, and follow the plan your doctor gave you."
+   },
+   {
+    "t": "h3",
+    "text": "Thyroid disease"
+   },
+   {
+    "t": "note",
+    "kind": "evidence",
+    "title": "Evidence: limited, from one small trial",
+    "paras": [
+     "In 20 women with a mildly underactive thyroid, 16 weeks of cycling and treadmill training improved quality of life in the 10 who trained. {werneck2018} It did not show that exercise replaces treatment."
+    ]
+   },
+   {
+    "t": "h3",
+    "text": "PCOS"
+   },
+   {
+    "t": "note",
+    "kind": "evidence",
+    "title": "Evidence: international guideline",
+    "paras": [
+     "No type of exercise and no diet has been shown to work better than another for PCOS. The guideline advises activity and healthy eating that you like and can keep up. {teede2023}"
+    ]
+   },
+   {
+    "t": "p",
+    "text": "So there is no special \"PCOS workout\" or \"PCOS diet\" to buy."
+   },
+   {
+    "t": "h3",
+    "text": "Weak bones (osteoporosis)"
+   },
+   {
+    "t": "note",
+    "kind": "evidence",
+    "title": "Evidence: expert consensus",
+    "paras": [
+     "UK experts advise strength and impact exercise for the bones, balance work against falls, and exercises that strengthen the back. {brookewavell2022} People with osteoporosis should do more, not less. {brookewavell2022}"
+    ]
+   },
+   {
+    "t": "p",
+    "text": "Avoid bending the spine far forward, above all with a weight, and that includes sit-ups. If you have had a spine fracture or several fractures, keep impact to brisk walking and ask a physiotherapist. {brookewavell2022}"
+   },
+   {
+    "t": "h3",
+    "text": "Sore knees (osteoarthritis)"
+   },
+   {
+    "t": "note",
+    "kind": "evidence",
+    "title": "Evidence: low to moderate",
+    "paras": [
+     "A Cochrane review of 139 trials found that exercise probably improves pain and movement in the short term. The gain was modest, and no type of exercise was better than another. {lawford2024}"
+    ]
+   },
+   {
+    "t": "h3",
+    "text": "Back pain that stays"
+   },
+   {
+    "t": "note",
+    "kind": "evidence",
+    "title": "Evidence: moderate",
+    "paras": [
+     "For low back pain that lasts more than 12 weeks, exercise probably lowers pain compared with doing nothing. The effect on daily movement was small. {hayden2021}"
+    ]
+   },
+   {
+    "t": "note",
+    "kind": "warn",
+    "title": "Go to a hospital at once",
+    "paras": [
+     "Back pain with tingling, weakness or numbness in both legs, no feeling around the genitals or anus, or new trouble with your bladder or bowels. Also after a serious accident, or with chest pain. {nhsback}"
+    ]
+   },
+   {
+    "t": "p",
+    "text": "See a doctor soon if you also feel feverish, or have lost weight without trying."
+   },
+   {
+    "t": "h3",
+    "text": "High cholesterol"
+   },
+   {
+    "t": "note",
+    "kind": "evidence",
+    "title": "Evidence: moderate, from a review",
+    "paras": [
+     "Regular activity improves cholesterol levels. Reviews still differ on the best type and amount. {mann2014}"
+    ]
+   },
+   {
+    "t": "h3",
+    "text": "Kidney disease"
+   },
+   {
+    "t": "p",
+    "text": "With kidney disease, your doctor sets your protein, so Levlofit does not give you a raised protein target. [[protein|Protein]] explains the normal ranges, which are for healthy people."
+   },
+   {
+    "t": "h2",
+    "text": "Ask your doctor these four things"
+   },
+   {
+    "t": "list",
+    "items": [
+     "May I train normally, or only lightly? Is there anything I should not do?",
+     "Does my medicine need a change when I train more or eat less?",
+     "Which signs should make me stop?",
+     "May I lose or gain weight now, and how fast?"
+    ]
+   },
+   {
+    "t": "h2",
+    "text": "Key takeaways"
+   },
+   {
+    "t": "list",
+    "items": [
+     "Most long-term conditions go better with activity, once your doctor agrees.",
+     "Warning signs lock your sessions. Other conditions keep your plan light until your doctor says yes.",
+     "There is no special workout or diet for PCOS or thyroid disease in the studies used here.",
+     "Never change a medicine on your own."
+    ]
+   }
+  ]
+ },
+ {
+  "slug": "fasting-and-festivals",
+  "number": 89,
+  "part": "VII",
+  "partTitle": "Reference",
+  "volume": "Volume VII · Reference",
+  "title": "Fasting and food traditions",
+  "summary": "Training and eating through Ramadan, Navratri, weekly fasts and Jain meals, without losing your progress.",
+  "minutes": 3,
+  "sources": {
+   "ibrahim2020": "Ibrahim M et al. Recommendations for management of diabetes during Ramadan: update 2020, applying the principles of the ADA/EASD consensus. BMJ Open Diabetes Res Care 2020;8(1):e001248. doi:10.1136/bmjdrc-2020-001248",
+   "trabelsi2013": "Trabelsi K et al. Effect of fed- versus fasted state resistance training during Ramadan on body composition and selected metabolic parameters in bodybuilders. J Int Soc Sports Nutr 2013;10(1):23. doi:10.1186/1550-2783-10-23",
+   "triki2024": "Triki R et al. Effects of time-of-day resistance training on muscle strength, hormonal adaptations, and sleep quality during Ramadan fasting. Front Nutr 2024;11:1439738. doi:10.3389/fnut.2024.1439738",
+   "semnani2025": "Semnani-Azad Z et al. Intermittent fasting strategies and their effects on body weight and other cardiometabolic risk factors: systematic review and network meta-analysis of randomised clinical trials. BMJ 2025;389:e082007. doi:10.1136/bmj-2024-082007"
+  },
+  "blocks": [
+   {
+    "t": "h2",
+    "text": "Chapter overview"
+   },
+   {
+    "t": "p",
+    "text": "Millions of people fast for their faith, and many of them train. You do not have to choose between the two. Fasting for faith is your decision. This chapter is only about keeping your training and your food in shape while you do."
+   },
+   {
+    "t": "h2",
+    "text": "Who should ask a doctor first"
+   },
+   {
+    "t": "note",
+    "kind": "warn",
+    "title": "Fasting is not safe for everyone",
+    "paras": [
+     "Ask your doctor before you fast if you have diabetes or kidney disease, take regular medicine, are pregnant or breastfeeding, are underweight, or have had an eating disorder.",
+     "With insulin or some diabetes tablets, hard activity during a fast can make the blood sugar fall too low, above all before the evening meal. {ibrahim2020}"
+    ]
+   },
+   {
+    "t": "h2",
+    "text": "Ramadan and other dry fasts"
+   },
+   {
+    "t": "note",
+    "kind": "evidence",
+    "title": "Evidence: limited, from small trials in men",
+    "paras": [
+     "Sixteen bodybuilders kept their weight and body fat through Ramadan, whether they trained fasted in the afternoon or fed in the evening. {trabelsi2013}",
+     "In a trial with 40 active men, those who lifted after the evening meal gained strength in the squat and deadlift during the month. Those who lifted while fasting did not gain clearly. {triki2024}"
+    ]
+   },
+   {
+    "t": "p",
+    "text": "So you can keep what you have, and lifting after the evening meal is the better bet. We found no such trials in women."
+   },
+   {
+    "t": "steps",
+    "title": "A training day in Ramadan",
+    "items": [
+     {
+      "title": "Before dawn",
+      "text": "A real meal: a protein food, roti, rice or oats, and water."
+     },
+     {
+      "title": "Daytime",
+      "text": "Normal life and easy movement. Leave hard cardio and heavy sets for later."
+     },
+     {
+      "title": "Evening meal",
+      "text": "Water and a light start, then your main meal with protein."
+     },
+     {
+      "title": "Later in the evening",
+      "text": "Your session, a little shorter than usual. Eat a small snack with protein after it."
+     }
+    ]
+   },
+   {
+    "t": "note",
+    "kind": "tip",
+    "title": "Levlofit tip",
+    "paras": [
+     "Hold your weights and reps this month instead of chasing new ones. Without water all day, stop at once if you feel dizzy. The plan above is practical guidance, not a tested programme."
+    ]
+   },
+   {
+    "t": "h2",
+    "text": "Navratri, Ekadashi and weekly fasts"
+   },
+   {
+    "t": "p",
+    "text": "When milk, fruit and some flours are allowed, protein is still possible."
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Allowed in many fasts",
+     "What it gives you"
+    ],
+    "rows": [
+     [
+      "Curd, milk, paneer",
+      "Protein"
+     ],
+     [
+      "Peanuts, almonds, makhana",
+      "Energy, and some protein from the nuts"
+     ],
+     [
+      "Kuttu, singhara and rajgira flour",
+      "Carbs for training"
+     ],
+     [
+      "Sabudana and potato",
+      "Carbs, but hardly any protein"
+     ]
+    ]
+   },
+   {
+    "t": "p",
+    "text": "Fried fast foods can hold more calories than a normal meal. Roast or boil them where you can. Families and regions have different rules, so follow your own."
+   },
+   {
+    "t": "p",
+    "text": "On a full fast day, walk or rest. One day without training costs you nothing."
+   },
+   {
+    "t": "h2",
+    "text": "Jain meals"
+   },
+   {
+    "t": "p",
+    "text": "Without onion, garlic and root vegetables, a Jain vegetarian diet still has its main protein foods: dal, chana, rajma, soya, milk, curd and paneer. Levlofit has no Jain setting yet, so leave onion, garlic and roots out of the suggested meals yourself, or swap the dish. B12 deserves a blood test, as for every vegetarian: [[veg-protein|Vegetarian and vegan protein]]."
+   },
+   {
+    "t": "h2",
+    "text": "Fasting to lose weight"
+   },
+   {
+    "t": "note",
+    "kind": "evidence",
+    "title": "Evidence: strong",
+    "paras": [
+     "In 99 trials, eating only within a few hours a day did no better than ordinary dieting. {semnani2025}"
+    ]
+   },
+   {
+    "t": "p",
+    "text": "A fast does not melt fat by itself. Do not add a second fast because the first one felt good. If you stop eating normally between fasts, or lose control around food, talk to a doctor."
+   },
+   {
+    "t": "h2",
+    "text": "After the festival"
+   },
+   {
+    "t": "p",
+    "text": "Go back to your normal meals the next day. A higher weight in the morning is mostly water and food still in your body. Do not skip meals to pay for it: [[eating-out|Eating out, travel and occasions]]."
+   },
+   {
+    "t": "h2",
+    "text": "Key takeaways"
+   },
+   {
+    "t": "list",
+    "items": [
+     "You can hold muscle and strength through a fasting month.",
+     "Lift after the evening meal if you can, and hold your weights steady.",
+     "With diabetes, kidney disease, pregnancy or regular medicine, ask your doctor before you fast.",
+     "Fasting has no special fat-loss effect over ordinary dieting."
+    ]
+   }
+  ]
+ },
+ {
+  "slug": "breaks-and-illness",
+  "number": 90,
+  "part": "VII",
+  "partTitle": "Reference",
+  "volume": "Volume VII · Reference",
+  "title": "Breaks, illness and coming back",
+  "summary": "What you lose in a break, how fast it returns, when to train with a cold, and how to restart.",
+  "minutes": 3,
+  "sources": {
+   "halonen2024": "Halonen EJ et al. Does Taking a Break Matter-Adaptations in Muscle Strength and Size Between Continuous and Periodic Resistance Training. Scand J Med Sci Sports 2024;34(10):e14739. doi:10.1111/sms.14739",
+   "snyders2022": "Snyders C et al. Acute respiratory illness and return to sport: a systematic review and meta-analysis by a subgroup of the IOC consensus on 'acute respiratory illness in the athlete'. Br J Sports Med 2022;56(4):223-231. doi:10.1136/bjsports-2021-104719"
+  },
+  "blocks": [
+   {
+    "t": "h2",
+    "text": "Chapter overview"
+   },
+   {
+    "t": "p",
+    "text": "Exams, travel, fever, a new job: everyone stops at some point. What you lose comes back faster than it took to build. The way you restart matters more than the break."
+   },
+   {
+    "t": "h2",
+    "text": "What a long break really costs"
+   },
+   {
+    "t": "note",
+    "kind": "evidence",
+    "title": "Evidence: moderate, from one trial in beginners",
+    "paras": [
+     "Of 42 people who finished, one group lifted for 20 weeks without a break. The other lifted for 10 weeks, stopped for 10, then lifted for 10 again. The break did cost strength and muscle size. In the end both groups had gained about the same, because the losses came back quickly. {halonen2024}"
+    ]
+   },
+   {
+    "t": "p",
+    "text": "So do not think you are back at zero. A short break costs less than you fear."
+   },
+   {
+    "t": "h2",
+    "text": "Coming back"
+   },
+   {
+    "t": "note",
+    "kind": "tip",
+    "title": "Levlofit tip",
+    "paras": [
+     "No study gives one exact plan for coming back. These steps are careful coaching practice."
+    ]
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Break",
+     "First week back"
+    ],
+    "rows": [
+     [
+      "Up to 1 week",
+      "Carry on where you left off."
+     ],
+     [
+      "2 to 4 weeks",
+      "Take about 10 to 20% less weight and one set less for each move."
+     ],
+     [
+      "More than a month",
+      "Start with light weights and about half your sets. Build up over 3 to 4 weeks."
+     ]
+    ]
+   },
+   {
+    "t": "p",
+    "text": "Expect to be sore, because the work feels new again. Do not try to make up missed sessions."
+   },
+   {
+    "t": "h2",
+    "text": "A cold"
+   },
+   {
+    "t": "note",
+    "kind": "evidence",
+    "title": "Evidence: limited, in athletes",
+    "paras": [
+     "In 54 studies with 31,065 athletes, symptoms of colds and similar illnesses lasted about 7 days. About 1 in 5 of these illnesses cost more than one day of training. {snyders2022}"
+    ]
+   },
+   {
+    "t": "rows",
+    "head": [
+     "Usually fine, but easy",
+     "Rest"
+    ],
+    "rows": [
+     [
+      "Runny or blocked nose",
+      "Fever"
+     ],
+     [
+      "Slight sore throat",
+      "Cough from the chest, wheezing or breathlessness"
+     ],
+     [
+      "",
+      "Body aches or great tiredness"
+     ],
+     [
+      "",
+      "Vomiting or diarrhoea"
+     ]
+    ]
+   },
+   {
+    "t": "p",
+    "text": "This split is common practice, not a proven test. If you train with a light cold, do half and see how you feel. Stay away from the gym while you can infect others."
+   },
+   {
+    "t": "h2",
+    "text": "After a fever or a serious infection"
+   },
+   {
+    "t": "p",
+    "text": "Wait until the fever has been gone for at least a day and normal life feels normal. Then start with a walk, then one light session, then your plan. This is careful guidance, not a tested schedule."
+   },
+   {
+    "t": "note",
+    "kind": "warn",
+    "title": "See a doctor before you train again",
+    "paras": [
+     "Chest pain, a racing heart, fainting or unusual breathlessness during or after an illness. Also after a hospital stay, dengue, typhoid, or an infection that has kept you in bed for more than a week."
+    ]
+   },
+   {
+    "t": "h2",
+    "text": "After an operation"
+   },
+   {
+    "t": "p",
+    "text": "Your surgeon or physiotherapist decides when and how you start. Tell Levlofit about it as an injury note, so that moves for that area stay out."
+   },
+   {
+    "t": "h2",
+    "text": "Holding on in a busy time"
+   },
+   {
+    "t": "p",
+    "text": "When you cannot do the full plan, do a small one. One or two short sessions a week with your usual weights are far better than none. [[training-answers|Training questions, answered]] and [[sustainable-habits|Building habits that last]] show how to make a week smaller."
+   },
+   {
+    "t": "h2",
+    "text": "Key takeaways"
+   },
+   {
+    "t": "list",
+    "items": [
+     "Muscle and strength lost in a break come back faster than you built them.",
+     "Start lighter than you left, and build up over days or weeks.",
+     "With a fever, chest symptoms or body aches, rest.",
+     "Chest pain, a racing heart or breathlessness after an illness: see a doctor first."
+    ]
+   }
+  ]
+ },
+ {
+  "slug": "smoking-alcohol-shifts",
+  "number": 91,
+  "part": "VII",
+  "partTitle": "Reference",
+  "volume": "Volume VII · Reference",
+  "title": "Smoking, alcohol and night shifts",
+  "summary": "Three things outside the gym that work against your training, and what helps with each.",
+  "minutes": 2,
+  "sources": {
+   "petersen2007": "Petersen AM et al. Smoking impairs muscle protein synthesis and increases the expression of myostatin and MAFbx in muscle. Am J Physiol Endocrinol Metab 2007;293(3):E843-8. doi:10.1152/ajpendo.00301.2007",
+   "whotobacco2023": "World Health Organization. Tobacco. Fact sheet, 2023.",
+   "whoalcohol2023": "World Health Organization, Regional Office for Europe. No level of alcohol consumption is safe for our health. News release, 4 January 2023.",
+   "lakicevic2019": "Lakićević N. The Effects of Alcohol Consumption on Recovery Following Resistance Exercise: A Systematic Review. J Funct Morphol Kinesiol 2019;4(3):E41. doi:10.3390/jfmk4030041",
+   "parr2014": "Parr EB et al. Alcohol Ingestion Impairs Maximal Post-Exercise Rates of Myofibrillar Protein Synthesis following a Single Bout of Concurrent Training. PLoS ONE 2014;9(2):e88384. doi:10.1371/journal.pone.0088384",
+   "nhsalcohol": "NHS. Calories in alcohol.",
+   "jeon2023": "Jeon BM et al. Effectiveness of sleep interventions for rotating night shift workers: a systematic review and meta-analysis. Front Public Health 2023;11:1187382. doi:10.3389/fpubh.2023.1187382"
+  },
+  "blocks": [
+   {
+    "t": "h2",
+    "text": "Chapter overview"
+   },
+   {
+    "t": "p",
+    "text": "You train for a few hours a week. The other hours count too. This chapter is not here to judge you. It shows what is known, and the most useful next step."
+   },
+   {
+    "t": "h2",
+    "text": "Smoking and tobacco"
+   },
+   {
+    "t": "note",
+    "kind": "evidence",
+    "title": "Evidence: limited, from one small study",
+    "paras": [
+     "The muscles of 8 heavy smokers built new protein clearly more slowly than those of 8 people who did not smoke. They were about 65 years old. {petersen2007}"
+    ]
+   },
+   {
+    "t": "p",
+    "text": "Nobody can say exactly how much muscle a cigarette costs you. Your heart and lungs are the bigger reason to stop. You do not have to stop first to start training."
+   },
+   {
+    "t": "p",
+    "text": "**What helps to quit.** Counselling and medicine together more than double the chance. {whotobacco2023} Ask a doctor, choose a date, tell someone, and plan what you will do when a craving comes. Chewing tobacco and gutkha are tobacco too."
+   },
+   {
+    "t": "h2",
+    "text": "Alcohol"
+   },
+   {
+    "t": "note",
+    "kind": "evidence",
+    "title": "Evidence: official position",
+    "paras": [
+     "WHO Europe says that no amount of alcohol is safe for health. {whoalcohol2023}"
+    ]
+   },
+   {
+    "t": "note",
+    "kind": "evidence",
+    "title": "Evidence: limited, from small studies",
+    "paras": [
+     "A review of 12 studies found that drinking after a lifting session did not change strength or soreness, but muscle protein building went down. {lakicevic2019} In one of them, eight men drank heavily after training and built less, even with protein. {parr2014}"
+    ]
+   },
+   {
+    "t": "rows",
+    "head": [
+     "If you do drink",
+     "Better not"
+    ],
+    "rows": [
+     [
+      "Eat a proper meal with protein first",
+      "Skip meals to save calories for drinks"
+     ],
+     [
+      "Drink water in between",
+      "Drink straight after a session"
+     ],
+     [
+      "Decide beforehand when you stop",
+      "Train hard while you still feel it"
+     ]
+    ]
+   },
+   {
+    "t": "p",
+    "text": "Alcohol also holds 7 kcal a gram {nhsalcohol}, and most drinks bring no protein."
+   },
+   {
+    "t": "h2",
+    "text": "Night shifts"
+   },
+   {
+    "t": "note",
+    "kind": "evidence",
+    "title": "Evidence: moderate, with mixed studies",
+    "paras": [
+     "For workers on changing night shifts, planned help improved sleep in a review of 25 studies. Light therapy, sleep training and better shift plans were among the methods tested. {jeon2023}"
+    ]
+   },
+   {
+    "t": "p",
+    "text": "We found no trial that shows the best training time for shift workers. These steps are practical guidance:"
+   },
+   {
+    "t": "list",
+    "items": [
+     "**Sleep first.** Keep the room dark, cool and quiet, and tell your family your sleeping hours.",
+     "**Train before the shift or after your main sleep,** not at the end of a night without sleep.",
+     "**On changing shifts, plan sessions by \"after I wake up\"** and not by the clock.",
+     "**Eat your main meals around your sleep,** and take food from home for the night.",
+     "**Stop caffeine about 6 hours before you want to sleep.**",
+     "**After a bad stretch, do less.** Fewer sets are better than no session. [[sleep-guide|Sleep]] has more."
+    ]
+   },
+   {
+    "t": "note",
+    "kind": "warn",
+    "title": "Driving home tired is dangerous",
+    "paras": [
+     "If your eyes close on the way home, stop and sleep before you drive on."
+    ]
+   },
+   {
+    "t": "h2",
+    "text": "Key takeaways"
+   },
+   {
+    "t": "list",
+    "items": [
+     "Smoking and heavy drinking work against building muscle. Your heart and lungs matter even more.",
+     "Help from a doctor more than doubles your chance to stop smoking.",
+     "After training, eat and drink water. Keep alcohol away from your session.",
+     "On night shifts, protect your sleep first and plan training around it."
+    ]
+   }
+  ]
+ },
+ {
+  "slug": "body-worries",
+  "number": 92,
+  "part": "VII",
+  "partTitle": "Reference",
+  "volume": "Volume VII · Reference",
+  "title": "Body worries, answered honestly",
+  "summary": "Belly fat, loose skin, cellulite, stretch marks, hair loss and height: what training can change and what it cannot.",
+  "minutes": 3,
+  "sources": {
+   "vispute2011": "Vispute SS, Smith JD, LeCheminant JD, Hurley KS. The effect of abdominal exercise on abdominal fat. J Strength Cond Res 2011;25(9):2559-2564.",
+   "brobakken2023": "Brobakken MF et al. Abdominal aerobic endurance exercise reveals spot reduction exists: A randomized controlled trial. Physiol Rep 2023;11(22):e15853. doi:10.14814/phy2.15853",
+   "paoli2021": "Paoli A et al. Effect of an Endurance and Strength Mixed Circuit Training on Regional Fat Thickness: The Quest for the \"Spot Reduction\". Int J Environ Res Public Health 2021;18(7):3845. doi:10.3390/ijerph18073845",
+   "nishikori2023": "Nishikori S et al. Resistance training rejuvenates aging skin by reducing circulating inflammatory factors and enhancing dermal extracellular matrices. Sci Rep 2023;13(1):10214. doi:10.1038/s41598-023-37207-9",
+   "bass2020": "Bass LS et al. Insights Into the Pathophysiology of Cellulite: A Review. Dermatol Surg 2020;46 Suppl 1:S77-S85. doi:10.1097/dss.0000000000002388",
+   "nhsstretch": "NHS. Stretch marks. Health A to Z.",
+   "nhshair": "NHS. Hair loss. Health A to Z.",
+   "medlineheight": "MedlinePlus Genetics, US National Library of Medicine. Is height determined by genetics?"
+  },
+  "blocks": [
+   {
+    "t": "h2",
+    "text": "Chapter overview"
+   },
+   {
+    "t": "p",
+    "text": "Products for these worries sell well, because the worries are real. Here is what training and food can do, what they cannot do, and what a doctor is for."
+   },
+   {
+    "t": "h2",
+    "text": "Belly fat"
+   },
+   {
+    "t": "note",
+    "kind": "evidence",
+    "title": "Evidence: divided, and the studies are small",
+    "paras": [
+     "In one trial, six weeks of ab exercises alone did not reduce belly fat. {vispute2011}",
+     "Two newer trials found more fat loss around the middle with a lot of ab work. One had 16 overweight men, the other 14 adults. {brobakken2023} {paoli2021} In the first one, total fat loss was about the same with and without the ab work. {brobakken2023}"
+    ]
+   },
+   {
+    "t": "p",
+    "text": "So choosing where fat comes off is not fully ruled out, but nobody should count on it. The men in the first trial trained 57 minutes per session, running included, on four days a week for 10 weeks. {brobakken2023} A small calorie gap, strength training and walking lower fat everywhere, belly included: [[body-fat-lean|Body fat and getting lean]]."
+   },
+   {
+    "t": "h2",
+    "text": "Loose skin after weight loss"
+   },
+   {
+    "t": "p",
+    "text": "Skin can stay loose after a large weight loss, above all when much weight went or when you are older. We found no good study that shows an exercise, cream or food that tightens it."
+   },
+   {
+    "t": "note",
+    "kind": "evidence",
+    "title": "Evidence: limited, one trial in middle-aged women",
+    "paras": [
+     "In 56 women who had not lost weight, 16 weeks of training improved skin elasticity. Strength training also made the skin thicker. {nishikori2023} That was normal skin, not loose skin."
+    ]
+   },
+   {
+    "t": "p",
+    "text": "What makes sense: lose weight slowly, eat enough protein and build muscle under the skin. If folds get sore or infected, see a doctor."
+   },
+   {
+    "t": "h2",
+    "text": "Cellulite"
+   },
+   {
+    "t": "note",
+    "kind": "evidence",
+    "title": "Evidence: limited",
+    "paras": [
+     "The cause of cellulite is not fully known. The best explanation is firm strands under the skin that pull it down, and not simply too much fat. Treatments aimed only at the skin or the fat have shown no reliable lasting effect. {bass2020}"
+    ]
+   },
+   {
+    "t": "p",
+    "text": "Slim and trained women have it too. It is not an illness, and it is not a sign that you train wrongly."
+   },
+   {
+    "t": "h2",
+    "text": "Stretch marks"
+   },
+   {
+    "t": "p",
+    "text": "They often come with quick growth: in the teenage years, in pregnancy, or when weight goes up or down fast. They are harmless and usually fade with time, but may not go away completely. There is very little evidence that creams prevent or remove them. {nhsstretch}"
+   },
+   {
+    "t": "h2",
+    "text": "Hair loss"
+   },
+   {
+    "t": "p",
+    "text": "Losing 50 to 100 hairs a day is normal. {nhshair} Often the cause is in the family. It can also come after an illness, stress, fast weight loss or with too little iron. {nhshair} Training does not make hair fall out. If you lose clearly more than usual, let a doctor find the cause before you buy anything."
+   },
+   {
+    "t": "h2",
+    "text": "Height"
+   },
+   {
+    "t": "p",
+    "text": "About 80% of your height comes from your genes. {medlineheight} Bones grow longer only until the growth zones close. No exercise, stretch or powder makes an adult taller. Lifting does not make young people shorter either: [[training-answers|Training questions, answered]]."
+   },
+   {
+    "t": "h2",
+    "text": "When the mirror takes over"
+   },
+   {
+    "t": "note",
+    "kind": "warn",
+    "title": "Please talk to someone",
+    "paras": [
+     "See a doctor or a counsellor if worries about your body take up much of your day, make you avoid people, or lead to skipped meals, vomiting or training through injury. You do not have to be thin to need help."
+    ]
+   },
+   {
+    "t": "h2",
+    "text": "Key takeaways"
+   },
+   {
+    "t": "list",
+    "items": [
+     "Do not count on losing fat from one place. Lower it everywhere.",
+     "We found no exercise, cream or food that is shown to tighten loose skin or remove cellulite for good.",
+     "Clear hair loss is a question for a doctor, not for a shampoo.",
+     "When worry about your body takes over your day, ask for help."
+    ]
+   }
+  ]
+ },
+ {
+  "slug": "aches-and-sprains",
+  "number": 93,
+  "part": "VII",
+  "partTitle": "Reference",
+  "volume": "Volume VII · Reference",
+  "title": "Aches, sprains and cramps",
+  "summary": "What to do in the first days, when to train around a sore spot, and when to have it checked.",
+  "minutes": 3,
+  "sources": {
+   "nhssprains": "NHS. Sprains and strains. Health A to Z.",
+   "nhsdvt": "NHS. DVT (deep vein thrombosis). Health A to Z.",
+   "vuurberg2018": "Vuurberg G et al. Diagnosis, treatment and prevention of ankle sprains: update of an evidence-based clinical guideline. Br J Sports Med 2018;52(15):956. doi:10.1136/bjsports-2017-098106",
+   "nhscramps": "NHS. Leg cramps. Health A to Z.",
+   "morton2015": "Morton D et al. Exercise-related transient abdominal pain (ETAP). Sports Med 2015;45(1):23-35. doi:10.1007/s40279-014-0245-z"
+  },
+  "blocks": [
+   {
+    "t": "h2",
+    "text": "Chapter overview"
+   },
+   {
+    "t": "p",
+    "text": "Small problems are part of an active life. Most get better with time and sensible movement. This chapter helps with the first days. It does not tell you what you have."
+   },
+   {
+    "t": "note",
+    "kind": "warn",
+    "title": "Have it checked first",
+    "paras": [
+     "Go to a hospital now if you heard a crack, if a body part has changed shape, or if it is numb, tingling, cold or blue. {nhssprains}",
+     "See a doctor the same day if you cannot put weight on a leg, if the swelling or pain is large or growing {nhssprains}, or if one calf hurts and swells. {nhsdvt} With breathlessness or chest pain as well, call 112. {nhsdvt}"
+    ]
+   },
+   {
+    "t": "h2",
+    "text": "How your plan reacts to pain"
+   },
+   {
+    "t": "list",
+    "items": [
+     "**You stop a session because of pain.** The coach asks you the same day where it hurts and when.",
+     "**It hurts during most sessions or in daily life.** Every move that loads that area stays out of your plan.",
+     "**It hurts in one move, or only afterwards.** Your plan keeps the area and shows a warning. Leave out the move that hurts.",
+     "**It is better.** Tap **My injury is better** on the Train tab, and the moves come back. Start them light."
+    ]
+   },
+   {
+    "t": "p",
+    "text": "These rules are Levlofit's own careful judgement. No study has tested them."
+   },
+   {
+    "t": "h2",
+    "text": "A sprained ankle"
+   },
+   {
+    "t": "note",
+    "kind": "evidence",
+    "title": "Evidence: clinical guideline",
+    "paras": [
+     "For a sprained ankle, tape or a brace together with exercises works best. A short rest may ease pain and swelling, but guided exercise is preferred over passive treatments. After one sprain, a brace helps to prevent the next. {vuurberg2018}"
+    ]
+   },
+   {
+    "t": "p",
+    "text": "In the first days, protect it, raise it and move it gently as far as it is comfortable. Then practise standing on one leg. The guideline also asks for care with painkillers such as ibuprofen. {vuurberg2018} Ask a pharmacist or doctor."
+   },
+   {
+    "t": "h2",
+    "text": "Sore knees, shoulders and elbows"
+   },
+   {
+    "t": "p",
+    "text": "The usual first step is to change the load, not to stop moving. This is common practice:"
+   },
+   {
+    "t": "steps",
+    "title": "Work around a sore joint",
+    "items": [
+     {
+      "title": "Find a pain-free version",
+      "text": "Less depth, less weight, or another exercise for the same muscle."
+     },
+     {
+      "title": "Lower the amount",
+      "text": "Half the sets for a week or two."
+     },
+     {
+      "title": "Slow down",
+      "text": "Lower the weight in about 3 seconds and stop before it hurts."
+     },
+     {
+      "title": "Build up again",
+      "text": "Add a little each week while the next morning feels normal."
+     }
+    ]
+   },
+   {
+    "t": "p",
+    "text": "Pain that has not improved after two weeks of really doing less belongs with a doctor or physiotherapist."
+   },
+   {
+    "t": "h2",
+    "text": "Muscle cramps"
+   },
+   {
+    "t": "p",
+    "text": "**During a cramp,** stretch the muscle slowly and massage it. **At night,** calf stretches through the day and before bed may make cramps fewer. {nhscramps} See a doctor if cramps disturb your sleep, last longer than 10 minutes, or come with numbness or swelling. {nhscramps}"
+   },
+   {
+    "t": "h2",
+    "text": "Side stitch when running"
+   },
+   {
+    "t": "note",
+    "kind": "evidence",
+    "title": "Evidence: moderate, from a review",
+    "paras": [
+     "About 70% of runners get a stitch in a year. It is worse after eating, and with very sweet drinks. {morton2015}"
+    ]
+   },
+   {
+    "t": "p",
+    "text": "Leave about 2 hours between a large meal and your run. If it comes, slow down and breathe deeply. Nothing is well proven to stop one that has started."
+   },
+   {
+    "t": "h2",
+    "text": "Soreness is not injury"
+   },
+   {
+    "t": "p",
+    "text": "Soreness comes a day or two after new work, in the whole muscle, and fades. A sharp pain in one spot, or in a joint, is something else: [[muscle-soreness|Muscle soreness]]."
+   },
+   {
+    "t": "h2",
+    "text": "Key takeaways"
+   },
+   {
+    "t": "list",
+    "items": [
+     "Sensible movement helps most sprains and sore joints more than long rest.",
+     "Change the load first. Get help if two easier weeks have not helped.",
+     "Tell the coach when something hurts, and tap My injury is better when it does not.",
+     "A crack, numbness or a changed shape: go to a hospital now."
+    ]
+   }
+  ]
+ },
+ {
+  "slug": "glossary",
+  "number": 94,
   "part": "VII",
   "partTitle": "Reference",
   "volume": "Volume VII · Reference",
@@ -18726,13 +20170,13 @@
  },
  {
   "slug": "sources",
-  "number": 89,
+  "number": 95,
   "part": "VII",
   "partTitle": "Reference",
   "volume": "Volume VII · Reference",
   "title": "Sources",
   "summary": "Every study, guideline and food table this Handbook cites, gathered in one list.",
-  "minutes": 21,
+  "minutes": 29,
   "sources": {},
   "blocks": [
    {
@@ -18741,7 +20185,7 @@
    },
    {
     "t": "p",
-    "text": "Each chapter cites its sources by number where they are used, and lists them at its end. This chapter gathers all 169 of them in alphabetical order, so you can see the whole evidence base in one place."
+    "text": "Each chapter cites its sources by number where they are used, and lists them at its end. This chapter gathers all 249 of them in alphabetical order, so you can see the whole evidence base in one place."
    },
    {
     "t": "p",
@@ -18756,11 +20200,16 @@
     "items": [
      "Afonso J et al. Strength training versus stretching for improving range of motion: a systematic review and meta-analysis. Healthcare 2021;9(4):427.",
      "Ahmad Fuzi SF et al. A 1-h time interval between a meal containing iron and consumption of tea attenuates the inhibitory effects on iron absorption: a controlled trial in a cohort of healthy UK women using a stable iron isotope. The American Journal of Clinical Nutrition 2017;106(6):1413-1421. doi:10.3945/ajcn.117.161364",
+     "Ahtiainen JP et al. Heterogeneity in resistance training-induced muscle strength and mass responses in men and women of different ages. Age (Dordr) 2016;38(1):10. doi:10.1007/s11357-015-9870-1",
+     "AirNow, US Environmental Protection Agency. Air Quality Index (AQI) Basics; with the national air quality index of the Government of India, 2014.",
      "Alizadeh S et al. Resistance training induces improvements in range of motion: a systematic review and meta-analysis. Sports Med 2023;53(3):707-722. doi:10.1007/s40279-022-01804-x",
      "Androulakis-Korakakis P et al. The Minimum Effective Training Dose Required for 1RM Strength in Powerlifters. Front. Sports Act. Living 2021;3:713655. doi:10.3389/fspor.2021.713655",
      "Aragon AA et al. International Society of Sports Nutrition position stand: diets and body composition. J Int Soc Sports Nutr 2017;14:16. doi:10.1186/s12970-017-0174-y",
+     "Aune D et al. Nut consumption and risk of cardiovascular disease, total cancer, all-cause and cause-specific mortality: a systematic review and dose-response meta-analysis of prospective studies. BMC Med 2016;14(1):207. doi:10.1186/s12916-016-0730-3",
+     "Baker LB. Physiology of sweat gland function: The roles of sweating and sweat composition in human health. Temperature (Austin) 2019;6(3):211-259. doi:10.1080/23328940.2019.1632145",
      "Barakat C, Pearson J, Escalante G, Campbell B, De Souza EO. Body recomposition: can trained individuals build muscle and lose fat at the same time? Strength Cond J 2020;42(5):7-21.",
      "Barrios P et al. Reliability and criterion validity of self-measured waist, hip, and neck circumferences. BMC Med Res Methodol 2016;16:49. doi:10.1186/s12874-016-0150-2",
+     "Bass LS et al. Insights Into the Pathophysiology of Cellulite: A Review. Dermatol Surg 2020;46 Suppl 1:S77-S85. doi:10.1097/dss.0000000000002388",
      "Batsis JA et al. A Systematic Review of Dietary Supplements and Alternative Therapies for Weight Loss. Obesity 2021;29(7):1102-1113. doi:10.1002/oby.23110",
      "Bauer J et al. Evidence-based recommendations for optimal dietary protein intake in older people: a position paper from the PROT-AGE Study Group. J Am Med Dir Assoc 2013;14(8):542-559. doi:10.1016/j.jamda.2013.05.021",
      "Behm DG et al. Acute effects of muscle stretching on physical performance, range of motion, and injury incidence in healthy active individuals: a systematic review. Appl Physiol Nutr Metab 2016;41(1):1-11.",
@@ -18769,14 +20218,21 @@
      "Benito PJ et al. A Systematic Review with Meta-Analysis of the Effect of Resistance Training on Whole-Body Muscle Growth in Healthy Adult Males. IJERPH 2020;17(4):1285. doi:10.3390/ijerph17041285",
      "Berryman N et al. Strength training for middle- and long-distance performance: a meta-analysis. Int J Sports Physiol Perform 2018;13(1):57-63. doi:10.1123/ijspp.2017-0032",
      "Betts JG et al. Anatomy and Physiology, 2nd edition. Houston: OpenStax, Rice University, 2022.",
+     "Bhutani S et al. Composition of two-week change in body weight under unrestricted free-living conditions. Physiol Rep 2017;5(13):e13336. doi:10.14814/phy2.13336",
      "Bickel CS, Cross JM, Bamman MM. Exercise dosing to retain resistance training adaptations in young and older adults. Med Sci Sports Exerc 2011;43(7):1177-1187.",
      "Blagrove RC, Howatson G, Hayes PR. Effects of strength training on the physiological determinants of middle- and long-distance running performance: a systematic review. Sports Med 2018;48(5):1117-1149. doi:10.1007/s40279-017-0835-7",
+     "Bohm S et al. Human tendon adaptation in response to mechanical loading: a systematic review and meta-analysis of exercise intervention studies on healthy adults. Sports Med Open 2015;1(1):7. doi:10.1186/s40798-015-0009-9",
+     "Bonilla DA et al. Effects of Ashwagandha (Withania somnifera) on Physical Performance: Systematic Review and Bayesian Meta-Analysis. J Funct Morphol Kinesiol 2021;6(1):20. doi:10.3390/jfmk6010020",
      "Bosquet L, Montpetit J, Arvisais D, Mujika I. Effects of tapering on performance: a meta-analysis. Med Sci Sports Exerc 2007;39(8):1358-1365. doi:10.1249/mss.0b013e31806010e0",
+     "Brobakken MF et al. Abdominal aerobic endurance exercise reveals spot reduction exists: A randomized controlled trial. Physiol Rep 2023;11(22):e15853. doi:10.14814/phy2.15853",
+     "Brooke-Wavell K et al. Strong, steady and straight: UK consensus statement on physical activity and exercise for osteoporosis. Br J Sports Med 2022;56(15):837-846. doi:10.1136/bjsports-2021-104634",
      "Buist I et al. No Effect of a Graded Training Program on the Number of Running-Related Injuries in Novice Runners. Am J Sports Med 2008;36(1):33-39. doi:10.1177/0363546507307505",
      "Bull FC et al. World Health Organization 2020 guidelines on physical activity and sedentary behaviour. Br J Sports Med 2020;54:1451-1462.",
      "Burke R et al. Exercise selection differentially influences lower body regional muscle development. J Sci Sport Exerc 2025;7:449-459. doi:10.1007/s42978-024-00299-4",
+     "Cheah KL et al. Effect of Ashwagandha (Withania somnifera) extract on sleep: A systematic review and meta-analysis. PLoS One 2021;16(9):e0257843. doi:10.1371/journal.pone.0257843",
      "Chittenden E et al. Prevalence, burden and risk markers of health problems in HYROX athletes: a 12-week prospective cohort study. Front Sports Act Living 2026;8:1937574. doi:10.3389/fspor.2026.1937574",
      "Cinaroglu M, Yilmazer E. Muscle dysmorphia, obsessive-compulsive traits, and anabolic steroid use: a systematic review and meta-analysis. Behav Sci 2025;15(9):1206. doi:10.3390/bs15091206",
+     "Clemesha CG et al. 'Testosterone Boosting' Supplements Composition and Claims Are not Supported by the Academic Literature. World J Mens Health 2020;38(1):115-122. doi:10.5534/wjmh.190043",
      "Coleman M et al. Gaining more from doing less? The effects of a one-week deload period during supervised resistance training on muscular adaptations. PeerJ 2024;12:e16777. doi:10.7717/peerj.16777",
      "Colenso-Semple LM, D'Souza AC, Elliott-Sale KJ, Phillips SM. Current evidence shows no influence of women's menstrual cycle phase on acute strength performance or adaptations to resistance exercise training. Front Sports Act Living 2023;5:1054542. doi:10.3389/fspor.2023.1054542",
      "Craven J et al. Effects of acute sleep loss on physical performance: a systematic and meta-analytical review. Sports Med 2022;52(11):2669-2690. doi:10.1007/s40279-022-01706-y",
@@ -18785,17 +20241,24 @@
      "Currier BS et al. American College of Sports Medicine position stand. Resistance training prescription for muscle function, hypertrophy, and physical performance in healthy adults: an overview of reviews. Med Sci Sports Exerc 2026;58(4):851-872. doi:10.1249/MSS.0000000000003897",
      "Currier BS et al. Resistance training prescription for muscle strength and hypertrophy in healthy adults: a systematic review and Bayesian network meta-analysis. Br J Sports Med 2023;57(18):1211-1220. doi:10.1136/bjsports-2023-106807",
      "Damas F et al. Resistance training-induced changes in integrated myofibrillar protein synthesis are related to hypertrophy only after attenuation of muscle damage. J Physiol 2016;594(18):5209-5222. doi:10.1113/JP272472",
+     "Davenport MH et al. 2025 Canadian guideline for physical activity, sedentary behaviour and sleep throughout the first year post partum. Br J Sports Med 2025; online first: bjsports-2025-109785. doi:10.1136/bjsports-2025-109785",
      "de Carvalho e Silva GI et al. Acute Neuromuscular, Physiological and Performance Responses After Strength Training in Runners: A Systematic Review and Meta-Analysis. Sports Med - Open 2022;8(1):105. doi:10.1186/s40798-022-00497-w",
+     "de Lima FF et al. Physical training in adults with asthma: An integrative approach on strategies, mechanisms, and benefits. Front Rehabil Sci 2023;4:1115352. doi:10.3389/fresc.2023.1115352",
      "Dobrosielski DA et al. The association between poor sleep and the incidence of sport and physical training-related injuries in adult athletic populations: a systematic review. Sports Med 2021;51(4):777-793. doi:10.1007/s40279-020-01416-3",
+     "Drouin-Chartier JP et al. Egg consumption and risk of cardiovascular disease: three large prospective US cohort studies, systematic review, and updated meta-analysis. BMJ 2020;368:m513. doi:10.1136/bmj.m513",
+     "Dutra MT et al. The Effects of Strength Training Combined with Vitamin C and E Supplementation on Skeletal Muscle Mass and Strength: A Systematic Review and Meta-Analysis. J Sports Med (Hindawi Publ Corp) 2020;2020:3505209. doi:10.1155/2020/3505209",
      "Eddens L, van Someren K, Howatson G. The role of intra-session exercise sequence in the interference effect: a systematic review with meta-analysis. Sports Med 2018;48(1):177-188. doi:10.1007/s40279-017-0784-1",
      "EFSA Panel on Dietetic Products, Nutrition and Allergies. Scientific Opinion on the safety of caffeine. EFSA Journal 2015;13(5):4102. doi:10.2903/j.efsa.2015.4102",
      "EFSA Panel on Dietetic Products, Nutrition and Allergies. Scientific Opinion on the Tolerable Upper Intake Level of EPA, DHA and DPA. EFSA Journal 2012;10(7):2815. doi:10.2903/j.efsa.2012.2815",
      "Faigenbaum AD et al. Youth resistance training: updated position statement paper from the National Strength and Conditioning Association. J Strength Cond Res 2009;23(5 Suppl):S60-S79.",
      "Feito Y, Burrows EK, Tabb LP. A 4-year analysis of the incidence of injuries among CrossFit-trained participants. Orthop J Sports Med 2018;6(10):2325967118803100. doi:10.1177/2325967118803100",
+     "Food and Agriculture Organization. Food energy: methods of analysis and conversion factors. FAO Food and Nutrition Paper 77. Rome: FAO, 2003.",
      "Fragala MS, Cadore EL, Dorgo S, Izquierdo M, Kraemer WJ, Peterson MD, Ryan ED. Resistance training for older adults: position statement from the National Strength and Conditioning Association. J Strength Cond Res 2019;33(8):2019-2052. doi:10.1519/JSC.0000000000003230",
      "Frandsen JSB et al. How much running is too much? Identifying high-risk running sessions in a 5200-person cohort study. Br J Sports Med 2025;59(17):e109380. doi:10.1136/bjsports-2024-109380",
+     "Fuller D et al. Reliability and Validity of Commercially Available Wearable Devices for Measuring Steps, Energy Expenditure, and Heart Rate: Systematic Review. JMIR Mhealth Uhealth 2020;8(9):e18694. doi:10.2196/18694",
      "Gao J, Yu L. Effects of concurrent training sequence on VO2max and lower limb strength performance: A systematic review and meta-analysis. Front. Physiol. 2023;14:1072679. doi:10.3389/fphys.2023.1072679",
      "Garber CE et al. American College of Sports Medicine position stand. Quantity and quality of exercise for developing and maintaining cardiorespiratory, musculoskeletal, and neuromotor fitness in apparently healthy adults. Med Sci Sports Exerc 2011;43(7):1334-1359.",
+     "Gardiner C et al. The effect of alcohol on subsequent sleep in healthy adults: A systematic review and meta-analysis. Sleep Med Rev 2025;80:102030. doi:10.1016/j.smrv.2024.102030",
      "Garthe I, Raastad T, Refsnes PE, Koivisto A, Sundgot-Borgen J. Effect of two different weight-loss rates on body composition and strength and power-related performance in elite athletes. Int J Sport Nutr Exerc Metab 2011;21(2):97-104.",
      "Gollwitzer PM, Sheeran P, Michalski V, Seifert AE. When intentions go public: does social reality widen the intention-behavior gap? Psychol Sci 2009;20(5):612-618.",
      "González-Rojas S et al. Air pollution and endurance exercise: a systematic review of the potential effects on cardiopulmonary health. Life (Basel) 2025;15(4):595. doi:10.3390/life15040595",
@@ -18803,13 +20266,20 @@
      "Grgic J, Schoenfeld BJ, Davies TB, Lazinica B, Krieger JW, Pedisic Z. Effect of resistance training frequency on gains in muscular strength: a systematic review and meta-analysis. Sports Med 2018;48(5):1207-1220.",
      "Grgic J, Schoenfeld BJ, Skrepnik M, Davies TB, Mikulic P. Effects of rest interval duration in resistance training on measures of muscular strength: a systematic review. Sports Med 2018;48(1):137-151.",
      "Guest NS et al. International Society of Sports Nutrition position stand: caffeine and exercise performance. J Int Soc Sports Nutr 2021;18:1.",
+     "Hackett DA, Chow CM. The Valsalva maneuver: its effect on intra-abdominal pressure and safety issues during resistance exercise. J Strength Cond Res 2013;27(8):2338-2345. doi:10.1519/jsc.0b013e31827de07d",
      "Hall KD, Guo J. Obesity energetics: body weight regulation and the effects of diet composition. Gastroenterology 2017;152(7):1718-1727.",
+     "Halonen EJ et al. Does Taking a Break Matter-Adaptations in Muscle Strength and Size Between Continuous and Periodic Resistance Training. Scand J Med Sci Sports 2024;34(10):e14739. doi:10.1111/sms.14739",
      "Harvard T.H. Chan School of Public Health, The Nutrition Source. Healthy Eating Plate. Boston: Harvard University, 2011.",
+     "Hayden JA et al. Exercise therapy for chronic low back pain. Cochrane Database Syst Rev 2021;9:CD009790. doi:10.1002/14651858.cd009790.pub2",
      "Helms ER, Aragon AA, Fitschen PJ. Evidence-based recommendations for natural bodybuilding contest preparation: nutrition and supplementation. J Int Soc Sports Nutr 2014;11:20.",
      "Henselmans M, Schoenfeld BJ. The effect of inter-set rest intervals on resistance exercise-induced muscle hypertrophy. Sports Med 2014;44(12):1635-1643. doi:10.1007/s40279-014-0228-0",
+     "Hew-Butler T et al. Exercise-Associated Hyponatremia: 2017 Update. Front Med (Lausanne) 2017;4:21. doi:10.3389/fmed.2017.00021",
      "Hindle BR, Lorimer A, Winwood P, Keogh JWL. The biomechanics and applications of strongman exercises: a systematic review. Sports Med Open 2019;5:49. doi:10.1186/s40798-019-0222-z",
+     "Hody S et al. Eccentric Muscle Contractions: Risks and Benefits. Front Physiol 2019;10:536. doi:10.3389/fphys.2019.00536",
      "Huiberts RO, Wüst RCI, van der Zwaard S. Concurrent Strength and Endurance Training: A Systematic Review and Meta-Analysis on the Impact of Sex and Training Status. Sports Med 2024;54(2):485-503. doi:10.1007/s40279-023-01943-9",
+     "Hussain J, Cohen M. Clinical Effects of Regular Dry Sauna Bathing: A Systematic Review. Evid Based Complement Alternat Med 2018;2018:1857413. doi:10.1155/2018/1857413",
      "HYROX. The Fitness Race: race format and workout stations (official website). hyrox.com/the-fitness-race, accessed 2026-10-13.",
+     "Ibrahim M et al. Recommendations for management of diabetes during Ramadan: update 2020, applying the principles of the ADA/EASD consensus. BMJ Open Diabetes Res Care 2020;8(1):e001248. doi:10.1136/bmjdrc-2020-001248",
      "ICMR-National Institute of Nutrition. Dietary Guidelines for Indians. Hyderabad: ICMR-NIN, 2024.",
      "ICMR-National Institute of Nutrition. Nutrient Requirements for Indians (RDA and EAR), 2020.",
      "Imai H et al. Secondary Hypogonadism due to Excessive Ingestion of Isoflavone in a Man. Intern Med 2022;61(19):2899-2903. doi:10.2169/internalmedicine.8578-21",
@@ -18818,19 +20288,31 @@
      "Iraki J, Fitschen P, Espinar S, Helms E. Nutrition recommendations for bodybuilders in the off-season: a narrative review. Sports 2019;7(7):154.",
      "Jager R et al. International Society of Sports Nutrition position stand: protein and exercise. J Int Soc Sports Nutr 2017;14:20. doi:10.1186/s12970-017-0177-8",
      "Jay K et al. Kettlebell training for musculoskeletal and cardiovascular health: a randomized controlled trial. Scand J Work Environ Health 2011;37(3):196-203. doi:10.5271/sjweh.3136",
+     "Jeon BM et al. Effectiveness of sleep interventions for rotating night shift workers: a systematic review and meta-analysis. Front Public Health 2023;11:1187382. doi:10.3389/fpubh.2023.1187382",
      "Jeukendrup A. A step towards personalized sports nutrition: carbohydrate intake during exercise. Sports Med 2014;44(Suppl 1):S25-S33. doi:10.1007/s40279-014-0148-z",
      "Johnstone AM, Murison SD, Duncan JS, Rance KA, Speakman JR. Factors influencing variation in basal metabolic rate include fat-free mass, fat mass, age, and circulating thyroxine but not sex, circulating leptin, or triiodothyronine. Am J Clin Nutr 2005;82(5):941-948.",
+     "Jurgens TM et al. Green tea for weight loss and weight maintenance in overweight or obese adults. Cochrane Database Syst Rev 2012;12:CD008650. doi:10.1002/14651858.cd008650.pub2",
+     "Jäger R et al. International Society of Sports Nutrition Position Stand: Probiotics. J Int Soc Sports Nutr 2019;16(1):62. doi:10.1186/s12970-019-0329-0",
+     "Kanellakis S et al. Changes in body weight and body composition during the menstrual cycle. Am J Hum Biol 2023;35(11):e23951. doi:10.1002/ajhb.23951",
      "Kassiano W et al. Comparison of muscle growth and dynamic strength adaptations induced by unilateral and bilateral resistance training: a systematic review and meta-analysis. Sports Med 2025;55:923-936. doi:10.1007/s40279-024-02169-z",
      "Kassiano W et al. Progressive Overload Affects the Magnitude of Muscle Hypertrophy. Med Sci Sports Exerc 2026;58(7):1556-1565. doi:10.1249/mss.0000000000003968",
+     "Kelly P et al. Systematic review and meta-analysis of reduction in all-cause mortality from walking and cycling and shape of dose response relationship. Int J Behav Nutr Phys Act 2014;11:132. doi:10.1186/s12966-014-0132-x",
      "Kenefick RW. Drinking strategies: planned drinking versus drinking to thirst. Sports Med 2018;48:31-37. doi:10.1007/s40279-017-0844-6",
      "Kerksick CM et al. International Society of Sports Nutrition position stand: nutrient timing. J Int Soc Sports Nutr 2017;14:33.",
+     "Kerksick CM et al. ISSN exercise & sports nutrition review update: research & recommendations. J Int Soc Sports Nutr 2018;15(1):38. doi:10.1186/s12970-018-0242-y",
+     "Khatri M et al. The effects of collagen peptide supplementation on body composition, collagen synthesis, and recovery from joint injury and exercise: a systematic review. Amino Acids 2021;53(10):1493-1506. doi:10.1007/s00726-021-03072-x",
      "Kikuchi N, Nakazato K. Low-load bench press and push-up induce similar muscle hypertrophy and strength gain. Journal of Exercise Science & Fitness 2017;15(1):37-42. doi:10.1016/j.jesf.2017.06.003",
+     "Kohanmoo A et al. Effect of short- and long-term protein consumption on appetite and appetite-regulating gastrointestinal hormones, a systematic review and meta-analysis of randomized controlled trials. Physiol Behav 2020;226:113123. doi:10.1016/j.physbeh.2020.113123",
      "Koncz D et al. A Systematic Review of the European Rapid Alert System for Food and Feed: Tendencies in Illegal Food Supplements for Weight Loss. Front. Pharmacol. 2021;11:611361. doi:10.3389/fphar.2020.611361",
      "Konrad A et al. Chronic effects of stretching on range of motion with consideration of potential moderating variables: a systematic review with meta-analysis. J Sport Health Sci 2024;13(2):186-194.",
+     "Kreher JB, Schwartz JB. Overtraining syndrome: a practical guide. Sports Health 2012;4(2):128-138. doi:10.1177/1941738111434406",
      "Kreider RB et al. International Society of Sports Nutrition position stand: safety and efficacy of creatine supplementation in exercise, sport, and medicine. J Int Soc Sports Nutr 2017;14:18.",
      "Lake JP, Lauder MA. Kettlebell swing training improves maximal and explosive strength. J Strength Cond Res 2012;26(8):2228-2233.",
+     "Lakićević N. The Effects of Alcohol Consumption on Recovery Following Resistance Exercise: A Systematic Review. J Funct Morphol Kinesiol 2019;4(3):E41. doi:10.3390/jfmk4030041",
      "Lally P, van Jaarsveld CHM, Potts HWW, Wardle J. How are habits formed: modelling habit formation in the real world. Eur J Soc Psychol 2010;40(6):998-1009.",
      "Lauersen JB, Andersen TE, Andersen LB. Strength training as superior, dose-dependent and safe prevention of acute and overuse sports injuries: a systematic review, qualitative analysis and meta-analysis. Br J Sports Med 2018;52(24):1557. doi:10.1136/bjsports-2018-099078",
+     "Lawford BJ et al. Exercise for osteoarthritis of the knee. Cochrane Database Syst Rev 2024;12:CD004376. doi:10.1002/14651858.cd004376.pub4",
+     "Lee R et al. Asia-Pacific consensus on physical activity and exercise in pregnancy and the postpartum period. BMJ Open Sport Exerc Med 2021;7(2):e000967. doi:10.1136/bmjsem-2020-000967",
      "Li FY et al. A systematic review and net meta-analysis of the effects of different warm-up methods on the acute effects of lower limb explosive strength. BMC Sports Sci Med Rehabil 2023;15:106. doi:10.1186/s13102-023-00703-6",
      "Lichtman SW et al. Discrepancy between self-reported and actual caloric intake and exercise in obese subjects. N Engl J Med 1992;327(27):1893-1898.",
      "Llanos-Lagos C et al. The Effect of Strength Training Methods on Middle-Distance and Long-Distance Runners' Athletic Performance: A Systematic Review with Meta-analysis. Sports Med 2024;54(7):1801-1833. doi:10.1007/s40279-024-02018-z",
@@ -18842,47 +20324,71 @@
      "Mahmoud NF et al. The relationship between forward head posture and neck pain: a systematic review and meta-analysis. Curr Rev Musculoskelet Med 2019;12(4):562-577. doi:10.1007/s12178-019-09594-y",
      "Malta ES et al. The effects of regular cold-water immersion use on training-induced changes in strength and endurance performance: a systematic review with meta-analysis. Sports Med 2021;51(1):161-174. doi:10.1007/s40279-020-01362-0",
      "Mandsager K et al. Association of cardiorespiratory fitness with long-term mortality among adults undergoing exercise treadmill testing. JAMA Netw Open 2018;1(6):e183605.",
+     "Mann S et al. Differential effects of aerobic exercise, resistance training and combined exercise modalities on cholesterol and the lipid profile: review, synthesis and recommendations. Sports Med 2014;44(2):211-221. doi:10.1007/s40279-013-0110-5",
      "Manoj Shah R, Sachdeva G, Chaudhari UK. Dietary guidelines across different countries & comparisons to dietary guidelines for Indians, 2024. Indian J Med Res 2025;162:53-65. doi:10.25259/ijmr_1674_2024",
      "Mansour D, Hofmann A, Gemzell-Danielsson K. A review of clinical guidelines on the management of iron deficiency and iron-deficiency anemia in women with heavy menstrual bleeding. Adv Ther 2021;38(1):201-225. doi:10.1007/s12325-020-01564-y",
      "McNulty KL et al. The effects of menstrual cycle phase on exercise performance in eumenorrheic women: a systematic review and meta-analysis. Sports Med 2020;50(10):1813-1827.",
+     "MedlinePlus Genetics, US National Library of Medicine. Is height determined by genetics?",
+     "MedlinePlus Medical Encyclopedia, US National Library of Medicine. Food poisoning.",
+     "MedlinePlus Medical Encyclopedia, US National Library of Medicine. Rhabdomyolysis.",
+     "MedlinePlus Medical Encyclopedia, US National Library of Medicine. Urine - abnormal color.",
      "Meigh NJ et al. Kettlebell training in clinical practice: a scoping review. BMC Sports Sci Med Rehabil 2019;11:19.",
      "Merrigan JJ et al. Reliability and validity of contemporary bioelectrical impedance analysis devices for body composition assessment. J Exerc Nutr 2022;5(4). doi:10.53520/jen2022.103133",
      "Messina M et al. Neither soyfoods nor isoflavones warrant classification as endocrine disruptors: a technical review of the observational and clinical data. Critical Reviews in Food Science and Nutrition 2022;62(21):5824-5885. doi:10.1080/10408398.2021.1895054",
      "Messina M et al. No Difference Between the Effects of Supplementing With Soy Protein Versus Animal Protein on Gains in Muscle Mass and Strength in Response to Resistance Exercise. International Journal of Sport Nutrition and Exercise Metabolism 2018;28(6):674-685. doi:10.1123/ijsnem.2018-0071",
      "Milanović Z, Sporiš G, Weston M. Effectiveness of high-intensity interval training (HIT) and continuous endurance training for VO2max improvements: a systematic review and meta-analysis of controlled trials. Sports Med 2015;45:1469-1481. doi:10.1007/s40279-015-0365-0",
      "Moesgaard L, Beck MM, Christiansen L, Aagaard P, Lundbye-Jensen J. Effects of periodization on strength and muscle hypertrophy in volume-equated resistance training programs: a systematic review and meta-analysis. Sports Med 2022;52(7):1647-1666. doi:10.1007/s40279-021-01636-1",
+     "Morton D et al. Exercise-related transient abdominal pain (ETAP). Sports Med 2015;45(1):23-35. doi:10.1007/s40279-014-0245-z",
      "Morton RW et al. A systematic review, meta-analysis and meta-regression of the effect of protein supplementation on resistance training-induced gains in muscle mass and strength in healthy adults. Br J Sports Med 2018;52(6):376-384.",
      "Mottola MF et al. 2019 Canadian guideline for physical activity throughout pregnancy. Br J Sports Med 2018;52(21):1339-1346.",
      "Mountjoy M et al. 2023 International Olympic Committee's (IOC) consensus statement on Relative Energy Deficiency in Sport (REDs). Br J Sports Med 2023;57(17):1073-1097. doi:10.1136/bjsports-2023-106994",
      "Murlasits Z, Kneffel Z, Thalib L. The physiological effects of concurrent strength and endurance training sequence: a systematic review and meta-analysis. J Sports Sci 2018;36(11):1212-1219.",
      "Murphy C, Koehler K. Energy deficiency impairs resistance training gains in lean mass but not strength: A meta-analysis and meta-regression. Scandinavian Med Sci Sports 2022;32(1):125-137. doi:10.1111/sms.14075",
      "Naik S, Mahalle N, Bhide V. Identification of vitamin B12 deficiency in vegetarian Indians. Br J Nutr 2018;119(6):629-635. doi:10.1017/s0007114518000090",
+     "National Center for Complementary and Integrative Health. \"Detoxes\" and \"Cleanses\": What You Need To Know.",
+     "National Center for Complementary and Integrative Health. Natural Doesn't Necessarily Mean Safer, or Better.",
+     "NHS. Back pain. Health A to Z.",
+     "NHS. Calories in alcohol.",
+     "NHS. Dehydration. Health A to Z.",
+     "NHS. DVT (deep vein thrombosis). Health A to Z.",
+     "NHS. Hair loss. Health A to Z.",
+     "NHS. Heat exhaustion and heatstroke. Health A to Z.",
+     "NHS. Leg cramps. Health A to Z.",
+     "NHS. Low blood sugar (hypoglycaemia). Health A to Z.",
+     "NHS. Sprains and strains. Health A to Z.",
+     "NHS. Stretch marks. Health A to Z.",
      "Nielsen RO et al. Excessive progression in weekly running distance and risk of running-related injuries: an association which varies according to type of injury. J Orthop Sports Phys Ther 2014;44(10):739-747.",
      "NIH Office of Dietary Supplements. Iron: Fact Sheet for Health Professionals.",
      "NIH Office of Dietary Supplements. Magnesium: Fact Sheet for Health Professionals.",
      "NIH Office of Dietary Supplements. Vitamin B12: Fact Sheet for Health Professionals.",
      "NIH Office of Dietary Supplements. Vitamin D: Fact Sheet for Health Professionals.",
+     "Nishikori S et al. Resistance training rejuvenates aging skin by reducing circulating inflammatory factors and enhancing dermal extracellular matrices. Sci Rep 2023;13(1):10214. doi:10.1038/s41598-023-37207-9",
      "Noetel M et al. Effect of exercise for depression: systematic review and network meta-analysis of randomised controlled trials. BMJ 2024;384:e075847.",
      "Paluch AE et al. Daily steps and all-cause mortality: a meta-analysis of 15 international cohorts. Lancet Public Health 2022;7(3):e219-e228.",
      "Pancar Z et al. Effects of deload periods in resistance training on muscle hypertrophy and strength endurance in untrained young men using a randomized within subject design. Sci Rep 2026;16:10299. doi:10.1038/s41598-026-40612-5",
+     "Paoli A et al. Effect of an Endurance and Strength Mixed Circuit Training on Regional Fat Thickness: The Quest for the \"Spot Reduction\". Int J Environ Res Public Health 2021;18(7):3845. doi:10.3390/ijerph18073845",
      "Parr EB et al. Alcohol Ingestion Impairs Maximal Post-Exercise Rates of Myofibrillar Protein Synthesis following a Single Bout of Concurrent Training. PLoS ONE 2014;9(2):e88384. doi:10.1371/journal.pone.0088384",
      "Pate RR et al. Validity of field tests of upper body muscular strength. Res Q Exerc Sport 1993;64(1):17-24. doi:10.1080/02701367.1993.10608774",
      "Pelland JC et al. The resistance training dose response: meta-regressions exploring the effects of weekly volume and frequency on muscle hypertrophy and strength gains. Sports Med 2025;56(2):481-505. doi:10.1007/s40279-025-02344-w",
+     "Petersen AM et al. Smoking impairs muscle protein synthesis and increases the expression of myostatin and MAFbx in muscle. Am J Physiol Endocrinol Metab 2007;293(3):E843-8. doi:10.1152/ajpendo.00301.2007",
      "Petré H et al. Development of maximal dynamic strength during concurrent resistance and endurance training in untrained, moderately trained, and trained individuals: a systematic review and meta-analysis. Sports Med 2021;51(5):991-1010. doi:10.1007/s40279-021-01426-9",
      "Philips CA et al. The Citizens Protein Project 2: The first publicly crowd-funded observational study on exhaustive analysis of popular whey protein supplements in India reveal poor quality and deceptive marketing claims of medical pharmaceutical- compared to nutraceutical- industry powders. Medicine 2025;104(46):e45970. doi:10.1097/md.0000000000045970",
      "Pinto JR, Santos CS, Soares WJS, et al. Is pilates better than other exercises at increasing muscle strength? A systematic review. Heliyon 2022;8(11):e11564. doi:10.1016/j.heliyon.2022.e11564",
      "Plotkin D et al. Progressive overload without progressing load? The effects of load or repetition progression on muscular adaptations. PeerJ 2022;10:e14142. doi:10.7717/peerj.14142",
      "Press Information Bureau, Government of India. Tele MANAS: Revolutionizing Mental Health Care in India. October 2024. static.pib.gov.in/WriteReadData/specificdocs/documents/2024/oct/doc20241013415701.pdf",
+     "Purdom T et al. Understanding the factors that effect maximal fat oxidation. J Int Soc Sports Nutr 2018;15:3. doi:10.1186/s12970-018-0207-1",
      "Racinais S et al. Consensus recommendations on training and competing in the heat. Br J Sports Med 2015;49(18):1164-1173. doi:10.1136/bjsports-2015-094915",
      "Ramos-Campo DJ, Benito-Peinado PJ, Andreu-Caravaca L, Rojo-Tirado MA, Rubio-Arias JÁ. Efficacy of split versus full-body resistance training on strength and muscle growth: a systematic review with meta-analysis. J Strength Cond Res 2024;38(7):1330-1340. doi:10.1519/JSC.0000000000004774",
      "Reed KE et al. Neither soy nor isoflavone intake affects male reproductive hormones: an expanded and updated meta-analysis of clinical studies. Reprod Toxicol 2021;100:60-67.",
      "Refalo MC et al. Influence of resistance training proximity-to-failure on skeletal muscle hypertrophy: a systematic review with meta-analysis. Sports Med 2023;53:649-665. doi:10.1007/s40279-022-01784-y",
      "Refalo MC et al. Sex differences in absolute and relative changes in muscle size following resistance training in healthy adults: a systematic review with Bayesian meta-analysis. PeerJ 2025;13:e19042.",
+     "Relph N et al. Running shoes for preventing lower limb running injuries in adults. Cochrane Database Syst Rev 2022;8:CD013368. doi:10.1002/14651858.cd013368.pub2",
      "Riebe D et al. Updating ACSM's recommendations for exercise preparticipation health screening. Med Sci Sports Exerc 2015;47(11):2473-2479.",
      "Rikli RE, Jones CJ. Development and validation of criterion-referenced clinically relevant fitness standards for maintaining physical independence in later years. Gerontologist 2013;53(2):255. PubMed 22613940",
      "Robineau J et al. Specific training effects of concurrent aerobic and strength exercises depend on recovery duration. J Strength Cond Res 2016;30(3):672-683. doi:10.1519/JSC.0000000000000798",
      "Robinson ZP et al. Exploring the dose-response relationship between estimated resistance training proximity to failure, strength gain, and muscle hypertrophy: a series of meta-regressions. Sports Med 2024;54(9):2209-2231. doi:10.1007/s40279-024-02069-2",
      "Rodrigues P et al. Potential role of passively increased muscle temperature on contractile function. Eur J Appl Physiol 2022;122:2153-2162. doi:10.1007/s00421-022-04991-7",
+     "Rogerson D. Vegan diets: practical advice for athletes and exercisers. J Int Soc Sports Nutr 2017;14:36. doi:10.1186/s12970-017-0192-9",
      "Rosenblat MA et al. Which training intensity distribution intervention will produce the greatest improvements in maximal oxygen uptake and time-trial performance in endurance athletes? A systematic review and network meta-analysis of individual participant data. Sports Med 2025;55(3):655-673. doi:10.1007/s40279-024-02149-3",
      "Saez de Villarreal E et al. Determining variables of plyometric training for improving vertical jump height performance: a meta-analysis. J Strength Cond Res 2009;23(2):495-506. doi:10.1519/JSC.0b013e318196b7c6",
      "Schoenfeld BJ, Aragon AA, Krieger JW. The effect of protein timing on muscle strength and hypertrophy: a meta-analysis. J Int Soc Sports Nutr 2013;10:53.",
@@ -18899,6 +20405,8 @@
      "Sievert K et al. Effect of breakfast on weight and energy intake: systematic review and meta-analysis of randomised controlled trials. BMJ 2019;364:l42. doi:10.1136/bmj.l42",
      "Singer A et al. Give it a rest: a systematic review with Bayesian meta-analysis on the effect of inter-set rest interval duration on muscle hypertrophy. Front. Sports Act. Living 2024;6:1429789. doi:10.3389/fspor.2024.1429789",
      "Singh B, Murphy A, Maher C, Smith AE. Time to form a habit: a systematic review and meta-analysis of health behaviour habit formation and its determinants. Healthcare 2024;12(23):2488. doi:10.3390/healthcare12232488",
+     "Snyders C et al. Acute respiratory illness and return to sport: a systematic review and meta-analysis by a subgroup of the IOC consensus on 'acute respiratory illness in the athlete'. Br J Sports Med 2022;56(4):223-231. doi:10.1136/bjsports-2021-104719",
+     "Storoschuk KL et al. Much Ado About Zone 2: A Narrative Review Assessing the Efficacy of Zone 2 Training for Improving Mitochondrial Capacity and Cardiorespiratory Fitness in the General Population. Sports Med 2025;55(7):1611-1624. doi:10.1007/s40279-025-02261-y",
      "Strey B et al. Muscle hypertrophy from partial repetition at long vs. short muscle length: a systematic review and meta-analysis. Sport Sci Health 2026;22:33. doi:10.1007/s11332-025-01586-5",
      "Stults-Kolehmainen MA, Sinha R. The effects of stress on physical activity and exercise. Sports Med 2014;44:81-121. doi:10.1007/s40279-013-0090-5",
      "Stöggl TL, Sperlich B. The training intensity distribution among well-trained and elite endurance athletes. Front Physiol 2015;6:295. doi:10.3389/fphys.2015.00295",
@@ -18908,19 +20416,35 @@
      "Tabata I, Nishimura K, Kouzaki M, et al. Effects of moderate-intensity endurance and high-intensity intermittent training on anaerobic capacity and VO2max. Med Sci Sports Exerc 1996. PubMed 8897392",
      "Tainio M et al. Can air pollution negate the health benefits of cycling and walking? Preventive Medicine 2016;87:233-236. doi:10.1016/j.ypmed.2016.02.002",
      "Tanaka H, Monahan KD, Seals DR. Age-predicted maximal heart rate revisited. J Am Coll Cardiol 2001;37(1):153-156.",
+     "Teede HJ et al. Recommendations from the 2023 International Evidence-based Guideline for the Assessment and Management of Polycystic Ovary Syndrome. Hum Reprod 2023;38(9):1655-1679. doi:10.1093/humrep/dead156",
      "Teixeira PJ et al. Exercise, physical activity, and self-determination theory: a systematic review. Int J Behav Nutr Phys Act 2012;9:78. doi:10.1186/1479-5868-9-78",
+     "Tipton MJ et al. Cold water immersion: kill or cure? Exp Physiol 2017;102(11):1335-1355. doi:10.1113/ep086283",
+     "Trabelsi K et al. Effect of fed- versus fasted state resistance training during Ramadan on body composition and selected metabolic parameters in bodybuilders. J Int Soc Sports Nutr 2013;10(1):23. doi:10.1186/1550-2783-10-23",
+     "Travis SK et al. Tapering and Peaking Maximal Strength for Powerlifting Performance: A Review. Sports (Basel) 2020;8(9):125. doi:10.3390/sports8090125",
+     "Trexler ET et al. International society of sports nutrition position stand: Beta-Alanine. J Int Soc Sports Nutr 2015;12:30. doi:10.1186/s12970-015-0090-y",
+     "Triki R et al. Effects of time-of-day resistance training on muscle strength, hormonal adaptations, and sleep quality during Ramadan fasting. Front Nutr 2024;11:1439738. doi:10.3389/fnut.2024.1439738",
      "Trommelen J et al. The anabolic response to protein ingestion during recovery from exercise has no upper limit in magnitude and duration in vivo in humans. Cell Rep Med 2023;4(12):101324.",
      "U.S. Department of Agriculture, Agricultural Research Service. FoodData Central: Soy flour, defatted (FDC ID 174275, SR Legacy 16117).",
      "van Dyk N, Behan FP, Whiteley R. Including the Nordic hamstring exercise in injury prevention programmes halves the rate of hamstring injuries: a systematic review and meta-analysis of 8459 athletes. Br J Sports Med 2019;53(21):1362-1370. doi:10.1136/bjsports-2018-100045",
      "Vispute SS, Smith JD, LeCheminant JD, Hurley KS. The effect of abdominal exercise on abdominal fat. J Strength Cond Res 2011;25(9):2559-2564.",
+     "Vuurberg G et al. Diagnosis, treatment and prevention of ankle sprains: update of an evidence-based clinical guideline. Br J Sports Med 2018;52(15):956. doi:10.1136/bjsports-2017-098106",
+     "Wackerhage H et al. Stimuli and sensors that initiate skeletal muscle hypertrophy following resistance exercise. J Appl Physiol 2019;126(1):30-43. doi:10.1152/japplphysiol.00685.2018",
+     "Wang X et al. Effects of Citrulline Malate Supplementation on Exercise Performance: A Systematic Review and Three-Level Meta-Analysis. Nutrients 2026;18(12):1881. doi:10.3390/nu18121881",
      "Ward LC. Bioelectrical impedance analysis for body composition assessment: reflections on accuracy, clinical utility, and standardisation. Eur J Clin Nutr 2019;73(2):194-199.",
      "Watson NF et al. Recommended amount of sleep for a healthy adult: a joint consensus statement of the AASM and SRS. J Clin Sleep Med 2015;11(6):591-592.",
+     "Werneck FZ et al. Exercise training improves quality of life in women with subclinical hypothyroidism: a randomized clinical trial. Arch Endocrinol Metab 2018;62(5):530-536. doi:10.20945/2359-3997000000073",
      "Wiecha S et al. Physical therapies for delayed-onset muscle soreness: an umbrella and mapping systematic review with meta-meta-analysis. Sports Med 2025;55:1183-1212. doi:10.1007/s40279-025-02187-5",
      "Wiewelhove T, Döweling A, Schneider C, et al. A meta-analysis of the effects of foam rolling on performance and recovery. Front Physiol 2019;10:376. doi:10.3389/fphys.2019.00376",
      "Williams TD, Tolusso DV, Fedewa MV, Esco MR. Comparison of periodized and non-periodized resistance training on maximal strength: a meta-analysis. Sports Med 2017;47(10):2083-2100. doi:10.1007/s40279-017-0734-y",
      "Wilson JM et al. Concurrent training: a meta-analysis examining interference of aerobic and resistance exercises. J Strength Cond Res 2012;26(8):2293-2307. doi:10.1519/JSC.0b013e31823a3e2d",
      "Wolfe RR. Branched-chain amino acids and muscle protein synthesis in humans: myth or reality? Journal of the International Society of Sports Nutrition 2017;14(1):30. doi:10.1186/s12970-017-0184-9",
+     "World Health Organization, Regional Office for Europe. No level of alcohol consumption is safe for our health. News release, 4 January 2023.",
      "World Health Organization. Carbohydrate intake for adults and children: WHO guideline. Geneva: WHO, 2023.",
+     "World Health Organization. Healthy diet. Fact sheet.",
+     "World Health Organization. Periconceptional folic acid supplementation to prevent neural tube defects. e-Library of Evidence for Nutrition Actions.",
+     "World Health Organization. Sodium reduction. Fact sheet.",
+     "World Health Organization. Tobacco. Fact sheet, 2023.",
+     "Xin X et al. Optimal Exercise Modalities and Dosages for Blood Pressure Reduction in Adults With Prehypertension and Established Hypertension: A Network Meta-Analysis and Dose-Response Relationship Study. J Am Heart Assoc 2026;15(10):e044003. doi:10.1161/jaha.125.044003",
      "Zhang X et al. Superset Versus Traditional Resistance Training Prescriptions: A Systematic Review and Meta-analysis Exploring Acute and Chronic Effects on Mechanical, Metabolic, and Perceptual Variables. Sports Med 2025;55(4):953-975. doi:10.1007/s40279-025-02176-8",
      "Zourdos MC et al. Novel resistance training-specific rating of perceived exertion scale measuring repetitions in reserve. J Strength Cond Res 2016;30(1):267-275."
     ]

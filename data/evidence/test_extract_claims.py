@@ -121,6 +121,20 @@ class SyncAndCheck(unittest.TestCase):
         self.assertEqual((r["evidence_status"], r["supporting_passage"], r["passage_locator"]), ("verified", "Adults should do 150 minutes.", "p. 3"))
         self.assertEqual(self.errors(), [])
 
+    def test_a_repeated_claim_needs_a_checked_target_and_follows_it_when_it_moves(self):
+        self.run_cli("--sync")
+        self.edit("alpha:b00:text", evidence_status="restates", reviewed_on="2026-12-29", notes="Repeats alpha:b01:items[0].")
+        self.assertTrue(any("restates must name" in e for e in self.errors()), "the target is not checked yet")
+        self.edit("alpha:b01:items[0]", evidence_status="verified", passage_source="srcA", supporting_passage="Adults should do 150 minutes.",
+                  passage_locator="p. 3", reviewed_on="2026-12-29")
+        self.assertEqual(self.errors(), [])
+        new = [dict(r) for r in self.read(self.claims)]
+        for r in new:
+            if r["claim_id"] == "alpha:b01:items[0]":
+                r["claim_id"] = "alpha:b09:items[0]"
+        merged, _ = ec.merge_claims(new, self.read(self.claims))
+        self.assertEqual(by_id(merged)["alpha:b00:text"]["notes"], "Repeats alpha:b09:items[0].")
+
     def test_changed_text_after_review_becomes_stale_and_keeps_the_old_text_in_notes(self):
         self.run_cli("--sync")
         self.edit("alpha:b00:text", evidence_status="unsupported", reviewed_on="2026-10-13", reviewed_by="tester")

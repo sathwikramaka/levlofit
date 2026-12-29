@@ -31,6 +31,13 @@ Good technique means repeating the same movement, under control, through a range
 | No pain in any joint, during or the next day | Joint pain during or after the lift; see [[injury-prevention|Injury prevention]] |
 The practice loop is simple: learn it light, repeat it often, film and check, then add a little.
 
+## Breathing, bracing and belts
+Before a heavy repetition, breathe in and make your middle firm, as if someone will poke it. A review found that holding the breath briefly raises the pressure inside the belly, which may help to keep the trunk stiff. It also raises blood pressure. {hackett2013}
+- Breathe in on the way down, and out as you push through the hardest part.
+- Do not hold your breath over several repetitions. With high blood pressure or a heart condition, do not hold it at all.
+- If you feel light-headed, stop the set and sit down.
+You do not need a lifting belt for your plan. Some lifters like one for their heaviest squats and deadlifts. A belt is not a treatment for back pain: if your back hurts, stop that lift and tell the coach.
+
 ## Key takeaways
 - Six patterns cover most training: squat, hinge, push, pull, single leg and carry.
 - Learn each lift light with the same setup and a controlled way down.

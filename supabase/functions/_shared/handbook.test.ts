@@ -68,7 +68,7 @@ test('passages file: every claim id is in the evidence register, and each eviden
     if (p.evidence === 'checked') assert.ok(st.length && st.every((s) => s === 'verified'), `${p.id}: checked needs every claim verified`);
     if (p.evidence === 'disputed') assert.ok(st.some((s) => s === 'unsupported' || s === 'contradicted'), p.id);
     if (p.evidence === 'unreviewed') assert.ok(!claims.some((r) => r.supporting_passage), `${p.id}: has a quoted passage but is labelled unreviewed`);
-    if (p.evidence === 'partly_checked') assert.ok(claims.some((r) => r.supporting_passage), `${p.id}: partly checked without any quoted passage`);
+    if (p.evidence === 'partly_checked') assert.ok(claims.some((r) => r.supporting_passage || r.evidence_status === 'restates'), `${p.id}: partly checked without a quoted passage or a checked line it repeats`);
     if (p.evidence === 'editorial') assert.ok(st.every((s) => ['editorial', 'non_claim', 'auto_label'].includes(s)), `${p.id}: editorial needs every claim editorial`);
     if (p.evidence === 'unsourced') assert.ok(st.some((s) => s === 'needs_source' || s === 'needs_better_source') && !st.some((s) => s === 'unreviewed' || s === 'stale'), p.id);
     const pendingClinical = p.claimIds.some((c) => /\bclinical_review\b/.test(register.get(c)!.flags) && !register.get(c)!.review_needs.includes('clinical_done'));

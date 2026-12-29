@@ -32,6 +32,15 @@ Holds are timed in seconds. Start with a shorter lever or more support, and move
 > warn: Advanced skills
 > Wrists, elbows and shoulders can take a lot of load on advanced skills. Build up slowly, stop if something hurts, and get coaching for hard skills if you can.
 
+## The road to the big skills
+These are the steps Levlofit uses. The order is coaching practice, and no study shows how long it takes.
+| Skill | Now | Then | After that |
+| Muscle-up | Rows and slow lowering until 5 to 10 strict pull-ups are easy to repeat | Push-ups, then dips on parallel bars | Weighted pull-ups and dips, then the turn over the bar |
+| Front lever | Rows and hollow holds, then strict pull-ups | Hanging leg raises and weighted pull-ups | Tuck front lever, then advanced tuck |
+| Planche | Clean push-ups and a straight-arm support hold | Dips, decline and archer push-ups | Pseudo-planche push-up |
+| Pistol squat | Slow squats and split squats, both sides the same | Assisted pistol squat | The full one, as deep as the knee is free of pain |
+| Handstand | Push-ups and pike push-ups | Elevated pike push-up | Handstand hold against a wall |
+
 ## Range and mobility
 If you train only with bodyweight, your lifting may not improve your range of motion the way loaded training can. {alizadeh2023} See [[mobility-flexibility|Mobility and flexibility]].
 

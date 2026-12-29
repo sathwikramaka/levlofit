@@ -15,7 +15,7 @@ A rolling average also updates every day, so one missed weigh-in does little har
 | Part | How fast it moves |
 | Body fat | Weeks to months. At 0.5 to 1% of body weight a week, an 80 kg person loses about 0.4 to 0.8 kg a week. {helms2014} |
 | Muscle | Months to years. |
-| Body water | Hours. Salt, heat, hormones and training move it. |
+| Body water | Hours. Salt, heat, hormones and training move it. {bhutani2017} |
 | Stored carbohydrate and its water | Days. |
 | Food in your gut | Hours. |
 What you want to measure moves over weeks. Other parts move within a day, sometimes by more than a real week's change.
@@ -35,7 +35,7 @@ What you want to measure moves over weeks. Other parts move within a day, someti
 - Same scale, on the same hard surface.
 - Same clothing, or none.
 - After a high-salt meal, large meal, long journey or alcohol, record the number and expect it to be high.
-- If you menstruate, expect a monthly pattern. Comparing the same point each month may tell you more than comparing nearby weeks.
+- If you menstruate, expect small monthly shifts: about half a kilogram in one study of 42 women, mostly water. {kanellakis2023} Comparing the same point each month may tell you more than comparing nearby weeks.
 
 ## Reading the trend
 Compare this week's average with last week's. That difference is your signal.

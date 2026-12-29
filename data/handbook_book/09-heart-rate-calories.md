@@ -19,12 +19,12 @@ A simple estimate of your maximum heart rate is 208 minus 0.7 times your age. {t
 187 | bpm | estimated maximum for a 30-year-old | {tanaka2001}
 120 to 142 | bpm | moderate zone (64 to 76%) for that 30-year-old | {garber2011}
 ::
-Heart rate is most useful for steady cardio such as easy runs and cycling. During lifting and short intervals, wrist monitors lag and jump, so go by effort instead. Heat, caffeine, stress, poor sleep and illness all raise heart rate on a given day. See [[cardio-intensity|Easy, moderate and hard cardio]].
+Heart rate is most useful for steady cardio such as easy runs and cycling. During lifting and short intervals your pulse changes faster than a wrist monitor may show, so go by effort instead. Heat, caffeine, stress, poor sleep and illness all raise heart rate on a given day. See [[cardio-intensity|Easy, moderate and hard cardio]].
 
 ## The "fat-burning zone"
 :: compare What it really means | What people think it means
-At easy effort, a higher share of the energy you use comes from fat. | Easy cardio burns more fat in total.
-Harder effort burns more energy per minute, so often as much fat or more in the same time. | You must stay in the zone to lose fat.
+At easy effort, a higher share of the energy you use comes from fat. {purdom2018} | Easy cardio burns more fat in total.
+Harder effort burns more energy per minute, and fat use per minute peaks at a moderate effort, not at the easiest one. {purdom2018} | You must stay in the zone to lose fat.
 Easy effort lets you go longer and recover faster. | Hard cardio is wasted for fat loss.
 ::
 Fat loss depends on your energy balance over days and weeks, not on the zone of one session. Choose the cardio you can do regularly. See [[calories-body-composition|Calories and body composition]].
@@ -48,9 +48,14 @@ Eat for both | Cardio uses energy; if you are trying to gain, eat a little more 
 ::
 For general health it does not matter much which comes first; for strength goals, lift first. {murlasits2018} See [[combining-training|Hybrid training]].
 
+## What a smartwatch gets right
+> evidence: Evidence: strong, from 158 publications
+> In the lab, common watches from Fitbit, Apple and Samsung counted steps well. Heart rate was more mixed, with Apple and Garmin closest. For calories burned, no brand was accurate. {fuller2020}
+Newer models may do better than the ones tested up to 2019. Use the steps and the trend of your heart rate. Do not eat back the calories a watch shows.
+
 ## Key takeaways
 - Use 208 minus 0.7 times your age as a starting estimate of maximum heart rate.
 - The fat-burning zone is about the share of fat, not the total; any cardio you keep up helps.
-- Sweat cools you; it does not measure effort.
+- Sweat cools you; it does not measure effort. {baker2019}
 - Calories-burned numbers are rough; trust your weight trend.
 - Lift first when both share a session; cardio costs your strength and muscle little or nothing.

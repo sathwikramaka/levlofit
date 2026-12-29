@@ -38,7 +38,7 @@ This chapter gathers the volume's corrections. Each answer says what supports it
 | "Caffeine is a proven lifting supplement." | Overstated. Endurance shows the most consistent benefit. Benefits for strength are smaller and less consistent. {issncaffeine} |
 | "Fat burners melt fat." | False. Fat loss comes from a calorie deficit. {aragon2017} In 315 trials of weight-loss products, none had strong evidence. {batsis2021} |
 | "BCAAs help if you already eat enough protein." | Little reason to expect it. Protein already contains them. |
-| "Natural means safe." | False. Plant extracts can be active and can interact with medicines. |
+| "Natural means safe." | False. Some plant products have harmed the liver or the heart. {nccihnatural} |
 
 ## Hydration
 | Claim | Answer |

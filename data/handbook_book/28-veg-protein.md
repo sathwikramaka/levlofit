@@ -18,7 +18,7 @@ These values are from the Indian Food Composition Tables. {ifct2017}
 ## A high-protein vegetarian day
 | Meal | Options |
 | Breakfast | Moong chilla or besan cheela, or poha with peanuts and curd |
-| Lunch | Dal plus rajma or chana with roti; grains are short of lysine, which pulses have |
+| Lunch | Dal plus rajma or chana with roti; grains are short of lysine, which pulses have {rogerson2017} |
 | Snack | Roasted chana, sprouts chaat or a glass of milk |
 | Dinner | Soya chunk curry, paneer bhurji or tofu with vegetables |
 

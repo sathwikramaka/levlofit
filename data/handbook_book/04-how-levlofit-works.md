@@ -38,6 +38,11 @@ You move up in four steps: train the plan, log your sets, take the level check, 
 ## When a doctor comes first
 If you tell Levlofit about a warning sign such as chest pain or fainting, or about a long-term illness while you are not active yet, your plan says: doctor first. Any sessions it still shows are kept light and are for after that visit. From age 65, warm-ups also include balance work. [[safety-first|Safe to start]] explains who should wait.
 
+If you tell the coach in the chat about chest pain, fainting or breathlessness, your sessions lock too. They open again when you tap **A doctor has cleared me**. [[health-conditions|Training with a health condition]] shows what each answer changes.
+
+## When something hurts
+Tell the coach, or stop the session and choose pain as the reason. Moves for a painful area can then stay out until you tap **My injury is better** on the Train tab. [[aches-and-sprains|Aches, sprains and cramps]] explains the steps.
+
 ## What you can change
 | Change anytime in Your plan | Earned, not edited |
 | Goals, styles and their order | Your level in each goal |

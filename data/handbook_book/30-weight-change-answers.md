@@ -18,7 +18,7 @@ In a classic study, ten people who said they could not lose weight on very littl
 Start with an estimate | Your Levlofit plan already gives one; any calculator is only a starting point.
 Adjust by goal | About 10 to 20% below maintenance to lose, 10 to 20% above to gain.
 Weigh in regularly | Same time, same conditions: morning, after the toilet, before food.
-Read the trend | Compare weekly averages, not single days. Daily weight can swing by 1 to 2 kg from water, salt, food and glycogen.
+Read the trend | Compare weekly averages, not single days. Weight can swing by 1 to 2 kg within days, from water, salt, food and glycogen.
 Adjust after 2 to 3 weeks | No change in the trend: move calories 100 to 200 a day in the direction you need.
 Repeat as you change | Your energy use falls as you lose weight and rises as you gain, so targets need updating.
 ::
@@ -47,7 +47,7 @@ Recomposition is slower and harder to track, because the scale may not move. If 
 :: compare What the research shows | Common belief
 Most of the difference in resting energy use between people is explained by body size and muscle; true outliers are rare and medical. {johnstone2005} | My metabolism is unusually slow or fast
 For each kg you lose, your body uses about 20 to 30 kcal a day less and your appetite asks for about 100 kcal more, so a plateau is normal, not a fault. {hall2017} A moderate deficit still works. | Eating too little puts me in starvation mode and stops weight loss
-Body types come from an old theory, not from nutrition research. Everyone follows the same energy balance. | Ectomorphs, mesomorphs and endomorphs need different diets
+Your build does not change the rule: eating more or less than you use decides your weight. | Ectomorphs, mesomorphs and endomorphs need different diets
 Hard gainers who eat more, gain. Some people need far more food than they expect. | I am a hard gainer
 ::
 If you truly eat less over months and the scale does not move, or eat much more and still do not gain, see a doctor: a thyroid or other medical problem is then possible.

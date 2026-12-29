@@ -29,7 +29,7 @@ So:
 | Dark, cool, quiet room | Common advice, low cost. |
 | Limiting late caffeine | Sensible. Caffeine can affect sleep, and this varies between people. {issncaffeine} |
 | Fewer screens before bed | Removing devices showed no effect in a few athlete studies. Keep it if it helps you. {cunha2023} |
-| Alcohol before bed | It can make you drowsy and still disturb your sleep. |
+| Alcohol before bed | It can make you drowsy, yet even about two drinks cut your dream sleep. {gardiner2025} |
 
 ## Naps
 Naps of 20 to 90 minutes helped thinking and reaction in the same review. For physical performance the results were mixed. After a short night, 20 minutes worked as well as 90. Allow about 30 minutes to wake up before you train. {cunha2023} A nap is a reasonable option if you are short of sleep. It does not replace your night's sleep. Keep it early enough that it does not push back your bedtime, and if you nap before a session, notice whether you actually perform better.

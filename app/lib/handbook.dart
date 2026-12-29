@@ -325,6 +325,11 @@ class ChapterScreen extends StatelessWidget {
                 Text('References', style: monoLabel(context)),
               const SizedBox(height: 10),
               if (keys.isEmpty && isBook) Text('This chapter is guidance on using the Handbook, so it cites no studies.', style: t.bodySmall?.copyWith(color: muted)),
+              if (keys.isNotEmpty && isBook)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: Text('Lines without a number sum up a numbered line of the book, or are coaching practice: sensible, but not proven by a study.', style: t.bodySmall?.copyWith(color: muted)),
+                ),
               for (final (i, k) in keys.indexed)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 10),

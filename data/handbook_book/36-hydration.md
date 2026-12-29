@@ -24,11 +24,11 @@ Thirst is a real signal, with a known limit: it tends to ease before you are ful
 - **Never train with a fever or a bad stomach,** or just after one. Being ill raises the risk of heat stroke. {racinais2015}
 - **Do not force water.** Drinking to thirst is fine for most people. {racinais2015}
 > warn: Heat stroke is an emergency
-> Confusion, collapse, or a very hot body during exercise in heat: stop, call emergency services, and cool the whole body with cold water at once.
+> Confusion, collapse, or a very hot body during exercise in heat: stop, call emergency services, and cool the whole body with cold water at once. {nhsheat}
 
 ## Drinking too much
 > warn: Exercise-associated hyponatremia
-> Drinking far more than your body can get rid of dilutes the sodium in your blood. This is mainly a risk in long endurance events rather than gym training, and it can be life-threatening.
+> Drinking far more than your body can get rid of dilutes the sodium in your blood. This is mainly a risk in long endurance events rather than gym training, and it can be life-threatening. {hewbutler2017}
 > Its symptoms can look like dehydration: headache, nausea, confusion and dizziness. Swollen hands or face are also warning signs. Drinking more can make it worse.
 > **A clear rule: never drink so much that you gain weight during exercise.** {kenefick2018}
 > Suspected hyponatremia is a medical emergency. Get urgent medical care.
@@ -47,12 +47,12 @@ Needs vary with your body size, climate, activity and the water in your food, so
 - Drink more in heat and around longer or harder sessions.
 - Start sessions hydrated.
 - Replace fluid over the hours after a session, not all at once.
-**Urine colour** is a rough check. Pale yellow suggests you are drinking enough, and consistently dark suggests otherwise. Some vitamins and medicines can change it.
+**Urine colour** is a rough check. Pale yellow suggests you are drinking enough, and consistently dark suggests otherwise. {nhsdehydration} Some vitamins and medicines can change it. {medlineurine}
 
 ## Electrolytes
-Electrolytes are minerals in your body fluids, involved in fluid balance and in nerve and muscle function.
+Electrolytes are minerals in your body fluids, involved in fluid balance and in nerve and muscle function. {openstax2022}
 | Electrolyte | Why it matters for training |
-| Sodium | The main one lost in sweat, and the one involved in hyponatremia. |
+| Sodium | The main one lost in sweat, and the one involved in hyponatremia. {openstax2022} |
 | Potassium | Lost in smaller amounts. Fruit, vegetables, dal and milk supply it. |
 | Magnesium, calcium | Lost in small amounts. Important in your diet, but rarely a hydration concern. |
 > warn: Cramp

@@ -25,7 +25,7 @@ Most of what you control is here. It is practical guidance, not proven by a tria
 - **Take the smallest step available.** The percentage jump is what matters.
 - **Do not raise load and volume in the same week.** If something starts hurting, you will not know why.
 - **Treat a return from a break as a return.** Do not restart at the loads you left at.
-- **Be patient with tendons.** It is commonly explained that tendons adapt more slowly than muscle. No practical timeline is established, so treat this as a reason for patience, not a schedule.
+- **Be patient with tendons.** In studies with healthy adults, loading for longer than 12 weeks changed tendons more than shorter plans. {bohm2015} So judge a sore or new load over months, not weeks.
 - **Cut back when several exercises fall together.** See [[recovery|Recovery]] and [[deload-week|Deload week]].
 
 ## Technique and range

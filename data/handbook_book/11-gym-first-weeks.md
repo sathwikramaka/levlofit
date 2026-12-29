@@ -57,12 +57,12 @@ This is common practical advice, not a research rule. If you are contagious, sta
 
 ## Is it soreness or an injury?
 :: compare Probably normal soreness | Possibly an injury
-Starts 24 to 48 hours after training | Starts during the session, often suddenly
+Starts within a day of training | Starts during the session, often suddenly
 A dull, spread-out ache in the muscle | Sharp, in one spot, or in a joint
-Eases over 2 to 4 days | Lasts more than about 4 days, or gets worse
+Peaks after 1 to 3 days and is gone within a week | Lasts more than a week, or gets worse
 Moving gently helps | Swelling, bruising, clicking with pain, or weakness
 ::
-Train through mild soreness with a good warm-up; it usually eases as you move. Not being sore does not mean the session failed: soreness only means something was new. See [[muscle-soreness|Muscle soreness]] and [[injury-prevention|Injury prevention]]. See a doctor or physiotherapist for anything in the right-hand column.
+Train through mild soreness with a good warm-up; it usually eases as you move. Not being sore does not mean the session failed: soreness only means something was new. {hody2019} See [[muscle-soreness|Muscle soreness]] and [[injury-prevention|Injury prevention]]. See a doctor or physiotherapist for anything in the right-hand column.
 
 ## When your grip gives out first
 On deadlifts and rows, your grip often fails before your back or legs. Your grip should not decide how heavy you train those lifts.

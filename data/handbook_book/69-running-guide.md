@@ -31,6 +31,20 @@ So no percentage is proven safe, including the popular "10% rule". Watch your lo
 > warn: Stop when quality drops
 > If a hard session has fallen well below your intended pace, you are training a slower pace while tired. End it early. Stop right away if you feel chest pain, dizziness or unusual breathlessness.
 
+## Starting with run and walk
+Mixing the two is a good way in. One example, as common coaching practice: jog 1 minute, walk 2 minutes, 8 times, on three days a week. When that feels easy, jog longer and walk less. You should be able to talk the whole time.
+
+## Shoes
+> evidence: Evidence: moderate, in army recruits
+> Choosing shoes by the shape of your foot probably makes little or no difference to injuries. Whether one type of shoe is safer than another is not known. {relph2022}
+Buy the pair that feels comfortable from the first step, with room for your toes. Price was not tested.
+
+## Stitches, heat and bad air
+- **Stitch.** Leave about 2 hours after a large meal, and avoid very sweet drinks before you run. {morton2015}
+- **Heat.** Run early or late, go slower, and give your body 1 to 2 weeks to get used to the hot season. {racinais2015}
+- **Confusion, fainting or a very hot body in the heat is an emergency.** Call 112 in India and cool the person at once.
+- **Bad air.** Check the air quality number. On the Indian scale, go shorter and easier from 101 and train indoors above 300. On the US scale it is 151 and 200. {airnow} The match between the two scales is Levlofit's own careful reading.
+
 ## Key takeaways
 - Build mostly on easy running.
 - Add harder sessions slowly.

@@ -29,9 +29,9 @@ You are usually choosing from someone else's options, so aim for the best availa
 > Skipping meals to "save" calories for an event can backfire and lead to eating more. Eat normally through the day, with protein, then enjoy the event.
 
 ## Alcohol
-- **It contains calories,** without much fullness, so they are easy to miss.
-- **Mixers add more,** especially soft drinks and juices.
-- **It can disturb your sleep,** even if it makes you drowsy.
+- **It contains calories,** without much fullness, so they are easy to miss. {nhsalcohol}
+- **Mixers add more,** especially soft drinks and juices. {nhsalcohol}
+- **It can disturb your sleep,** even two drinks, and even if you fall asleep faster. {gardiner2025}
 - **It can loosen your food decisions** during and after drinking.
 Levlofit makes no health recommendation about drinking. That is a personal and medical matter. If your progress has stalled and alcohol is regular, count it before you decide your plan has failed.
 Heavy drinking after training also works against it: in eight young men, about twelve drinks cut muscle building over the next hours by 24% even with protein. Nothing is known about one or two drinks. {parr2014}
