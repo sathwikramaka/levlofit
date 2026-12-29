@@ -33,7 +33,7 @@ import { asksCarbs, commonAnswer, commonFacts, nearestAnswer } from '../_shared/
 import { type Body, conditionCare, fitRule, shortNight, shortNightLine, shortNightRule, soreAnswer, withFittingMoves, withoutHardWork, withoutInjuryQuestion } from '../_shared/fits.ts';
 import { birthAnswer, decide, didYouMean, type Decision, decisionRule, nearCards, routed, takeMark, teenAnswer, unfit } from '../_shared/cards.ts';
 import { theirLine, wantsLifts, wantsWeights } from '../_shared/their-line.ts';
-import { movesFor, realLife, reworded, saidPain } from '../_shared/real-life.ts';
+import { kitWords, movesFor, realLife, reworded, saidPain } from '../_shared/real-life.ts';
 import { momentAnswer } from '../_shared/moments.ts';
 import { dayPlan } from '../_shared/day-plan.ts';
 import { goalsAnswer, againAnswer, dayGaps, foodToday, withPlannedMeal, mealChange, noMorePaneer, excludedAnswer, THAT, AFTER_TOO, WARM_ASK, bare, instead, listLead, MESS_ASK, ROTI_ASK, ROTI_LEAD, recallAnswer, savedAnswer, type Them, type Simple, simpleQuestion } from '../_shared/no-ai.ts';
@@ -878,7 +878,7 @@ export default {
     if (teen) ready = fixed = teen;
     if (routeModel && (unanswered || guessed) && !teen && !mealOffer && lighterDay === null && !askedPlanChange(message) && !kept && !leftOutFood) {
       const picked = await completeWithFallback([{ ...cfg, model: routeModel, maxRetries: 0 }], { system: ROUTE_RULES, turns: [{ role: 'user', content: message }], temperature: 0, maxTokens: 800, deadline: Math.min(deadline, Date.now() + ROUTE_MS) });
-      const to = picked.ok ? readRoute(picked.text, message) : null, answer = !to ? null : 'swap' in to ? loadedCheckins?.facts.foodHold || loadedCheckins?.facts.pregnant ? null : needSwap(to.swap, figures, foodSheet().limits) : 'fear' in to || 'sore' in to && !feared && onlyFeared(message) ? noFear || !mayFear(message) ? null : worry ?? worryCoach('fear' in to ? to.fear : (to as { sore: string }).sore, message) : 'sore' in to ? feared ? worry : painCoach(soreAt(to.sore)) : 'moves' in to ? movesFor(`${message}. Which exercises for my ${to.moves}?`, whoAsks) ?? movesFor(`Which exercises are best for my ${to.moves}?`, whoAsks) : (() => { const d = routed(to.card, message, whoAsks); return d ? decided(d) : unfit(to.card, whoAsks); })();
+      const to = picked.ok ? readRoute(picked.text, message) : null, answer = !to ? null : 'swap' in to ? loadedCheckins?.facts.foodHold || loadedCheckins?.facts.pregnant ? null : needSwap(to.swap, figures, foodSheet().limits) : 'fear' in to || 'sore' in to && !feared && onlyFeared(message) ? noFear || !mayFear(message) ? null : worry ?? worryCoach('fear' in to ? to.fear : (to as { sore: string }).sore, message) : 'sore' in to ? feared ? worry : painCoach(soreAt(to.sore)) : 'moves' in to ? movesFor(`${message}. Which exercises for my ${to.moves}?`, whoAsks) ?? movesFor(`Which exercises are best for my ${to.moves}?${kitWords(message)}`, whoAsks) : (() => { const d = routed(to.card, message, whoAsks); return d ? decided(d) : unfit(to.card, whoAsks); })();
       if (once(answer)) ready = fixed = answer;
       console.log(JSON.stringify({ event: 'route', ok: picked.ok, hit: !!to, used: !!ready }));
     }

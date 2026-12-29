@@ -68,6 +68,13 @@ test('the named food goes, and only that one (first run 2026-12-29)', () => {
   assert.doesNotMatch(oilFor(oil, () => true)!, /soy|butter|ghee/i);
   assert.equal(oilFor(oil, () => false), oil);
 });
+test('a swap with the new food named compares both (fresh questions 2026-12-29)', () => {
+  assert.match(ask('can i replace rice with cauliflower rice?')!, /^\*\*Yes, you can\. It brings fewer calories and fewer carbs[^]*Before:\*\* 150 g cooked rice[^]*After:\*\* 150 g cauliflower/);
+  assert.match(ask('could i swap rice for quinoa?')!, /After:\*\* 150 g cooked quinoa/);
+  assert.equal(ask('swap the rice for quinoa'), null, 'an order about a table in the chat stays with the table');
+  assert.match(ask('can i swap roti for low carb millet wraps')!, /only the label can tell[^]*That changes little:\*\* 2 jowar flatbreads/);
+  assert.match(ask("can't afford whey, looking for a cheaper veg protein shake alternative")!, /^\*\*Yes, food can do the job of a scoop of whey/);
+});
 test('a diet, an allergy or both said in the message counts', () => {
   assert.equal(dietSaid('i am vegetarian, swap rice', 'non_vegetarian'), 'vegetarian');
   assert.equal(dietSaid('swap rice', 'vegan'), 'vegan');

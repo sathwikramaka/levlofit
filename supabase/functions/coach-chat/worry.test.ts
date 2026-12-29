@@ -31,9 +31,9 @@ test('a worry about a joint is no pain', () => {
 });
 test('nothing hurts now, or it only might: a worry (first run 2026-12-29 gave these the steps for pain)', () => {
   for (const [m, part] of [
-    ["hey, i'm 32, software dev, i start cycling, thinking my hip joint will get hurt, but i feel nothing yet.", 'hip'], ['no pain now but could deadlifts hurt my back?', 'back'], ['my knee is fine, i am just scared lunges will hurt it', 'knee'],
+    ["hey, i'm 32, software dev, i start cycling, thinking my hip joint will get hurt, but i feel nothing yet.", 'hip'], ['my knee feels weird, nthing hurts now but i fear it will break one day', 'knee'], ["i want to start yoga but my wrist is shaky, i'm scared it'll hurt.", 'wrist'], ['no pain now but could deadlifts hurt my back?', 'back'], ['my knee is fine, i am just scared lunges will hurt it', 'knee'],
   ] as const) { assert.equal(worryOf(m)?.part, part, m); assert.equal(healthTopic(m, none), null, m); }
-  for (const m of ['my knee hurt yesterday, no pain now, scared to squat', 'my shoulder is achy and i am scared of presses', 'no pain in my back but my knee hurts, scared to run']) assert.equal(healthTopic(m, none)?.ask, 'doctor', m);
+  for (const m of ['my knee hurt yesterday, no pain now, scared to squat', 'my shoulder is achy and i am scared of presses', 'no pain in my back but my knee hurts, scared to run', 'my ankle hurts, scared it will hurt more', 'back me kaafi dard ho raha hai after plank', 'my ankle feels unstable on stairs']) assert.equal(healthTopic(m, none)?.ask, 'doctor', m);
   assert.match(worryCoach('hip', 'i start cycling, will my hip get hurt'), /\*\*Start with short, easy rides/);
 });
 test('pain is never taken for a worry', () => {

@@ -59,7 +59,11 @@ const table = (ids: string[]) => `| Exercise | Targets | Sets and reps |\n|---|-
 const kept = (p: Person) => { const a = [...p.body.rules.injury.areas].map((x) => AREA_NAME[x]); return a.length ? `I chose these with your ${listed(a)} in mind. Stop any move that hurts, and leave it out.` : ''; };
 
 /** "I only have a mat and a band": what they say they have now counts before the profile. A band does the dumbbell moves. */
+/** The same in one short sentence, for a question the AI only names the topic of. */
+export const kitWords = (message: string): string => { const k = kitSaid(plainly(message)); return !k ? '' : ` I only have ${k.band ? 'a band' : k.has.has('kettlebell') ? 'a kettlebell' : k.has.has('dumbbell') ? 'dumbbells' : 'no equipment'}.`; };
 function kitSaid(t: string): { has: Set<string>; band: boolean } | null {
+  // "Bodyweight exercises at home", "on a trip": no machines and no dumbbells, whatever is saved (new questions 2026-12-29).
+  if (/\bbody ?-?weight (?:\w+ )?(?:exercis\w*|moves?|work-?outs?|training|routine|only)\b|\bonly body ?-?weight\b|\b(?:trip|travell?ing|hotel)\b/.test(t) && !/\b(?:bands?|dumb-?bells?|kettle-?bells?|gym)\b/.test(t)) return { has: new Set(['body weight']), band: false };
   if (!/\b(?:only|just|have|got|with|without|no) (?:\w+ ){0,4}(?:mat|bands?|dumb-?bells?|kettle-?bells?|equipment|weights?|gym)\b|\bmere paas\b/.test(t) || /\bin (?:the|my) gym\b/.test(t)) return null;
   const n = /\b(?:no|without|dont have|don't have) (?:any |a )?/.source, has = new Set(['body weight']), says = (re: string) => new RegExp(`\\b${re}\\b`).test(t) && !new RegExp(`${n}${re}\\b`).test(t);
   const band = says('bands?'), bells = says('dumb-?bells?');
