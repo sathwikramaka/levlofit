@@ -100,7 +100,8 @@ export interface CheckinFacts {
   weightGoal: string | null; // the plan's (after the engine's review), not the answer
   kcalTarget: number | null;
   proteinTarget: number | null;
-  medicalHold: boolean;
+  medicalHold: boolean; // training stays light
+  foodHold?: boolean; // food stays with the doctor, also after training is cleared (plan engine 3.16)
   locked?: boolean; // a warning sign (DOCTOR_FIRST): every session is locked until a doctor has cleared them
   pregnant: boolean;
   levelTests: string[]; // the plan's levelTests ids (empty under a medical hold or in pregnancy)
@@ -160,6 +161,21 @@ function lowRecovery(f: CheckinFacts): boolean {
 /** Each session's best set on one lift as one number: estimated 1RM (Epley) for loaded sets, reps for bodyweight. */
 export function setScore(s: { reps: number; kg: number | null }): number {
   return s.kg && s.kg > 0 ? s.kg * (1 + s.reps / 30) : s.reps;
+}
+
+/** The start of the "my lift is stuck" answer (common-answers.ts), from their own log: which lifts stand still is counted, not asked back. */
+export const STUCK_LEAD = 'First look at your other lifts, because the answer is a different one:';
+export function stuckFromLog(answer: string | null, f: Pick<CheckinFacts, 'lifts' | 'today'> | null | undefined): string | null {
+  if (!answer?.startsWith(STUCK_LEAD) || !f?.lifts.length) return answer;
+  const days = new Map<string, Set<string>>();
+  for (const l of f.lifts) if (l.reps > 0) days.set(l.exercise, (days.get(l.exercise) ?? new Set()).add(l.day));
+  const enough = [...days].filter(([, d]) => d.size > STALL_SESSIONS).map(([id]) => id), still = stalledLifts(f.lifts, f.today).filter((id) => enough.includes(id));
+  const name = (ids: string[]) => ids.map((id) => MOVES[id]?.label).filter(Boolean).slice(0, 4).join(', ');
+  const lead = !enough.length ? `Your log has too few sessions of any lift to see a standstill (I need ${STALL_SESSIONS + 1} of the same one). Until then, go by this:`
+    : !name(still) ? `Your log shows no standstill: every lift you logged ${STALL_SESSIONS + 1} times or more had a new best in the last ${STALL_SESSIONS} sessions. If one feels stuck, go by this:`
+    : still.length * 2 > enough.length && enough.length > 1 ? `In your log most lifts stand still (${name(still)}): no new best in their last ${STALL_SESSIONS} sessions. So read the second part first:`
+    : `In your log only this stands still: ${name(still)}, with no new best in the last ${STALL_SESSIONS} sessions. So the first part is for you:`;
+  return lead + answer.slice(STUCK_LEAD.length);
 }
 
 /** Lifts logged in the last 21 days whose best across their last STALL_SESSIONS sessions is no better than before. */
@@ -306,7 +322,7 @@ export function triggered(all: CheckinFacts): Due[] {
   if (!f.medicalHold && cooled(f, 'stall')) {
     const stuck = stalledLifts(f.lifts, f.today);
     const changed = lastFoodOffer(f.past); // a review just changed the food: two weeks to see what it does
-    const offAim = weightOffAim(f) && !(changed && daysBetween(changed, f.today) < FOOD_WAIT_DAYS);
+    const offAim = !f.foodHold && weightOffAim(f) && !(changed && daysBetween(changed, f.today) < FOOD_WAIT_DAYS);
     // Someone who came to change their weight hears about that first; a lift that stands still can wait three weeks.
     if (offAim) out.set('stall', `Your weight trend has not moved toward your ${weightDirection(f.weightGoal)} aim for 3 weeks of weigh-ins.`);
     else if (stuck.length) out.set('stall', `No new best on ${stuck.length === 1 ? 'one lift' : `${stuck.length} lifts`} across their last ${STALL_SESSIONS} sessions.`);
@@ -518,12 +534,12 @@ export function aboutQuestions(about: CheckinFacts['about']): Question[] {
 }
 
 /** What a card is drawn from. Tests and the AI brief leave parts out; the reviews then ask without them. */
-type CardFacts = Pick<CheckinFacts, 'levelTests' | 'daysPerWeek'> & Pick<Partial<CheckinFacts>, 'about' | 'weightGoal' | 'medicalHold' | 'pregnant' | 'weights' | 'today' | 'food' | 'past' | 'proteinTarget' | 'foodDays' | 'tests' | 'pace'>;
+type CardFacts = Pick<CheckinFacts, 'levelTests' | 'daysPerWeek'> & Pick<Partial<CheckinFacts>, 'about' | 'weightGoal' | 'medicalHold' | 'pregnant' | 'weights' | 'today' | 'food' | 'past' | 'proteinTarget' | 'foodDays' | 'tests' | 'pace' | 'foodHold'>;
 const POWDER_QUESTION: Question = { id: 'protein_powder', text: 'Open to a protein powder?', type: 'choice', options: [yes('yes', 'Yes'), yes('no', 'Food only')], optional: true };
 /** A condition, a medical hold or pregnancy: powder and a protein target are for their doctor, so neither is asked. */
 /** Budget, cooking time and powder were asked at sign-up (2026-12-27): 'none' or a kind is saved then, null before that. */
 const askedAtSignUp = (f: Partial<CheckinFacts>) => typeof f.food?.diet.protein_powder === 'string';
-const foodHealth = (f: Partial<CheckinFacts>) => Boolean(f.medicalHold || f.pregnant || f.food?.conditions.length);
+const foodHealth = (f: Partial<CheckinFacts>) => Boolean(f.medicalHold || f.foodHold || f.pregnant || f.food?.conditions.length);
 
 /** Food check-ins since the start that came four weeks after the last one: each asks about something else. */
 const foodReviews = (past: PastCheckin[]) => past.filter((p) => p.kind === 'food_setup' && foodStage(p.reason) === 'review' && (p.answered_at || p.dismissed_at));
@@ -654,7 +670,7 @@ export function cardFor(kind: CheckinKind, f: CardFacts, reason?: string): Check
           // lift that stalled), the card offers one bounded food change in place of the sleep question; a medical hold
           // never gets it. Applied only when sessions and eating were on plan.
           lift ? { id: 'adjust', text: 'Make the next 7 days lighter?', type: 'choice', options: [yes('lighter_week', 'Yes, a lighter week'), yes('as_planned', 'Train as planned')], optional: true, help: 'The same moves with one set fewer, and 3 or more reps left in every set. It lets tiredness fall; you do not lose strength in a week.' }
-          : f.weights && f.today && f.weightGoal && !f.medicalHold && nextPace(f.pace) && weightOffAim({ weights: f.weights, today: f.today, weightGoal: f.weightGoal })
+          : f.weights && f.today && f.weightGoal && !f.medicalHold && !f.foodHold && nextPace(f.pace) && weightOffAim({ weights: f.weights, today: f.today, weightGoal: f.weightGoal })
             ? { id: 'adjust', text: f.weightGoal === 'cut' ? 'Should I trim your food a little?' : 'Should I add a little food?', type: 'choice', options: [yes('step', f.weightGoal === 'cut' ? 'Yes, one step less' : 'Yes, one step more'), yes('keep', 'Keep it 2 more weeks')], optional: true, help: 'One pace step, about 5% of your energy. The plan never goes below its safety floors.' }
             : { id: 'sleep', text: 'Sleep lately?', type: 'choice', options: [yes('good', '7 hours or more'), yes('poor', 'Less than 7 hours')], optional: true },
         ],
@@ -1039,7 +1055,7 @@ export function applyAnswers(
         break;
       }
       // Food already at the last step and the scale still off: the honest next thing is what is really eaten, then a doctor.
-      const limit = adherent && !next && ctx.facts && !ctx.facts.pregnant && weightOffAim(ctx.facts) ? weightDirection(ctx.weightGoal) : null;
+      const limit = adherent && !next && ctx.facts && !ctx.facts.pregnant && !ctx.facts.foodHold && weightOffAim(ctx.facts) ? weightDirection(ctx.weightGoal) : null;
       e.note = limit ? `Your food is already at the last step I set, so I do not ${limit === 'gain' ? 'add more' : 'take more away'}. For 5 days, log everything, also ${limit === 'gain' ? 'what you left on the plate' : 'oil, sugar in tea and small bites'}: that is where the gap usually is. If it all adds up and your weight still does not move, ask a doctor for a check.`
         : a.sessions === 'few' ? 'Consistency first: a plan with fewer days you can keep will move again.'
         : a.food === 'under' ? 'Eat to your targets for 2 weeks before anything else changes.'

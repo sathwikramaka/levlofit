@@ -49,6 +49,7 @@ void main() {
             for (final it in planDay(foods: foods, kcal: 2000, protein: 90, excluded: excluded, tier: tier, day: day).meals.first.items) it.code,
         };
     expect(breakfasts({'beef', 'pork'}, 3).intersection(cereals), isNotEmpty, reason: 'a cereal breakfast appears in the week');
+    expect(breakfasts({'beef', 'pork'}, 3), isNot(anyOf(contains('cornflakes'), contains('muesli'))), reason: 'with a stove, no packaged cereal (ICMR-NIN 2024)');
     expect(breakfasts({'beef', 'pork', 'dairy', 'egg', 'meat', 'poultry', 'fish', 'shellfish', 'honey'}, 3), isNot(anyOf(contains('cornflakes'), contains('muesli'))),
         reason: 'vegan: no corn flakes without milk, no muesli with milk solids');
     expect(breakfasts({'beef', 'pork', 'wheat', 'barley', 'rye', 'oats'}, 3).intersection(cereals), isEmpty, reason: 'gluten: no oats, corn flakes (malt), muesli or daliya');

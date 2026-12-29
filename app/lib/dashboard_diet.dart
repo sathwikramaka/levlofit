@@ -351,7 +351,7 @@ class _DietScreenState extends State<_DietScreen> {
       ?kitchenNote(have, cookTime, messMeals),
     ];
     // Someone with a pregnancy or a doctor's hold gets the meals without a protein range or nutrient needs: theirs differ.
-    final plain = widget.data.plan['medicalHold'] == true ||
+    final plain = widget.data.plan['medicalHold'] == true || widget.data.plan['foodHold'] == true ||
         conditions.contains('kidney') || conditions.contains('pregnancy') || ((widget.data.profile['health_flags'] as List?) ?? const []).contains('pregnancy');
     final ownMicros = {for (final e in edits.values) ...e.micros};
     coachFoodNote = plain ? null : weekShortNote(week, request);

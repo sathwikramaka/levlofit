@@ -974,6 +974,14 @@ List<String> clearedFlags(List<dynamic>? healthFlags, {required bool lightOnly})
       if (lightOnly) 'other_medical',
     }.toList();
 
+/// What a doctor's yes to normal training would clear (DOCTOR_CLEARS in plan-engine.ts), or nothing where the plan has another
+/// reason to stay light: a warning sign, weight lost without trying, or a body mass index under 17.
+List<String> clearable(List<dynamic>? healthFlags, double? bmi) {
+  final flags = [for (final f in healthFlags ?? const []) if (f != 'pregnancy') '$f'];
+  if (doctorFirst(flags) || flags.contains('unplanned_loss') || (bmi != null && bmi < 17)) return const [];
+  return [...flags, if (bmi != null && bmi >= 40) 'high_bmi'];
+}
+
 /// Balance drills are for 65 and over, but not for someone who told us about dizziness, fainting or losing their balance.
 bool balanceDrills(int age, List<dynamic>? healthFlags) => age >= 65 && !(healthFlags ?? const []).contains('dizziness');
 

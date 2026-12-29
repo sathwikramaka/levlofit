@@ -363,7 +363,7 @@ class _DashboardState extends State<Dashboard> {
   Future<_Rows> _fetchRows(DateTime now) async {
     unawaited(sendKept(_uid).then((_) => _sayRefused())); // logged without a signal
     final [profile, latest] = await Future.wait([
-      supabase.from('profiles').select('display_name, sex, birth_year, height_cm, weight_kg, equipment, equipment_items, injuries, health_flags, days_per_week, session_minutes, water_target_ml, avatar').eq('id', _uid).single(),
+      supabase.from('profiles').select('display_name, sex, birth_year, height_cm, weight_kg, equipment, equipment_items, injuries, health_flags, doctor_cleared, days_per_week, session_minutes, water_target_ml, avatar').eq('id', _uid).single(),
       supabase.from('generated_plans').select('plan, input, created_at').eq('user_id', _uid).order('created_at', ascending: false).limit(1).single(),
     ]).timeout(const Duration(seconds: 8)); // a dead network can hang far longer; then the saved copy opens instead
     final goals = ((latest['plan'] as _Json)['goals'] as List).cast<_Json>();
@@ -410,7 +410,7 @@ class _DashboardState extends State<Dashboard> {
         }, onError: (Object _) {}));
       }
     }
-    final plan = planForHealth(latest['plan'] as _Json, latest['input'] as _Json?, profile['health_flags'] as List?);
+    final plan = planForHealth(latest['plan'] as _Json, latest['input'] as _Json?, profile['health_flags'] as List?, profile['doctor_cleared'] as List?);
     final goals = (plan['goals'] as List).cast<_Json>();
     // Until a figure is picked on a move page, demonstrations follow the profile.
     if (!prefs.containsKey(demoFigureKey)) demoFigure.value = profile['sex'] == 'female' ? DemoFigure.woman : DemoFigure.man;
@@ -1334,14 +1334,17 @@ void _showLevel(BuildContext context, String goalName, _Json row) {
 /// The plan as it should be shown for the health answers saved now. When the answers changed after the plan was
 /// built (a rebuild failed or was never run), a new medical flag puts the plan on a medical hold and a stop note asks
 /// for a rebuild, so an old plan never runs at full dose past a new health flag.
-Map<String, dynamic> planForHealth(Map<String, dynamic> plan, Map<String, dynamic>? input, List<dynamic>? savedFlags) {
+Map<String, dynamic> planForHealth(Map<String, dynamic> plan, Map<String, dynamic>? input, List<dynamic>? savedFlags, [List<dynamic>? cleared]) {
   if (savedFlags == null) return plan;
+  bool same(Set<String> a, Set<String> b) => a.length == b.length && a.containsAll(b);
+  final allowed = {for (final f in cleared ?? const []) '$f'}, allowedThen = {for (final f in (input?['doctorCleared'] as List?) ?? const []) '$f'};
   final saved = {for (final f in savedFlags) '$f'};
   final used = {for (final f in (input?['healthFlags'] as List?) ?? const []) '$f'};
-  if (saved.length == used.length && saved.containsAll(used)) return plan;
+  if (same(saved, used) && same(allowed, allowedThen)) return plan;
   return {
     ...plan,
-    if (saved.any((f) => f != 'pregnancy')) 'medicalHold': true,
+    if (saved.any((f) => f != 'pregnancy' && !allowed.contains(f))) 'medicalHold': true,
+    if (saved.any((f) => f != 'pregnancy')) 'foodHold': true,
     'review': [
       {
         'level': 'stop',

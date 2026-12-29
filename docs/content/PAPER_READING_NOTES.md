@@ -1026,3 +1026,115 @@ for every goal; now it says who was studied and that training was not.
   a summary or not at all (`sources_register.csv` says which). No qualified person has reviewed the book.
 - **Changed in the coach:** arms 4 to 10 hard sets; B12 (daily milk is no guarantee); calcium 1,000 mg (ICMR-NIN); highest pulse 208 minus 0.7 times age.
   Moderate pulse is 64 to 76% of the highest (ACSM table), as in the Handbook. Magnesium 440 mg for men and 370 mg for women (ICMR-NIN 2020).
+
+## 9. Food, second round (2026-12-29)
+
+"In part" means the results, limits and funding were read in the full text, not every page.
+
+### Helms 2023, trial. Full. 10.1186/s40798-023-00651-y
+- **Found:** 17 trained lifters finished 8 weeks: more extra food mostly added fat.
+- **Limits:** small and short; money partly from supplement and coaching firms.
+- **For us:** gain slowly; "how much extra" is our own choice.
+
+### Ashtary-Larky 2017, trial. Full. 10.5812/ijem.13249
+- **Found:** 36 inactive people in Iran lost the same weight in 15 or 5 weeks: the slow group lost more fat (4.5 against 2.9 kg) and less lean mass (0.5 against 1.5 kg).
+- **Limits:** body fat by electric scale; no lifting.
+- **For us:** supports the pace limits.
+
+### Trexler 2014, review. Full. 10.1186/1550-2783-11-7
+- **Found:** the body saves energy while dieting; the smallest cut that works is advised.
+- **Limits:** an opinion review; high-food days and slow diet endings are not proven.
+- **For us:** we promise neither.
+
+### Schoenfeld and Aragon 2018, review. Full. 10.1186/s12970-018-0215-1
+- **Found:** about 0.4 g per kg in at least 4 meals, up to 0.55; no fixed limit for one meal.
+- **Limits:** an opinion review; one author advises a supplement company.
+- **For us:** the coach now gives 0.4 (was 0.25).
+
+### Nunes 2022, pooled trials. Full. 10.1002/jcsm.12922
+- **Found:** 74 trials: more protein with lifting adds about 0.5 to 0.7 kg of lean mass and little strength; under 65 clear only from 1.6 g per kg.
+- **Limits:** authors with food-industry money.
+- **For us:** whey from "strong" to "moderate".
+
+### Siedler 2023, trial. Full. 10.5114/jhk/159960
+- **Found:** 38 trained women, 6 weeks: breaks from the diet gave no more fat loss; eating felt a little easier to control.
+- **Limits:** short and small.
+- **For us:** a break is an option.
+
+### Byrne 2018 (MATADOR), trial. In part. 10.1038/ijo.2017.206
+- **Found:** 51 men with obesity: 2 weeks on, 2 off lost 14.1 against 9.1 kg, in 30 weeks against 16.
+- **Limits:** 36 followed the plan; more calendar time.
+- **For us:** against Siedler, so "contested".
+
+### Naddafha 2026, review. In part. 10.1080/15502783.2026.2743880
+- **Found:** a cut of 10 to 20%, at most about 0.5 to 0.7% of body weight a week when trained; lifting and cardio together.
+- **Limits:** the text has printing mistakes, so no number rests on it alone.
+- **For us:** same as our pace.
+
+### Slater 2019, review. In part. 10.3389/fnut.2019.00131
+- **Found:** nobody knows the right surplus for building muscle.
+- **Limits:** opinion review.
+- **For us:** we say so.
+
+### Lim 2021, pooled trials. In part. 10.3390/nu13020661
+- **Found:** 18 trials: animal and plant protein do the same with lifting; under 50 animal protein was 0.4 kg ahead.
+- **Limits:** mostly soya.
+- **For us:** vegetarians keep the same target.
+
+### Monteyne 2023, trial. In part. 10.1016/j.tjnut.2023.02.023
+- **Found:** 22 people, 10 weeks of lifting at about 2 g per kg: vegan and mixed food gave the same muscle.
+- **Limits:** small; most vegan protein came from fungi.
+- **For us:** same.
+
+### Conlin 2021, trial. In part. 10.1186/s12970-021-00452-2
+- **Found:** flexible and strict diets took off the same.
+- **Limits:** 23 finished, about 40% left; paid for by a diet company's foundation.
+- **For us:** no forbidden list.
+
+### Kim 2026, trial. Summary, funding read. 10.1002/oby.70322
+- **Found:** 68 women, 4 weeks: two kinds of fasting both took off about 2.7 kg.
+- **Limits:** no group without fasting; very short.
+- **For us:** none.
+
+### Henselmans 2022, review. In part. 10.3390/nu14040856
+- **Found:** in most of 49 studies more carbohydrate did not help lifting.
+- **Limits:** maybe for over 10 sets a muscle, unfed, or two sessions a day.
+- **For us:** no special carbohydrate plan.
+
+### Anjana 2025 (ICMR-INDIAB), survey. In part. 10.1038/s41591-025-03949-4
+- **Found:** 18,090 Indian adults: food high in carbohydrate and low in protein; more diabetes with more carbohydrate, less when plant, dairy, egg or fish protein replaces it.
+- **Limits:** a link, not proof.
+- **For us:** pulses and curd in every plan stay.
+
+### Kashyap 2019, trial. In part. 10.1093/jn/nxz091
+- **Found:** 5 Indian adults: tea with an egg meal cut the egg protein taken up by 17%.
+- **Limits:** five people.
+- **For us:** no rule; tea an hour apart stays because of iron.
+
+### Antonio 2021, review. In part. 10.1186/s12970-021-00412-w
+- **Found:** creatine 3 to 5 g a day, no kidney harm in healthy people; hair loss rests on one study.
+- **Limits:** authors with industry ties.
+- **For us:** unchanged.
+
+### Jäger 2025, position paper on omega-3. In part. 10.1080/15502783.2024.2441775
+- **Found:** no muscle gain in young adults; mixed for strength and soreness.
+- **Limits:** industry ties.
+- **For us:** unchanged.
+
+### Bonilla 2021, pooled trials on ashwagandha. In part. 10.3390/jfmk6010020
+- **Found:** 12 small trials, small gains.
+- **Limits:** first author worked for a seller.
+- **For us:** named on the supplement page.
+
+### Koncz 2022, pooled trials on bitter orange. In part. 10.3390/nu14194019
+- **Found:** 18 trials: no weight loss, blood pressure up about 6 over 4.
+- **Limits:** small trials.
+- **For us:** added to "fat burners".
+
+### ICMR-NIN 2024, Dietary Guidelines for Indians, official booklet. Full (20 pages). nin.res.in
+- **Found:** at most 5 g of salt; at least 400 g of vegetables; sugar under 5% of energy; no protein powder to build muscle; slow, steady loss; breakfast cereals, biscuits, packed juice and health drinks count as ultra-processed.
+- **Limits:** a guideline, not a study; the full manual could not be opened.
+- **For us:** corn flakes and muesli only where nobody can cook.
+
+### Only as a summary
+Garthe 2011 (10.1123/ijsnem.21.2.97), Wycherley 2012 (10.3945/ajcn.112.044321), Hall 2008 (10.1038/sj.ijo.0803720), Hevia-Larraín 2021 (10.1007/s40279-021-01434-9), Raj 2025 (10.1016/j.jand.2025.156227), Peos 2021 (10.1249/mss.0000000000002636), Sun 2025 (10.3389/fnut.2025.1646090), Berrazaga 2019, Cardon-Thomas 2017 and Al-Refai 2025. No rule rests on one of them alone.

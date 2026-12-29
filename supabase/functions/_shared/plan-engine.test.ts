@@ -293,7 +293,7 @@ test('3.6 the easy run adds a training day, which raises the energy target throu
 test('3.13 strength plus running: a beginner trains both, two and two, and only then the usual rule', () => {
   const run = (days: number, extra: Partial<PlanInput> = {}) => generatePlan({ ...base, daysPerWeek: days, goals: [g('strength', 'none'), g('running', 'advanced')], ...extra });
   const p = run(5);
-  assert.equal(p.engineVersion, '3.15.0');
+  assert.equal(p.engineVersion, '3.16.0');
   assert.equal(p.phase.id, 'foundation');
   assert.deepEqual(p.goals.map((x) => [x.status, x.sessionsPerWeek]), [['active', 2], ['active', 2]]); // the lower of the two levels sets the week
   assert.equal(p.trainingDaysPerWeek, 4);
@@ -631,6 +631,44 @@ test('age from year of birth is the youngest possible age, so a 17-year-old neve
 
 // ---- 3.7: plan generator data (Levlofit Encyclopedia 17) ------------------------------------------------------
 
+test("3.16 a doctor's yes lifts the light plan, never the food limits, and no warning sign can be cleared", () => {
+  const ill = { ...base, weightKg: 85, weightGoal: 'cut' as const, pace: 'hard' as const, healthFlags: ['diabetes' as const], goals: [g('strength', 'intermediate')] };
+  const light = generatePlan(ill), trained = generatePlan({ ...ill, doctorCleared: ['diabetes'] }), both = generatePlan({ ...ill, doctorCleared: ['diabetes', 'weight_change'] });
+  assert.deepEqual([light.medicalHold, light.foodHold, light.weightGoal], [true, true, 'maintain']);
+  assert.deepEqual([trained.medicalHold, trained.foodHold, trained.weightGoal], [false, true, 'maintain']);
+  assert.ok(trained.goals[0].startLevel > light.goals[0].startLevel, 'their own level again');
+  assert.deepEqual([both.medicalHold, both.foodHold, both.weightGoal], [false, true, 'cut']);
+  assert.equal(both.nutrition.energyKcal, generatePlan({ ...ill, healthFlags: [], pace: 'easy' }).nutrition.energyKcal, 'at the gentle pace, whatever they chose');
+  const note = (p: typeof light) => p.review.find((f) => f.id === 'doctor_cleared')?.why ?? '';
+  assert.match(note(trained), /needs its own yes from your doctor/); assert.match(note(both), /slow loss/); assert.equal(note(light), '');
+  assert.ok(!trained.review.some((f) => f.level === 'stop'));
+  // A flag given later is not covered; a warning sign or lost weight never is; kidney disease keeps the food at maintenance.
+  assert.equal(generatePlan({ ...ill, healthFlags: ['diabetes', 'thyroid'], doctorCleared: ['diabetes'] }).medicalHold, true);
+  for (const sign of ['chest_pain', 'dizziness', 'breathless', 'supervised_only', 'unplanned_loss'] as const) {
+    assert.throws(() => validateInput({ ...ill, doctorCleared: [sign] }), sign);
+    const p = generatePlan({ ...ill, healthFlags: ['diabetes', sign], doctorCleared: ['diabetes', 'weight_change'] });
+    assert.deepEqual([p.medicalHold, p.weightGoal], [true, 'maintain'], sign);
+  }
+  assert.equal(generatePlan({ ...ill, conditions: ['kidney'], doctorCleared: ['diabetes', 'weight_change'] }).weightGoal, 'maintain');
+  const big = { ...base, weightKg: 130 };
+  assert.deepEqual([generatePlan(big).medicalHold, generatePlan({ ...big, doctorCleared: ['high_bmi'] }).medicalHold, generatePlan({ ...big, doctorCleared: ['high_bmi'] }).foodHold], [true, false, true]);
+  assert.equal(generatePlan({ ...base, weightKg: 50, doctorCleared: ['high_bmi'] }).medicalHold, true, 'very low weight stays light');
+  assert.equal(generatePlan(base).foodHold, false);
+});
+
+test('3.16 a cut takes at most 500 kcal a day off below BMI 30, for every body, pace and week', () => {
+  let capped = 0;
+  for (const sex of ['male', 'female'] as const) for (const weightKg of [55, 70, 85, 91, 100, 118]) for (const pace of ['easy', 'balanced', 'hard'] as const) for (const daysPerWeek of [2, 6]) {
+    const who = { ...base, sex, weightKg, pace, daysPerWeek, dailyActivity: 'active' as const };
+    const keep = generatePlan({ ...who, weightGoal: 'maintain' }).nutrition.energyKcal, cut = generatePlan({ ...who, weightGoal: 'cut' });
+    if (cut.weightGoal !== 'cut') continue;
+    const gap = keep - cut.nutrition.energyKcal;
+    if (weightKg / 1.75 ** 2 < 30) assert.ok(gap <= RULES.r_cut_deficit_max.value + 10, `${sex} ${weightKg} ${pace}: ${gap}`); // both are rounded
+    if (Math.abs(gap - 500) <= 10) capped++;
+  }
+  assert.ok(capped > 0, 'the limit is reached by someone');
+});
+
 test('3.7 rules table: every number the engine used before 3.7 is unchanged and now read from RULES', () => {
   assert.equal(RULES.r_strength_min.value, 2);
   assert.deepEqual(RULES.r_cardio_min.value, [150, 300]);
@@ -640,6 +678,8 @@ test('3.7 rules table: every number the engine used before 3.7 is unchanged and 
   assert.deepEqual(RULES.r_no_beef_pork.value, ['beef', 'pork']);
   for (const r of Object.values(RULES)) {
     assert.ok(r.evidence.length > 0 && r.source.length > 5, `${r.id} needs evidence and a source`);
+    // Research names a study somebody can look up; a rule of our own says "coaching", never "research".
+    if ((r.evidence as readonly string[]).includes('research')) assert.match(r.source, /doi:10\.|\b(?:19|20)\d{2}\b/, r.id);
     assert.equal(r.id, Object.keys(RULES).find((k) => RULES[k as keyof typeof RULES] === r));
   }
   // The plan the engine builds still matches the 3.6 numbers for the same person.

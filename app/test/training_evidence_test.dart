@@ -1,5 +1,7 @@
 // The research page (owner request 2026-12-28): no rule without a source unless it says it is our own, and the numbers it quotes are
 // the numbers the app trains with.
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -25,7 +27,7 @@ void main() {
     final used = {for (final r in rules) ...r.refs};
     expect(trainingCitations.keys.toSet().difference(hybridCitations.keys.toSet()).difference(used), isEmpty, reason: 'a citation nothing uses');
     for (final c in trainingCitations.values) {
-      expect(c.full, contains('doi:10.'));
+      expect(c.full, matches(RegExp(r'doi:10\.|https://')));
     }
     final text = [for (final r in rules) '${r.title} ${r.body}'].join('\n');
     expect(text, isNot(contains('—')));
@@ -54,6 +56,11 @@ void main() {
     expect([squat('strength', 2), squat('strength', 3), squat('powerlifting', 1), squat('powerlifting', 2)], [null, (lo: 3, hi: 6), null, (lo: 3, hi: 6)]);
     expect([squat('general', 3), squat('bodybuilding', 5), squat('aesthetic', 5)], [(lo: 3, hi: 6), null, null], reason: 'the muscle styles stay at 8 to 12');
     expect([longBreakDays, veryHardRpe], [14, 9]);
+    // The food numbers, against the engine that sets them.
+    final engine = File('../supabase/functions/_shared/plan-engine.ts').readAsStringSync();
+    expect(text, contains('at most 500 kcal a day off'));
+    expect(engine, matches(RegExp(r"r_cut_deficit_max: \{[^\n]*value: 500,")));
+    expect(File('../supabase/functions/_shared/reviews.ts').readAsStringSync(), contains('12 weeks'));
     for (var i = 1; i < longestRuns.length; i++) {
       expect(longestRuns[i] / longestRuns[i - 1], lessThanOrEqualTo(1.1 + 1e-9), reason: 'the app adds 10% at most');
     }

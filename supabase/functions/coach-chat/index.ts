@@ -41,8 +41,8 @@ import { checkMeal, diaryFoods, isMealLogTalk, loggableFoods, mealBlock, MEAL_LI
 import { ASSESS_RULES, assessContext, type LadderRow, parseAssess, parseLevels, questionsAsked } from '../_shared/assess.ts';
 import { checkPlanChange, isPlanChangeTalk, askedKcal, askedPlanChange, kcalAnswer, PROTEIN_OUTDATED, proteinOutdated, PLAN_LINE, PLAN_REFUSAL, planChangeBlock, type PlanField, settingWrite } from '../_shared/plan-change.ts';
 import { citeResearch, isResearchTalk, researchBlock, researchQuery, RESEARCH_RULES, searchResearch, type ResearchHit } from '../_shared/research.ts';
-import { COACH_RULES, coachBrief, dayAdvice, FOOD_CHAT, FOOD_PICKS, foodAnswers, monthReview, sessionShare, withLogFacts, withoutDayLines } from '../_shared/checkins.ts';
-import { onlySore, medicineReply, doctorReply, emergencyOpen, healthFollowUp, afterFever, healthTopic, helpFor, lockedAnswer, LOCKED_RULE, LOCKED_WEEK, withoutSessions, LOADS, painAsk, painLine, painNow, painRule, WELL_LINE, WELL_RULE, withoutIllness, withoutPain } from '../_shared/health.ts';
+import { COACH_RULES, coachBrief, dayAdvice, FOOD_CHAT, FOOD_PICKS, foodAnswers, monthReview, sessionShare, stuckFromLog, withLogFacts, withoutDayLines } from '../_shared/checkins.ts';
+import { ILL, onlySore, medicineReply, doctorReply, emergencyOpen, healthFollowUp, afterFever, healthTopic, helpFor, lockedAnswer, LOCKED_RULE, LOCKED_WEEK, withoutSessions, LOADS, painAsk, painLine, painNow, painRule, WELL_LINE, WELL_RULE, withoutIllness, withoutPain } from '../_shared/health.ts';
 import { answerAction, dismissAction, dueAction, openDue, readCheckinFacts } from '../_shared/checkin-io.ts';
 import { DOCTOR_FIRST, foodInputs, weightDirection } from '../_shared/plan-engine.ts';
 import { citeWeb, isCurrentTalk, searchWeb, WEB_RULES, WEB_UNAVAILABLE, webBlock, webQuery, type PostLike, type WebHit } from '../_shared/websearch.ts';
@@ -435,7 +435,7 @@ export default {
     }
     // The coach brief: what the person's own logs show, for every reply (owner decision 2026-12-22: the coach knows
     // their week). Optional: a failed read leaves the brief out rather than stating "nothing logged".
-    const checkinRead = readCheckinFacts(ctx.supabase, uid, localDay, { lifts: false, weights: isProgressTalk(message) }).catch(() => null);
+    const checkinRead = readCheckinFacts(ctx.supabase, uid, localDay, { lifts: /\b(?:stuck|plateau\w*|stall\w*|same weight|not (?:going up|increasing|improving|progressing|moving))\b/i.test(message) && (isLiftTalk(message) || !/\b(?:body|my) ?weight\b|\bweight loss\b/i.test(message)), weights: isProgressTalk(message) }).catch(() => null);
     const since = new Date(Date.now() - 14 * 864e5).toISOString().slice(0, 10);
     const foodSince = new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10);
     // Lifts are read only for lift questions (data minimisation); the steps are whatever the app was allowed to send.
@@ -518,7 +518,7 @@ export default {
     // line (owner decision 2026-12-23).
     const pain = newTopic?.ask === 'doctor' || isSmallTalk(message) ? null : painNow(message, rows, saved);
     const health = newTopic ?? (pain ? null : healthFollowUp(message, rows, saved));
-    if (health?.ask === 'doctor') return urgentTurn(ctx as never, body, doctorReply(health.condition, !newTopic, newTopic && !health.condition ? onlySore(message) : null), true);
+    if (health?.ask === 'doctor') return urgentTurn(ctx as never, body, doctorReply(health.condition, !newTopic, newTopic && !health.condition ? onlySore(message) : null, !!newTopic && !health.condition && ILL.test(message)), true);
     const later = health?.ask === 'later'; // food for when they are well again
     const figuresOf = health?.ask === 'later' && health.about || message; // "how much protein is in that?" with the food named
     const aboutPain = pain && painAsk(message, pain);
@@ -718,8 +718,8 @@ export default {
     const moment = byPace ? null : conditionDietAnswer(message, Number(nutrition.proteinG) || null) ?? crashAnswer(message, kcalNow, (plan.data.plan as { timeline?: { weightChange?: { kgPerWeek?: unknown } } } | null)?.timeline?.weightChange?.kgPerWeek, gaining) ?? overateAnswer(message, gaining)
       ?? fastAnswer(message, saved.conditions.length > 0, theirDiet)
       ?? fastTrainAnswer(message, turns.slice(0, -1).filter((t) => t.role === 'user').slice(-2).map((t) => t.content), saved.conditions.length > 0 || !!loadedCheckins?.facts.medicalHold || !!loadedCheckins?.facts.pregnant) ?? (saved.conditions.includes('diabetes') ? null : eventAnswer(message, gaining, terms, (diet.data as { diet_type?: unknown } | null)?.diet_type === 'non_vegetarian'))
-      ?? (loadedCheckins?.facts.medicalHold || loadedCheckins?.facts.pregnant ? null : weightJumpAnswer(message, String((plan.data.input as { weightGoal?: unknown } | null)?.weightGoal ?? ''), saved.conditions.length > 0))
-      ?? againAnswer(message, turns.filter((t) => t.role === 'assistant').at(-1)?.content, loadedCheckins?.facts.medicalHold ? null : Number(nutrition.proteinG) || null, reachNote)
+      ?? (loadedCheckins?.facts.medicalHold || loadedCheckins?.facts.foodHold || loadedCheckins?.facts.pregnant ? null : weightJumpAnswer(message, String((plan.data.input as { weightGoal?: unknown } | null)?.weightGoal ?? ''), saved.conditions.length > 0))
+      ?? againAnswer(message, turns.filter((t) => t.role === 'assistant').at(-1)?.content, loadedCheckins?.facts.medicalHold || loadedCheckins?.facts.foodHold ? null : Number(nutrition.proteinG) || null, reachNote)
       ?? goalsAnswer(message, (plan.data.plan as { review?: unknown } | null)?.review)
       ?? busyAnswer(message, terms, saved.injuries.some((x) => typeof x === 'string' && x.trim() !== ''), ['non_vegetarian', 'eggitarian'].includes(String((diet.data as { diet_type?: unknown } | null)?.diet_type)));
     // Asked for another answer (editFrom), they get the AI's.
@@ -734,7 +734,7 @@ export default {
       supplements: listOf((diet.data as { supplements?: unknown } | null)?.supplements), noStove: kitchen !== null,
       avoids: (food) => restrictedMentions(food, terms).length > 0 || known.some((f) => f.status === 'confirmed' && (food.toLowerCase().match(/[a-z]{4,}/g) ?? []).some((w) => !/^(?:boiled|cooked|roasted|firm|breast)$/.test(w) && f.fact.toLowerCase().includes(w.replace(/s$/, '')))),
     };
-    const kept = byPace || moment || editFrom !== null ? null : savedAnswer(message, inputs.recentUserMessages, them) ?? momentAnswer(message, { ...them, injuries: known.filter((f) => f.status === 'confirmed' && f.category === 'injury').map((f) => f.fact), injuryNoted: injuredAreas.size > 0 || saved.injuries.some((x) => typeof x === 'string' && x.trim() !== '') });
+    const kept = byPace || moment || editFrom !== null ? null : stuckFromLog(savedAnswer(message, inputs.recentUserMessages, them), loadedCheckins?.facts) ?? momentAnswer(message, { ...them, injuries: known.filter((f) => f.status === 'confirmed' && f.category === 'injury').map((f) => f.fact), injuryNoted: injuredAreas.size > 0 || saved.injuries.some((x) => typeof x === 'string' && x.trim() !== '') });
     const leftOutFood = byPace || moment || editFrom !== null ? null : hiddenAnswer(message, diet.data ?? null) ?? (kept ? null : excludedAnswer(message, restrictedMentions(message, theirDiet).filter((f) => !/beef|pork|ham|bacon/i.test(f)), restrictedMentions(message, allergyTerms(diet.data ?? null)).length > 0, restrictedMentions('soya milk', theirDiet).some((f) => /soy/i.test(f))));
     // Asked the same again, the first answer did not help: the AI's turn.
     // A move they turn down, or a push day: from the app's own moves, never on a medical hold, in pregnancy or with a saved condition.

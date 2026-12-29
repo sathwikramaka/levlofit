@@ -1,5 +1,5 @@
 // "The research behind your training" (owner request 2026-12-28: train on evidence only, and keep the evidence in the app). Every
-// training rule the app follows, how well it is proven, and its sources. This list is also the record of the check:
+// training and food rule the app follows (food since 2026-12-29), how well it is proven, and its sources. This list is also the record of the check:
 // docs/content/FITNESS_GOALS_RESEARCH.md points here. Studies were read in full where a legal copy exists, the rest as
 // published summaries (docs/content/PAPER_READING_NOTES.md says which). The bar: "Cited" needs a guideline, a position stand or a review of many studies; one or two trials are "Limited
 // evidence"; a rule no study gives stands under "Levlofit tip" and says so. test/training_evidence_test.dart holds the numbers here
@@ -43,6 +43,20 @@ const trainingCitations = <String, Citation>{
   'madigan2015': (short: 'Madigan 2015', full: 'Madigan CD et al. Is self-weighing an effective tool for weight loss: a systematic literature review and meta-analysis. Int J Behav Nutr Phys Act 2015;12:104. doi:10.1186/s12966-015-0267-4'),
   'kreider2017': (short: 'Kreider 2017 (ISSN)', full: 'Kreider RB et al. International Society of Sports Nutrition position stand: safety and efficacy of creatine supplementation in exercise, sport, and medicine. J Int Soc Sports Nutr 2017;14:18. doi:10.1186/s12970-017-0173-z'),
   'guest2021': (short: 'Guest 2021 (ISSN)', full: 'Guest NS et al. International Society of Sports Nutrition position stand: caffeine and exercise performance. J Int Soc Sports Nutr 2021;18:1. doi:10.1186/s12970-020-00383-4'),
+  'helms2023': (short: 'Helms 2023', full: 'Helms ER et al. Effect of small and large energy surpluses on strength, muscle, and skinfold thickness in resistance-trained individuals. Sports Med Open 2023. doi:10.1186/s40798-023-00651-y'),
+  'siedler2023': (short: 'Siedler 2023', full: 'Siedler MR et al. The effects of intermittent diet breaks during 25% energy restriction on body composition and resting metabolic rate in resistance-trained females. J Hum Kinet 2023. doi:10.5114/jhk/159960'),
+  'byrne2018': (short: 'Byrne 2018', full: 'Byrne NM et al. Intermittent energy restriction improves weight loss efficiency in obese men: the MATADOR study. Int J Obes 2018. doi:10.1038/ijo.2017.206'),
+  'semnani2025': (short: 'Semnani-Azad 2025', full: 'Semnani-Azad Z et al. Intermittent fasting strategies and their effects on body weight and other cardiometabolic risk factors: systematic review and network meta-analysis. BMJ 2025. doi:10.1136/bmj-2024-082007'),
+  'sievert2019': (short: 'Sievert 2019', full: 'Sievert K et al. Effect of breakfast on weight and energy intake: systematic review and meta-analysis of randomised controlled trials. BMJ 2019. doi:10.1136/bmj.l42'),
+  'schoenfeld2018': (short: 'Schoenfeld 2018', full: 'Schoenfeld BJ, Aragon AA. How much protein can the body use in a single meal for muscle-building? J Int Soc Sports Nutr 2018. doi:10.1186/s12970-018-0215-1'),
+  'nunes2022': (short: 'Nunes 2022', full: 'Nunes EA et al. Systematic review and meta-analysis of protein intake to support muscle mass and function in healthy adults. J Cachexia Sarcopenia Muscle 2022. doi:10.1002/jcsm.12922'),
+  'henselmans2022': (short: 'Henselmans 2022', full: 'Henselmans M et al. The effect of carbohydrate intake on strength and resistance training performance: a systematic review. Nutrients 2022. doi:10.3390/nu14040856'),
+  'lim2021': (short: 'Lim 2021', full: 'Lim MT et al. Animal protein versus plant protein in supporting lean mass and muscle strength: a systematic review and meta-analysis. Nutrients 2021. doi:10.3390/nu13020661'),
+  'hevia2021': (short: 'Hevia-Larraín 2021', full: 'Hevia-Larraín V et al. High-protein plant-based diet versus a protein-matched omnivorous diet to support resistance training adaptations. Sports Med 2021. doi:10.1007/s40279-021-01434-9'),
+  'batsis2021': (short: 'Batsis 2021', full: 'Batsis JA et al. A systematic review of dietary supplements and alternative therapies for weight loss. Obesity 2021. doi:10.1002/oby.23110'),
+  'koncz2022': (short: 'Koncz 2022', full: 'Koncz D et al. The safety and efficacy of bitter orange and p-synephrine: a systematic review and meta-analysis. Nutrients 2022. doi:10.3390/nu14194019'),
+  'fuzi2017': (short: 'Ahmad Fuzi 2017', full: 'Ahmad Fuzi SF et al. A 1-h time interval between a meal containing iron and consumption of tea attenuates the inhibitory effects on iron absorption. Am J Clin Nutr 2017. doi:10.3945/ajcn.117.161364'),
+  'icmr2024': (short: 'India 2024 (ICMR-NIN)', full: 'Dietary Guidelines for Indians, 2024: the summary booklet. ICMR-National Institute of Nutrition, Hyderabad. https://nin.res.in/downloads/DGI_Booklet_English_CMYK.pdf'),
 };
 
 /// The groups of the page, in order.
@@ -210,9 +224,9 @@ const trainingEvidence = <(String, List<HybridRule>)>[
       ),
       (
         title: 'The whole day first, the hour last',
-        body: 'What you eat in the day counts most. Spreading your protein over your meals, 20 to 40 g each, comes second. Muscles stay ready for protein for at least a day after lifting, so there is no window to miss. Two, three or six meals gave the same weight loss for the same calories.',
+        body: 'What you eat in the day counts most. Spreading your protein over your meals, 20 to 40 g each, comes second; one review suggests about 0.4 g for each kg you weigh in each of 4 meals. Muscles stay ready for protein for at least a day after lifting, so there is no window to miss. Two, three or six meals gave the same weight loss for the same calories.',
         evidence: Evidence.cited,
-        refs: ['kerksick2017', 'jager2017'],
+        refs: ['kerksick2017', 'jager2017', 'schoenfeld2018'],
       ),
       (
         title: 'Lose 0.5 to 1% of your weight a week',
@@ -222,15 +236,63 @@ const trainingEvidence = <(String, List<HybridRule>)>[
       ),
       (
         title: 'Gain slowly',
-        body: 'About 0.25 to 0.5% of your weight a week, and the low end when you are advanced. Trained people who ate 500 to 600 kcal extra put on more fat, with no sure gain in muscle. Few studies have tested this.',
+        body: 'About 0.25 to 0.5% of your weight a week, and the low end when you are advanced. Trained people who ate more extra food mostly put on more fat, with no sure gain in muscle. Few studies have tested this, so how much extra is right is our own careful choice.',
         evidence: Evidence.limited,
-        refs: ['iraki2019', 'aragon2017'],
+        refs: ['iraki2019', 'aragon2017', 'helms2023'],
       ),
       (
         title: 'Vegetarian protein works too',
-        body: 'In nine studies with lifting, soya built as much muscle and strength as whey and other animal protein. The main author of that review is paid by the soya trade. Grains alone lack one part of protein, so eat dal with your rice or roti, and curd, milk, soya or eggs.',
+        body: 'In nine studies with lifting, soya built as much muscle and strength as whey and other animal protein. The main author of that review is paid by the soya trade. In 18 other studies, animal and plant protein built the same muscle in people who lifted, and 38 young men gained the same on vegan food with 1.6 g for each kg. Grains alone lack one part of protein, so eat dal with your rice or roti, and curd, milk, soya or eggs.',
         evidence: Evidence.cited,
-        refs: ['messina2022', 'shivakumar2018'],
+        refs: ['messina2022', 'lim2021', 'hevia2021', 'shivakumar2018'],
+      ),
+      (
+        title: 'At most 500 kcal a day less',
+        body: 'If your body mass index is under 30, the plan takes at most 500 kcal a day off what you use, also at the fastest pace. In pooled studies a bigger gap cost people muscle even though they lifted. Most of them were inactive before and 50 to 60 years old, so for you the line may lie elsewhere.',
+        evidence: Evidence.limited,
+        refs: ['murphy2022'],
+      ),
+      (
+        title: 'Fasting and breakfast are your choice',
+        body: 'In 99 studies, fasting took off about as much weight as eating a little less every day. Eating breakfast did not help people lose weight either, though most of those studies were weak. The app plans normal meals and never asks you to fast.',
+        evidence: Evidence.cited,
+        refs: ['semnani2025', 'sievert2019'],
+      ),
+      (
+        title: 'A break from dieting is allowed, not magic',
+        body: 'In one study, men with obesity lost more with breaks of 2 weeks, but it took them 30 weeks in place of 16. In trained women, breaks took off no more fat and made eating a little easier to control. The app offers a break after 12 weeks. That number is our own.',
+        evidence: Evidence.contested,
+        refs: ['byrne2018', 'siedler2023'],
+      ),
+      (
+        title: 'No low-carb or high-carb plan for lifting',
+        body: 'In most of 49 studies, more carbohydrate did not make lifting better. It may help with very long sessions, or when you have not eaten. Your protein is set first, and rice, roti and other staples fill the rest.',
+        evidence: Evidence.cited,
+        refs: ['henselmans2022'],
+      ),
+      (
+        title: 'Cooked food before packaged food',
+        body: 'India counts breakfast cereals, biscuits, packed juice and health drinks as ultra-processed food and advises little of them. So corn flakes and muesli are planned only when you have no way to cook. Oats, poha and daliya stay.',
+        evidence: Evidence.cited,
+        refs: ['icmr2024'],
+      ),
+      (
+        title: 'Protein powder is never needed',
+        body: 'India advises healthy people against protein powder for building muscle. In 74 studies, more protein from food or powder added about half a kilo of muscle in people who lifted, and little strength. So food comes first, and a powder is in your plan only if you chose it.',
+        evidence: Evidence.contested,
+        refs: ['icmr2024', 'nunes2022'],
+      ),
+      (
+        title: 'No fat burners',
+        body: 'In 315 studies of weight-loss products, few good ones found any effect, and it was mostly small. Bitter orange, which many fat burners contain, took off no weight and raised blood pressure. The app never suggests one.',
+        evidence: Evidence.cited,
+        refs: ['batsis2021', 'koncz2022'],
+      ),
+      (
+        title: 'Tea and coffee an hour away from meals',
+        body: 'Waiting an hour roughly halved what tea takes away from the iron in a meal. It was one study with 12 women, so this is a careful habit, not a proven limit.',
+        evidence: Evidence.limited,
+        refs: ['fuzi2017'],
       ),
       (
         title: 'Weigh yourself if you like, and look at the week',
@@ -267,6 +329,24 @@ const trainingEvidence = <(String, List<HybridRule>)>[
         evidence: Evidence.tip,
         refs: [],
       ),
+      (
+        title: 'How much soya, paneer and egg',
+        body: 'At most 50 g of dry soya chunks a day, one helping of paneer, and usually about one whole egg a day. No study sets these lines for healthy people. They leave room for other foods.',
+        evidence: Evidence.tip,
+        refs: [],
+      ),
+      (
+        title: 'When the coach steps in',
+        body: 'Which signs start a change, such as two short weeks or five days with too little food, is our own choice. So are the dishes and the days they come on.',
+        evidence: Evidence.tip,
+        refs: [],
+      ),
+      (
+        title: 'Training and food need two different yeses',
+        body: 'If you told us about a condition, your training stays light until your doctor allows normal training. Eating less or more needs its own yes. Doctors advise asking first. That we ask twice is our own rule.',
+        evidence: Evidence.tip,
+        refs: [],
+      ),
     ],
   ),
 ];
@@ -274,4 +354,4 @@ const trainingEvidence = <(String, List<HybridRule>)>[
 /// Full citations in first-use order.
 List<String> trainingSourceList() => [for (final k in {for (final (_, rules) in trainingEvidence) for (final r in rules) ...r.refs}) trainingCitations[k]!.full];
 
-const trainingEvidenceNote = 'About three in four of these studies were read in full. For the others we found no free copy that we could open, so only their published summaries were used. Nobody has tested this app itself, and it is not medical advice.';
+const trainingEvidenceNote = 'Most of these studies were read in full or in their main parts. For the others we found no free copy that we could open, so only their published summaries were used. No doctor or dietitian has checked this list. Nobody has tested this app itself, and it is not medical advice.';

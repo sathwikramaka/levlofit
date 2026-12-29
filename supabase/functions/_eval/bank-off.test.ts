@@ -637,3 +637,23 @@ test('live v101: a high-protein snack has protein in it, and a small appetite ge
   const small = await ask('dev', 'none', 'I cannot eat so much food, how do I gain weight?');
   assert.match(small.reply, /Eat more often[^]*Add food that is small but rich/); assert.equal(small.calls, 0);
 });
+
+test('practice run 2026-12-29: the answer fits the question and what the log shows', async () => {
+  const burn = await ask('rohan', 'train', 'The last reps burn like hell. Must I go on till I cannot move the bar?');
+  assert.match(burn.reply, /do not need failure on every set/); assert.equal(burn.change?.kind === 'move', false);
+  assert.equal((await ask('rohan', 'train', 'I have no time today. Can I move my session to another day?')).change?.kind, 'move');
+  assert.match((await ask('rohan', 'rest', 'Everything feels heavy since last week and my weights went down. What now?')).reply, /^Take an easier week/);
+  assert.match((await ask('priya', 'rest', 'Light dumbbells and 25 reps, will that build anything?')).reply, /^Light and heavy weights both build muscle/);
+  // A sore joint: the doctor line, and training that spares it. An illness: rest, and no session.
+  assert.match((await ask('dev', 'train', 'My knee is a bit sore again. Which exercises should I do today?')).reply, /see a doctor[^]*leave out every move that hurts your knee[^]*training that spares it/i);
+  assert.match((await ask('rohan', 'train', 'I have a fever, what should I do in my workout today?')).reply, /see a doctor[^]*Rest today: do not train/i);
+  // Which lift stands still is read from their sets, not asked back.
+  const sets = PEOPLE.rohan.tables.set_logs, was = sets.data;
+  const { DAY } = await import('./bank.ts');
+  const day = (n: number) => new Date(Date.parse(`${DAY}T12:00:00Z`) - n * 864e5).toISOString().slice(0, 10);
+  try {
+    sets.data = [30, 26, 22, 18, 14, 10, 6, 2].flatMap((n, i) => [{ user_id: '00000000-0000-0000-0000-0000000000e1', exercise_id: 'EIeI8Vf', performed_on: day(n), reps: 8, kg: 60 }, { user_id: '00000000-0000-0000-0000-0000000000e1', exercise_id: 'qXTaZnJ', performed_on: day(n), reps: 8, kg: 80 + i }]);
+    assert.match((await ask('rohan', 'rest', 'My bench has been stuck for 4 weeks. What do I change?')).reply, /^In your log only this stands still: Bench press[^]*The step is too big/);
+  } finally { sets.data = was; }
+  assert.match((await ask('rohan', 'rest', 'My bench has been stuck for 4 weeks. What do I change?')).reply, /^First look at your other lifts/);
+});

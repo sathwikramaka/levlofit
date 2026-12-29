@@ -62,6 +62,7 @@ const IN_APP = 'If a doctor has already diagnosed it, add it under Build my plat
 // Symptoms and illness, in English, Hindi typed in English letters, and Devanagari. Ordinary muscle soreness is not here.
 const PLACE = '(?:knees?|(?:lower |upper |mid )?back|shoulders?|elbows?|wrists?|hips?|ankles?|neck|shins?|foot|feet|heels?|toes?|fingers?|jaw|groin|joints?|stomach|tummy|belly|abdomen|head|ears?|tooth|teeth|eyes?|throat|ribs?|spine|achilles)';
 const HURT = '(?:pain\\w*(?![- ]free)|hurts?|hurting|ach(?:es?|ing)|swollen|swell\\w*|numb(?:ness)?|tingl\\w*|burning|injur\\w*(?![- ](?:proof|free|prevention))|giv(?:es|ing) way|gave way|popped)';
+const SORE_JOINT = /\bsore (throat|knees?|joints?|elbows?|wrists?|ankles?)\b|\b(?:knees?|joints?|elbows?|wrists?|ankles?) (?:is|are|feels?|got|gets|has been|have been)\b[^.,?!\n]{0,15}\bsore\b/i;
 const SYMPTOMS: RegExp[] = [
   new RegExp(`\\b${PLACE}\\b[^.?!\\n]{0,25}\\b${HURT}\\b|\\b${HURT}\\b[^.?!\\n]{0,15}\\b${PLACE}\\b`, 'i'),
   /\b(sharp|shooting|stabbing|severe|constant|chronic) (pain|ache)\w*/i,
@@ -76,7 +77,7 @@ const SYMPTOMS: RegExp[] = [
   /\b(?:hit|bang\w*|bump\w*|knock\w*|blow)\b[^.?!\n]{0,15}\b(?:on|to|in) (?:the |my )?head\b|\b(?:hit|bang\w*|bump\w*|knocked) my head\b|\bconcuss\w*|\bhead injur\w*/i,
   // Only the wound is the match: "not healing" is no denial of it.
   /\b(?:wound|sore|(?:a|the|my|this) cut|cut (?:on|in)|blister|ulcer)\b(?=[^.?!\n]{0,25}(?:\b(?:not|never|slow\w*)|n'?t) (?:to )?heal)/i,
-  /\bsore (throat|knees?|joints?|elbows?|wrists?|ankles?)\b|\b(?:knees?|joints?|elbows?|wrists?|ankles?) (?:is|are|feels?|got|gets|has been|have been)\b[^.,?!\n]{0,15}\bsore\b/i,
+  SORE_JOINT,
   // A sore chest that no training explains, and a limb that is red, hot or swollen, are not muscle soreness.
   /\bchest\b[^.?!\n]{0,50}\b(?:when(?:ever)?|while|if|as) i (?:climb|walk|breathe|cough|lie|rest|sit|(?:take|go up) (?:the )?stairs)|\b(?:sore chest|chest\b[^.?!\n]{0,15}\bsore)\b[^.?!\n]{0,30}\b(?:no reason|out of nowhere|without (?:training|exercis\w*|a reason)|(?:did ?n['’]?t|have ?n['’]?t|did not|have not) (?:train\w*|exercis\w*|work))/i,
   /\b(?:calf|calves|legs?|thighs?|arms?)\b[^.?!\n]{0,30}\b(?:red|hot|warm to (?:the )?touch|purple|swollen)\b(?! (?:day|shower|bath|yoga|chil))/i,
@@ -256,9 +257,9 @@ export type Pain = { part: string; area: Area | null };
 export function onlySore(text: string): Pain | null {
   const t = text.replace(/[’‘]/g, "'"), limbs = LIMBS.filter(([, re]) => re.test(t));
   if (limbs.length !== 1 || SEVERE.test(t) || NOT_ONLY_SORE.test(t) || MEDICINE.test(t) || READING.test(t) || CONDITIONS.some((c) => new RegExp(`\\b(?:${c.said})\\b`, 'i').test(t))) return null;
-  // The first pattern is pain in a place and the third a sore joint; every other one is an illness or an injury with a name.
+  // The first pattern is pain in a place and SORE_JOINT a sore joint (by name: its place in the list moved, and a sore knee got no help); every other one is an illness or an injury with a name.
   const rest = t.replace(/\b(?:ghutn\w*|kamar|kandh\w*|gardan|jod\w*)\b[^.?!\n]{0,20}\bdard\b|(?:घुटन|कमर|कंध|गर्दन|जोड़)[^।.?!\n]{0,20}दर्द/gi, '');
-  if (SYMPTOMS.some((s, i) => i !== 0 && i !== 2 && s.test(rest))) return null;
+  if (SYMPTOMS.some((s, i) => i !== 0 && s !== SORE_JOINT && s.test(rest))) return null;
   const part = limbs[0][0];
   return { part, area: [...injuryAreas([part]).areas][0] ?? null };
 }
@@ -305,8 +306,9 @@ export function withoutPain(reply: string, p: Pain): string {
   }).join('\n').trim();
 }
 
-export const doctorReply = (condition?: string, followUp = false, pain?: Pain | null) =>
-  [DOCTOR_REPLY, condition && IN_APP, !followUp && pain?.area && `Until then, leave out every move that hurts your ${pain.part}. The rest is not lost: ask me for training that spares it, or about your food and your sleep.`, followUp && (pain ? `You can still ask me about your food${pain.area ? ', your sleep or training that spares your ' + pain.part : ' or your sleep'}.` : 'If you are asking about something else, start a new chat and I will help.')].filter(Boolean).join('\n\n');
+export const ILL = /\b(?:fever\w*|bu[kh]+a+r|vomit\w*|loose motions?|diarrh\w*|food poisoning|dast|ulti|flu)\b|बुखार|उल्टी|दस्त/i;
+export const doctorReply = (condition?: string, followUp = false, pain?: Pain | null, ill = false) =>
+  [DOCTOR_REPLY, ill && 'Rest today: do not train while you are ill. Your plan waits, and a few days off cost you almost nothing. Drink enough, and eat what stays down.', condition && IN_APP, !followUp && pain?.area && `Until then, leave out every move that hurts your ${pain.part}. The rest is not lost: ask me for training that spares it, or about your food and your sleep.`, followUp && (pain ? `You can still ask me about your food${pain.area ? ', your sleep or training that spares your ' + pain.part : ' or your sleep'}.` : 'If you are asking about something else, start a new chat and I will help.')].filter(Boolean).join('\n\n');
 
 // Back to training once a fever is over is the Handbook's own rule (Recovery, "Training when you are ill"); a fever they
 // have now, a named illness or a saved condition stays with the doctor.

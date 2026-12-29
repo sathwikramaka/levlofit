@@ -9,7 +9,7 @@ import { applyAnswers, cardFor, plannedDays, type CheckinFacts, type CheckinKind
 import { summariseFoodLog } from './coach-context.ts';
 import { isReview } from './reviews.ts';
 import { proteinOutdated } from './plan-change.ts';
-import { DOCTOR_FIRST, foodInputs, injuredTests } from './plan-engine.ts';
+import { DOCTOR_FIRST, foodInputs, heldFlags, injuredTests } from './plan-engine.ts';
 
 // deno-lint-ignore no-explicit-any
 type Db = any;
@@ -29,7 +29,7 @@ export interface Loaded { facts: CheckinFacts; profile: Record<string, unknown>;
 export async function readCheckinFacts(db: Db, uid: string, today: string, opts: { lifts: boolean; weights?: boolean }): Promise<Loaded | null> {
   const [plan, profile, goals, workouts, lifts, weights, food, daily, tests, past, diet, phases] = await Promise.all([
     db.from('generated_plans').select('plan, input, created_at').eq('user_id', uid).order('created_at', { ascending: false }).limit(1).maybeSingle(),
-    db.from('profiles').select('sex, birth_year, days_per_week, session_minutes, injuries, health_flags, body_type, daily_activity, sleep_hours, height_cm, weight_kg').eq('id', uid).maybeSingle(),
+    db.from('profiles').select('sex, birth_year, days_per_week, session_minutes, injuries, health_flags, doctor_cleared, body_type, daily_activity, sleep_hours, height_cm, weight_kg').eq('id', uid).maybeSingle(),
     db.from('user_goals').select('goal, priority, experience').eq('user_id', uid).order('priority', { ascending: true }),
     db.from('workout_logs').select('performed_on, goal, rpe, notes').eq('user_id', uid).gte('performed_on', isoDaysAgo(today, 371)).order('performed_on', { ascending: true }).limit(1000), // a year, as the app reads: the running plan counts from its start
     opts.lifts
@@ -64,7 +64,8 @@ export async function readCheckinFacts(db: Db, uid: string, today: string, opts:
     // A target from an older plan rule is no reason to say their food is under it; the energy target still counts.
     proteinTarget: typeof n.proteinG === 'number' ? n.proteinG : null,
     proteinOld: proteinOutdated(plan.data.input && { ...(plan.data.input as object), ...foodInputs(diet.data as Record<string, unknown> | null) }, p),
-    medicalHold: p.medicalHold === true || flags.some((f) => f !== 'pregnancy'),
+    medicalHold: p.medicalHold === true || heldFlags(flags, (pr.doctor_cleared as string[] | null) ?? []).length > 0,
+    foodHold: p.foodHold === true || p.medicalHold === true || flags.some((f) => f !== 'pregnancy'),
     locked: flags.some((f) => DOCTOR_FIRST.includes(f)),
     pregnant: flags.includes('pregnancy'),
     // Pain they told us about counts at once, also when the plan could not be rebuilt yet: no squat test on a sore knee.

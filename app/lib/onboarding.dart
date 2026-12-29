@@ -690,7 +690,7 @@ class _OnboardingState extends State<Onboarding> {
           for (final (value, label) in [
             ('${(food['energyKcal'] as num).round()}', 'kcal a day'),
             // The range the Food page aims for; one number while a doctor decides, where more is not better.
-            if (food['proteinG'] case final num g) (plan['medicalHold'] == true || _health.contains('pregnancy') ? '${g.round()}' : '${(g * minProteinShare).round()}–${g.round()}', 'g protein'),
+            if (food['proteinG'] case final num g) (plan['medicalHold'] == true || plan['foodHold'] == true || _health.contains('pregnancy') ? '${g.round()}' : '${(g * minProteinShare).round()}–${g.round()}', 'g protein'),
             if (plan['trainingDaysPerWeek'] is num) ('${plan['trainingDaysPerWeek']}', 'days a week'),
           ])
             Expanded(

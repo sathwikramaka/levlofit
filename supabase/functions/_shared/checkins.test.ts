@@ -373,6 +373,7 @@ test('proactive coach: a stalled weight on a cut offers one bounded food step, a
   assert.equal(card.questions.length, 3, 'still at most 3 asks');
   assert.deepEqual(card.questions.map((q) => q.id), ['sessions', 'food', 'adjust']);
   assert.match(card.questions[2].text, /trim your food/);
+  assert.deepEqual(cardFor('stall', { ...stalled, foodHold: true } as typeof stalled).questions.map((q) => q.id), ['sessions', 'food', 'sleep'], 'training cleared, food not: no pace step');
   assert.deepEqual(cardFor('stall', { ...stalled, medicalHold: true }).questions.map((q) => q.id), ['sessions', 'food', 'sleep'], 'never under a medical hold');
   assert.deepEqual(cardFor('stall', { ...stalled, weights: weights.map((w, i) => ({ ...w, kg: 80 - i })) }).questions.map((q) => q.id), ['sessions', 'food', 'sleep'], 'a lift stall with weight moving: no food change');
   assert.deepEqual(cardFor('stall', { levelTests: [], daysPerWeek: 3 }).questions.map((q) => q.id), ['sessions', 'food', 'sleep']);

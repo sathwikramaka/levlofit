@@ -38,9 +38,56 @@ Future<void> _askCleared(BuildContext context, _Data data, VoidCallback onChange
   showDialog<void>(context: context, barrierDismissible: false, builder: (_) => const PopScope(canPop: false, child: Center(child: CircularProgressIndicator())));
   var saved = false;
   try {
-    await supabase.from('profiles').update({'health_flags': clearedFlags(data.profile['health_flags'] as List?, lightOnly: lightOnly)}).eq('id', supabase.auth.currentUser!.id);
-    saved = true;
-    await supabase.functions.invoke('generate-plan');
+    final flags = clearedFlags(data.profile['health_flags'] as List?, lightOnly: lightOnly);
+    // "Light only" takes back an older yes; "normal training" covers the conditions they told us about too.
+    await _saveCleared({'health_flags': flags, 'doctor_cleared': lightOnly ? const <String>[] : clearable(flags, _bmi(data))}, () => saved = true);
+  } catch (_) {
+    messenger.showSnackBar(SnackBar(content: Text(saved ? 'Saved, but your plan could not be built again yet. It stays light until then.' : 'Could not save that. Check your connection and try again.')));
+  } finally {
+    navigator.pop();
+  }
+  if (saved) onChanged();
+}
+
+Future<void> _saveCleared(Map<String, Object> answers, void Function() saved) async {
+  await supabase.from('profiles').update(answers).eq('id', supabase.auth.currentUser!.id);
+  saved();
+  await supabase.functions.invoke('generate-plan');
+}
+
+double? _bmi(_Data d) {
+  final kg = (d.profile['weight_kg'] as num?)?.toDouble(), cm = (d.profile['height_cm'] as num?)?.toDouble();
+  return kg == null || cm == null || cm <= 0 ? null : kg / (cm / 100 * cm / 100);
+}
+
+/// Someone on a light plan whose doctor can clear them: the way up, which the plan's own words promise.
+bool _canClear(_Data d) => !_locked(d) && d.plan['medicalHold'] == true && clearable(d.profile['health_flags'] as List?, _bmi(d)).isNotEmpty;
+
+/// The way up from light training. Training and food are two questions: a yes to one is not a yes to the other.
+Future<void> _askNormal(BuildContext context, _Data data, VoidCallback onChanged) async {
+  final messenger = ScaffoldMessenger.of(context), navigator = Navigator.of(context, rootNavigator: true);
+  final goal = data.input['weightGoal'], kidney = ((data.input['conditions'] as List?) ?? const []).contains('kidney');
+  final way = switch (goal) { 'cut' => 'losing', 'bulk' || 'gain' => 'gaining', _ => null };
+  final flags = data.profile['health_flags'] as List?;
+  final food = await showDialog<bool>(
+    context: context,
+    builder: (d) => AlertDialog(
+      scrollable: true,
+      title: const Text('What does your doctor allow?'),
+      content: Text('Answer only if a doctor who knows your condition has said yes. Your plan is then built again at your own level, step by step. '
+          'Ask them too whether your medicine needs a change when you train more${way == null ? '' : ' or eat differently'}. If chest pain, dizziness or unusual breathlessness comes, stop and see them again.'),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(d), child: const Text('Not yet')),
+        TextButton(onPressed: () => Navigator.pop(d, false), child: const Text('Normal training')),
+        if (way != null && !kidney) TextButton(onPressed: () => Navigator.pop(d, true), child: Text('Normal training and $way weight slowly')),
+      ],
+    ),
+  );
+  if (food == null || !context.mounted) return;
+  showDialog<void>(context: context, barrierDismissible: false, builder: (_) => const PopScope(canPop: false, child: Center(child: CircularProgressIndicator())));
+  var saved = false;
+  try {
+    await _saveCleared({'doctor_cleared': [...clearable(flags, _bmi(data)), if (food) 'weight_change']}, () => saved = true);
   } catch (_) {
     messenger.showSnackBar(SnackBar(content: Text(saved ? 'Saved, but your plan could not be built again yet. It stays light until then.' : 'Could not save that. Check your connection and try again.')));
   } finally {

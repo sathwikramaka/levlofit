@@ -524,6 +524,7 @@ class _WorkoutScreenState extends State<_WorkoutScreen> {
         const SizedBox(height: 14),
         if (s != null) ...[
           Text(locked ? 'You can read the session and show it to your doctor.' : light ? medicalHoldNotice : kind == 'endurance' ? 'Easy means you can talk in full sentences. When you cannot, slow down or walk. Only the fast parts of the plan are faster. Never run through pain.' : 'Lower each rep under control and lift with intent. Stop every set with the reps in reserve shown; never train through pain.', style: muted),
+          if (_canClear(data)) Align(alignment: Alignment.centerLeft, child: TextButton(onPressed: () => _askNormal(context, data, widget.onPlanChanged), child: const Text('My doctor allows normal training'))),
           // A run day's strength add-on goes first: lift first, then run (liftFirstBlocks).
           for (final b in lead) block(b),
           const SizedBox(height: 18),

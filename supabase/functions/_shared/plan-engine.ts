@@ -53,7 +53,9 @@
 // goal needs, then each goal's own moves at its own level. A run beside strength is never put back on hold when the main goal levels
 // up. No study tests this mix: a Levlofit coaching rule. Under a medical hold the main goal still trains alone.
 
-export const ENGINE_VERSION = '3.15.0';
+// 3.16 (2026-12-29): a doctor's yes to normal training lifts the light plan (doctorCleared), never a food limit; and a cut takes at
+// most 500 kcal a day off below BMI 30.
+export const ENGINE_VERSION = '3.16.0';
 export const MAX_GOALS = 6; // one primary + up to five optional extras
 
 // Goals live in the goal_catalog table; generate-plan passes each goal's kind and coach rule in.
@@ -81,6 +83,12 @@ export const HEALTH_FLAGS = [
 ] as const;
 /** Signs, or a doctor's own rule: a doctor comes before any training, light too (Riebe 2015). */
 export const DOCTOR_FIRST: readonly string[] = ['chest_pain', 'dizziness', 'breathless', 'supervised_only'];
+/** What a doctor can clear (profiles.doctor_cleared): normal training with a long-term condition or a BMI of 40 and over, and
+ * apart from that 'weight_change', a slow loss or gain. A flag reported later is not in the list, so it puts the hold back.
+ * Warning signs and weight lost without trying are never in it: those answers have to go away themselves. */
+export const DOCTOR_CLEARS = ['heart_condition', 'other_medical', 'chronic_medicine', 'bone_joint', 'diabetes', 'thyroid', 'recent_birth', 'high_bmi', 'weight_change'] as const;
+/** The answers that keep training light: every flag but pregnancy that no doctor has cleared. */
+export const heldFlags = (flags: readonly string[], cleared: readonly string[] = []) => flags.filter((f) => f !== 'pregnancy' && !cleared.includes(f));
 export const SUPPLEMENTS = ['protein_powder', 'creatine'] as const;
 // Build my plate health conditions (dietary_profiles.health_conditions, 3.3). Only kidney and pregnancy change the plan;
 // the rest show a see-your-doctor note in the app.
@@ -138,6 +146,7 @@ export interface PlanInput {
   dailyActivity?: Activity; // outside training
   sleepHours?: number;
   healthFlags?: HealthFlag[];
+  doctorCleared?: (typeof DOCTOR_CLEARS)[number][]; // 3.16: what they say a doctor has allowed
   injuries?: string;
   equipment?: Equipment;
   equipmentItems?: string[];
@@ -191,6 +200,7 @@ export interface Plan {
   weightGoal: WeightGoal; // what the plan uses after review
   phase: { id: 'foundation' | 'build'; title: string; why: string; source: string };
   medicalHold: boolean; // a medical flag: light training only (Level 1 or below, lighter dose) until a doctor clears it
+  foodHold: boolean; // 3.16: food stays with the doctor (no food offers, no protein advice), also after training is cleared
   schedule: { preferredDays: number[]; trainingTime: TrainingTime }; // 3.4: where the app's week view puts sessions
   review: Finding[];
   snapshot: {
@@ -243,6 +253,7 @@ export interface Plan {
 export type EvidenceKind = 'research' | 'guideline' | 'coaching';
 
 const DATA_SRC = {
+  murphy2022: 'Murphy C, Koehler K. Energy deficiency impairs resistance training gains in lean mass but not strength: a meta-analysis and meta-regression. Scand J Med Sci Sports 2022;32(1):125-137, doi:10.1111/sms.14075 (read in full; mostly inactive adults of 50 to 60)',
   nhsGain: 'NHS, Healthy ways to gain weight: around 300 to 500 extra calories a day for adults, https://www.nhs.uk/live-well/healthy-weight/managing-your-weight/healthy-ways-to-gain-weight/',
   helms2014: 'Helms ER, Aragon AA, Fitschen PJ. Evidence-based recommendations for natural bodybuilding contest preparation: nutrition and supplementation. J Int Soc Sports Nutr 2014;11:20',
   iraki2019: 'Iraki J et al. Nutrition recommendations for bodybuilders in the off-season: a narrative review. Sports 2019;7(7):154',
@@ -287,6 +298,7 @@ export const RULES = {
   } as Record<'low' | 'usual' | 'meat', Record<'all' | 'noSoya' | 'noWheat' | 'neither', [number, number, number]>>, noStoveG: { low: 90, usual: 125, noSoyaOrMilk: 70, noSoya: 100, neither: 45 }, least: 0.85, scoop: { kcal: 120, g: 24 }, evidence: ['coaching'], source: 'Levlofit measurement of whole weeks from the app\'s own meal planner; the least is the ICMR-NIN 2020 allowance (0.83 g per kg)' },
   r_protein_meal: { id: 'r_protein_meal', appliesWhen: 'every plan', action: 'protein per meal, about 0.25 g per kg, within 20 to 40 g, every 3 to 4 hours', value: [20, 40] as [number, number], evidence: ['research'], source: 'ISSN Position Stand: Protein and Exercise (Jäger et al., 2017)' },
   r_cut_floor: { id: 'r_cut_floor', appliesWhen: 'a cut', action: 'minimum kcal a day (women, men), and never below estimated BMR', value: [1200, 1500] as [number, number], evidence: ['coaching'], source: 'Levlofit rule' },
+  r_cut_deficit_max: { id: 'r_cut_deficit_max', appliesWhen: 'a cut below a BMI of 30', action: 'at most this many kcal a day under maintenance', value: 500, evidence: ['research'], source: DATA_SRC.murphy2022 },
   r_cut_rate: { id: 'r_cut_rate', appliesWhen: 'a cut', action: 'target weekly loss, % of body weight (slower when already lean)', value: [0.5, 1] as [number, number], evidence: ['coaching'], source: DATA_SRC.helms2014 },
   r_bulk_rate: { id: 'r_bulk_rate', appliesWhen: 'a bulk', action: 'target weekly gain, % of body weight (the low end at Level 3 and above)', value: [0.25, 0.5] as [number, number], evidence: ['coaching'], source: DATA_SRC.iraki2019 },
   r_gain_surplus: { id: 'r_gain_surplus', appliesWhen: 'weight gain', action: 'extra kcal a day above maintenance, by pace (easy, balanced, hard)', value: [300, 400, 500] as [number, number, number], evidence: ['guideline'], source: DATA_SRC.nhsGain },
@@ -714,6 +726,7 @@ export function validateInput(raw: unknown): PlanInput {
     dailyActivity: optOneOf('dailyActivity', ACTIVITY),
     sleepHours: optNum('sleepHours', 3, 12),
     healthFlags: x.healthFlags == null ? undefined : listOf('healthFlags', HEALTH_FLAGS),
+    doctorCleared: x.doctorCleared == null || !(x.doctorCleared as unknown[]).length ? undefined : listOf('doctorCleared', DOCTOR_CLEARS),
     injuries: typeof injuries === 'string' && injuries.trim() ? injuries.trim() : undefined,
     equipment: optOneOf('equipment', EQUIPMENT),
     equipmentItems: x.equipmentItems == null ? undefined : textList('equipmentItems', 20, 40),
@@ -752,7 +765,8 @@ export function reviewInput(input: PlanInput): { weightGoal: WeightGoal; finding
   // Safety first: any symptom or condition on the screen means clearance before hard training.
   // Pregnancy picked in Build my plate counts the same as on the health screen (3.3).
   const flags = [...(input.healthFlags ?? []), ...(input.conditions?.includes('pregnancy') ? ['pregnancy' as const] : [])];
-  if (flags.some((f) => f !== 'pregnancy')) {
+  const ill = flags.filter((f) => f !== 'pregnancy'), held = heldFlags(flags, input.doctorCleared);
+  if (held.length) {
     const before = flags.some((f) => DOCTOR_FIRST.includes(f));
     // Known heart, metabolic or kidney disease (ticked as other_medical): the doctor comes first for someone who is not active yet.
     const disease = flags.some((f) => ['heart_condition', 'diabetes', 'other_medical'].includes(f));
@@ -782,6 +796,17 @@ export function reviewInput(input: PlanInput): { weightGoal: WeightGoal; finding
       why: `Until then every goal trains at Level ${MEDICAL_MAX_LEVEL} or below with the lighter session dose${weightDirection(input.weightGoal) === 'loss' ? ', and energy stays at maintenance instead of a cut' : weightDirection(input.weightGoal) === 'gain' ? ', and energy stays at maintenance: the extra food to gain waits for the same check' : ''}.`,
       source: SRC.acsmScreen,
     });
+  } else if (ill.length) {
+    // 3.16: the doctor's yes to training is not a yes to eating less or more. Without that second yes the food stays at maintenance.
+    const way = weightDirection(weightGoal), food = !!input.doctorCleared?.includes('weight_change') && !input.conditions?.includes('kidney');
+    if (way && !food) weightGoal = 'maintain';
+    findings.push({
+      id: 'doctor_cleared',
+      level: 'info',
+      title: 'Normal training, as your doctor allowed',
+      why: `You told us about ${healthReason(flags)}, and that your doctor allows normal training. ${!way ? '' : food ? `Your doctor also agreed to a slow ${way}, so the food changes at the gentle pace. ` : `Your food stays at what you use: ${way === 'loss' ? 'eating less' : 'eating more'} needs its own yes from your doctor. `}Ask whether your medicine needs a change now that you train more. With chest pain, dizziness or unusual breathlessness, stop and see the doctor again.`,
+      source: SRC.acsmScreen,
+    });
   }
   if (bmi < THIN_HOLD_BMI) {
     findings.push({
@@ -794,7 +819,7 @@ export function reviewInput(input: PlanInput): { weightGoal: WeightGoal; finding
     // A cut is moved to maintenance below (cut_underweight); below 16 a surplus waits for a doctor too.
     if (bmi < SEVERE_THIN_BMI && weightDirection(weightGoal) === 'gain') weightGoal = 'maintain';
   }
-  if (bmi >= OBESITY_HOLD_BMI) {
+  if (bmi >= OBESITY_HOLD_BMI && !input.doctorCleared?.includes('high_bmi')) {
     findings.push({
       id: 'very_high_bmi',
       level: 'stop',
@@ -1007,9 +1032,9 @@ const SEVERE_THIN_BMI = 16;
 const OBESITY_HOLD_BMI = 40;
 const bodyHold = (input: PlanInput) => {
   const b = bmiOf(input);
-  return b < THIN_HOLD_BMI || b >= OBESITY_HOLD_BMI;
+  return b < THIN_HOLD_BMI || (b >= OBESITY_HOLD_BMI && !input.doctorCleared?.includes('high_bmi'));
 };
-const hasMedicalFlag = (input: PlanInput) => (input.healthFlags ?? []).some((f) => f !== 'pregnancy') || bodyHold(input);
+const hasMedicalFlag = (input: PlanInput) => heldFlags(input.healthFlags ?? [], input.doctorCleared).length > 0 || bodyHold(input);
 const extrasAllowed = (primaryLevel: number) => (primaryLevel <= FOUNDATION_MAX_LEVEL ? 0 : primaryLevel === 2 ? 1 : RECOMMENDED_MAX_GOALS - 1);
 
 /** Index of the goal that makes a week hybrid: the first run beside a strength main goal, or the first strength goal beside a
@@ -1168,7 +1193,7 @@ function supplementAdvice(input: PlanInput, proteinG: number, excluded: Set<stri
 }
 
 export function generatePlan(raw: PlanInput): Plan {
-  const medicalHold = hasMedicalFlag(raw);
+  const medicalHold = hasMedicalFlag(raw), medicalFood = (raw.healthFlags ?? []).some((f) => f !== 'pregnancy');
   // Medical hold: every goal trains as if at Level 1 or below, whatever was assessed or self-rated.
   const input = medicalHold ? { ...raw, goals: raw.goals.map((g) => ({ ...g, currentLevel: Math.min(levelOf(g), MEDICAL_MAX_LEVEL) })) } : raw;
   const { weightGoal, findings } = reviewInput(input);
@@ -1305,14 +1330,17 @@ export function generatePlan(raw: PlanInput): Plan {
   const trainingFactor = trainingDaysPerWeek <= 3 ? 1.375 : trainingDaysPerWeek <= 5 ? 1.55 : 1.725;
   const activity = Math.max(trainingFactor, input.dailyActivity ? ACTIVITY_FACTOR[input.dailyActivity] : 0);
   const maintenance = bmr * activity;
-  const pace = input.pace ?? 'balanced';
+  // A weight change the doctor agreed to beside a condition goes at the gentle pace.
+  const pace = medicalFood ? 'easy' : input.pace ?? 'balanced';
   const addKcal = weightGoal === 'gain' ? GAIN_KCAL[pace] : 0;
   const factor = weightGoal === 'cut' || weightGoal === 'bulk' ? PACE_FACTOR[weightGoal][pace] : 1;
   const wanted = maintenance * factor + addKcal;
   // Safety floors: never below estimated BMR; a cut never below the sex floor (capped at maintenance).
   let energy = Math.max(bmr, wanted);
   if (weightGoal === 'cut') energy = Math.max(energy, Math.min(CUT_FLOOR_KCAL[input.sex], maintenance));
-  const floor = energy === wanted ? null : energy === bmr ? 'bmr' as const : 'cut_minimum' as const;
+  // 3.16: a bigger gap costs muscle in people who lift (Murphy 2022). From BMI 30 the percentage stands: there is more fat to draw on.
+  if (weightGoal === 'cut' && bmiValue < PROTEIN_REF_BMI) energy = Math.max(energy, maintenance - RULES.r_cut_deficit_max.value);
+  const floor = energy === wanted || energy === maintenance - RULES.r_cut_deficit_max.value ? null : energy === bmr ? 'bmr' as const : 'cut_minimum' as const;
 
   // 3.11 (2026-12-25): kidney disease gets the guideline amount until their doctor sets another; before, it got the usual high protein.
   const kidney = input.conditions?.includes('kidney') ?? false;
@@ -1336,7 +1364,7 @@ export function generatePlan(raw: PlanInput): Plan {
       source: SRC.kdigoProtein,
     });
   }
-  if (proteinKg < input.weightKg && bmiValue < OBESITY_HOLD_BMI) {
+  if (proteinKg < input.weightKg && (bmiValue < OBESITY_HOLD_BMI || input.doctorCleared?.includes('high_bmi'))) {
     findings.push({
       id: 'protein_reference_weight',
       level: 'info',
@@ -1358,7 +1386,7 @@ export function generatePlan(raw: PlanInput): Plan {
 
   // 3.10, changed in 3.14: the plan says why its protein is what food can bring, not the full amount for training. Not for a
   // condition where the amount of protein is the doctor's call.
-  if (fullPerKg < wantedPerKg && !medicalHold && !input.healthFlags?.includes('pregnancy') && !input.conditions?.includes('pregnancy')) {
+  if (fullPerKg < wantedPerKg && !medicalHold && !medicalFood && !input.healthFlags?.includes('pregnancy') && !input.conditions?.includes('pregnancy')) {
     const eats = { vegetarian: 'vegetarian', eggitarian: 'eggitarian', vegan: 'vegan', non_vegetarian: 'non-vegetarian' }[input.diet];
     const food = Math.round(proteinKg * fullPerKg);
     findings.push({
@@ -1379,6 +1407,7 @@ export function generatePlan(raw: PlanInput): Plan {
     weightGoal,
     phase,
     medicalHold,
+    foodHold: medicalHold || medicalFood || bodyHold({ ...raw, doctorCleared: undefined }),
     schedule: { preferredDays, trainingTime: input.trainingTime ?? 'varies' },
     review: findings,
     snapshot: {

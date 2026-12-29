@@ -230,7 +230,9 @@ v13, generate-plan v21, coach-chat v22, body-check v1 (last update 2026-10-28; s
 Because history is not recorded, `supabase db push` must never be run against production; apply new files with
 tools/apply_prod.ps1 or `apply_migration`, one at a time, after a backup.
 
-## Pending production items (2), updated 2026-12-28
+## Pending production items (3), updated 2026-12-29
+
+20261229100000_doctor_cleared (checklist 3.7bh): NOT applied to the live project. Adds `profiles.doctor_cleared` (empty default, checked list, update right for its owner); no row changes. Apply before generate-plan and coach-chat, which read the column, and before the app.
 
 20261228110000_handbook_paper_reading (checklist 3.7bg): NOT applied to the live project; ran twice on a throwaway local stack 2026-12-29, the second run changed nothing and the other 17 chapters stayed the same. Data only: 72 upserted chapters of `handbook_chapters`, by id with no delete, so read history stays. With the coach-chat deploy that carries the same passages.
 

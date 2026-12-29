@@ -284,9 +284,11 @@ export const LIGHTER_BLOCK =
 /** The model asks to move today's session, as the last line of its reply: "MOVE: YYYY-MM-DD". */
 export const MOVE_LINE = /^\s*MOVE:\s*(\d{4}-\d{2}-\d{2})\s*\.?\s*$/gim;
 
+// "Till I cannot move the bar" is about a hard set, not about another day (practice run 2026-12-29: it got a card for Thursday).
+const MOVES_LOAD = /\b(?:move|push|shift) (?:(?:the|my|it|this|that|any)\s?)*(?:bar|barbell|weights?|dumbbells?|arms?|legs?|knees?|hips?|elbows?|shoulders?|back|neck|body|feet|machine)\b|\b(?:till|until)\b[^.?!]{0,20}\bcan(?:not|['’]?t)(?: even)? (?:move|push)\b/gi;
 /** Asking to train on another day instead of today. */
 export function isMoveTalk(message: string): boolean {
-  return /\b(move|reschedule|shift|postpone|push (it|today|my session)|another day|later (this|in the) week|tomorrow instead|can'?t train today|no time today|skip today|(?:do|train) (?:it|this|that|(?:today['’]?s|my|the|this) (?:work ?-?out|session|training)) (?:tomorrow|later|on (?:mon|tues|wednes|thurs|fri|satur|sun)day|kal))\b/i.test(message);
+  return /\b(move|reschedule|shift|postpone|push (it|today|my session)|another day|later (this|in the) week|tomorrow instead|can'?t train today|no time today|skip today|(?:do|train) (?:it|this|that|(?:today['’]?s|my|the|this) (?:work ?-?out|session|training)) (?:tomorrow|later|on (?:mon|tues|wednes|thurs|fri|satur|sun)day|kal))\b/i.test(message.replace(MOVES_LOAD, ' '));
 }
 
 // "Is this move safe?" is about an exercise.
@@ -300,7 +302,7 @@ export const WHICH_DAY = 'Which day suits you?';
  * about a move.
  */
 export function moveAnswer(message: string, session: { day: string; restDays: string[] } | null, asked: boolean, pick: string | null = null): { text: string; to: string | null } | null {
-  const m = message.replace(/’/g, "'"), wants = ASKS_MOVE.test(m) && !UNWELL.test(m);
+  const m = message.replace(/’/g, "'"), wants = ASKS_MOVE.test(m.replace(MOVES_LOAD, ' ')) && !UNWELL.test(m);
   const name = /\b(mon|tue|wed|thu|fri|sat|sun)(?:s|nes|rs|ur)?(?:day)?\b/i.exec(m)?.[1].toLowerCase() ?? null, next = /\b(?:tomorrow|kal)\b/i.test(m);
   if (!wants && !(asked && (name || next) && m.length < 80)) return null;
   if (!session) return wants ? { text: 'I can move a session on the day it is planned. Open the Train tab on that day, then ask me here, and I will offer your free days that week.', to: null } : null;

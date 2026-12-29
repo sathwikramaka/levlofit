@@ -71,14 +71,14 @@
       "id": "whey",
       "name": "Whey or plant protein powder",
       "aliases": ["whey", "whey protein", "protein powder", "protein", "plant protein", "pea protein", "soy protein", "isolate", "casein"],
-      "what": "A convenient protein food, not a must. Useful when meals fall short of your protein target.",
-      "evidence": "strong",
+      "what": "A convenient protein food, not a must: food does the same job. In 74 studies, eating more protein while lifting added about half a kilo of muscle. India's 2024 guidelines advise healthy people against protein powder for building muscle.",
+      "evidence": "moderate",
       "timing": "post",
       "when": "After training, or at the meal where your protein is lowest. Total daily protein matters more than timing.",
       "reference": "One scoop is usually 20 to 30 g protein; your plan counts it in the day's protein (ISSN 2017: 1.4 to 2.0 g protein per kg a day for most people who train).",
       "caution": "With kidney disease, ask your doctor. Look for at least 60 g of protein in 100 g, little sugar and an outside lab test.",
       "who": "People who cannot reach their protein target from food.",
-      "sources": ["Jager et al., ISSN position stand: protein and exercise, J Int Soc Sports Nutr 2017", "Philips et al., The Citizens Protein Project 2, Medicine 2025"],
+      "sources": ["Jager et al., ISSN position stand: protein and exercise, J Int Soc Sports Nutr 2017", "Philips et al., The Citizens Protein Project 2, Medicine 2025", "Nunes et al., protein intake and muscle: review of 74 trials, J Cachexia Sarcopenia Muscle 2022", "ICMR-NIN Dietary Guidelines for Indians 2024"],
       "veg": "veg"
     },
     {
@@ -188,7 +188,7 @@
       "timing": "any_meal",
       "when": "Every day, split into 2 to 4 smaller doses with meals to reduce the harmless tingling.",
       "reference": "4 to 6 g a day for at least 2 to 4 weeks (ISSN 2015).",
-      "caution": "Tingling skin (paraesthesia) is common and harmless; smaller split doses reduce it.",
+      "caution": "Tingling skin (paraesthesia) is common; smaller split doses reduce it. Nobody has studied its safety beyond a year, and several authors of the main review work with supplement companies.",
       "who": "People doing intervals, HYROX, combat sports or high-rep work.",
       "sources": ["Trexler et al., ISSN position stand: beta-alanine, J Int Soc Sports Nutr 2015"],
       "veg": "veg"
@@ -229,10 +229,10 @@
       "evidence": "limited",
       "timing": "evening",
       "when": "With dinner or in the evening, as the label says.",
-      "reference": "Studies commonly use 300 to 600 mg of root extract a day for up to 8 to 12 weeks.",
+      "reference": "Studies commonly use 300 to 600 mg of root extract a day for up to 8 to 12 weeks. A review of 12 small trials found small gains in strength and fitness; its first author worked for a company that sells it.",
       "caution": "Not in pregnancy or breastfeeding. Avoid with thyroid disease, autoimmune disease or sedatives unless a doctor agrees; rare liver injury has been reported.",
       "who": "Optional; ask your doctor if you take any medicine.",
-      "sources": ["NIH Office of Dietary Supplements, Ashwagandha fact sheet for health professionals"],
+      "sources": ["NIH Office of Dietary Supplements, Ashwagandha fact sheet for health professionals", "Bonilla et al., ashwagandha and physical performance, J Funct Morphol Kinesiol 2021"],
       "veg": "check_capsule"
     },
     {
@@ -303,8 +303,8 @@
     {
       "id": "fat_burners",
       "name": "Fat burners and weight-loss pills",
-      "why": "Little is known about whether weight-loss supplements work, and some have been linked to physical harm. Fat loss comes from eating a little less, with protein and training.",
-      "sources": ["NIH Office of Dietary Supplements, Dietary supplements for weight loss fact sheet for health professionals (citing the US Government Accountability Office)"]
+      "why": "Little is known about whether weight-loss supplements work, and some have been linked to physical harm. In 18 trials, bitter orange (synephrine) took off no weight and raised blood pressure. Fat loss comes from eating a little less, with protein and training.",
+      "sources": ["NIH Office of Dietary Supplements, Dietary supplements for weight loss fact sheet for health professionals (citing the US Government Accountability Office)", "Koncz et al., bitter orange and weight loss, Nutrients 2022"]
     },
     {
       "id": "testosterone_boosters",

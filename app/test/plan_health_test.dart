@@ -17,6 +17,12 @@ void main() {
     expect((p['review'] as List).length, 2);
   });
 
+  test("a doctor's yes: training is not held again, food is", () {
+    final p = planForHealth({...plan, 'foodHold': true}, {'healthFlags': ['diabetes'], 'doctorCleared': <String>[]}, ['diabetes'], ['diabetes']);
+    expect([p['medicalHold'], p['foodHold']], [isFalse, isTrue]);
+    expect(planForHealth(plan, {'healthFlags': ['diabetes'], 'doctorCleared': ['diabetes']}, ['diabetes', 'thyroid'], ['diabetes'])['medicalHold'], isTrue, reason: 'a new answer is not covered');
+  });
+
   test('pregnancy alone asks for a rebuild without the medical hold', () {
     final p = planForHealth(plan, {}, ['pregnancy']);
     expect(p['medicalHold'], isFalse);

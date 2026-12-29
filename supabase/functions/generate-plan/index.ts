@@ -21,7 +21,7 @@ export default {
     if (rate !== 'ok') return rateRefusal(rate, 'You have rebuilt your plan many times today. Try again tomorrow.');
 
     const [profile, goals, diet, levels, talks] = await Promise.all([
-      ctx.supabase.from('profiles').select('display_name, birth_year, sex, height_cm, weight_kg, weight_goal, body_type, days_per_week, session_minutes, daily_activity, sleep_hours, health_flags, injuries, equipment, equipment_items, training_days, training_time').eq('id', userId).single(),
+      ctx.supabase.from('profiles').select('display_name, birth_year, sex, height_cm, weight_kg, weight_goal, body_type, days_per_week, session_minutes, daily_activity, sleep_hours, health_flags, doctor_cleared, injuries, equipment, equipment_items, training_days, training_time').eq('id', userId).single(),
       ctx.supabase
         .from('user_goals')
         .select('goal, experience, goal_catalog(name, kind, coach_led_from_level)')
@@ -72,6 +72,7 @@ export default {
         dailyActivity: p.daily_activity ?? undefined,
         sleepHours: p.sleep_hours == null ? undefined : Number(p.sleep_hours),
         healthFlags: p.health_flags,
+        doctorCleared: p.doctor_cleared ?? undefined,
         injuries: p.injuries ?? undefined,
         equipment: p.equipment ?? undefined,
         equipmentItems: p.equipment_items,

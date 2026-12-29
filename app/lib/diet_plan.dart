@@ -576,7 +576,7 @@ typedef _Template = (String, String, List<_Slot>, double);
 final _meals = <_Template>[
   ('Breakfast', '8 am', [
     // A breakfast dish, rotated through the week (never roti and sabzi at 8 am).
-    // Packaged cereals (oats, corn flakes, muesli) and daliya sit among the cooked dishes (owner request 2026-11-03).
+    // Oats and daliya sit among the cooked dishes (owner request 2026-11-03); corn flakes and muesli only without a way to cook (_cerealFits).
     _s(['dish:poha', 'oats', 'dish:idli', 'dish:besan-chilla', 'cornflakes', 'dish:upma', 'dish:dosa', 'muesli', 'dish:moong-chilla',
         'dish:daliya', 'dish:thepla', 'dish:ragi-dosa', 'dish:vermicelli', ..._breakfastFallback], 60, 30, 150, _Scale.energy, floor: 20),
     // Eggs or paneer bhurji only when the day needs the protein; the breakfast dish and milk come first.
@@ -1053,12 +1053,17 @@ const _noCookOnly = <int, Set<String>>{
 const _grainStaples = {'A015', 'A019', 'A005', 'A003'};
 
 /// Whether meal [mi] is made at home with no way to cook a grain.
+/// Packaged breakfast cereals count as ultra-processed food in India's 2024 guidelines (ICMR-NIN): planned only in a meal nobody can
+/// cook, where they stand in for one (2026-12-29). Oats, poha and daliya stay for everyone.
+const _packagedCereal = {'cornflakes', 'muesli'};
+bool _cerealFits(String c, Map<int, Set<String>>? mealCodes, int mi) => !_packagedCereal.contains(c) || noCookMeal(mealCodes, mi);
+
 bool noCookMeal(Map<int, Set<String>>? mealCodes, int mi) => mealCodes?[mi] != null && !mealCodes![mi]!.any(_grainStaples.contains);
 
 /// The planner's per-meal check: [ok] (diet, allergies, budget), the meal's kitchen or mess limits, the breakfast
 /// fallback only when no breakfast dish passes, and the no-cook foods only in meals that cannot cook.
 bool Function(int, String) _mealCheck(bool Function(String) ok, Map<int, Set<String>>? mealCodes, [Set<int> skip = const {}]) {
-  bool base(int mi, String c) => ok(c) && (mealCodes?[mi]?.contains(c) ?? true) && (!(_noCookOnly[mi]?.contains(c) ?? false) || noCookMeal(mealCodes, mi));
+  bool base(int mi, String c) => ok(c) && (mealCodes?[mi]?.contains(c) ?? true) && _cerealFits(c, mealCodes, mi) && (!(_noCookOnly[mi]?.contains(c) ?? false) || noCookMeal(mealCodes, mi));
   // Only when the kitchen limits breakfast (mealCodes[0]); an unlimited kitchen plans exactly as before.
   final dishOk = mealCodes?[0] == null || _meals[0].$3[0].codes.where((c) => !_breakfastFallback.contains(c)).any((c) => base(0, c));
   return (mi, c) => !skip.contains(mi) && (mi == 0 && _breakfastFallback.contains(c) ? !dishOk && base(0, c) : base(mi, c));
@@ -1632,7 +1637,7 @@ DayPlan planDay({
     String? weekdayFood(_Layer l) {
       final si = templates[l.meal].$3.indexOf(l.slot);
       // No-cook foods count only in a meal that cannot cook, so a cooking kitchen rotates exactly as before.
-      bool fits(String c) => ok(c) && (!(_noCookOnly[l.meal]?.contains(c) ?? false) || noCookMeal(mealCodes, l.meal));
+      bool fits(String c) => ok(c) && _cerealFits(c, mealCodes, l.meal) && (!(_noCookOnly[l.meal]?.contains(c) ?? false) || noCookMeal(mealCodes, l.meal));
       final all = l.slot.codes.where(fits).toList();
       if (all.isEmpty) return null;
       final preferred = l.slot.codes.take(l.slot.prefer).where(fits).toList();

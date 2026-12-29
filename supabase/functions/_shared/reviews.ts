@@ -106,7 +106,7 @@ function hardWeeks(f: CheckinFacts): number {
   while (weeks.has(m)) { n++; m = iso(at(m) - 7 * DAY); }
   return n;
 }
-const noFood = (f: CheckinFacts) => f.medicalHold || f.pregnant || Boolean(f.food?.conditions.length);
+const noFood = (f: CheckinFacts) => f.medicalHold || Boolean(f.foodHold) || f.pregnant || Boolean(f.food?.conditions.length);
 
 /** The first change that fits, most important first, or null: then the plan stays as it is. */
 export function reviewOffer(f: CheckinFacts, monthly: boolean): Offer | null {

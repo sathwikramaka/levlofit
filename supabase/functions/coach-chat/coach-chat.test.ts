@@ -2941,7 +2941,8 @@ test('health problems in the handler: fixed reply without a model call; a saved 
   fakeLlm('ok');
   const sick = await post({ message: 'I have a fever, can I train?', threadId: THREAD });
   assert.equal(sick.status, 200);
-  assert.equal((await sick.json()).reply, DOCTOR_REPLY);
+  const sickReply = (await sick.json()).reply;
+  assert.ok(sickReply.startsWith(DOCTOR_REPLY)); assert.match(sickReply, /Rest today: do not train while you are ill/);
   assert.equal(calls.length, 0);
   assert.equal(ops.filter((o) => o.table === 'rpc:check_rate').length, 2, 'counted once against each limit');
   useDb(tables({ 'rpc:coach_commit_turn': committed, dietary_profiles: { data: { diet_type: 'non_vegetarian', restrictions: [], other_restrictions: [], health_conditions: ['diabetes'] } } }));

@@ -15,7 +15,7 @@ export type PlanField =
 export type PlanPreview = { weightGoal: string; energyKcal: number; proteinG: number; trainingDaysPerWeek: number };
 export type PlanCheck =
   | { ok: true; field: PlanField; value: string; from: string | null; preview: PlanPreview | null }
-  | { ok: false; reason: 'unknown' | 'unchanged' | 'invalid' | 'pace_needs_cut_or_bulk' | 'engine_overrides' | 'medical_hold' | 'diet_conflict'; detail?: string };
+  | { ok: false; reason: 'unknown' | 'unchanged' | 'invalid' | 'pace_needs_cut_or_bulk' | 'engine_overrides' | 'medical_hold' | 'medical_pace' | 'diet_conflict'; detail?: string };
 /** The person's settings rows, for the settings the plan input does not hold. */
 /**
  * Whether the plan engine would set another protein target today from the same answers (5 g or more apart): the plan was
@@ -175,6 +175,8 @@ export function checkPlanChange(stored: unknown, field: string, value: string, r
   }
   // The engine's own hold: a health flag, or a body size outside the range a self-guided plan should start from.
   if (plan.medicalHold && (f === 'days_per_week' || f === 'session_minutes') && more) return { ok: false, reason: 'medical_hold' };
+  // A weight change a doctor agreed to stays at the gentle pace (3.16).
+  if (f === 'diet_pace' && value !== 'easy' && weightDirection(plan.weightGoal) && ((input.healthFlags as string[] | undefined) ?? []).some((x) => x !== 'pregnancy')) return { ok: false, reason: 'medical_pace' };
   if (f === 'diet_pace' && !weightDirection(plan.weightGoal)) return { ok: false, reason: 'pace_needs_cut_or_bulk' };
   if (f === 'weight_goal' && plan.weightGoal !== value) {
     const why = plan.review.find((r) => r.level === 'change' || r.level === 'stop');
@@ -258,6 +260,7 @@ export const PLAN_REFUSAL: Record<Exclude<PlanCheck, { ok: true }>['reason'], st
   invalid: 'Your plan details could not be checked. Save your plan settings in the app, then try again.',
   pace_needs_cut_or_bulk: 'A pace only applies while you lose or gain weight.',
   engine_overrides: 'Your plan\'s safety checks would not use this goal, so it was not changed.',
+  medical_pace: 'With the health condition you told us about, your food changes at the gentle pace only. Ask your doctor before you go faster.',
   medical_hold: 'Your plan stays light until a doctor clears you, so more training was not added.',
   diet_conflict: 'Your diet settings rule this out, so it was not changed.',
 };

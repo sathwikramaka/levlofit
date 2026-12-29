@@ -258,10 +258,10 @@ What counts is the whole day:
   {
     id: 'per-meal', need: [/\bprotein\b/, /\b(?:absorb\w*|digest\w*|wasted?|(?:one|per|a|each|single) (?:meal|sitting|time)|at once|in one go)\b/, /\b(?:much|limit|max\w*|more than|absorb\w*|digest\w*|wasted?)\b/], words: 'eat eating ate 60 70 80 90 half wasted waste rest g grams dinner lunch protein absorb absorbed absorbs digest limit max maximum meal meals sitting single time once per one go gram grams g muscle wasted waste rest extra',
     not: /\b(?:this|that|my) (?:meal|lunch|dinner)\b|\b(?:is|are) (?:in|there)\b/,
-    fact: 'Per meal about 0.25 g of protein per kg of body weight, or 20 to 40 g, is a good amount. More is still absorbed and partly used, not wasted. The day\'s total matters most.',
+    fact: 'For muscle about 0.4 g of protein per kg of body weight in each of 4 meals is a good amount, and up to about 0.55 g may help. More is still absorbed and partly used, not wasted. The day\'s total matters most.',
     answer: `Your body absorbs all of it. There is no point where the rest is thrown away.
 
-For building muscle, a good amount per meal is about 0.25 g for each kg you weigh, which is 20 to 40 g for most people, every 3 to 4 hours. A larger meal still helps: part of the extra protein is used to build, and the rest as energy.
+For building muscle, a review suggests about 0.4 g for each kg you weigh in each of at least four meals, and up to about 0.55 g. At 70 kg that is about 28 to 39 g. A larger meal still helps: part of the extra protein is used to build, and the rest as energy.
 
 So spread your protein over your meals, and do not worry when one is bigger. Reaching your day's total matters more.`,
     source: 'International Society of Sports Nutrition, protein and exercise, 2017; Schoenfeld and Aragon, 2018',
@@ -384,7 +384,7 @@ Look at your log instead: if your reps or weights go up over the weeks, your ses
   {
     id: 'reps', need: [/\breps?\b|\b(?:heavy|light) (?:weights?|dumbbells?)\b/, /\b(?:low|high|heavy|light|how many|range)\b/, /\b(?:muscles?|size|grow\w*|hypertrophy|strength|build\w*|better|best|anything|work)\b/], words: 'dumbbell dumbbells anything 15 20 25 30 8 10 12 5 rep reps low high heavy light weight weights range muscle muscles size grow growth hypertrophy strength build building sets lifting lift mass',
     fact: 'Muscle grows across a wide range of reps when sets are hard; heavy, low reps are best for maximal strength. Do the reps the plan sets.',
-    answer: `Both build muscle. Muscle grows across a wide range of reps, as long as the set is hard at the end. For maximal strength, heavier weights with fewer reps work best.
+    answer: `Light and heavy weights both build muscle, across a wide range of reps, as long as the set is hard at the end. For maximal strength, heavier weights with fewer reps work best.
 
 So do the reps your plan sets. They are a practical middle: heavy enough to be hard, light enough to keep good form. When you reach the top of the range in every set, add a little weight next time.`,
     source: 'Schoenfeld, Sports, 2021',
@@ -452,7 +452,7 @@ Stretching is good for how far you can move. Hold the stretch and do not swing, 
     source: 'Behm, Applied Physiology, Nutrition, and Metabolism, 2016; Konrad, Journal of Sport and Health Science, 2024',
   },
   {
-    id: 'failure', need: [/\b(?:to|till|until) failure\b/], words: 'failure train training set sets till until muscle muscles growth go lift lifting last exercise exercises',
+    id: 'failure', need: [/\b(?:to|till|until) failure\b|\b(?:till|until) i (?:can(?:not|'?t)|fail)\b(?: (?:move|lift|do|push))?/], words: 'must reps rep burn burns burning like hell cannot can\'t move bar weight fail failure train training set sets till until muscle muscles growth go lift lifting last exercise exercises',
     fact: 'Training to failure has not been shown to be clearly better: one review found no advantage over stopping short, a later one slightly more growth closer to failure. 1 to 3 reps in reserve is right for most sets.',
     answer: `You do not need failure on every set. Stop with 1 to 3 good reps left on most of them.
 
@@ -467,7 +467,7 @@ If you like it, take the last set of a small, safe exercise such as curls to fai
     id: 'deload', need: [/\bde-?load\w*\b|\b(?:everything|weights?|sets?|bar) feels? (?:so |very |really |too )?heav(?:y|ier)\b|\bgetting weaker\b|\b(?:my )?(?:weights|lifts?|strength) (?:went|are going|is going|going|dropped|is dropping|keeps? dropping)(?: down)?\b/], words: 'everything feels feel heavy heavier since last weights weight went down lifts lift dropped dropping getting weaker strength going deload deloading week weeks take plan need rest lighter training',
     not: /\b(?:body ?weight|scale|kg)\b/,
     fact: 'Deload: coaches commonly plan one every 4 to 6 weeks for about 7 days, by experience. Two small trials found no gain from a planned one, so take it when signs of tiredness show. Do fewer sets; the weight may stay the same or drop a little.',
-    answer: `When your body asks for it: your reps or weights drop for a week or more, sessions feel heavier than they should, or you stay tired and sore. Many coaches also plan one every 4 to 6 weeks. That is common practice. Two small studies found no extra muscle or strength from it, so you do not have to.
+    answer: `Take an easier week when your body asks for it: your reps or weights drop for a week or more, sessions feel heavier than they should, or you stay tired and sore. Many coaches also plan one every 4 to 6 weeks. That is common practice. Two small studies found no extra muscle or strength from it, so you do not have to.
 
 **How to do it, for about a week:**
 - Keep your exercises and training days.
@@ -1713,7 +1713,7 @@ const flat = (s: string) => spelled(s).toLowerCase().replace(/[’‘]/g, "'").r
   .replace(/^(?:but |and )?(?:(?:my|the|a|some|our|most|many) )?(?:\w+ )?(?:trainer|coach|friends?|mummy|mum|mom|mother|papa|dad|father|brother|sister|colleague|cousin|wife|husband|uncle|aunty?|people|they|someone|instagram|youtube|google|parents|roommate) (?:always |also |keeps? )?(?:says?|said|saying|told me|tells? me|thinks?|claims?|believes?)(?: that)? /, '')
   .replace(/[.,!?]*\s+(?:is (?:she|he|that|it|this|they) (?:right|true|correct)|are they right|(?:is it )?true|right|no|na|correct|or not|isn'?t it|what now|any tips|tips)\s*\?*$/, '');
 const topicsOf = (t: string) => { const all = COMMON.filter((c) => c.need.every((re) => re.test(t)) && !c.not?.test(t)); const first = (id: string, over: string) => all.some((c) => c.id === id) && all.some((c) => c.id === over);
-  return all.filter((c) => !(c.id === 'fruit' && first('fruit-after', 'fruit') || c.id === 'belly-fat' && first('sweat', 'belly-fat') || c.id === 'whey' && first('kidneys', 'whey') || c.id === 'sleep' && first('short-night', 'sleep') || c.id === 'carbs-night' && first('night-eating', 'carbs-night'))); };
+  return all.filter((c) => !(c.id === 'fruit' && first('fruit-after', 'fruit') || c.id === 'belly-fat' && first('sweat', 'belly-fat') || c.id === 'whey' && first('kidneys', 'whey') || c.id === 'missed-reps' && first('failure', 'missed-reps') || c.id === 'sleep' && first('short-night', 'sleep') || c.id === 'carbs-night' && first('night-eating', 'carbs-night'))); };
 
 const SUGARS = 'For your blood sugar, jaggery and honey are sugar. They raise it just as white sugar does, so they are no safer choice with diabetes.\n\n- Count them as sugar, in the same way and with the same care.\n- In tea, try a little less each week until you like it without.\n- For something sweet, plain curd or a piece of whole fruit with a meal is the better habit.\n\nHow much sugar and fruit fits you depends on your medicine and your readings, so agree on that with your doctor. If you take insulin or tablets that can cause low sugar, always follow their advice for treating a low.';
 

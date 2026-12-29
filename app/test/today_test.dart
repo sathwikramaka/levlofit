@@ -5,7 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:levlo/dashboard.dart';
 import 'package:levlo/level.dart';
 import 'package:levlo/main.dart' show prefs;
-import 'package:levlo/session.dart' show clearedFlags, doctorFirst, lockedNotice;
+import 'package:levlo/session.dart' show clearable, clearedFlags, doctorFirst, lockedNotice;
 import 'package:levlo/theme.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -232,6 +232,33 @@ void main() {
     await show(tester, todayForTest(_plan(hold: true), logged: {_mon}, planSince: _old, now: _wed, profile: const {'health_flags': ['diabetes']}));
     expect(find.text('Start workout'), findsOneWidget);
     expect(find.text('A doctor has cleared me'), findsNothing);
+  });
+
+  testWidgets('light training has a way up: the doctor question, with food asked apart', (tester) async {
+    Future<void> train(List<String> flags) async {
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpWidget(MaterialApp(home: Scaffold(body: tabForTest('workout', {..._plan(hold: true), 'trainingDaysPerWeek': 7, 'goals': [{...(_plan()['goals'] as List).first as Map<String, dynamic>, 'sessionsPerWeek': 7}]}, flags: flags))));
+      await tester.pump(const Duration(seconds: 1));
+    }
+
+    const ask = 'My doctor allows normal training';
+    await train(['diabetes']);
+    expect(find.text(ask), findsOneWidget);
+    await tester.tap(find.text(ask));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('What does your doctor allow?'), findsOneWidget);
+    expect(find.text('Normal training'), findsOneWidget);
+    await tester.tap(find.text('Not yet'));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text(ask), findsOneWidget);
+    for (final flags in [['chest_pain'], ['unplanned_loss'], ['diabetes', 'dizziness']]) {
+      await train(flags);
+      expect(find.text(ask), findsNothing, reason: '$flags');
+    }
+    expect(clearable(['diabetes', 'pregnancy'], 24), ['diabetes']);
+    expect(clearable([], 42), ['high_bmi']);
+    expect(clearable(['diabetes'], 16), isEmpty);
+    expect(clearable(['diabetes', 'chest_pain'], 24), isEmpty);
   });
 
   testWidgets('"not yet" changes nothing; what the doctor allowed decides which answers stay', (tester) async {

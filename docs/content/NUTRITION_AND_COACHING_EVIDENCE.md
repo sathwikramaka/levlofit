@@ -1,6 +1,6 @@
 # Food and coaching rules, checked against published research
 
-Written 2026-12-27 on the owner's request: research every diet and coaching rule, write it down, and make the app follow it.
+Written 2026-12-27 on the owner's request: research every diet and coaching rule, write it down, and make the app follow it. Second round 2026-12-29: the studies behind the food rules read in full where a free legal copy could be opened, and India's 2024 guideline booklet read whole (rows 8 to 11 below).
 
 ## 1. The result
 
@@ -48,6 +48,10 @@ So the app keeps 50 g, now says in the chat that it is its own limit, and at 2,0
 | 5 | The coach said the app has no calcium figures. That was wrong since release 1.3.1 | It points to the vitamins and minerals on the Food page | Checked in the app |
 | 6 | 2.2 g of protein per kg for anyone at the fastest pace, also beginners. Vegetarian food inside those calories often cannot bring that | 2.2 g only for experienced lifters losing fat, 1.6 g for everyone else, and never more than the person's own food brings inside their calories (by diet, foods left out, budget and kitchen). The lowest target is 0.85 g per kg, just above the Indian allowance of 0.83 g. The app says why, and that more is fine | Helms 2014, Leidy 2015, Morton 2018, ICMR-NIN 2020. The shares each diet can bring were measured with the app's own planner |
 | 7 | All the calcium in spinach counted | A fifth of it counts, and spinach is no longer named as a calcium food | The body took up 5% of the calcium from spinach and 28% from milk (Heaney 1988) |
+| 8 | The fastest pace could take 20% off, for a big or very active person more than 500 kcal a day | Never more than 500 kcal a day below a body mass index of 30 | In pooled studies a larger gap cost muscle in people who lifted (Murphy 2022; mostly inactive people of 50 to 60, so where the line lies for others is not known) |
+| 9 | Corn flakes and muesli among the breakfasts for everyone (owner request 2026-11-03) | Only for a meal nobody can cook. Oats, poha and daliya stay | India's 2024 booklet lists breakfast cereals as ultra-processed food |
+| 10 | The coach gave 0.25 g of protein per kg for one meal; whey was graded "strong" | About 0.4 g per kg in each of 4 meals or more; whey is "moderate", and the text names what India advises | Schoenfeld 2018, Nunes 2022, India 2024 |
+| 11 | Someone with a condition had no way back from light training | "My doctor allows normal training" lifts the light plan. Eating less or more needs its own yes and then goes at the gentle pace; with kidney disease it stays off | Our own rule. The studies do not say how an app should ask |
 
 **Measured with the whole way from sign-up to the menu:** 1,600 invented people of every diet, budget, kitchen and goal, 11,200 planned days.
 
@@ -70,18 +74,26 @@ A vegan week has no vitamin B12 from food at any calorie level. The app shows bo
 | Rule in the app | Verdict | What the research says | How read |
 |---|---|---|---|
 | Resting energy with the Mifflin formula | Keep | No formula is exact for one person. Indian measurements disagree: some found standard formulas 10 to 12% too high, others no difference. Mifflin lies between them. The app corrects it from the person's own weight trend, which matters more | Read: ICMR-NIN 2020, Soares 1993, Joseph 2017, Amirkalali 2008 |
-| Losing fat: 10, 15 or 20% under maintenance, 0.5 to 1% of body weight a week | Keep | NHS: 0.5 to 1 kg a week. A plan for 0.7% a week built a little muscle in 24 athletes; a plan for 1.4% did not | Read: NHS, CDC. Full: Helms 2014, Aragon 2017. Summary: Garthe 2011 |
+| Losing fat: 10, 15 or 20% under maintenance, 0.5 to 1% of body weight a week | Keep | NHS: 0.5 to 1 kg a week. A plan for 0.7% a week built a little muscle in 24 athletes; a plan for 1.4% did not | Read: NHS, CDC. Full: Helms 2014, Aragon 2017, Trexler 2014, Ashtary-Larky 2017 (36 people: the same loss in 15 weeks kept more muscle than in 5). Summary: Garthe 2011, Hall 2008 |
+| At most 500 kcal a day less, below a body mass index of 30 | **New**, limited evidence | Section 2, row 8 | Full: Murphy 2022 |
 | Never under 1,200 kcal (women) or 1,500 (men), and never under the resting need | Keep | Diets of 800 to 1,200 kcal belong under medical supervision, for 12 weeks at most | Second-hand: NICE NG246 |
-| Building muscle 5 to 15% over maintenance; weight gain 300 to 500 kcal extra | Keep | NHS gives 300 to 500 kcal. An energy gap of about 500 kcal stops muscle gain | Read: NHS. Full: Iraki 2019, Murphy 2022 (mostly inactive people of 50 to 60) |
+| Building muscle 5 to 15% over maintenance; weight gain 300 to 500 kcal extra | Keep | NHS gives 300 to 500 kcal. An energy gap of about 500 kcal stops muscle gain | Read: NHS. Full: Iraki 2019, Murphy 2022, Helms 2023 (17 lifters: more extra food mostly added fat). In part: Slater 2019, which says the right amount is not known |
 | Protein 1.6 g per kg; 2.2 for experienced lifters losing fat; less when food cannot bring it | **Changed** | Muscle gain levels off at about 1.6 g. 1.2 to 1.6 g is the range studied for losing weight. More than that was proposed for lean, trained people who diet, not for beginners. The basic Indian allowance is 0.83 g, for people who do not train | Full: Morton 2018, Helms 2014, ISSN 2017. Summary: Leidy 2015. Read: ICMR-NIN 2020 |
-| The same protein for vegetarians and vegans | Keep | At 1.6 g per kg, vegans and meat eaters gained the same muscle | Read: Hevia-Larraín 2021 |
-| Protein over the day, 20 to 40 g a meal | Keep, as a preference | The day's total matters most; the spread is a small extra | Full: ISSN 2017 on protein and on timing. Read: Schoenfeld 2013 and 2018 |
+| The same protein for vegetarians and vegans | Keep | At 1.6 g per kg, vegans and meat eaters gained the same muscle (38 men). In 18 trials plant and animal protein did the same for people who lifted; without lifting, animal protein was slightly ahead under 50 | Summary: Hevia-Larraín 2021, Raj 2025. In part: Lim 2021, Monteyne 2023 (22 people) |
+| Protein over the day, about 0.4 g per kg in each of 4 meals | Keep, as a preference | The day's total matters most; the spread is a small extra. The body has no fixed limit for one meal | Full: ISSN 2017 on protein and on timing, Schoenfeld 2018 (an opinion review; one author advises a supplement company). Read: Schoenfeld 2013 |
+| No fasting plan; breakfast is a choice | Keep | 99 trials: fasting takes off about as much as eating a little less every day. Eating breakfast did not help weight loss, in weak trials | Full: Semnani-Azad 2025, Sievert 2019 |
+| A break from dieting after 12 weeks, offered and not forced | Keep, contested | Men with obesity lost more with breaks, in 30 weeks against 16. Trained women lost no more fat with them. The 12 weeks are our own | Full: Siedler 2023. In part: Byrne 2018. Summary: Peos 2021 |
+| No low-carb or high-carb plan for lifting | Keep | In most of 49 studies more carbohydrate did not improve lifting; maybe for very long sessions or unfed | In part: Henselmans 2022 |
+| Pulses, curd, egg, fish or chicken in place of part of the rice and wheat | Keep | 18,090 Indian adults: much carbohydrate went with more diabetes, less when plant, dairy, egg or fish protein took its place. Only swapping rice for whole wheat or millet was not linked with less. A link, not proof | In part: Anjana 2025 |
+| Food kinds that change from day to day, no forbidden list | Keep | A flexible and a strict diet took off the same (23 finished, about 40% left the study; paid for by a diet company's foundation) | In part: Conlin 2021 |
+| Packaged breakfast cereals only where nobody can cook | **Changed** | Section 2, row 9 | Full: India 2024 booklet |
+| No fat burners | Keep | 315 studies, few good ones, mostly small effects. Bitter orange took off no weight and raised blood pressure by about 6 over 4 mmHg | Full: Batsis 2021. In part: Koncz 2022 |
 | Vitamins and minerals judged by the average need, not the full allowance | Keep | ICMR-NIN says to plan for one person with the average need, and not with the allowance | Read: ICMR-NIN 2020 |
 | Oil about 27 g at 2,000 kcal | Keep | The same figure | Read: ICMR-NIN 2020 |
-| At least 400 g of vegetables and fruit | Keep, now tested | WHO: 400 g. India 2024: 400 g of vegetables and 100 g of fruit | Read: WHO. Second-hand: India 2024 |
+| At least 400 g of vegetables and fruit | Keep, now tested | WHO: 400 g. India 2024: 400 g of vegetables and 100 g of fruit | Read: WHO, India 2024 booklet (vegetables) |
 | Fibre 25 g or more | Keep | WHO: 25 g | Read: WHO |
 | Whole eggs | **Changed** | Section 2 | Read |
-| Nuts and seeds | **Changed, a little** | About 28 g a day goes with 21% less heart disease. That is a link, not proof. India 2024: 35 g | Full: Aune 2016, Balakrishna 2022. Second-hand: India 2024 |
+| Nuts and seeds | **Changed, a little** | About 28 g a day goes with 21% less heart disease. That is a link, not proof. India 2024 is said to give 35 g | Full: Aune 2016, Balakrishna 2022. Second-hand: the full India 2024 manual |
 | Salt, sugar, omega-3 | **Changed** | Section 1. India asks for 2.2 g of omega-3 fat a day, which flaxseed and walnuts can bring | Read: WHO, ICMR-NIN 2020 |
 | Vitamin D3 as an option, after a blood test | Keep | Two in three Indian adults in the studies had low vitamin D | Full: Siddiqee 2021 |
 | Soya 50 g dry | Keep, worded honestly | Section 1 | Read |
@@ -92,7 +104,9 @@ A vegan week has no vitamin B12 from food at any calorie level. The app shows bo
 | Water: 2 litres of drinks for men, 1.6 for women, a little more on training days | Keep | India: about 2 litres a day, other drinks included. A news report gives higher figures from the 2024 guidelines, which I could not confirm | Second-hand: ICMR-NIN |
 | A light meal with carbs before training | Keep | Helpful, not essential | Full: ISSN nutrient timing 2017 |
 
-India's 2024 guidelines are said to advise against protein powder for building muscle. Studies show that it works but is not needed. The app's rule, food first and powder only if someone wants it, fits both.
+India's 2024 guidelines (official booklet, read whole) advise healthy people against protein powder for building muscle. 74 trials show that extra protein with lifting adds about half a kilo of lean mass, from food or powder alike (Nunes 2022, read in full). The app's rule, food first and powder only if someone wants it, fits both.
+
+**Other supplements read this round:** creatine 3 to 5 g a day, no kidney harm in healthy people (Antonio 2021, authors with industry ties); omega-3 builds no muscle in young adults (Jäger 2025); collagen may help bone, with very different results from study to study (Sun 2025, summary); ashwagandha, small gains in small trials, first author paid by a seller (Bonilla 2021); beta-alanine, no safety data beyond a year (Trexler 2015). The fact sheets of the US National Institutes of Health could not be opened this time (the site refused).
 
 ## 4. Health rules
 
@@ -128,20 +142,22 @@ The running and mixed-training rules have their own report with 61 sources, `HYB
 ## 6. What is still only the app's own judgement
 
 No study gives these numbers, so they stay marked as coaching rules in the code: how many days a week a person starts with, the level tests, one set fewer after a bad night, "never fewer than 3 moves",
-paneer once a day, 50 g as the most soya, and half of vitamin C and folate counted after cooking.
+paneer once a day, 50 g as the most soya, half of vitamin C and folate counted after cooking, the break from dieting after 12 weeks, when a check-in steps in, and the two separate yeses from a doctor.
 
 ## 7. How it was done, and its limits
 
 - The food, health and training rules of the plan engine's rule table, the meal planner and `EXPERT_REVIEW_PACK.md` were put against guidelines first, then pooled studies, then single trials.
 - On 2026-12-28 the studies whose legal open copy we could find and open were read whole, the others only as summaries: see [PAPER_READING_NOTES.md](PAPER_READING_NOTES.md). Of KDIGO 2024 and the ICMR-NIN 2020 note, parts were read.
-- **Not opened:** the original Indian guidelines of 2024 (the file is over 10 MB) and the NICE guideline (the site blocks automated reading). Their figures are second-hand and marked so.
+- **India 2024:** the official summary booklet (20 pages) was read whole on 2026-12-29. The full manual could not be opened, so figures only it gives are marked second-hand.
+- **Not opened:** the NICE guidelines and the NIH supplement fact sheets (both sites refuse automated reading).
+- **"In part"** means the results, limits and funding were read in the full text, not every page.
 - Most trials were done with young, healthy people outside India. How well they fit an Indian vegetarian of 50 is not known.
 - Research moves. Look at this page again when ICMR-NIN, WHO or ACSM publish something new, and at least once a year.
 
 ## 8. Sources
 
 **Guidelines:** [WHO healthy diet](https://www.who.int/news-room/fact-sheets/detail/healthy-diet) · [WHO sodium](https://www.who.int/news-room/fact-sheets/detail/sodium-reduction) ·
-[ICMR-NIN allowances 2020, brief note](https://www.nin.res.in/rdabook/brief_note.pdf) · [India 2024, as described in PMC12735365](https://pmc.ncbi.nlm.nih.gov/articles/PMC12735365/) ·
+[ICMR-NIN allowances 2020, brief note](https://www.nin.res.in/rdabook/brief_note.pdf) · [India 2024, official booklet](https://nin.res.in/downloads/DGI_Booklet_English_CMYK.pdf) · [India 2024, as described in PMC12735365](https://pmc.ncbi.nlm.nih.gov/articles/PMC12735365/) ·
 [Indian obesity consensus, PMC12865255](https://pmc.ncbi.nlm.nih.gov/articles/PMC12865255/) · KDIGO 2024 kidney guideline · [WHO activity 2020](https://pubmed.ncbi.nlm.nih.gov/33239350/) ·
 [ACSM resistance training 2026](https://pubmed.ncbi.nlm.nih.gov/41843416/) · [ACSM type 2 diabetes 2022](https://pubmed.ncbi.nlm.nih.gov/35029593/) · [ACSM screening 2015](https://pubmed.ncbi.nlm.nih.gov/26473759/) ·
 [ACOG pregnancy 2020](https://pubmed.ncbi.nlm.nih.gov/32217980/) · [AHA cholesterol 2020](https://pubmed.ncbi.nlm.nih.gov/31838890/)
@@ -157,5 +173,7 @@ paneer once a day, 50 g as the most soya, and half of vitamin C and folate count
 **Crisis:** [AAFP 2021](https://www.aafp.org/pubs/afp/issues/2021/0401/p417.html) · [Tele MANAS, JIPMER](https://jipmer.edu.in/Tele-MANAS) · [Tele MANAS, Vikaspedia](https://vikaspedia.in/health/mental-health/tele-manas)
 
 **Protein and energy:** [Morton 2018](https://pubmed.ncbi.nlm.nih.gov/28698222/) · [ISSN nutrient timing 2017](https://pubmed.ncbi.nlm.nih.gov/28919842/) and the other ISSN position stands of 2017 · Hevia-Larraín 2021 · [Helms 2014](https://pubmed.ncbi.nlm.nih.gov/24092765/) · [Leidy 2015](https://pubmed.ncbi.nlm.nih.gov/25926512/) · [Garthe 2011](https://pubmed.ncbi.nlm.nih.gov/21558571/) · [Murphy 2022](https://pubmed.ncbi.nlm.nih.gov/34623696/) · [Iraki 2019](https://pubmed.ncbi.nlm.nih.gov/31247944/) · Schoenfeld 2013 and 2018 · Soares 1993 · Joseph 2017 · Amirkalali 2008 · Messina 2018 · Babault 2015
+
+**Read 2026-12-29:** [Helms 2023](https://doi.org/10.1186/s40798-023-00651-y) · [Ashtary-Larky 2017](https://doi.org/10.5812/ijem.13249) · [Trexler 2014](https://doi.org/10.1186/1550-2783-11-7) · [Schoenfeld 2018](https://doi.org/10.1186/s12970-018-0215-1) · [Nunes 2022](https://doi.org/10.1002/jcsm.12922) · [Siedler 2023](https://doi.org/10.5114/jhk/159960) · [Byrne 2018](https://doi.org/10.1038/ijo.2017.206) · [Slater 2019](https://doi.org/10.3389/fnut.2019.00131) · [Lim 2021](https://doi.org/10.3390/nu13020661) · [Monteyne 2023](https://doi.org/10.1016/j.tjnut.2023.02.023) · [Conlin 2021](https://doi.org/10.1186/s12970-021-00452-2) · [Henselmans 2022](https://doi.org/10.3390/nu14040856) · [Anjana 2025](https://doi.org/10.1038/s41591-025-03949-4) · [Semnani-Azad 2025](https://doi.org/10.1136/bmj-2024-082007) · [Sievert 2019](https://doi.org/10.1136/bmj.l42) · [Batsis 2021](https://doi.org/10.1002/oby.23110) · [Koncz 2022](https://doi.org/10.3390/nu14194019) · [Antonio 2021](https://doi.org/10.1186/s12970-021-00412-w) · [Jäger 2025](https://doi.org/10.1080/15502783.2024.2441775) · [Sun 2025](https://doi.org/10.3389/fnut.2025.1646090) · [Bonilla 2021](https://doi.org/10.3390/jfmk6010020)
 
 **Training:** [Pelland 2025](https://pubmed.ncbi.nlm.nih.gov/41343037/) · [Refalo 2023](https://pubmed.ncbi.nlm.nih.gov/36334240/) · [Bell 2023](https://pubmed.ncbi.nlm.nih.gov/37730925/) · [Buist 2008](https://pubmed.ncbi.nlm.nih.gov/17940147/) · [Craven 2022](https://pubmed.ncbi.nlm.nih.gov/35708888/) · [Burke 2011](https://pubmed.ncbi.nlm.nih.gov/21185970/)
