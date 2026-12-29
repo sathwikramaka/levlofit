@@ -1,5 +1,8 @@
 // More ways people ask for each coaching card (cards-data.ts), only for finding it: nobody reads these. Split by "|".
 export const ASKS: Record<string, string> = {
+  'always-tired': 'exhausted after running every day|constant fatigue from training|tired all week from gym|feeling drained since i started workouts',
+  'bloated': 'stomach bloated after whey|feeling bloated all day|bloating and gas|shake upsets my stomach',
+  'healthy-swaps': 'healthy swap for lunch|office lunch ideas healthy|better tiffin for work|small changes in my diet',
   'cardio-choice': 'knee friendly cardio|easy cardio for older people|cross trainer or cycle|cardio without jumping|what cardio machine should i use',
   'shift-work': 'i work nights and want to be fit|night duty workout routine|shift worker fitness|hospital shifts no time for gym|irregular working hours training',
   'cramps': 'cramp in my calf|hand cramps in badminton|why do my muscles cramp|foot cramps at night|cramping when i play',

@@ -442,7 +442,7 @@ Arm or chest up with the waist about the same is a good sign. If your lifts stan
 - **More is not wasted.** Your body uses a bigger portion too, only over a longer time.
 
 What do you usually eat after training?`, src: ['protein:b11', 'nutrition-myths:b05'], from: ISSN },
-  { id: 'cardio-choice', ask: 'which cardio should i start with|low impact cardio for bad knees|cardio that is easy on the joints|cycling or swimming or walking which is best|cardio machine for beginners at the gym|ghutno ke liye konsa cardio accha hai',
+  { id: 'cardio-choice', ask: 'which kind of cardio is best for me or easy on the joints|which cardio should i start with|low impact cardio for bad knees|cardio that is easy on the joints|cycling or swimming or walking which is best|cardio machine for beginners at the gym|ghutno ke liye konsa cardio accha hai',
     say: `**Start with brisk walking, or cycling if you want less load on your joints.** The best cardio is the one you will still do next month.
 
 - **Walking:** fast enough that you breathe harder.
@@ -452,7 +452,7 @@ What do you usually eat after training?`, src: ['protein:b11', 'nutrition-myths:
 - **How much:** start with what you manage, and build towards 150 minutes a week.
 
 A joint that hurts while you do it? Then change the kind, and tell me where. Which of these can you do near your home?`, src: ['cardio-intensity:b14', 'cardio-intensity:b12', 'cardio-intensity:b03', 'cardio-intensity:b17'], from: 'World Health Organization, physical activity' },
-  { id: 'shift-work', ask: 'how do i stay fit with shift work|nurse with night shifts and no free days|rotating shifts and gym|when should i train on night duty|eating on night shift|shift badalti rehti hai gym kab jau',
+  { id: 'shift-work', ask: 'how do i train with night shifts or changing shifts|how do i stay fit with shift work|nurse with night shifts and no free days|rotating shifts and gym|when should i train on night duty|eating on night shift|shift badalti rehti hai gym kab jau',
     say: `**Sleep first, then short sessions planned by "after I wake up", not by the clock.** No trial shows one best training time for shift workers.
 
 - **Train before the shift or after your main sleep,** not at the end of a night without sleep.
@@ -532,7 +532,7 @@ Your target stays the same on a small budget; only the foods change. What can yo
 - **Never alone under a heavy bar.** Use a spotter or safety pins.
 
 Which lift matters most to you, and what do you lift now?`, src: ['get-stronger:b01', 'get-stronger:b04', 'get-stronger:b07', 'get-stronger:b13', 'get-stronger:b14', 'get-stronger:b16', 'get-stronger:b19', 'calisthenics-ladders:b17', 'choosing-a-programme:b35'], from: 'American College of Sports Medicine, strength training' },
-  { id: 'soreness-relief', ask: 'what helps when my muscles are sore after training|my legs are so sore after leg day what helps|how to get rid of muscle soreness|how long does muscle soreness last|sore muscles home remedy|cannot climb stairs after squats|badan dard after gym',
+  { id: 'soreness-relief', ask: 'my muscles are sore, what helps|what helps when my muscles are sore after training|my legs are so sore after leg day what helps|how to get rid of muscle soreness|how long does muscle soreness last|sore muscles home remedy|cannot climb stairs after squats|badan dard after gym',
     say: `**It fades by itself. Easy movement, sleep and normal food are all you need.** Soreness comes a day or two after new or unusual work.
 
 - **Today:** a walk or some easy cycling. It feels better while you move.
@@ -560,6 +560,34 @@ Which exercise worries you?`, src: ['injury-prevention:b03', 'injury-prevention:
 - **Build up your running slowly,** and ease off early when a knee or shin starts to hurt.
 
 Levlofit has no HYROX plan, so keep your strength days and your easy runs as the base. Check the official rules before a race. When is yours?`, src: ['hyrox-guide:b01', 'hyrox-guide:b02', 'hyrox-guide:b04', 'hyrox-guide:b05', 'hyrox-guide:b11', 'hyrox-guide:b15'] },
+  { id: 'always-tired', ask: 'i train but feel tired or exhausted all the time|i run daily and i am exhausted|why am i always tired since i started training|no energy even after rest days|tired after every workout|workout ke baad bhi thakan rehti hai',
+    say: `**Do less for one week, and look at sleep and food first.** Tiredness that stays is often training stacked faster than you recover from it.
+
+- **Training every day?** Take two easy or free days in the week. Fatigue from a hard session can last for days.
+- **Sleep:** 7 hours or more, at regular times.
+- **Food:** eating far under your need makes you flat. Eat your planned calories, not less.
+- **Check it in your log:** several exercises falling for over a week means one set fewer on each move.
+
+**See a doctor** if it lasts for several weeks although you train less, or comes with weight loss you did not plan, missed periods or breathlessness. How many days did you train last week, and how did you sleep?`, src: ['recovery:b04', 'recovery:b25', 'recovery:b30', 'sustainable-habits:b19', 'motivation:b12', 'deload-week:b12', 'under-eating:b06', 'calories-body-composition:b30', 'safety-first:b07'] },
+  { id: 'bloated', ask: 'i feel bloated or have gas after food or whey|whey protein makes me bloated|bloating after protein shake|gas after eating dal|stomach feels full and tight after meals|pet phoola hua lagta hai',
+    say: `**Bloating does not mean you gained fat. Find the food that does it, one at a time.**
+
+- **Write it down** for a week: what you ate, and when you felt it.
+- **Usual ones:** dal, beans, onion and cauliflower. With whey, milk sugar can be the cause: try half a scoop, or leave it out for a week.
+- **Swap, do not cut:** another protein food that suits you, so your day stays complete.
+- **Eat slowly,** and do not skip meals.
+
+**See a doctor** if it lasts for weeks, wakes you up, or comes with strong pain, blood, vomiting or weight loss you did not plan. What did you eat before it last happened?`, src: ['health-conditions:b27', 'budget-nutrition:b25'] },
+  { id: 'healthy-swaps', ask: 'what healthy swaps can i make in my meals or lunch box|healthy lunch box for office|simple food swap to eat healthier|what should i change in my lunch|healthy tiffin ideas|tiffin me kya healthy le jau',
+    say: `**Change one thing per meal: more vegetables, a protein food every time, fewer sweet drinks.**
+
+- **The box:** half vegetables and fruit, a quarter protein, a quarter grains.
+- **Protein in it:** dal, rajma, chana or sprouts, in a bigger portion than now.
+- **Snack:** roasted chana or a whole fruit in place of biscuits or namkeen.
+- **Drink:** water in place of a sweet drink.
+- **Grains:** whole grains on most days.
+
+Your favourite foods can stay; the portion and how often change. Tell me what is in your box today, and I change that one. What do you usually pack?`, src: ['healthy-plate:b11', 'healthy-plate:b14', 'veg-protein:b07', 'budget-nutrition:b17'] },
   { id: 'lose-weight', ask: 'how do i lose weight or fat, at home or in the gym|how do i lose weight|how to lose fat|weight loss tips|how can a busy mother lose fat|lose weight at home without dieting|where do i start with weight loss|wajan kaise kam kare', hard: true,
     say: `**Eat a little less than you use, keep the protein, and lift two or three days a week.** That is all of it; the rest is making it easy enough to keep.
 
@@ -569,7 +597,7 @@ Levlofit has no HYROX plan, so keep your strength days and your easy runs as the
 - **Your pace:** 0.5 to 1% of your weight a week. Compare weekly averages, not single days.
 
 Flat for two weeks or more? Then we change one thing. What is hardest for you: evenings, weekends or time to cook?`, src: ['weight-change-answers:b06', 'weight-change-answers:b13', 'healthy-plate:b11', 'body-weight:b16', 'start-here:b11'] },
-  { id: 'week-plan', ask: 'how do i make a weekly gym schedule|i only have evenings free how to plan my gym|gym timetable for a student|how to fit the gym into my week|gym schedule kaise banaye|which days should i go to the gym',
+  { id: 'week-plan', ask: 'how do i fit gym days into my week|how do i make a weekly gym schedule|i only have evenings free how to plan my gym|gym timetable for a student|how to fit the gym into my week|gym schedule kaise banaye|which days should i go to the gym',
     say: `**Start with two fixed days at an hour you can keep, and add a third when they feel easy.** The evening is fine.
 
 - **Week 1 and 2:** the same two days, short sessions, with a day between.
@@ -683,7 +711,7 @@ What do you want to feel stronger or fitter at this month? That one we can chang
 - **Measure your waist and your lifts,** because the scale may not move.
 
 Judge it after 2 to 3 months. Have you lifted before?`, src: ['weight-change-answers:b09', 'calories-body-composition:b05', 'calories-body-composition:b20', 'weight-change-answers:b15', 'start-here:b27'] },
-  { id: 'how-long-results', ask: 'how long until i see results|when will i see muscle|how many months to get a good body|how much muscle can i gain in a month|how fast can i build muscle naturally|kitne din me body banegi|can i transform my body in 3 months',
+  { id: 'how-long-results', ask: 'how long until i see results on my body, weight or waist|how long until i see results|when will i see muscle|how many months to get a good body|how much muscle can i gain in a month|how fast can i build muscle naturally|kitne din me body banegi|can i transform my body in 3 months',
     say: `**Your lifts move within weeks; a photo takes months.** Judge any plan after 2 to 3 months, not after two weeks.
 
 - **First month:** more reps, better form, weights that feel lighter.

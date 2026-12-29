@@ -863,7 +863,7 @@ export default {
     if (teen) ready = fixed = teen;
     if (routeModel && unanswered && !teen && !mealOffer && lighterDay === null && !askedPlanChange(message) && !kept && !leftOutFood) {
       const picked = await completeWithFallback([{ ...cfg, model: routeModel, maxRetries: 0 }], { system: ROUTE_RULES, turns: [{ role: 'user', content: message }], temperature: 0, maxTokens: 800, deadline: Math.min(deadline, Date.now() + ROUTE_MS) });
-      const to = picked.ok ? readRoute(picked.text) : null, answer = !to ? null : 'sore' in to ? painCoach(soreAt(to.sore)) : 'moves' in to ? movesFor(`${message}. Which exercises for my ${to.moves}?`, whoAsks) ?? movesFor(`Which exercises are best for my ${to.moves}?`, whoAsks) : (() => { const d = routed(to.card, message, whoAsks); return d ? decided(d) : unfit(to.card, whoAsks); })();
+      const to = picked.ok ? readRoute(picked.text, message) : null, answer = !to ? null : 'sore' in to ? painCoach(soreAt(to.sore)) : 'moves' in to ? movesFor(`${message}. Which exercises for my ${to.moves}?`, whoAsks) ?? movesFor(`Which exercises are best for my ${to.moves}?`, whoAsks) : (() => { const d = routed(to.card, message, whoAsks); return d ? decided(d) : unfit(to.card, whoAsks); })();
       if (once(answer)) ready = fixed = answer;
       console.log(JSON.stringify({ event: 'route', ok: picked.ok, hit: !!to, used: !!ready }));
     }

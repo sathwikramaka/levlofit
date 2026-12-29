@@ -23,6 +23,7 @@ test('a topic that does not suit someone gets the reason and the next step from 
   for (const m of ["i'm 17, which supplements to bulk", 'I am 15 and want abs']) assert.match(teenAnswer(m)!, /18 and over/);
   for (const m of ["i'm 17 kg over", "I'm 10 weeks in", "i'm 27"]) assert.equal(teenAnswer(m), null, m);
   assert.match(routed(card('veg-protein'), 'protein without meat', p({ names: (t: string) => /soya/.test(t) }))!.text, /Pulses(?![^]*soya)/);
+  assert.deepEqual(readRoute(String(TOPIC_CARDS.findIndex((c) => c.id === 'week-plan') + 1), 'a simple home routine?'), { moves: 'full body' });
   assert.ok(routed(card('race-plan'), "i'm 20, college kid, 5 km plan?", p()));
 });
 

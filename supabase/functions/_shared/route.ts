@@ -8,6 +8,8 @@ import { CARDS, type Card } from './cards-data.ts';
 import { questionOf, VIA } from './cards.ts';
 
 export const TOPIC_CARDS: Card[] = [...CARDS, ...VIA];
+/** Where the question that opens a saved answer is narrower than the answer: what the AI reads instead. */
+export const LABELS: Record<string, string> = { 'I have no energy for a workout in the evening': 'How do I stay motivated or find energy to train after work?', 'How do I gain weight fast?': 'I am thin, how do I gain weight or mass?', 'How many steps should I walk daily?': 'Is a daily walk enough or too much, how many steps?' };
 /** Muscles the app has its own table of moves for (movesFor in real-life.ts). */
 export const MUSCLES = ['chest', 'back', 'shoulders', 'arms', 'legs', 'glutes', 'abs', 'full body'];
 export const PARTS = ['knee', 'back', 'shoulder', 'elbow', 'wrist', 'hip', 'ankle', 'foot', 'neck'];
@@ -23,16 +25,19 @@ Codes, checked in this order:
 4. 0: no topic helps, the question is about another person, about news or prices, or they want a meal or a day of food made, a change of their plan, or an answer that depends on an earlier message.
 
 Topics:
-${TOPIC_CARDS.map((c, i) => `${i + 1} ${questionOf(c)}`).join('\n')}
+${TOPIC_CARDS.map((c, i) => `${i + 1} ${LABELS[c.via ?? ''] ?? questionOf(c)}`).join('\n')}
 
 Reply with the code only.`;
 
+// "Which exercises" and "a routine" are a table of moves; the small model answers them with the topic on weekdays (set 3, 2026-12-29).
+const WEEK = ['week-plan', 'which-split', 'how-many-days'], TABLE = /\b(?:exerci[sc]es?|routines?|work-?out plan)\b|एक्सरसाइज|व्यायाम/i;
 /** The topic or the sore part in the AI's reply, or null. */
-export function readRoute(text: string): { card: Card } | { sore: string } | { moves: string } | null {
+export function readRoute(text: string, message = ''): { card: Card } | { sore: string } | { moves: string } | null {
   const t = text.trim().replace(/[*"'`.]/g, ''), sore = /^S[: ]+([a-z]+)$/i.exec(t)?.[1].toLowerCase();
   const muscle = /^M[: ]+([a-z ]+)$/i.exec(t)?.[1].trim().toLowerCase();
   if (muscle) return MUSCLES.includes(muscle) ? { moves: muscle } : null;
   if (sore) return PARTS.includes(sore) ? { sore } : null;
   const n = /^\d{1,3}$/.test(t) ? Number(t) : 0;
+  if (n > 0 && WEEK.includes(TOPIC_CARDS[n - 1]?.id) && TABLE.test(message.normalize('NFC'))) return { moves: 'full body' };
   return n > 0 && n <= TOPIC_CARDS.length ? { card: TOPIC_CARDS[n - 1] } : null;
 }
