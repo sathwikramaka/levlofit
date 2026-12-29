@@ -72,7 +72,9 @@ test('a swap with the new food named compares both (fresh questions 2026-12-29)'
   assert.match(ask('can i replace rice with cauliflower rice?')!, /^\*\*Yes, you can\. It brings fewer calories and fewer carbs[^]*Before:\*\* 150 g cooked rice[^]*After:\*\* 150 g cauliflower/);
   assert.match(ask('could i swap rice for quinoa?')!, /After:\*\* 150 g cooked quinoa/);
   assert.equal(ask('swap the rice for quinoa'), null, 'an order about a table in the chat stays with the table');
-  assert.match(ask('can i swap roti for low carb millet wraps')!, /only the label can tell[^]*That changes little:\*\* 2 jowar flatbreads/);
+  assert.match(ask('can i swap roti for low carb millet wraps')!, /only the label can tell[^]*No, that has more carbs:\*\* jowar flatbread from 60 g of flour/);
+  assert.doesNotMatch(ask('can i replace the oats with almonds to reduce carbs?')!, /that works/i, 'a handful of nuts is no breakfast');
+  assert.match(ask('can i swap curd for something', {}) ?? '', /^(?!.*NaN)/);
   assert.match(ask("can't afford whey, looking for a cheaper veg protein shake alternative")!, /^\*\*Yes, food can do the job of a scoop of whey/);
 });
 test('a dish without figures gets a list, never a wrong comparison (fresh questions 2026-12-29)', () => {
