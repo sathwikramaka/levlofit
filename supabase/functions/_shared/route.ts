@@ -41,6 +41,8 @@ export function readRoute(text: string, message = ''): { card: Card } | { sore: 
   const fear = /^W[: ]+([a-z]+)$/i.exec(t)?.[1].toLowerCase(), swap = /^F[: ]+([a-z ]{2,30}?)((?:[ ,]+(?:carbs|calories|fat|protein|cheap)){1,2})$/i.exec(t);
   if (fear) return PARTS.includes(fear) ? { fear } : null;
   // Read by the same rules as their own words (swapNeed): the AI only names the food and what they want.
+  // The food has to be one they wrote: the AI gave the example of its rules ("rice") back for a samosa (fresh questions 2026-12-29).
+  if (swap && /^[\x00-\x7f\u2010-\u201d]+$/.test(message) && message && !swap[1].trim().toLowerCase().split(/\s+/).some((w) => message.toLowerCase().includes(w.replace(/(?:es|s)$/, '')))) return null;
   if (swap) return { swap: `Swap ${swap[1].trim().toLowerCase()} for something with ${(swap[2].toLowerCase().match(/[a-z]+/g) ?? []).map((w) => ({ carbs: 'fewer carbs', calories: 'fewer calories', fat: 'less fat', protein: 'more protein', cheap: 'a cheaper price' })[w]).join(' and ')}${((m) => (m ? `. ${m[0]}?` : ''))(/\blow[- ]carb (?:\w+ )?(?:naan|rotis?|bread|wraps?|rice|pasta|noodles|oats)\b/i.exec(message))}` };
   const muscle = /^M[: ]+([a-z ]+)$/i.exec(t)?.[1].trim().toLowerCase();
   if (muscle) return MUSCLES.includes(muscle) ? { moves: muscle } : null;

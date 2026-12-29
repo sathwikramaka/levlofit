@@ -24,7 +24,7 @@ import {
 } from '../_shared/coach-context.ts';
 import { chainFromEnv, completeWithFallback, endCleanly, type LlmResult, estimateTokens, type LlmConfig, MIN_REPLY_TOKENS, statusForFailure, type Turn } from '../_shared/llm.ts';
 import { lostAnswer, lostList, saysLittle, withoutUnsupported } from '../_shared/claims.ts';
-import { readRoute, ROUTE_RULES } from '../_shared/route.ts';
+import { readRoute, ROUTE_RULES, TOPIC_CARDS } from '../_shared/route.ts';
 import { CITATION_RULES, handbookBlock, handbookOnlyReply, retrieve, validateCitations } from '../_shared/handbook.ts';
 import { kitchenOf, kitchenRule, withinKitchen, withSoakTimes } from '../_shared/kitchen.ts';
 import { buildFood, CHEAPER, needSwap, asksSwap, oilFor, swapsFat, NOT_IN_PREGNANCY, swapNeed, DAY_LEAD, NO_FIGURES, ideaFigures, dayDraft, dayOnly, compareAnswer, insteadAnswer, recipeAsk, recipeDraft, mealAnswer, messAnswer, FOOD_CODES, FOOD_NUMBER_RULES, foodFacts, foodFiguresBlock, type FoodRow, GAP_TITLE, ownNumbers, POWDER_ASK, powderAnswer, powderOffer, powderSaid } from '../_shared/food-facts.ts';
@@ -881,6 +881,11 @@ export default {
       const to = picked.ok ? readRoute(picked.text, message) : null, answer = !to ? null : 'swap' in to ? loadedCheckins?.facts.foodHold || loadedCheckins?.facts.pregnant ? null : needSwap(to.swap, figures, foodSheet().limits) : 'fear' in to || 'sore' in to && !feared && onlyFeared(message) ? noFear || !mayFear(message) ? null : worry ?? worryCoach('fear' in to ? to.fear : (to as { sore: string }).sore, message) : 'sore' in to ? feared ? worry : painCoach(soreAt(to.sore)) : 'moves' in to ? movesFor(`${message}. Which exercises for my ${to.moves}?`, whoAsks) ?? movesFor(`Which exercises are best for my ${to.moves}?${kitWords(message)}`, whoAsks) : (() => { const d = routed(to.card, message, whoAsks); return d ? decided(d) : unfit(to.card, whoAsks); })();
       if (once(answer)) ready = fixed = answer;
       console.log(JSON.stringify({ event: 'route', ok: picked.ok, hit: !!to, used: !!ready }));
+    }
+    // Cheap protein is never the AI's to name: it made up a brand (fresh questions 2026-12-29).
+    if (unanswered && !ready && !codeOnly && CHEAPER.test(message) && /\bprotein\b/i.test(message) && !/\b(?:day|plan|breakfast|lunch|dinner|meals?|recipe)\b/i.test(message) && !loadedCheckins?.facts.foodHold) {
+      const d = routed(TOPIC_CARDS.find((c) => c.id === 'cheap-protein')!, message, whoAsks);
+      if (d) ready = fixed = d.text;
     }
     if (decision && !ready && !codeOnly) {
       choices = decision.near;

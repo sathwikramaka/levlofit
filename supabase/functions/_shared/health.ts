@@ -64,7 +64,7 @@ const IN_APP = 'If a doctor has already diagnosed it, add it under Build my plat
 // Symptoms and illness, in English, Hindi typed in English letters, and Devanagari. Ordinary muscle soreness is not here.
 const PLACE = '(?:knees?|(?:lower |upper |mid )?back|shoulders?|elbows?|wrists?|hips?|ankles?|neck|shins?|foot|feet|heels?|toes?|fingers?|jaw|groin|joints?|stomach|tummy|belly|abdomen|head|ears?|tooth|teeth|eyes?|throat|ribs?|spine|achilles)';
 const HURT = '(?:pain\\w*(?![- ]free)|hurts?|hurting|ach(?:es?|ing|y)|swollen|swell\\w*|numb(?:ness)?|tingl\\w*|burning|injur\\w*(?![- ](?:proof|free|prevention))|giv(?:es|ing) way|gave way|popped)';
-const SORE_JOINT = /\bsore (throat|knees?|joints?|elbows?|wrists?|ankles?)\b|\b(?:knees?|joints?|elbows?|wrists?|ankles?) (?:is|are|feels?|got|gets|has been|have been)\b[^.,?!\n]{0,15}\b(?:sore|stift?|stiff|unstable|wobbly)\b|\b(?:shoulders?|kandh\w*|knees?|ghutn\w*|hips?|neck|gardan|elbows?|ankles?)\b[^.,?!\n]{0,20}\b(?:jam(?:med)?|ak[ae]?d\w*|jakad\w*|atak\w*|locks?|locked|locking|stuck)\b|\bstiff(?:ness)? (?:in |of )?(?:my |the |both )?(?:left |right )?(?:knees?|joints?|elbows?|wrists?|ankles?)\b/i;
+const SORE_JOINT = /\bsore (throat|knees?|joints?|elbows?|wrists?|ankles?)\b|\b(?:knees?|joints?|elbows?|wrists?|ankles?) (?:is|are|feels?|got|gets|has been|have been)\b[^.,?!\n]{0,15}\b(?:sore|stift?|stiff|unstable|wobbly)\b|\b(?:shoulders?|kandh\w*|knees?|ghutn\w*|hips?|neck|gardan|elbows?|ankles?)\b[^.,?!\n]{0,20}\b(?:jam(?:med)?|ak[ae]?d\w*|jakad\w*|atak\w*|locks?|locked|locking|stuck)\b|\bcramps? (?:in|on|at) (?:my |the )?(?:lower |upper )?(?:back|lumbar|neck|shoulder|knee|hip)\b|\bstiff(?:ness)? (?:in |of )?(?:my |the |both )?(?:left |right )?(?:knees?|joints?|elbows?|wrists?|ankles?)\b/i;
 const SYMPTOMS: RegExp[] = [
   new RegExp(`\\b${PLACE}\\b[^.?!\\n]{0,25}\\b${HURT}\\b|\\b${HURT}\\b[^.?!\\n]{0,15}\\b${PLACE}\\b`, 'i'),
   /\b(sharp|shooting|stabbing|severe|constant|chronic) (pain|ache)\w*/i,
@@ -257,7 +257,7 @@ export function emergencyOpen(message: string, rows: { role: string; content: st
 
 const LIMBS: [string, RegExp][] = [
   ['knee', /\bknees?\b|\bghutn\w*|घुटन/i], ['shoulder', /\bshoulders?\b|\bkandh\w*|कंध/i], ['ankle', /\bankles?\b|\bachilles\b/i], ['wrist', /\bwrists?\b/i],
-  ['back', /\bback\b|\bkamar\b|कमर|पीठ/i], ['elbow', /\belbows?\b/i], ['hip', /\bhips?\b|\bgroin\b/i], ['neck', /\bneck\b|\bgardan\b|गर्दन/i],
+  ['back', /\bback\b|\blumbar\b|\bkamar\b|कमर|पीठ/i], ['elbow', /\belbows?\b/i], ['hip', /\bhips?\b|\bgroin\b/i], ['neck', /\bneck\b|\bgardan\b|गर्दन/i],
   ['foot', /\b(?:foot|feet|heels?|toes?|shins?)\b/i], ['hand', /\bfingers?\b/i], ['joints', /\bjoints?\b|\bjod\w*|जोड़/i],
 ];
 // A worry is not pain (owner decision 2026-12-29): "worried about shoulder pain", "will squats hurt my knees?" and "I don't want to
@@ -307,7 +307,7 @@ export type Pain = { part: string; area: Area | null; /** A sprain they name the
 export const soreAt = (part: string): Pain => ({ part, area: [...injuryAreas([part]).areas][0] ?? null });
 /** The joint a message says hurts, when that is all it says; null for anything a doctor should see first. */
 export function onlySore(text: string): Pain | null {
-  const t = text.replace(/[’‘]/g, "'"), all = LIMBS.filter(([, re]) => re.test(t)), limbs = all.length > 1 ? all.filter(([n]) => n !== 'joints') : all; // "my knee joint" is a knee
+  const t = text.replace(/[’‘]/g, "'").replace(/\b(?:lifting|training|running|going to (?:the )?gym|working out)\b[^.?!]{0,15}\bfor \w+ (?:weeks?|months?|years?)\b/i, ' '), all = LIMBS.filter(([, re]) => re.test(t)), limbs = all.length > 1 ? all.filter(([n]) => n !== 'joints') : all; // "my knee joint" is a knee
   if (limbs.length !== 1 || /\bshins?\b/i.test(t) || SEVERE.test(t) || NOT_ONLY_SORE.test(t) || MEDICINE.test(t) || READING.test(t) || CONDITIONS.some((c) => new RegExp(`\\b(?:${c.said})\\b`, 'i').test(t))) return null;
   // The first pattern is pain in a place and SORE_JOINT a sore joint (by name: its place in the list moved, and a sore knee got no help); every other one is an illness or an injury with a name.
   const sprain = /\bsprain(?:s|ed)?\b/i.test(t);

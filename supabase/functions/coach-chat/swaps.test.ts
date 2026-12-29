@@ -75,6 +75,10 @@ test('a swap with the new food named compares both (fresh questions 2026-12-29)'
   assert.match(ask('can i swap roti for low carb millet wraps')!, /only the label can tell[^]*That changes little:\*\* 2 jowar flatbreads/);
   assert.match(ask("can't afford whey, looking for a cheaper veg protein shake alternative")!, /^\*\*Yes, food can do the job of a scoop of whey/);
 });
+test('a dish without figures gets a list, never a wrong comparison (fresh questions 2026-12-29)', () => {
+  for (const m of ['can i swap mac and cheese for a lower carb veg option?', 'i wanna swap banana bread for something with less carbs']) { const a = ask(m)!; assert.match(a, /^I have no checked figures for that dish/, m); assert.doesNotMatch(a, /^Before:/m, m); }
+  assert.match(ask('i wanna swap fried samosa for low carb, maybe chicken pakora', { restrictions: ['lactose'] })!, /in place of the samosa/);
+});
 test('a diet, an allergy or both said in the message counts', () => {
   assert.equal(dietSaid('i am vegetarian, swap rice', 'non_vegetarian'), 'vegetarian');
   assert.equal(dietSaid('swap rice', 'vegan'), 'vegan');
