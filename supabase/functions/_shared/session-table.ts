@@ -291,7 +291,7 @@ export const CARE: Record<Area, string[]> = {
 };
 // The Train tab's names (exercise_guide.dart) in the words of the lists above: "Squat (loaded)", "High knees against a wall", "Bodyweight standing row".
 export const listName = (n: string) => n.toLowerCase().replace(/ \(loaded\)$| against a wall$|^bodyweight (?=standing row$)/, '');
-const AREA_NAME: Record<Area, string> = { knee: 'knee', ankle: 'ankle', wrist: 'wrist', shoulder: 'shoulder', lowerBack: 'lower back' };
+export const AREA_NAME: Record<Area, string> = { knee: 'knee', ankle: 'ankle', wrist: 'wrist', shoulder: 'shoulder', lowerBack: 'lower back' };
 // The words of LOADS that name a lift or a sport, not a whole day or a body part.
 const ANY_TRAINING = /^(?:legs?|lower body|upper body|quads?|cal(?:f|ves)|walk\w*|cardio|sports?|chest|arms?|biceps|triceps|heavy|grip|stairs|(?:push|pull) day)$/i;
 /** A line for a question about a lift or sport that loads a joint they have an injury on ("How do I fix my squat form?" got "hips below parallel" with a knee injury saved, fresh questions 2026-12-24). */

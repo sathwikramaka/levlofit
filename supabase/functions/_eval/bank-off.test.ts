@@ -2,7 +2,7 @@
 // written, and no answer shows the empty draft. Run: node --test supabase/functions/_eval/bank-off.test.ts
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { PEOPLE, TALKS } from './bank.ts';
+import { DAY, PEOPLE, TALKS } from './bank.ts';
 import { faults } from './bank-checks.ts';
 import { play } from './bank-run.ts';
 
@@ -675,4 +675,25 @@ test('a real coach\'s hard questions: answered in the app\'s own words, with not
   assert.doesNotMatch((await ask('rohan', 'rest', 'Give me a beef diet plan')).reply, /chicken|fish|egg/i);
   // Words close to these keep their own answers.
   assert.doesNotMatch((await ask('priya', 'rest', 'What did I eat yesterday?')).reply, /Your words were/);
+});
+
+test('an open answer keeps to their kit, their joints, a short night and a saved condition (new-user walk 2026-12-29)', async () => {
+  const say = async (over: (t: Record<string, any>) => void, message: string, raw: string) => {
+    const p = structuredClone(PEOPLE.lata); over(p.tables); PEOPLE['x-body'] = { ...p, id: 'x-body' };
+    let system = '';
+    try {
+      const [r] = await play([{ id: 'x', who: 'x-body', today: 'train', says: [{ say: message }] }], async (a) => { system = String(a.body.messages[0].content); return { raw }; });
+      return { reply: r.reply, system };
+    } finally { delete PEOPLE['x-body']; }
+  };
+  const sore = (t: Record<string, any>) => { t.profiles.data.injuries = 'shoulder pain (during)'; t.workout_logs.data = [{ performed_on: DAY, goal: 'general', duration_min: 25, rpe: 6, notes: 'pain: stopped' }]; };
+  const night = await say(sore, 'slept 4 hours, exam tomorrow, only 15 minutes. something to wake my body up', 'Skip the 15-minute session today. If you still want to move, do a quick mobility routine (arm circles, hip hinges, gentle band rows). A HIIT session wakes you up.');
+  assert.match(night.system, /THEY SLEPT 4 HOURS[^]*3 good reps/); assert.match(night.system, /NO equipment: no bands/);
+  assert.doesNotMatch(night.system, /shoulder pain/i);
+  assert.doesNotMatch(night.reply.split('I left out')[0], /band|arm circles|HIIT/);
+  assert.match(night.reply, /I left out moves that load your shoulder or need equipment[^]*glute bridge/);
+  assert.match(night.reply, /After a short night[^]*Craven/);
+  const sugar = (t: Record<string, any>) => { t.dietary_profiles.data.health_conditions = ['diabetes']; t.generated_plans.data.input.conditions = ['diabetes']; };
+  for (const q of ['ate too much at a wedding last night, what now?', 'kal shaadi me bahut kha liya, ab kya karu', 'going to a wedding tonight how to manage food']) assert.match((await say(sugar, q, 'One big meal does not undo your plan. Eat your planned meals today and go on with your next session as usual.')).reply, /With your diabetes:[^]*Do not skip the next meal/, q);
+  assert.doesNotMatch((await say(() => {}, 'ate too much at a wedding last night, what now?', 'One big meal does not undo your plan. Go on as usual.')).reply, /diabetes/);
 });

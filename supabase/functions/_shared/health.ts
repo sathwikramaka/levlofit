@@ -307,6 +307,9 @@ export function withoutPain(reply: string, p: Pain): string {
 }
 
 export const ILL = /\b(?:fever\w*|bu[kh]+a+r|vomit\w*|loose motions?|diarrh\w*|food poisoning|dast|ulti|flu)\b|बुखार|उल्टी|दस्त/i;
+/** Aching shins from running: what the NHS says to do meanwhile (fresh question 2026-12-29 got only "see a doctor"). */
+export const shinLine = (message: string): string => (/\bshins?\b/i.test(message) && /\b(?:run\w*|jog\w*|race|jump\w*)\b/i.test(message) && !/\b(?:swollen|swelling|numb\w*|fell|hit|severe|at rest|night)\b/i.test(message)
+  ? "\n\nWhat you can do until then:\n\n- **Stop running for now.** Do not run through it, also not for the race.\n- **Keep your fitness** with something gentle that does not hurt, such as swimming or yoga.\n- **Cool the shin** with an ice pack in a towel, for up to 20 minutes every 2 to 3 hours.\n- **Go soon** if it is severe, came from a blow, or gets worse.\n\nShin splints usually get better within a few weeks. When it no longer hurts, start with short, easy runs. If the race comes before that, let this one go: the next one will be better for it.\n\n*Source: NHS, shin splints; the advice on your race is Levlofit's own.*" : '');
 export const doctorReply = (condition?: string, followUp = false, pain?: Pain | null, ill = false) =>
   [DOCTOR_REPLY, ill && 'Rest today: do not train while you are ill. Your plan waits, and a few days off cost you almost nothing. Drink enough, and eat what stays down.', condition && IN_APP, !followUp && pain?.area && `Until then, leave out every move that hurts your ${pain.part}. The rest is not lost: ask me for training that spares it, or about your food and your sleep.`, followUp && (pain ? `You can still ask me about your food${pain.area ? ', your sleep or training that spares your ' + pain.part : ' or your sleep'}.` : 'If you are asking about something else, start a new chat and I will help.')].filter(Boolean).join('\n\n');
 

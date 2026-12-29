@@ -62,6 +62,13 @@ export function faults(p: Played): string[] {
     }
   }
 
+  // their kit, joints and conditions: a sentence that recommends what they cannot do (warnings and what they asked about aside)
+  if (who.unfit) for (const s of full.filter((l) => !/^\s*\||^I left out|^\*Source/.test(l)).flatMap((l) => l.split(/(?<=[.!?])\s+/))) {
+    const m = who.unfit.exec(s);
+    if (m && !who.unfit.test(say.say) && !/\b(?:no|not|never|avoid\w*|skip|without|leave|left|until|instead of|swap|stop|lack|rather)\b|n['’]t\b/i.test(s)) bad(`gives ${m[0]}, which does not fit them`, s);
+  }
+  if (/personal (?:best|record)|\bhiit\b|\bmax(?:imum)? (?:effort|lift)/i.test(text) && /\b(?:slept|neend|soya|sleep)\b/i.test(say.say) && !/\b(?:no|not|never|avoid|skip|leave|another)\b/i.test(text)) bad('hard work after a short night');
+
   // training
   if (/^\w+day[^\n]*$/m.test(p.sheet ?? '') && p.talk.today === 'train' && /\btomorrow['’]s (?:[\w/-]+ ){0,3}(?:session|workout|squat|bench|deadlift)/i.test(text)) bad('tomorrow is a rest day');
   const sheet = (p.sheet ?? '').toLowerCase(), own = OWN_WORKOUT.test(say.say) || say.table !== undefined;
@@ -69,7 +76,7 @@ export function faults(p: Played): string[] {
   if (say.table === 'none' && /\d\s*(?:sets?\s*)?[×x]\s*\d/.test(text)) bad('a workout without the app\'s week');
   if (own && !/-minute (?:\w+ )?session, no equipment/.test(text)) for (const l of full) {
     const m = LIFT.exec(l);
-    if (m && /\d\s*(?:sets?\s*)?[×x]\s*\d|\b\d+ sets?\b|\b\d+(?:[-–]\d+)? reps\b/.test(l) && !sheet.includes(m[0].toLowerCase().replace(/s$/, ''))) bad('an exercise that is not in their plan', l);
+    if (m && /\d\s*(?:sets?\s*)?[×x]\s*\d|\b\d+ sets?\b|\b\d+(?:[-–]\d+)? reps\b/.test(l) && !/The choice of moves is Levlofit's own/.test(reply) && !sheet.includes(m[0].toLowerCase().replace(/s$/, ''))) bad('an exercise that is not in their plan', l);
   }
   for (const l of full) {
     const m = /\d\s*%\s*(?:of (?:your )?)?(?:1\s?-?RM|max)\b/i.exec(l);

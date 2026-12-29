@@ -201,7 +201,8 @@ const sections: LegalSection[] = [
         <p>
           In a long chat it also sends the running summary of that chat&rsquo;s older messages, as part of the chat. To write that summary, our server sends
           Groq only the previous summary and the older messages of that chat, nothing else. Only when you ask to change today&rsquo;s session, it sends the
-          names of today&rsquo;s moves and the replacements Levlofit has checked against your equipment and injury notes; when you ask to train on another day,
+          names of today&rsquo;s moves and the replacements Levlofit has checked against your equipment and injury notes; when you ask about training and noted an injury, or slept very little, a
+          short list of moves that fit you, never which joint it is about; when you ask to train on another day,
           the free days later this week; when you ask for an easier day, only that a lighter session is possible. Only when you ask to log something you
           ate, it sends the names of up to 30 foods from your own food diary that fit your diet, so it can propose diary entries for you to confirm. Only when you ask to change your body goal, diet pace or
           training days, it sends your current pace and, for each change your plan&rsquo;s checks allow, the calorie, protein and training-day figures the

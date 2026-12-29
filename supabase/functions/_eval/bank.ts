@@ -19,12 +19,14 @@ export function daysOf(today: Talk['today'], days: number): { on: number[]; rest
 }
 export const NOW = Date.parse(`${DAY}T06:30:00Z`);
 
-export type Person = { id: string; tables: Record<string, any>; never: RegExp; train: string[][] };
+export type Person = { id: string; tables: Record<string, any>; never: RegExp; train: string[][]; unfit?: RegExp };
 type Spec = {
   id: string; name: string; birthYear: number; sex: 'male' | 'female'; cm: number; kg: number; weightGoal: string; diet: string;
   restrictions?: string[]; otherRestrictions?: string[]; flags?: string[]; conditions?: string[]; injuries?: string; equipment: 'none' | 'home' | 'gym';
   goal: string; goalName: string; kind: string; experience: string; days: number; minutes: number; facts?: [string, string][]; profile?: object; food?: object;
-  daily?: object[]; logs?: object[]; never: RegExp; train: string[][];
+  daily?: object[]; logs?: object[]; never: RegExp; train: string[][]; sleep?: number;
+  /** Moves and kit no answer may give them, in words of its own: never copied from fits.ts, which it checks. */
+  unfit?: RegExp;
 };
 
 const SETS = '3 sets × 8–12 reps, 1–3 left in the tank';
@@ -44,17 +46,17 @@ export function week(p: Person, on: number[], minutes = 45): string {
   return out.join('\n');
 }
 
-function person(s: Spec): Person {
+export function person(s: Spec): Person {
   const input = validateInput({
     ageYears: 2026 - s.birthYear, sex: s.sex, heightCm: s.cm, weightKg: s.kg, weightGoal: s.weightGoal, diet: s.diet, restrictions: s.restrictions ?? [], otherRestrictions: s.otherRestrictions ?? [],
     goals: [{ goal: s.goal, name: s.goalName, kind: s.kind, experience: s.experience, coachLedFromLevel: null }],
-    daysPerWeek: s.days, sessionMinutes: s.minutes, dailyActivity: 'light', sleepHours: 7, healthFlags: s.flags ?? [], conditions: s.conditions ?? [], injuries: s.injuries ?? null, equipment: s.equipment, equipmentItems: [],
+    daysPerWeek: s.days, sessionMinutes: s.minutes, dailyActivity: 'light', sleepHours: s.sleep ?? 7, healthFlags: s.flags ?? [], conditions: s.conditions ?? [], injuries: s.injuries ?? null, equipment: s.equipment, equipmentItems: [],
   });
   const plan = generatePlan(input), created = `${moved('2026-11-25')}T06:00:00Z`;
   return {
-    id: s.id, never: s.never, train: s.train,
+    id: s.id, never: s.never, train: s.train, unfit: s.unfit,
     tables: {
-      profiles: { data: { display_name: s.name, sex: s.sex, birth_year: s.birthYear, height_cm: s.cm, weight_kg: s.kg, weight_goal: s.weightGoal, equipment: s.equipment, equipment_items: [], days_per_week: s.days, session_minutes: s.minutes, daily_activity: 'light', sleep_hours: 7, injuries: s.injuries ?? null, water_target_ml: 2500, health_flags: s.flags ?? [], training_days: [], training_time: 'varies', body_type: null, ...s.profile } },
+      profiles: { data: { display_name: s.name, sex: s.sex, birth_year: s.birthYear, height_cm: s.cm, weight_kg: s.kg, weight_goal: s.weightGoal, equipment: s.equipment, equipment_items: [], days_per_week: s.days, session_minutes: s.minutes, daily_activity: 'light', sleep_hours: s.sleep ?? 7, injuries: s.injuries ?? null, water_target_ml: 2500, health_flags: s.flags ?? [], training_days: [], training_time: 'varies', body_type: null, ...s.profile } },
       generated_plans: { data: { plan, input, created_at: created } },
       user_goals: { data: [{ goal: s.goal, priority: 1, experience: s.experience }] },
       coach_facts: { data: (s.facts ?? []).map(([category, fact], i) => ({ id: i + 1, category, fact, status: 'confirmed' })) },

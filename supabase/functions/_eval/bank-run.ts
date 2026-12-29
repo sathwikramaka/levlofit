@@ -1,7 +1,9 @@
 // Plays the conversation bank (bank.ts) through the real coach-chat handler, with the fake database, and checks every answer.
 //   node supabase/functions/_eval/bank-run.ts record <file.json> <ollama model> [talk ids]   asks the local model, keeps its answers
 //   node supabase/functions/_eval/bank-run.ts replay <file.json> [talk ids]                  the kept answers through today's code
-// Prints the faults; the whole conversations go to <file>.txt. Nothing but Ollama on this computer is called.
+// Prints the faults; the whole conversations go to <file>.txt. Nothing but Ollama on this computer is called, unless the model is "groq:<model>":
+//   node --env-file=<file outside the repo with LLM_API_KEY=...> supabase/functions/_eval/bank-run.ts record <file.json> groq:openai/gpt-oss-120b key
+// asks the live app's first AI model with the owner's own test key, about invented people only, paced for the free limit. "key": the short list for it.
 import { register } from 'node:module';
 import fs from 'node:fs';
 import { pathToFileURL } from 'node:url';
@@ -10,6 +12,9 @@ import { fakeClient } from '../_test/supabase-server-mock.mjs';
 import { DAY, daysOf, NOW, PEOPLE, type Person, type Say, type Talk, TALKS, TODAY, week } from './bank.ts';
 import { FOOD_ROWS } from './live-replies.ts';
 import { faults } from './bank-checks.ts';
+import { BLIND, FRESH, KEY, MESSY } from './messy.ts';
+
+const SETS: Record<string, Talk[]> = { messy: MESSY, blind: BLIND, fresh: FRESH, key: KEY };
 
 register('../_test/npm-loader.mjs', import.meta.url);
 
@@ -73,7 +78,7 @@ export async function play(talks: Talk[], answer: (a: Asked) => Promise<{ raw: s
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const [mode, file, ...rest] = process.argv.slice(2), kept: Kept = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};
-  const model = mode === 'record' ? rest.shift()! : '', talks = TALKS.filter((t) => !rest.length || rest.includes(t.id));
+  const model = mode === 'record' ? rest.shift()! : '', talks = rest[0] in SETS ? SETS[rest[0]].filter((t) => rest.length === 1 || rest.includes(t.id)) : TALKS.filter((t) => !rest.length || rest.includes(t.id));
   const local = async (a: Asked) => {
     const { reasoning_effort: effort, reasoning_format: _f, ...b } = a.body, t0 = Real.now();
     const r = await (await fetch0('http://127.0.0.1:11434/v1/chat/completions', { method: 'POST', body: JSON.stringify({ ...b, model, reasoning_effort: /gpt-?oss/.test(model) ? (effort === 'low' ? 'low' : 'medium') : 'none' }) }) // gpt-oss as the live service asks it
@@ -84,7 +89,23 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
     return kept[a.key];
   };
   const fetch0 = globalThis.fetch;
-  const played = await play(talks, mode === 'record' ? local : async (a) => kept[a.key] ?? null);
+  // The free limit is 8,000 tokens a minute: after each talk it waits until what was used is free again.
+  let used = 0;
+  const groq = async (a: Asked): Promise<{ raw: string; finish?: string } | null> => {
+    if (kept[a.key]) return kept[a.key]; // a second run goes on where the first one stopped
+    const t0 = Real.now(), res = await fetch0('https://api.groq.com/openai/v1/chat/completions', { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${process.env.LLM_API_KEY}` }, body: JSON.stringify({ ...a.body, model: model.slice(5) }) });
+    if (!res.ok) { process.stdout.write(`  ${a.key}: Groq answered ${res.status}, left for the next run\n`); used = 8000; return null; }
+    const r = await res.json(), c = r.choices?.[0];
+    used += r.usage?.total_tokens ?? 6000;
+    kept[a.key] = { raw: c?.message?.content ?? '', prompt: r.usage?.prompt_tokens, ms: Real.now() - t0, finish: c?.finish_reason };
+    fs.writeFileSync(file, JSON.stringify(kept, null, 1));
+    return kept[a.key];
+  };
+  const live = model.startsWith('groq:');
+  if (live && !process.env.LLM_API_KEY) { console.log('No LLM_API_KEY: start it with node --env-file=<your file>'); process.exit(2); }
+  const played: Played[] = [];
+  if (live) for (const talk of talks) { used = 0; played.push(...await play([talk], groq)); if (used && talk !== talks.at(-1)) await new Promise((ok) => setTimeout(ok, Math.min(65000, used / 8000 * 60000))); }
+  else played.push(...await play(talks, mode === 'record' ? local : async (a) => kept[a.key] ?? null));
   let bad = 0, missing = 0;
   const text = played.map((p) => {
     const f = p.missing ? ['no kept answer for this request'] : faults(p);

@@ -5105,7 +5105,7 @@ test('claims: an effect on the body or a figure that nothing checked backs is cu
   fakeLlm(['Cold showers boost testosterone and speed up fat burning. They also improve circulation and reduce muscle soreness for hours.']);
   const b = await (await post({ message: 'Are cold showers after football useful?', threadId: THREAD })).json();
   assert.doesNotMatch(b.reply, /testosterone|circulation|fat burning/);
-  assert.match(b.reply, /^(?:This is what the Levlofit Handbook says about it:|I have no checked source for that)/);
+  assert.match(b.reply, /^(?:This is what the Levlofit Handbook says about it:|I cannot back that one with a study)/);
 });
 
 const { urgentReply: urgentNow, shakyReply, skinReply } = await import('../_shared/red-flags.ts');

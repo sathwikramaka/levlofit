@@ -19,6 +19,7 @@ import {
   APP_LIMITS, appHelp, foodLogAnswer, hiddenAnswer, hiddenNote, liftLog, conditionDietAnswer, crashAnswer, busyAnswer, eventAnswer, fastAnswer, fastTerms, fastTrainAnswer, momentRule, overateAnswer, weightJumpAnswer, withoutEarlyReview, withoutAvoided, leftOutLine, withoutNeedlessRefusals, withoutBeef, withoutFalseAppClaims, withoutFalseLogged, withPlanPace, withRightDays, acceptSummary, buildCoachContext, isSupplementTalk, supplementsNamed, localDayOf, firstSentences, HISTORY_LIMIT, isLiftTalk, isProgressTalk, PROGRESS_DAYS, PROGRESS_RULES, summariseProgress, WEIGHT_DAYS, isFoodTalk, isSmallTalk, SMALL_TALK_BLOCK, SMALL_TALK_MAX_WORDS, wordCount, newSuggestions, parseSheet, parseSteps, replyProblem, restrictedReply, allergyTerms, ateExcluded, restrictedMentions, restrictedTerms,
   summariseFoodLog, summariseLifts, summaryDue, SUMMARY_KEEP, SUMMARY_MIN_LEFT_MS, SUMMARY_READ, SUMMARY_RULES, SUMMARY_TIMEOUT_MS, summaryRequest,
   summaryTurns, type Fact,
+  isInjuryRelevant,
 } from '../_shared/coach-context.ts';
 import { chainFromEnv, completeWithFallback, endCleanly, type LlmResult, estimateTokens, type LlmConfig, MIN_REPLY_TOKENS, statusForFailure, type Turn } from '../_shared/llm.ts';
 import { lostAnswer, lostList, saysLittle, withoutUnsupported } from '../_shared/claims.ts';
@@ -27,6 +28,8 @@ import { kitchenOf, kitchenRule, withinKitchen, withSoakTimes } from '../_shared
 import { buildFood, DAY_LEAD, NO_FIGURES, ideaFigures, dayDraft, dayOnly, compareAnswer, insteadAnswer, recipeAsk, recipeDraft, mealAnswer, messAnswer, FOOD_CODES, FOOD_NUMBER_RULES, foodFacts, foodFiguresBlock, type FoodRow, GAP_TITLE, ownNumbers, POWDER_ASK, powderAnswer, powderOffer, powderSaid } from '../_shared/food-facts.ts';
 import { aroundPain, injuryCare, isOwnSession, nextNotTomorrow, ownSession, ownWarmUp, spelled, type SessionChanges, shortWeek, splitDay } from '../_shared/session-table.ts';
 import { asksCarbs, commonFacts, nearestAnswer } from '../_shared/common-answers.ts';
+import { type Body, conditionCare, fitRule, shortNight, shortNightLine, shortNightRule, soreAnswer, withFittingMoves, withoutHardWork, withoutInjuryQuestion } from '../_shared/fits.ts';
+import { movesFor, realLife, reworded } from '../_shared/real-life.ts';
 import { momentAnswer } from '../_shared/moments.ts';
 import { dayPlan } from '../_shared/day-plan.ts';
 import { goalsAnswer, againAnswer, dayGaps, foodToday, withPlannedMeal, mealChange, noMorePaneer, excludedAnswer, THAT, AFTER_TOO, WARM_ASK, bare, instead, listLead, MESS_ASK, ROTI_ASK, ROTI_LEAD, recallAnswer, savedAnswer, type Them, type Simple, simpleQuestion } from '../_shared/no-ai.ts';
@@ -41,8 +44,8 @@ import { checkMeal, diaryFoods, isMealLogTalk, loggableFoods, mealBlock, MEAL_LI
 import { ASSESS_RULES, assessContext, type LadderRow, parseAssess, parseLevels, questionsAsked } from '../_shared/assess.ts';
 import { checkPlanChange, isPlanChangeTalk, askedKcal, askedPlanChange, kcalAnswer, PROTEIN_OUTDATED, proteinOutdated, PLAN_LINE, PLAN_REFUSAL, planChangeBlock, type PlanField, settingWrite } from '../_shared/plan-change.ts';
 import { citeResearch, isResearchTalk, researchBlock, researchQuery, RESEARCH_RULES, searchResearch, type ResearchHit } from '../_shared/research.ts';
-import { COACH_RULES, coachBrief, dayAdvice, FOOD_CHAT, FOOD_PICKS, foodAnswers, monthReview, sessionReview, sessionShare, stuckFromLog, withLogFacts, withoutDayLines } from '../_shared/checkins.ts';
-import { ILL, onlySore, medicineReply, doctorReply, emergencyOpen, healthFollowUp, afterFever, healthTopic, helpFor, lockedAnswer, LOCKED_RULE, LOCKED_WEEK, withoutSessions, LOADS, painAsk, painLine, painNow, painRule, WELL_LINE, WELL_RULE, withoutIllness, withoutPain } from '../_shared/health.ts';
+import { COACH_RULES, coachBrief, dayAdvice, FOOD_CHAT, FOOD_PICKS, foodAnswers, monthReview, painLately, sessionReview, sessionShare, stuckFromLog, withLogFacts, withoutDayLines } from '../_shared/checkins.ts';
+import { ILL, onlySore, medicineReply, doctorReply, emergencyOpen, healthFollowUp, shinLine, afterFever, healthTopic, helpFor, lockedAnswer, LOCKED_RULE, LOCKED_WEEK, withoutSessions, LOADS, painAsk, painLine, painNow, painRule, WELL_LINE, WELL_RULE, withoutIllness, withoutPain } from '../_shared/health.ts';
 import { answerAction, dismissAction, dueAction, openDue, readCheckinFacts } from '../_shared/checkin-io.ts';
 import { DOCTOR_FIRST, foodInputs, weightDirection } from '../_shared/plan-engine.ts';
 import { citeWeb, isCurrentTalk, searchWeb, WEB_RULES, WEB_UNAVAILABLE, webBlock, webQuery, type PostLike, type WebHit } from '../_shared/websearch.ts';
@@ -87,7 +90,7 @@ Changing things: you can only propose a change to their session, plan or food di
 
 // Rules for a proposal, sent only with the options they are about: together they took about 700 tokens of every request.
 const SWAP_RULES = `Swaps: only when TODAY'S SWAP OPTIONS is listed and the person asks to change a move in today's session, you may propose one swap: add a line at the very end, "SWAP: <move id> -> <replacement id>", copying both ids exactly from TODAY'S SWAP OPTIONS. Never propose a replacement that is not listed there, and when none is listed say so and suggest asking a trainer. The app checks it and asks the person; nothing changes unless they confirm, so never say it is done.`;
-const NO_SOURCE = 'I have no checked source for that, so I will not guess. Tell me what you want to reach with it, and I can help with your training, your food or your recovery.';
+const NO_SOURCE = 'I cannot back that one with a study I have checked, so I will not guess. Here is what I can do now:\n\n- **Training:** ask "What is my workout today?", or name the muscle you want to train, and I give you moves that fit your equipment and injuries.\n- **Food:** name a meal or a food, and I give you its figures and something better if there is one.\n- **Stuck or tired:** tell me since when, and what you have tried.\n\nWhat do you want to reach with it?';
 const LIGHTER_RULES = `Lighter day: only when TODAY'S SESSION CAN BE MADE LIGHTER is listed and the person asks for an easier day (tired, sore, low energy, poor sleep), you may propose it with a last line "LIGHTER". Pain, chest discomfort, dizziness or feeling ill is not a lighter day: tell them to rest and see a doctor, and do not propose it. The app asks the person; never say it is done.`;
 const MOVE_RULES = `Moving a session: only when TODAY'S SESSION CAN MOVE TO is listed and the person asks to train on another day, you may propose one of the listed days with a last line "MOVE: <date>", copying the date exactly. The app asks the person; never say it is done.`;
 const PLAN_RULES = `Plan changes: only when PLAN CHANGES THAT PASS THE APP'S CHECKS is listed and the person asks to change any part of their protocol (body goal, pace, training days, session minutes, equipment, daily activity, diet type, training time, food budget, cooking time, water target, protein powder kind, or adding or removing a supplement by its id), or agrees after you suggest it, you may propose ONE of the listed changes with a last line "PLAN: <field>=<value>", copied exactly (for a list line "- field: a | b", write PLAN: field=b). When they ask for several, propose the most important one and say they can ask for the next after confirming. Something not listed (a food, a dose, a weekday, a region) cannot be changed from the chat: say where in the app they change it (their plan settings, Build my plate, Supplements). Explain why in a sentence, using their records when PROGRESS is listed. Never state new calorie or protein numbers yourself and never propose anything not listed; when nothing fits, say the plan's checks do not allow it and why if you know. The app shows the change with the plan engine's numbers and asks the person; nothing changes unless they confirm, so never say it is done.`;
@@ -535,7 +538,7 @@ export default {
     // line (owner decision 2026-12-23).
     const pain = newTopic?.ask === 'doctor' || isSmallTalk(message) ? null : painNow(message, rows, saved);
     const health = newTopic ?? (pain ? null : healthFollowUp(message, rows, saved));
-    if (health?.ask === 'doctor') return urgentTurn(ctx as never, body, doctorReply(health.condition, !newTopic, newTopic && !health.condition ? onlySore(message) : null, !!newTopic && !health.condition && ILL.test(message)), true);
+    if (health?.ask === 'doctor') return urgentTurn(ctx as never, body, doctorReply(health.condition, !newTopic, newTopic && !health.condition ? onlySore(message) : null, !!newTopic && !health.condition && ILL.test(message)) + shinLine(message), true);
     const later = health?.ask === 'later'; // food for when they are well again
     const figuresOf = health?.ask === 'later' && health.about || message; // "how much protein is in that?" with the food named
     const aboutPain = pain && painAsk(message, pain);
@@ -639,11 +642,19 @@ export default {
     // Outside India the model names no number of its own; the fixed emergency reply has the country's.
     const rulesText = helpFor(body.country)?.call === '112' ? RULES : RULES.replace('call 112 in India, or the local emergency number', 'call the local emergency number');
     const checkedFacts = smallTalk ? '' : commonFacts(message, inputs.recentUserMessages?.[0]);
+    // Their kit, a noted joint and last night's sleep (fits.ts): told to the AI as a list of moves, checked again in its answer.
+    const doable: Body = {
+      rules: swapRules(profile.data, known), sore: !!loadedCheckins && painLately(loadedCheckins.facts), said: [message, ...(inputs.recentUserMessages ?? []).slice(0, 3)],
+      own: `${sheet.week ?? ''} ${listOf((profile.data as { equipment_items?: unknown } | null)?.equipment_items).join(' ')} ${known.filter((f) => f.status === 'confirmed' && f.category === 'equipment').map((f) => f.fact).join(' ')}`,
+    };
+    const night = shortNight(message), fits = !smallTalk && !isLocked && !pain && (night !== null || isInjuryRelevant(message, inputs.recentUserMessages)) ? fitRule(doable) : null;
     const assemble = () => {
       const f = buildCoachContext(ctxIn);
       if (brief) f.text += `\n\n${brief}`;
       if (f.withFood) f.text += `\n\n${FOOD_NUMBER_RULES}${figuresText ? `\n${figuresText}` : ''}`;
       if (f.withFood && kitchen) f.text += `\n\n${kitchenRule(kitchen)}`;
+      if (fits) f.text += `\n\n${fits}`;
+      if (night !== null) f.text += `\n\n${shortNightRule(night)}`;
       if (sore.length) f.text += `\n\n${soreRule(sore)}`;
       if (isLocked) f.text += `\n\n${LOCKED_RULE}`;
       if (pain) f.text += `\n\n${painRule(pain)}`;
@@ -757,7 +768,13 @@ export default {
     // Asked the same again, the first answer did not help: the AI's turn.
     // A move they turn down, or a push day: from the app's own moves, never on a medical hold, in pregnancy or with a saved condition.
     const kit = swapRules(profile.data, known), movesNow = pain || later || careful || editFrom !== null || smallTalk || today && rules && swapAnswer(spelled(message), today.ids, rules, null) ? null : otherMoves(spelled(message), kit) ?? splitDay(message, kit);
-    const fixed = moment ?? leftOutFood ?? movesNow ?? (kept && kept.length > 200 && stored.some((m) => m.role === 'assistant' && m.content.includes(kept.split('\n')[0])) ? null : kept);
+    // What people really ask a coach (real-life.ts): moves, doses and evidence from the app, never the AI's own pick.
+    const once = (a: string | null) => (a && a.length > 200 && stored.some((m) => m.role === 'assistant' && m.content.includes(a.split('\n')[0])) ? null : a);
+    const busyWithReal = smallTalk || !!pain || !!later || isLocked || !!currentTalk || editFrom !== null;
+    const whoAsks = { body: doable, conditions: saved.conditions, health: careful, gaining, hold: them.hold === true, names: them.names! };
+    const real = busyWithReal ? null : once(realLife(spelled(message), whoAsks) ?? realLife(message, whoAsks));
+    const chatty = busyWithReal ? null : reworded(message);
+    const fixed = moment ?? leftOutFood ?? movesNow ?? real ?? once(kept) ?? (busyWithReal ? null : once(movesFor(message, whoAsks)) ?? once(chatty ? savedAnswer(chatty, [], them) : null));
     // An answer the code writes needs no AI: it works when every provider is out, and leaves the free limit to other questions.
     // Their own meals for today, from the app. A sore shoulder or an earlier worry does not change what is on the plate.
     const theirFood = smallTalk ? null : foodToday(message, sheet.meals, saved.conditions, them)
@@ -768,7 +785,8 @@ export default {
       planDays: loadedCheckins ? Math.floor((Date.parse(localDay) - Date.parse(loadedCheckins.facts.planCreatedAt.slice(0, 10))) / 864e5) : null,
     });
     const theirSession = loadedCheckins && !isLocked && !pain && !health && !later && editFrom === null ? sessionReview(message, loadedCheckins.facts) : null;
-    const ready = appHelp(message) ?? theirFood ?? theirDay ?? theirSession ?? liftLog(message, inputs.lifts) ?? foodLogAnswer(message, inputs.foodLog, localDay, { kcal: Number(nutrition.energyKcal) || null, protein: Number(nutrition.proteinG) || null }) ?? byPace?.reply ?? fixed;
+    const soreFirst = fixed === real && real !== null || smallTalk || pain || health || later || isLocked || editFrom !== null ? null : soreAnswer(message, doable);
+    const ready = appHelp(message) ?? theirFood ?? theirDay ?? soreFirst ?? theirSession ?? liftLog(message, inputs.lifts) ?? foodLogAnswer(message, inputs.foodLog, localDay, { kcal: Number(nutrition.energyKcal) || null, protein: Number(nutrition.proteinG) || null }) ?? byPace?.reply ?? fixed;
     let codeDraft: string | null = theirFood ?? theirDay; // a meal the app put together
     // "What is my workout today?" with an old injury: their session without the moves the app sets aside for it.
     const ownInjury = injuredAreas.size > 0 && !/\b(?:tomorrow|kal|week|schedule|plan)\b/i.test(message) && simpleQuestion(message, inputs.recentUserMessages)?.kind === 'session';
@@ -886,7 +904,7 @@ export default {
       const kept = check(raw);
       if ((poor || thin) && !named.length && !pain) {
         const was = [poor, lost];
-        // One more try before "I have no checked source": the same question, told what went wrong.
+        // One more try before "I cannot back that one": the same question, told what went wrong.
         const fix = '\n\nYOUR DRAFT rested on claims or figures that stand nowhere above, so it was not used. Answer again in 2 to 6 short sentences. Say what to do, using only their plan, their logs, the CHECKED FACTS and the HANDBOOK passages above. Do not say what a food, drink, habit or exercise does to the body or to an illness unless it stands there, and give no figure that is not above. If that is not enough to answer, say in one sentence that you have no checked source for it, and what you can help with instead.';
         const retry = await completeWithFallback(chain, { system: `${head}\n\n${first.text}${fix}`, turns, deadline, maxTokens: REPLY_TOKENS });
         console.log(JSON.stringify({ event: 'claims_retry', ok: retry.ok }));
@@ -969,7 +987,7 @@ export default {
     // [H:...] marker is removed, so the reply never shows a Handbook citation that was not retrieved for it.
     // Internal labels out, solid foods in grams (live AI test 2026-12-22).
     const loggedToday = logs.error ? null : inputs.logs.some((l) => String(l.performed_on).slice(0, 10) === localDay);
-    raw = appHelp(message) ?? theirFood ?? theirSession ?? fixed ?? withPlanPace(withRightDays(nextNotTomorrow(withoutFalseLogged(withoutEarlyReview(withoutFalseAppClaims(loadedCheckins ? withLogFacts(sessionShare(raw), loadedCheckins.facts) : sessionShare(raw)), message, loggedToday), message, loggedToday), sheet.week, localDay, changes), localDay, message), (plan.data.plan as { timeline?: { weightChange?: { kgPerWeek?: unknown } } } | null)?.timeline?.weightChange?.kgPerWeek);
+    raw = appHelp(message) ?? theirFood ?? soreFirst ?? theirSession ?? fixed ?? withPlanPace(withRightDays(nextNotTomorrow(withoutFalseLogged(withoutEarlyReview(withoutFalseAppClaims(loadedCheckins ? withLogFacts(sessionShare(raw), loadedCheckins.facts) : sessionShare(raw)), message, loggedToday), message, loggedToday), sheet.week, localDay, changes), localDay, message), (plan.data.plan as { timeline?: { weightChange?: { kgPerWeek?: unknown } } } | null)?.timeline?.weightChange?.kgPerWeek);
     // Data field names in plain words and food table totals added up in code (live test 2026-12-23).
     raw = solidsInGrams(plainNames(stripLabels(raw), sentKeys));
     // Every food number is written here from the app's food data and their plan (owner decision 2026-12-23), and there
@@ -1042,7 +1060,8 @@ export default {
       // An answer the app wrote whole (their meals, day, logs) has no guess in it: the filters for the AI's words cut the foods out of "which vitamins am I missing" (2026-12-27).
       const guessed = (a: string) => (ready || busy || codeOnly ? a : withoutGuesses(a, `${head}\n${first.text}\n${turns.map((t) => t.content).join('\n')}`));
       const text = (ready || busy || codeOnly ? (a: string) => a : (a: string) => withoutDangling(wrote, a))(tidyLists(lighterMeansLighter(withoutJumps(withoutPainFixes(withoutInjuryTips(fixed ? answer : withoutFoodClaims((busy || ready ? (a: string) => a : (a: string) => withoutUnsourced(guessed(a), message))(withoutNeedlessRefusals(later ? withoutIllness(saved.conditions.length ? withoutMedicalTips(answer) : answer) : saved.conditions.length ? withoutMedicalTips(answer) : answer, terms, [message, ...(inputs.recentUserMessages ?? [])].join('\n'))), message))), message))));
-      const cared = withNutCare(withBalanceCare(text), restrictedMentions('peanuts', allergyTerms(diet.data ?? null)).length > 0);
+      const possible = ready || codeOnly || fixed || smallTalk ? text : withoutInjuryQuestion(withFittingMoves(night !== null ? withoutHardWork(text) : text, doable), doable);
+      const cared = withNutCare(withBalanceCare(possible), restrictedMentions('peanuts', allergyTerms(diet.data ?? null)).length > 0);
       const sourced = citeResearch(withClinicalSafety(withSupplementSafety(cared, aboutSupplements), careful && HARD_EFFORT.test(`${message}\n${text}`) || health?.ask === 'plan' || isClinicalTalk(message) || (saved.conditions.length > 0 && (text.includes(GAP_TITLE) || text.includes('This day has about') || asksIfOk(message)))), research);
       if (named.length && !leftOutFood) return restrictedReply(named);
       return citeWeb(sourced.text, web).text + (fixed || smallTalk ? '' : hiddenNote(sourced.text, diet.data ?? null)) + (smallTalk || pain ? '' : injuryCare(message, sourced.text, injuredAreas)) + (leftOut ? `\n\n${leftOut}` : '') + (pain ? `\n\n${painLine(pain)}` : '') + (later ? `\n\n${WELL_LINE}` : '');
@@ -1067,7 +1086,10 @@ export default {
       if (set.error || (set.data ?? []).length) advice = null; // already lighter or moved
     }
     const old = foodTalk && !smallTalk && proteinOutdated(plan.data.input, plan.data.plan) && !told(PROTEIN_OUTDATED) ? PROTEIN_OUTDATED : null;
-    const ours = [old, advice?.text].filter(Boolean).map((l) => `\n\n${l}`).join('');
+    // What the AI may not say about a saved condition, and a short night it did not mention: the app's own checked lines.
+    const nightLine = night === null || smallTalk || ready || codeOnly || fixed || pain || !isInjuryRelevant(message) && !/\b(?:train|gym|work-?out|session)/i.test(reply) ? '' : shortNightLine(night, reply);
+    const care = smallTalk || gentle || pain || later || byPace ? '' : conditionCare(message, saved.conditions, reply).trim();
+    const ours = [nightLine, care && told(care.slice(0, 60)) ? '' : care, old, advice?.text].filter(Boolean).map((l) => `\n\n${l}`).join('');
     reply = reply.slice(0, REPLY_CHARS - ours.length) + (reply ? ours : '');
     if (!reply) return fail(502, 'Assistant is busy, try again in a minute');
 
