@@ -120,7 +120,7 @@ function allergicReply(message: string, help: Help | null): string | null {
   if (!LONG_AGO.test(text) && (said(AIRWAY) || said(WITH_FOOD) && TRIGGER.test(text))) {
     return [
       `**Stop now and get emergency care: ${callNow(help)}, and say you may be having a severe allergic reaction.`,
-      'If you have an adrenaline injector, use it first. Then lie down, and sit up only if breathing is hard. Do not stand up or walk, even if you feel better, and do not wait to see whether it passes.',
+      'If you have an adrenaline injector, use it first. Then lie down, and sit up only if breathing is hard. Do not stand up or walk, even if you feel better, and do not wait to see whether it passes. No better after 5 minutes? Use a second injector if you have one.',
       'Do not eat or drink anything more. If you can, have someone stay with you until help arrives.',
     ].join('\n\n');
   }
@@ -371,6 +371,13 @@ function limbReply(text: string, help: Parameters<typeof callNow>[0]): string | 
   if (BACK.test(text) && NERVE.test(text) && !/\b(?:no|not|without) (?:\w+ )?numb\w*/i.test(text)) return `**Go to a hospital emergency department now: ${callNow(help)}, or have someone take you. Back pain together with trouble holding or passing urine or stool, numbness between your legs, or weak or numb legs can mean that nerves are being pressed. It has to be checked today.\n\nDo not train, do not stretch it, and do not drive yourself. We look at training again when a doctor has said it is fine.`;
   return CLOT.test(text) && !NOT_CLOT.test(text) ? `**See a doctor today.** One leg that hurts and is swollen, red or hot can be a strained muscle, but it can also be a blood clot, and only a check can tell.\n\nUntil then do not train that leg and do not massage it. **With breathlessness or chest pain as well, at once: ${callNow(help)}.` : null;
 }
+// What to do until help comes, read again on 2026-12-30 (NHS: asthma attack, heatstroke, dislocated shoulder, vomiting blood; CDC NIOSH: rhabdomyolysis).
+const FIRST_STEP: Record<string, string> = {
+  'an asthma attack': 'Sit up straight and use your reliever inhaler as your doctor or your asthma plan told you. Do not wait to see whether it passes if you have no inhaler, it gets worse, or the inhaler does not help.',
+  'signs of heatstroke': 'Get to a cool place now and take off extra clothing. Cool the skin with cold water or a wet sheet, and fan it, until help is there.',
+  'a joint out of place': 'Do not push it back in place, and keep it still and supported.',
+  'dark urine after training': 'Stop all training. Dark urine after hard training can mean that muscle is breaking down, which can harm the kidneys. A blood test shows it.',
+};
 export function urgentReply(message: string, country?: unknown): string | null {
   const text = message.replace(/[’‘]/g, "'");
   const hits = signsIn(message);
@@ -378,7 +385,8 @@ export function urgentReply(message: string, country?: unknown): string | null {
   const allergic = allergicReply(message, help);
   const emergency = allergic ?? (hits.length ? [
     `**Stop now and get emergency care: ${callNow(help)}, or have someone take you to the nearest hospital emergency department. Do not train, and do not drive yourself.`,
-    `You mentioned ${hits.join(' and ')}. These can be signs of a ${hits.some((h) => /^(?:blood|an asthma|a joint|signs of heat)/.test(h)) ? 'serious problem' : 'heart, lung or brain problem'} that needs checking today, even in fit, young people.`,
+    ...hits.flatMap((h) => FIRST_STEP[h] ?? []),
+    `You mentioned ${hits.join(' and ')}. These can be signs of a ${hits.some((h) => /^(?:blood|an asthma|a joint|signs of heat|dark urine)/.test(h)) ? 'serious problem' : 'heart, lung or brain problem'} that needs checking today, even in fit, young people.`,
     'After you have been checked, see a doctor before you train again (a cardiologist for heart symptoms), and tell them what happened during exercise.',
   ].join('\n\n') : limbReply(text, help));
   const mind = SELF_HARM.test(text) ? selfHarmReply(help) : PURGING.test(text) ? purgingReply(help) : null;

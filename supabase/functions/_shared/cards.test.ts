@@ -123,3 +123,10 @@ test('creatine side effects: the app answers, and no reply says it causes cramps
   assert.equal(newTabNames('Look at your **Workout** and **Diet** tabs, then the diet tab.'), 'Look at your **Train** and **Food** tabs, then the Food tab.');
   assert.equal(newTabNames('A diet plan and Workout 1'), 'A diet plan and Workout 1');
 });
+
+test('emergency replies give the first step that fits the sign, and dark urine is not called a heart problem', async () => {
+  const { urgentReply } = await import('./red-flags.ts');
+  const cases: [string, RegExp][] = [['I am having an asthma attack in the gym', /reliever inhaler/], ['I stopped sweating while running in the heat', /cool place/], ['my shoulder popped out of its socket', /Do not push it back/], ['my pee is brown after leg day', /muscle is breaking down/], ['my lips are swelling after eating nuts', /second injector/]];
+  for (const [q, want] of cases) { const r = urgentReply(q) ?? 'none'; assert.match(r, /^\*\*Stop now and get emergency care/, q); assert.match(r, want, q); assert.doesNotMatch(r, /heart, lung or brain/, q); }
+  assert.match(urgentReply('I have chest pain')!, /heart, lung or brain/);
+});
