@@ -21,8 +21,8 @@ test('a topic that does not suit someone gets the reason and the next step from 
   assert.match(unfit(card('race-plan'), p({ body: { rules: { equipment: null, injury: { any: true, areas: new Set(['knee']) } }, sore: false } }))!, /^\*\*Your knee comes first/);
   assert.match(unfit(card('creatine-how'), p({ health: true, conditions: ['kidney'] }))!, /^\*\*Ask your doctor[^]*kidney/);
   assert.equal(unfit(card('intervals'), p({ light: true, hold: true })), null);
-  for (const m of ["i'm 17, which supplements to bulk", 'I am 15 and want abs']) assert.match(teenAnswer(m)!, /18 and over/);
-  for (const m of ["i'm 17 kg over", "I'm 10 weeks in", "i'm 27"]) assert.equal(teenAnswer(m), null, m);
+  for (const m of ["i'm 17, which supplements to bulk", 'I am 15 and want abs', "i'm a 16yo student", '16 year old here, breakfast ideas', 'age 16, need a menu', 'im 14 years old']) assert.match(teenAnswer(m)!, /18 and over/);
+  for (const m of ["i'm 17 kg over", "I'm 10 weeks in", "i'm 27", "i'm a 28yo nurse", 'my son is 16 years old', "i've lifted since age 16", "i'm 16 years into training", "i'm 15.5 % body fat", "i'm 160 cm"]) assert.equal(teenAnswer(m), null, m);
   assert.match(routed(card('veg-protein'), 'protein without meat', p({ names: (t: string) => /soya/.test(t) }))!.text, /Pulses(?![^]*soya)/);
   assert.deepEqual(readRoute(String(TOPIC_CARDS.findIndex((c) => c.id === 'week-plan') + 1), 'a simple home routine?'), { moves: 'full body' });
   assert.deepEqual(readRoute(String(TOPIC_CARDS.findIndex((c) => c.id === 'home-progress') + 1), 'only a band, can i do abs?'), { moves: 'abs' });

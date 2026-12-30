@@ -135,3 +135,11 @@ test('faults of old live tests that still showed on 2026-12-30', async () => {
   assert.match((await ask('dev', 'give me a recipe with soya chunks, only a kettle')).text, /Cover for 10 minutes/);
   assert.match((await ask('rohan', 'can I add 100 g extra paneer to my dinner?')).text, /about 19 g of protein[^]*room for it[^]*100 g in one meal/);
 });
+
+test('under 18: no menu, meal or swap in any wording; the figures of a food are no yes for someone with a condition', async () => {
+  for (const q of ["i'm a 16yo student, need a 2000 calorie day menu", "i'm 16, what should I eat for dinner to lose weight", "i'm 16, swap rice for fewer carbs", '16 year old here, breakfast ideas please']) assert.match((await ask('arjun', q)).text, /adults of 18 and over/, q);
+  assert.doesNotMatch((await ask('arjun', "i'm 16, my knee hurts, give me a full day menu")).text, /This day has about|\| Breakfast/);
+  assert.match((await ask('rohan', "I'm 16 kg over, give me a full day menu")).text, /This day has about/);
+  assert.doesNotMatch((await ask('farah', 'can I add 100 g extra paneer to my dinner?')).text, /\*\*Yes/);
+  assert.match((await ask('rohan', 'can I add 100 g extra soya chunks to my dinner?')).text, /No, that is too much[^]*50 g/);
+});

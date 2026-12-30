@@ -29,7 +29,7 @@ export const THAT = new RegExp(`^how (?:much|many) ${NUTRIENTS} (?:is|are|does|d
 /** The figures question in full, also behind "and paneer?" after one. */
 /** "Can I add 100 g extra paneer to my dinner?": the figures of the extra, and what decides it. */
 const EXTRA = /^(?:can|could|should|may) i (?:add|have|eat|take) (\d+ ?g(?:rams?)?) (?:of )?(?:extra|more) ([a-z ]+?)(?: (?:to|in|with|at|for) (?:my |the )?(?:breakfast|lunch|dinner|snack|meal))?$/;
-export const extraNote = (message: string): string => { const m = EXTRA.exec(bare(message)); return m ? `\n\n**Yes, if your day still has room for it.** It comes on top of that meal, so check in the **Food** tab what is left for today.${/paneer/.test(m[2]) ? ' With paneer I stay at 100 g in one meal: skip it if the meal has that much already.' : ''}` : ''; };
+export const extraNote = (message: string, soyaCap = 50): string => { const m = EXTRA.exec(bare(message)); return !m ? '' : /soy/.test(m[2]) && !/milk|tofu/.test(m[2]) ? `\n\n**${parseInt(m[1]) > soyaCap ? 'No, that is too much' : 'Only if you had none yet today'}.** ${soyaCap > 0 ? `I stay at ${soyaCap} g of dry soya chunks in a whole day, all meals together.` : 'I plan no soya chunks for you.'}` : `\n\n**Yes, if your day still has room for it.** It comes on top of that meal, so check in the **Food** tab what is left for today.${/paneer/.test(m[2]) ? ' With paneer I stay at 100 g in one meal: skip it if the meal has that much already.' : ''}`; };
 function figures(message: string, before: string[]): string | null {
   const extra = EXTRA.exec(bare(message));
   if (extra && onlyFoods(extra[2])) return `How much protein is in ${extra[1]} ${extra[2]}?`;
