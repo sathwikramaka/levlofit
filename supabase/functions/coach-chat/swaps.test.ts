@@ -166,3 +166,11 @@ test('a table without rows goes, one with rows stays; a dinner for 2 is a dinner
   assert.deepEqual(readRoute('D', 'give me a full day menu with a light dinner'), { day: true });
   assert.match(mealAnswer(m, 'dinner', facts, { soyaCap: 50, proteinG: 90, kcal: 1700, message: m, person: person() }) ?? '', /For 2 people, cook 2 times/);
 });
+
+test('three snacks and their total are three snacks and a right total', () => {
+  const m = 'give me 3 snacks with their protein and the total', a = mealAnswer(m, 'snack', facts, { soyaCap: 50, proteinG: 120, kcal: 2000, message: m, person: person() })!;
+  const own = [...a.matchAll(/about ([\d,]+) kcal and (\d+) g of protein$/gm)].map((x) => [Number(x[1].replace(',', '')), Number(x[2])]);
+  assert.match(a, /^Three snack ideas/); assert.equal(own.length, 3);
+  const all = /All three together have about ([\d,]+) kcal and (\d+) g/.exec(a)!;
+  assert.ok(Math.abs(Number(all[1].replace(',', '')) - own.reduce((n, x) => n + x[0], 0)) <= 2); assert.ok(Math.abs(Number(all[2]) - own.reduce((n, x) => n + x[1], 0)) <= 2);
+});

@@ -27,7 +27,12 @@ const FOLLOW = /^(?:and |what about |how about |or )+(.+)$/;
 export const THAT = new RegExp(`^how (?:much|many) ${NUTRIENTS} (?:is|are|does|do) (?:there )?(?:in )?(?:that|this|it|that meal|this meal)(?: (?:have|has))?(?: in total)?$`);
 
 /** The figures question in full, also behind "and paneer?" after one. */
+/** "Can I add 100 g extra paneer to my dinner?": the figures of the extra, and what decides it. */
+const EXTRA = /^(?:can|could|should|may) i (?:add|have|eat|take) (\d+ ?g(?:rams?)?) (?:of )?(?:extra|more) ([a-z ]+?)(?: (?:to|in|with|at|for) (?:my |the )?(?:breakfast|lunch|dinner|snack|meal))?$/;
+export const extraNote = (message: string): string => { const m = EXTRA.exec(bare(message)); return m ? `\n\n**Yes, if your day still has room for it.** It comes on top of that meal, so check in the **Food** tab what is left for today.${/paneer/.test(m[2]) ? ' With paneer I stay at 100 g in one meal: skip it if the meal has that much already.' : ''}` : ''; };
 function figures(message: string, before: string[]): string | null {
+  const extra = EXTRA.exec(bare(message));
+  if (extra && onlyFoods(extra[2])) return `How much protein is in ${extra[1]} ${extra[2]}?`;
   const t = bare(message), foods = FIGURES.exec(t)?.[1];
   if (foods) return onlyFoods(foods) ? message : null;
   const next = FOLLOW.exec(message.toLowerCase().replace(/\s+/g, ' ').replace(/[\s?.!]+$/, '').trim())?.[1];

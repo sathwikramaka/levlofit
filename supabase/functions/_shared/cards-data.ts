@@ -1016,7 +1016,7 @@ Sleep, enough food and lifting do more than any of these. Which one were you abo
 - **You do not need one** if your meals reach your protein.
 
 I name no brand. How much protein is still missing on a normal day?`, src: ['supplements-guide:b31', 'supplements-guide:b15', 'supplements-guide:b29'], from: 'a test of 34 protein powders sold in India' },
-  { id: 'detox', ask: 'detox water for weight loss|does a juice cleanse work|jeera water burns fat|lemon honey water for fat loss|apple cider vinegar for weight loss|detox diet good or bad|turmeric water fat loss', not: ['diabetes'],
+  { id: 'detox', ask: 'detox water for weight loss|does a juice cleanse work|jeera water burns fat|lemon honey water for fat loss|apple cider vinegar for weight loss|detox diet good or bad', not: ['diabetes'],
     say: `**No drink removes toxins or melts fat.** No convincing research shows it for any detox product, and some are unsafe.
 
 - **What makes you lose fat** is eating a little less than you use, for weeks.

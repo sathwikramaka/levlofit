@@ -816,7 +816,9 @@ export function mealAnswer(message: string, slot: string, facts: FoodFacts, l: L
   const named = itemsOf(asked).flatMap((x) => x.split(/\b(?:and|with)\b/)).map((x) => readItem(x, facts)).flatMap((x) => (x && fine(x.food) ? [x.food] : []));
   if (UNCHECKED.test(message.replace(/\bpre[- ]?work-?out\b/gi, ' '))) return null;
   const options: Item[][] = [];
-  for (const _ of [1, 2]) {
+  // "Give me 3 snacks with their protein and the total" got two and no total (2026-12-30).
+  const wish = /\b(3|three|4|four) (?:[a-z-]+ ){0,3}(?:snacks?|ideas?|options?|breakfasts?|lunch(?:es)?|dinners?|meals?)\b/i.exec(message)?.[1].toLowerCase(), count = !wish ? 2 : /^(?:3|t)/.test(wish) ? 3 : 4;
+  for (let n = 0; n < count; n++) {
     const was = options.flat(), protein = snack ? addable(was, facts, p).filter((f) => f !== SPROUTS && fine(f)) : [];
     let meal: Item[];
     if (snack) {
@@ -854,7 +856,7 @@ export function mealAnswer(message: string, slot: string, facts: FoodFacts, l: L
   const all = options.flat(), names = all.map((i) => i.food.name), sum = (o: Item[], m: Macro) => Math.round(o.reduce((n, i) => n + value(facts, i, m), 0)), how = p.kitchen ? howTo([...new Set(names)], p.kitchen, !restrictedMentions('milk', p.terms).length) : '';
   const eaters = /\bfor (?:(\d)|two|three|four)\b(?= (?:people|persons?|of us|adults))/i.exec(message)?.[0].replace(/^for /i, '');
   const planned = plannedTable(sheet)?.slice(2).map((x) => cellsOf(x)).find((c) => new RegExp(slot, 'i').test(c[0]));
-  return [planned ? `Your Food tab has this planned for ${slot}:\n\n${plannedList(planned[1])}\n\nIf you want something else:` : `Two ${slot} ideas that fit your food settings:`, '', ...options.map((o) => `- **${o.map(label).join(' + ')}**: about ${sum(o, 'kcal')} kcal and ${sum(o, 'protein_g')} g of protein`), '',
+  return [planned ? `Your Food tab has this planned for ${slot}:\n\n${plannedList(planned[1])}\n\nIf you want something else:` : `${['Two', 'Three', 'Four'][options.length - 2]} ${slot} ideas that fit your food settings:`, '', ...options.map((o) => `- **${o.map(label).join(' + ')}**: about ${sum(o, 'kcal')} kcal and ${sum(o, 'protein_g')} g of protein`), ...(/\b(?:total|together|altogether)\b/i.test(message) ? ['', `All ${['two', 'three', 'four'][options.length - 2]} together have about ${sum(all, 'kcal').toLocaleString('en-US')} kcal and ${sum(all, 'protein_g')} g of protein.`] : []), '',
     ...(eaters && eaters !== '1' ? [`These amounts are for you alone. For ${eaters} people, cook ${eaters} times as much.`, ''] : []), ...(how ? [how, ''] : []), snack ? 'Pick one, and log it in the Food tab.' : 'Pick one and add vegetables or salad to it. Log what you eat in the Food tab.', '', `*Food figures are from the app's food data: ${sourcesOf(all.map((i) => i.food), facts).join('; ')}.*`].join('\n');
 }
 
@@ -908,7 +910,7 @@ export function dayDraft(message: string, facts: FoodFacts, l: Limits, turn = 0)
   return ['| Meal | Foods |', '| --- | --- |', ...rows.map(([meal, foods]) => `| ${meal}${mess(meal.toLowerCase()) ? ' (mess)' : ''} | ${[...new Set(foods)].map((food) => label({ food, amount: Math.min(food.portion, food.code === SOYA ? l.soyaCap ?? 0 : food.portion), prep: '' })).join(' + ')} |`)].join('\n');
 }
 /** The dish a message asks a recipe for, and nothing else. */
-const RECIPE_WORDS = new Set("give me a an the some easy simple quick high protein healthy good recipe recipes for with of using to make cook prepare how do can i should from my please want need tell show suggest hostel room kettle in pg veg vegetarian indian style at home ways way one".split(' '));
+const RECIPE_WORDS = new Set("give me a an the some easy simple quick high protein healthy good recipe recipes for with of using to make cook prepare how do can i should from my please want need tell show suggest hostel room kettle in pg veg vegetarian indian style at home ways way one only just have got".split(' '));
 const DISHES: [string, RegExp][] = [['smoothie', /\b(?:smoothies?|(?:protein|banana|milk|oats) ?shakes?|milkshakes?)\b/], ['soya', /\b(?:soya|soy)(?: (?:chunks?|nuggets?))?\b/], ['dal', /\b(?:(?:moong|mung|masoor|toor|arhar) )?dal\b/], ['paneer', /\bpaneer(?: bhurji)?\b/], ['chana', /\b(?:chickpeas?|chole|kabuli chana|chana)(?: (?:salad|chaat))?\b/], ['oats', /\b(?:overnight )?oats\b/], ['egg', /\beggs?\b/]];
 export function recipeAsk(message: string): string | null {
   const t = message.toLowerCase().replace(/[^a-z ]+/g, ' ').replace(/\s+/g, ' ').trim(), hit = DISHES.filter(([, re]) => re.test(t));

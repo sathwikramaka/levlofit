@@ -638,7 +638,7 @@ export function weightJumpAnswer(message: string, goal: string | null, health: b
     : 'If your weekly average still climbs after two to three weeks, ask me then and we will look at your food and your training together.';
   return `A jump like this is most likely water and food still in your body, not fat. It does not mean you did something wrong.
 
-Weight moves up and down from day to day with how salty your food was, how much rice, roti and other carbohydrate you ate, how much you drank, and what you ate last before you stepped on the scale.
+Weight moves up and down from day to day with how salty your food was, how much carbohydrate you ate, how much you drank, and what you ate last before you stepped on the scale.
 
 **What to do now**
 - Keep your planned meals and your training as they are. Do not eat less to make up for it.
@@ -923,6 +923,13 @@ export function hiddenFoods(text: string, diet: Json | null): { dish: string; fo
   return Object.entries(HIDDEN).filter(([food]) => own.includes(food)).flatMap(([food, re]) => [...text.matchAll(re)].map((m) => ({ dish: m[0].toLowerCase(), food: HIDDEN_NAME[food] })));
 }
 /** "Is granola healthy?", "can I eat it?" about such a dish: what may be in it comes first. */
+/** "I am allergic to peanuts, can I have peanut butter?" is a clear no; the AI's answer to it was thrown away (2026-12-30). */
+export function allergyNo(message: string): string | null {
+  if (!/\ballerg/i.test(message) || /\b(?:instead|without|replace\w*|swap\w*|free)\b/i.test(message)) return null;
+  const told = allergyNamed(message), asked = /\b(?:can|could|may|should) i (?:still |also |ever )?(?:eat|have|drink|take|use|try) ([^.?!;]+)/i.exec(message)?.[1] ?? /\b(?:is|are) ([^.?!;,]+?) (?:ok|okay|safe|fine|allowed)\b/i.exec(message)?.[1];
+  const hits = told.length && asked ? restrictedMentions(asked, allergyTerms({ told } as Json)) : [];
+  return hits.length ? `**No. With your allergy, leave out ${plurals(hits.filter((f) => !hits.some((x) => x !== f && x.includes(f))))}.** That goes for small amounts too. Read the label of packed food, and ask before you eat out.\n\nIf your lips swell or you have trouble breathing after food, get emergency help at once.\n\nWhich meal is it for? I name something with about the same protein that you can eat.\n\n*Source: NHS, food allergy.*` : null;
+}
 export function hiddenAnswer(message: string, diet: Json | null): string | null {
   // "What about nuts?" with a peanut allergy saved: peanuts are no tree nuts, but that is for their doctor to say.
   const own = allergyTerms(diet), nuts = own.some((t) => /peanut/i.test(t)) && !own.some((t) => /almond|cashew|walnut|tree/i.test(t));

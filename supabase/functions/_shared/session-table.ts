@@ -275,8 +275,10 @@ function loadAnswer(message: string, sheet: string | null, today: string, change
   const words = new Set((message.toLowerCase().match(/[a-z]{3,}/g) ?? []).map((w) => w.replace(/s$/, '')));
   const own = (n: string) => (listName(n).match(/[a-z]{3,}/g) ?? []).filter((w) => !/^(?:press|dumbbell|barbell|seated|incline|cable|machine|and|biceps|triceps)$/.test(w));
   const named = order.filter((m) => own(m.name).length > 0 && own(m.name).every((w) => words.has(w.replace(/s$/, '')))).sort((a, b) => a.name.length - b.name.length)[0];
-  if (!named && new RegExp(LIFT.source, 'i').test(message)) return null; // a lift their week does not have
-  const move = named ?? order.find((m) => /\d+\s*[–-]\s*\d+ reps/.test(m.dose)), reps = /(\d+)\s*[–-]\s*(\d+) reps/.exec(move?.dose ?? '');
+  // A lift their week does not have: only how to find a first weight for it ("what weight should I start with on the bench press" got the answer for a break, 2026-12-30).
+  const other = !named && new RegExp(LIFT.source, 'i').test(message);
+  if (other && (!/\bstart/i.test(message) || /\b(?:again|back|break|gap|restart|after)\b/i.test(message))) return null;
+  const move = other ? undefined : named ?? order.find((m) => /\d+\s*[–-]\s*\d+ reps/.test(m.dose)), reps = /(\d+)\s*[–-]\s*(\d+) reps/.exec(move?.dose ?? '');
   const lo = reps ? Number(reps[1]) : 8, hi = reps ? Number(reps[2]) : 12, last = move && lifts.find((x) => listName(x.move) === listName(move.name) && /kg/.test(x.bestSet));
   // "How much weight should I add every week?" got the way to find a first weight.
   if (/\badd\b|\b(?:increase|go up)\b[^.?!]*\b(?:by|every|each|next)\b/i.test(message)) return `Do not add by the week. Let your reps decide:\n\n1. **Stay at your weight** until every set${move ? ` of **${move.name}**` : ''} reaches ${hi} reps with good form.\n2. **Then take the smallest step** your gym has. Your reps drop back towards ${lo}, and that is the method working.\n3. **Build up to ${hi} again.** Some weeks you add weight, some weeks only a rep, and both count.${last ? `\n\nYour best logged set in the last two weeks is ${last.bestSet}.` : ' Log each set, so you can see it.'}`;

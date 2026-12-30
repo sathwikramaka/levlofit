@@ -4,7 +4,7 @@ import { unplannedFood } from '../_shared/coach-context.ts';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { play } from './bank-run.ts';
-import { restrictedMentions } from '../_shared/coach-context.ts';
+import { allergyNo, restrictedMentions } from '../_shared/coach-context.ts';
 import { menuAsk, menuWant } from '../_shared/menu.ts';
 import { readRoute } from '../_shared/route.ts';
 
@@ -123,4 +123,15 @@ test('someone who writes that they are 16 gets no diet, and a gym session in the
   const young = (await ask('arjun', "hi, i'm 16, i need a 2000 calorie day menu with 100g protein")).text;
   assert.match(young, /adults of 18 and over/); assert.doesNotMatch(young, /This day has about/);
   assert.match((await ask('priya', "i'm a 28yo nurse, need a 1800 calorie, 120g protein day plan for the office, no pork or beef, can i add a quick 20min gym session before lunch?")).text, /This day has about/);
+});
+
+test('faults of old live tests that still showed on 2026-12-30', async () => {
+  const no = (await ask('lata', 'I am allergic to peanuts, can I have bread with peanut butter?')).text;
+  assert.match(no, /^\*\*No\. With your allergy, leave out peanut butter/); assert.match(no, /emergency help/);
+  assert.equal(allergyNo('I am allergic to milk, can I drink almond milk?'), null);
+  assert.equal(allergyNo('I am allergic to peanuts, can I eat curd rice?'), null);
+  assert.match((await ask('arjun', 'my weight went up 1 kg since yesterday, why?')).text, /^A jump like this/);
+  assert.match((await ask('priya', 'what weight should I start with on the bench press?')).text, /^For any lift, choose a weight/);
+  assert.match((await ask('dev', 'give me a recipe with soya chunks, only a kettle')).text, /Cover for 10 minutes/);
+  assert.match((await ask('rohan', 'can I add 100 g extra paneer to my dinner?')).text, /about 19 g of protein[^]*room for it[^]*100 g in one meal/);
 });
