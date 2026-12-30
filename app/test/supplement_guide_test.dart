@@ -55,6 +55,8 @@ void main() {
     expect(mealFor('morning', fats), 0);
     expect(mealFor('evening', fats), 3);
     expect(mealFor('pre', fats, pre: 2, post: 3), 2);
+    final coffee = matchSupp('coffee', g);
+    expect([caffeineTooLate(coffee, 6), caffeineTooLate(coffee, 10), caffeineTooLate(coffee, 18), caffeineTooLate(matchSupp('citrulline', g), 18)], [false, false, true, false], reason: 'caffeine before an evening session costs sleep');
     expect(mealFor('post', fats), isNull, reason: 'a rest day has no post-workout meal');
     expect(mealFor('empty', fats), isNull);
   });

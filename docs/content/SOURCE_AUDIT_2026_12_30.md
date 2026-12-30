@@ -14,7 +14,8 @@ Owner decision: everything in the app and its engine rests on a proven source, n
 |---|---|---|---|
 | Engine `r_cut_floor` | Our rule | 1,200 kcal women, 1,500 men: same value, guideline named | Tham 2023, 10.1111/obr.13520 |
 | Engine `r_cut_rate` | Coaching | 0.5 to 1% a week: same value | Helms 2014 |
-| Engine `r_bulk_rate`, `r_gain_rate` | Coaching | Same values | Iraki 2019 |
+| Engine `r_bulk_rate` (0.25 to 0.5% a week) | Coaching | Same value, marked research and coaching: it is expert advice on few studies | Iraki 2019 |
+| Engine `r_gain_rate` (0.25 to 0.5 kg a week, for people who want to weigh more) | Coaching | Same value, marked research and coaching: our sum from 300 to 500 kcal a day; Iraki repeats the figure but warns advanced lifters off the high end | NHS; Iraki 2019 |
 | Engine `r_maintain` | Coaching | Same values | Spiering 2021; Bickel 2011 |
 | Engine `r_deload` | Coaching | Same value; athletes do it every 5.6 weeks on average, the trigger is still partly ours | Rogerson 2024, 10.1186/s40798-024-00691-y |
 | Coffee before bed (coach, supplements, Handbook 35 and 91) | About 6 hours | About 9 hours for a cup of coffee, about 13 for a pre-workout drink | Gardiner 2023, 10.1016/j.smrv.2023.101764 (24 studies) |
@@ -29,6 +30,9 @@ Owner decision: everything in the app and its engine rests on a proven source, n
 | Faster 5 km and 10 km (Handbook 78) | 20 to 40 and 30 to 50 km a week | "No proven distance" | None found |
 | Sets by level (Handbook, muscle toolkit) | Our ranges | Same ranges; first and last row name a study, the middle row is ours | Pelland 2025; Baz-Valle 2022 |
 | Calories for muscle gain (Handbook, weight change) | 5 to 15% above | Names the 10 to 20% of the review and says why ours is lower | Iraki 2019 |
+| Caffeine in the food plan | Placed before every session, also in the evening | No place before a session from 1 pm on, with the reason | Gardiner 2023 |
+| High blood sugar in the chat | Reply from above 270 mg/dL | From 250 mg/dL (13.9 mmol/L) | CDC, diabetic ketoacidosis |
+| Tofu | No word on which kind | "Pick one with calcium among its ingredients" for people without milk | USDA FoodData Central 172448 (set with calcium sulphate) |
 | Where to measure the waist | At the navel | Halfway between lowest rib and hip bone | British Heart Foundation |
 
 ## Removed, no source found
@@ -41,7 +45,9 @@ Owner decision: everything in the app and its engine rests on a proven source, n
 
 ## Checked and kept
 
-- Tofu on 6 or 7 days without meat, fish and milk: it brings the calcium. A vegan week at 1,550 kcal falls from 109% to 58% of the average need without it.
+- Tofu on 6 or 7 days without meat, fish and milk: it brings the calcium. A vegan week at 1,550 kcal falls from 109% to 58% of the average need without it. Allowing up to 30 g of sesame a day did not close the gap; ragi is not in the released food table. On a low budget without meat, fish, eggs and milk, calcium reaches only 53 to 65%, and without any animal food B12 is about 0%: the app shows both as short and names a fix.
+- Supplement upper limits for vitamin D, vitamin C, folic acid, zinc, iron, calcium and magnesium: the same in the Health Canada tables.
+- Low blood sugar steps in the chat: the same as on the NHS page. Emergency care at 300 mg/dL that stays: the same as on the CDC page.
 - Meal planner needs: ICMR-NIN 2020. Fibre from 25 g: WHO 2023. Cooking oil: ICMR-NIN 2024.
 
 - Ready answers and everyday answers of the coach: every figure was paired with the source it names. 35 of those papers were opened again (abstract, one full text). None contradicts the answer. Shojaa 2020 was read in full in the earlier paper reading; Wiecha 2025 was not opened.
@@ -59,6 +65,8 @@ Owner decision: everything in the app and its engine rests on a proven source, n
 
 - Handbook: lines in our own words that carry a figure or an effect word were all read. The interval formats (endurance), the middle row of the set ranges (muscle toolkit) and the size of the calorie cut (10 to 20%) are our own choice and say so.
 - Ready answers: papers other than the 35 above were not opened again in this check.
-- `supplements.json`: read in full, each entry names an official fact sheet or a review. Its limits were not compared with the NIH pages today, because that site refuses automated reading.
-- Red-flag texts: not checked in this round. They send people to a doctor or the emergency number.
+- `supplements.json`: each entry names an official fact sheet or a review; those pages were not opened again, because the NIH site refuses automated reading.
+- Red-flag texts: the blood sugar replies were checked. Blood pressure, chest pain and the other replies were not checked again in this round.
+- Handbook lines with an effect or a figure and no source of their own: what raises heart rate on a given day (heart-rate-calories b06), newer watches (b20), "0 to 4 reps from failure" for a hard set (muscle-toolkit b06), warm-up minutes (warmup-mobility b18), lactate threshold "about an hour" (glossary), low-cost forms of protein and creatine (budget-nutrition b06, supplements-guide b08), calories in fried food (eating-out b10).
+- Handbook lines that already say they are our guide or common practice: exercise-science b06, calories-body-composition b04, sprint amounts (power-and-speed b13), strong-for-life b11 to b15.
 - `checkins.ts`: how-to and our own settings; read, not matched line by line.

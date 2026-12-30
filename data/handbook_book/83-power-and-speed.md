@@ -8,7 +8,7 @@ Power is strength used quickly. It is built by moving with full intent while fre
 ## Strength comes first
 > evidence: Evidence: an overview of studies the authors chose themselves
 > One review says that stronger muscles can make you better at jumping, sprinting and changing direction, and that stronger athletes do better in the tasks of their sport. {suchomel2016}
-So for most people the fastest route to more power is getting stronger, then learning to use that strength quickly.
+So a sensible order for most people is to get stronger first, then learn to use that strength quickly.
 
 ## Keep power work fresh
 > evidence: Evidence: moderate

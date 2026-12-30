@@ -1,9 +1,9 @@
 slug: choosing-a-programme
 title: Choosing a programme
-summary: Why a clear plan beats making it up, full body or split, the well-known beginner programmes, rep ranges and training to failure.
+summary: What a clear plan gives you, full body or split, the well-known beginner programmes, rep ranges and training to failure.
 
 ## Chapter overview
-A programme is a set of sessions with rules for when to add weight, reps or sets. Following one beats making it up as you go: it covers the body, spaces out recovery, and tells you exactly what to do next. Many good programmes work; the one you keep doing is the best one. Levlofit builds yours from your goals, days, equipment and level.
+A programme is a set of sessions with rules for when to add weight, reps or sets. Following one saves you from making it up as you go: it covers the body, spaces out recovery, and tells you exactly what to do next. Many good programmes work; the one you keep doing is the best one. Levlofit builds yours from your goals, days, equipment and level.
 
 ## What a good programme gives you
 :: compare A clear programme | Making it up each day
@@ -19,7 +19,7 @@ Effort set for your level | Sessions that are too easy or too punishing
 New to strength training, or back after a long break? | Start with a simple full-body plan, 2 or 3 days a week, for about 3 months. | Go on to the next question.
 Can you train 4 or more days a week? | Full body, upper/lower or push/pull/legs, whichever fits your week. | Full body, 2 or 3 days a week.
 ::
-The two things that matter most are the days you can really train and the equipment you can really use. After that, effort and consistency decide results far more than the programme's name.
+The two things that matter most are the days you can really train and the equipment you can really use. After that, the name of the programme matters less than doing it.
 
 ## Full body or split?
 :: compare Full body | Split (upper/lower, push/pull/legs) | neutral

@@ -321,9 +321,11 @@ class _DietScreenState extends State<_DietScreen> {
     ];
     final fats = [for (final m in dayMeals) m.items.fold(0.0, (s, i) => s + i.fat)];
     final snacks = {for (var i = 0; i < dayMeals.length; i++) if (dayMeals[i].name.toLowerCase().contains('snack')) i};
+    final trainingStart = trainingHour[(widget.data.plan['schedule'] as _Json?)?['trainingTime']] ?? trainingHour['evening']!;
+    bool tooLate(Supp? s) => training != null && caffeineTooLate(s, trainingStart);
     final suppMeal = {
       for (final r in suppRef)
-        if (r.ref case final s?) r.line.name: mealFor(s.timing, fats, pre: training?.pre, post: training?.post, snacks: snacks),
+        if (r.ref case final s? when !tooLate(s)) r.line.name: mealFor(s.timing, fats, pre: training?.pre, post: training?.post, snacks: snacks),
     };
     final hidden = () {
       try {
@@ -455,7 +457,7 @@ class _DietScreenState extends State<_DietScreen> {
               line: mi == training.pre
                   ? 'Easy carbs with a little protein, and not much fat or fibre, so it sits well while you train.'
                   : 'A meal with protein and carbs within the next few hours. There is no rush.',
-              supps: [for (final r in suppRef) if (r.ref?.timing == (mi == training.pre ? 'pre' : 'post')) r.line.name],
+              supps: [for (final r in suppRef) if (!tooLate(r.ref) && r.ref?.timing == (mi == training.pre ? 'pre' : 'post')) r.line.name],
             ),
           PlateMealCard(
             meal: m,
@@ -567,7 +569,7 @@ class _DietScreenState extends State<_DietScreen> {
                             Text(
                               switch (suppMeal[r.line.name]) {
                                 final i? => 'With ${dayMeals[i].name.toLowerCase()}, ${dayMeals[i].time}',
-                                _ => suppGuide.timings[s.timing] ?? '',
+                                _ => tooLate(s) ? caffeineLateLine : suppGuide.timings[s.timing] ?? '',
                               },
                               style: t.bodyMedium?.copyWith(color: c.tertiary, fontWeight: FontWeight.w600),
                             ),

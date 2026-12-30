@@ -239,6 +239,7 @@ const _nutrientNames = ['Calcium', 'Iron', 'Zinc', 'Magnesium', 'Vitamin C', 'Fo
 List<String> beyondTheCount(Set<String> excluded) => [
       'Salt: less than 5 g a day in all your food, just under a teaspoon. Use iodised salt.',
       'Sugar in tea, sweets and soft drinks: 50 g a day at most, and 25 g is better. That is 12 and 6 level teaspoons.',
+      if (excluded.contains('dairy') && !excluded.contains('soy')) 'Tofu: pick one with calcium among its ingredients (calcium sulphate). The calcium counted here comes from that kind.',
       if (excluded.contains('fish')) 'Omega-3 without fish: a spoon of ground flaxseed or a few walnuts on most days, unless you are allergic to them.',
     ];
 

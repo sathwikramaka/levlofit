@@ -786,7 +786,7 @@
    "chapter": "start-here",
    "chapterTitle": "Start here: what actually matters",
    "blockType": "compare",
-   "text": "Exercise. For today: you feel good, you move, you burn energy.. Any activity on any day counts.. Great for health and mood.. Training. For a goal months away: a stronger lift, a faster run, a different body.. Each session builds on the last, so the plan matters.. Needs a clear programme, and progress you can measure.",
+   "text": "Exercise. For today: you feel good, you move, you burn energy.. Any activity on any day counts.. Good for your health.. Training. For a goal months away: a stronger lift, a faster run, a different body.. Each session builds on the last, so the plan matters.. Needs a clear programme, and progress you can measure.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -934,10 +934,8 @@
    "chapter": "start-here",
    "chapterTitle": "Start here: what actually matters",
    "blockType": "bars",
-   "text": "Average changes in the first months. Muscle, men · 0.6 · about 1.5 kg in roughly ten weeks of lifting, over 111 studies [per month]. Muscle, adults in general · 0.6 · about 1.4 kg in ten weeks; women gain the same share of the muscle they start with [per month]. Fat loss, sustainable pace · 2.5 · 0.5 to 1% of body weight a week (about 2 to 3 kg a month for a 70 kg person) [per month]",
-   "sources": [
-    "westcott2012"
-   ],
+   "text": "What to expect in the first months. Muscle, men · 0.6 · about 1.5 kg in roughly ten weeks of lifting, over 111 studies [per month]. Muscle, adults in general · 0.6 · about 1.4 kg in ten weeks; women gain the same share of the muscle they start with [per month]. Fat loss, sustainable pace · 2.5 · 0.5 to 1% of body weight a week (about 2 to 3 kg a month for a 70 kg person) [per month]",
+   "sources": [],
    "unknownSources": [],
    "chapterSources": [
     "who2020",
@@ -966,10 +964,11 @@
    "chapter": "start-here",
    "chapterTitle": "Start here: what actually matters",
    "blockType": "p",
-   "text": "These are averages from studies of the first months, not promises, and it gets slower later; genetics, age, sleep and how well you eat all move them. In trials, men of 18 to 40 gained about 1.5 kg of lean mass, muscle with its water, in roughly ten weeks of lifting. Measured against their own starting size, men and women grow the same. Muscle comes slower than most people expect; fat loss comes faster than muscle gain. Losing fat and gaining muscle at the same time is possible for beginners and people returning after a break, but slower than doing one at a time. See Losing and gaining weight: your questions.",
+   "text": "These are averages from studies of the first months, not promises, and it gets slower later; genetics, age, sleep and how well you eat all move them. Pooled studies of adults found about 1.4 kg of lean weight in ten weeks. In trials, men of 18 to 40 gained about 1.5 kg of lean mass, muscle with its water, in roughly ten weeks of lifting. Measured against their own starting size, men and women grow the same. Muscle comes slower than most people expect; fat loss comes faster than muscle gain. Losing fat and gaining muscle at the same time is possible for beginners and people returning after a break, but slower than doing one at a time. See Losing and gaining weight: your questions.",
    "sources": [
     "benito2020",
-    "refalo2025"
+    "refalo2025",
+    "westcott2012"
    ],
    "unknownSources": [],
    "chapterSources": [
@@ -5926,7 +5925,7 @@
    "chapter": "choosing-a-programme",
    "chapterTitle": "Choosing a programme",
    "blockType": "p",
-   "text": "A programme is a set of sessions with rules for when to add weight, reps or sets. Following one beats making it up as you go: it covers the body, spaces out recovery, and tells you exactly what to do next. Many good programmes work; the one you keep doing is the best one. Levlofit builds yours from your goals, days, equipment and level.",
+   "text": "A programme is a set of sessions with rules for when to add weight, reps or sets. Following one saves you from making it up as you go: it covers the body, spaces out recovery, and tells you exactly what to do next. Many good programmes work; the one you keep doing is the best one. Levlofit builds yours from your goals, days, equipment and level.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -6011,7 +6010,7 @@
    "chapter": "choosing-a-programme",
    "chapterTitle": "Choosing a programme",
    "blockType": "p",
-   "text": "The two things that matter most are the days you can really train and the equipment you can really use. After that, effort and consistency decide results far more than the programme's name.",
+   "text": "The two things that matter most are the days you can really train and the equipment you can really use. After that, the name of the programme matters less than doing it.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -14331,7 +14330,7 @@
    "chapter": "muscle-gain",
    "chapterTitle": "Gaining muscle and weight",
    "blockType": "rows",
-   "text": "Lean gain | Dirty bulk. Lean gain: Small surplus, weight up slowly; Dirty bulk: A big surplus. Lean gain: Hard training 3 to 5 days a week; Dirty bulk: Gaining over 1% a week. Lean gain: Advanced lifters: aim for the lower end; Dirty bulk: Long fat-loss diet needed afterwards",
+   "text": "Lean gain | Dirty bulk. Lean gain: Small surplus, weight up slowly; Dirty bulk: A big surplus. Lean gain: Hard training 3 to 5 days a week; Dirty bulk: Gaining over 1% a week. Lean gain: Advanced lifters: aim for the lower end; Dirty bulk: More fat to lose afterwards",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -15178,7 +15177,7 @@
    "chapter": "budget-nutrition",
    "chapterTitle": "Eating well on a budget",
    "blockType": "p",
-   "text": "Notice this is not a special diet. It is an ordinary Indian day with the protein parts made bigger. That is often the cheapest way to your target, and the easiest to keep up.",
+   "text": "Notice this is not a special diet. It is an ordinary Indian day with the protein parts made bigger. It needs no special products.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -17548,7 +17547,7 @@
    "chapter": "eating-out",
    "chapterTitle": "Eating out, travel and occasions",
    "blockType": "rows",
-   "text": "What to do | How. What to do: Find the protein; How: Paneer, dal, chana, curd, eggs, chicken, fish or tofu. Choose one for every meal out.. What to do: Notice the oil; How: Deep-fried dishes and rich gravies usually have far more calories than tandoori, grilled, roasted or dry versions.. What to do: Count your drinks; How: Sugary drinks, juice and alcohol add calories with little fullness.. What to do: Watch portions; How: Sharing, or stopping when comfortable, often works better than deciding beforehand to eat half.. What to do: Add volume; How: A salad, raita or vegetable side can replace some richer food.",
+   "text": "What to do | How. What to do: Find the protein; How: Paneer, dal, chana, curd, eggs, chicken, fish or tofu. Choose one for every meal out.. What to do: Notice the oil; How: Deep-fried dishes and rich gravies usually have far more calories than tandoori, grilled, roasted or dry versions.. What to do: Count your drinks; How: Sugary drinks, juice and alcohol add calories with little fullness.. What to do: Watch portions; How: Share a dish, or stop when you are comfortable.. What to do: Add volume; How: A salad, raita or vegetable side can replace some richer food.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -32750,7 +32749,7 @@
    "chapter": "power-and-speed",
    "chapterTitle": "Power, speed and Olympic lifting",
    "blockType": "p",
-   "text": "So for most people the fastest route to more power is getting stronger, then learning to use that strength quickly.",
+   "text": "So a sensible order for most people is to get stronger first, then learn to use that strength quickly.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [

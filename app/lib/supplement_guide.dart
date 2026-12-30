@@ -118,6 +118,11 @@ int? mealFor(String timing, List<double> fats, {int? pre, int? post, Set<int> sn
   };
 }
 
+/// Caffeine before a session after lunch sits inside the 9 to 13 hours in which it costs sleep (Gardiner 2023), so it gets no
+/// place in that day. [start]: the hour training begins.
+bool caffeineTooLate(Supp? s, double start) => s?.id == 'caffeine' && start >= 13;
+const caffeineLateLine = 'Leave it out today: this close to bedtime it costs sleep';
+
 /// Optional suggestions for this person, with the reason. Never added to the plan on their own: the person chooses.
 /// [taking] are the ids already in their list or plan.
 List<({Supp item, String why})> suggestSupps({required String? dietType, required List<String> goals, required Set<String> taking, SuppGuide? guide}) {

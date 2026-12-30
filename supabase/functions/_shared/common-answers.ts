@@ -130,7 +130,7 @@ Drink it if you like it: without sugar it has almost no calories. For losing fat
   {
     id: 'coffee', need: [/\b(?:coffee|espresso|caffeine|pre-?workouts?)\b/, /\b(?:gym|work-?outs?|training|train|sessions?|exercis\w+|pre-?workouts?|lifting)\b/], words: 'espresso sleepy tired feel evening strong shot wake coffee caffeine black pre preworkout pre-workout supplement supplements drink drinking gym workout workouts work out training train session sessions exercise exercising lifting energy performance boost cup',
     not: /\b(?:meal|food|snack|eat|bcaa'?s?)\b/,
-    fact: 'Caffeine can improve performance a little, not in everyone; studies mostly use 3 to 6 mg per kg some 60 minutes before, less can work too, and side effects grow with the dose. Half is still in the body after 4 to 6 hours. Healthy adults: up to 200 mg at once and 400 mg a day raise no concern (EFSA); 100 mg near bedtime can harm sleep. Pregnancy: at most 200 mg a day.',
+    fact: 'Caffeine can improve performance a little, not in everyone; studies mostly use 3 to 6 mg per kg some 60 minutes before, less can work too, and side effects grow with the dose. Coffee can cost sleep up to about 9 hours later, a pre-workout drink up to about 13. Healthy adults: up to 200 mg at once and 400 mg a day raise no concern (EFSA). Pregnancy: at most 200 mg a day.',
     answer: `A coffee before training is fine if you tolerate it, and caffeine can improve performance a little. Not everyone notices it. You do not need it, and you do not need a pre-workout powder for it.
 
 - **When:** studies mostly give it about 60 minutes before.

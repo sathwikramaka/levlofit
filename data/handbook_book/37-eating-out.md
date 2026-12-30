@@ -23,7 +23,7 @@ You are usually choosing from someone else's options, so aim for the best availa
 | Find the protein | Paneer, dal, chana, curd, eggs, chicken, fish or tofu. Choose one for every meal out. |
 | Notice the oil | Deep-fried dishes and rich gravies usually have far more calories than tandoori, grilled, roasted or dry versions. |
 | Count your drinks | Sugary drinks, juice and alcohol add calories with little fullness. |
-| Watch portions | Sharing, or stopping when comfortable, often works better than deciding beforehand to eat half. |
+| Watch portions | Share a dish, or stop when you are comfortable. |
 | Add volume | A salad, raita or vegetable side can replace some richer food. |
 > tip: Do not arrive starving
 > There is no need to skip meals to "save" calories for an event. Eat normally through the day, with protein, then enjoy the event.

@@ -35,7 +35,7 @@ Rice, atta, oats, potatoes, bananas, and seasonal fruit and vegetables are usual
 | Lunch | Rice, dal, a vegetable, curd | A standard meal, often close already. A larger serving of dal is an easy upgrade. |
 | Snack | Peanuts, curd or an egg | Cheap protein when you might otherwise skip it |
 | Dinner | Soya chunk curry with rice or roti, plus a vegetable | A big, low-cost protein serving |
-Notice this is not a special diet. It is an ordinary Indian day with the protein parts made bigger. That is often the cheapest way to your target, and the easiest to keep up.
+Notice this is not a special diet. It is an ordinary Indian day with the protein parts made bigger. It needs no special products.
 
 ## If you cannot cook
 Hostel, shared kitchen, no time or no skill? These still work:

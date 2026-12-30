@@ -25,7 +25,7 @@ Everything else (exact exercises, meal timing, supplements, gadgets) changes res
 :: compare Exercise | Training | neutral
 For today: you feel good, you move, you burn energy. | For a goal months away: a stronger lift, a faster run, a different body.
 Any activity on any day counts. | Each session builds on the last, so the plan matters.
-Great for health and mood. | Needs a clear programme, and progress you can measure.
+Good for your health. | Needs a clear programme, and progress you can measure.
 ::
 Both are good. Levlofit builds a training plan, because that is how bodies change on purpose. If you only want to be active, any movement you enjoy counts. For health, add up to 150 minutes a week and do something for your muscles on 2 days. {who2020} See [[general-fitness|General fitness and heart health]].
 
@@ -40,12 +40,12 @@ Week 4 | Hit your protein target on most days. Weigh in once a week, same time o
 Going to the gym once a week, every week, beats a perfect plan you drop. Habits grow from repetition, not motivation. See [[sustainable-habits|Building habits that last]].
 
 ## How fast change really comes
-:: bars Average changes in the first months | per month | {westcott2012}
+:: bars What to expect in the first months | per month | -
 Muscle, men | 0.6 | about 1.5 kg in roughly ten weeks of lifting, over 111 studies
 Muscle, adults in general | 0.6 | about 1.4 kg in ten weeks; women gain the same share of the muscle they start with
 Fat loss, sustainable pace | 2.5 | 0.5 to 1% of body weight a week (about 2 to 3 kg a month for a 70 kg person)
 ::
-These are averages from studies of the first months, not promises, and it gets slower later; genetics, age, sleep and how well you eat all move them. In trials, men of 18 to 40 gained about 1.5 kg of lean mass, muscle with its water, in roughly ten weeks of lifting. {benito2020} Measured against their own starting size, men and women grow the same. {refalo2025} Muscle comes slower than most people expect; fat loss comes faster than muscle gain. Losing fat and gaining muscle at the same time is possible for beginners and people returning after a break, but slower than doing one at a time. See [[weight-change-answers|Losing and gaining weight: your questions]].
+These are averages from studies of the first months, not promises, and it gets slower later; genetics, age, sleep and how well you eat all move them. Pooled studies of adults found about 1.4 kg of lean weight in ten weeks. {westcott2012} In trials, men of 18 to 40 gained about 1.5 kg of lean mass, muscle with its water, in roughly ten weeks of lifting. {benito2020} Measured against their own starting size, men and women grow the same. {refalo2025} Muscle comes slower than most people expect; fat loss comes faster than muscle gain. Losing fat and gaining muscle at the same time is possible for beginners and people returning after a break, but slower than doing one at a time. See [[weight-change-answers|Losing and gaining weight: your questions]].
 
 ## Every goal is made of the same parts
 Whatever you want, it breaks down into some mix of these:

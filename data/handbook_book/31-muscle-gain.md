@@ -32,7 +32,7 @@ See [[protein|Protein]] for the full picture.
 | Lean gain | Dirty bulk |
 | Small surplus, weight up slowly | A big surplus |
 | Hard training 3 to 5 days a week | Gaining over 1% a week |
-| Advanced lifters: aim for the lower end | Long fat-loss diet needed afterwards |
+| Advanced lifters: aim for the lower end | More fat to lose afterwards |
 
 ## Key takeaways
 - A small surplus, about 10% above maintenance, adds muscle with less fat.

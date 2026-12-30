@@ -8,7 +8,7 @@ source disagree, the engine keeps its own. The last part of the A to Z guide's b
 
 ## Changed in 3.18
 
-No plan changes. Six rules that stood as coaching now name the study or guideline that states them: lowest calories on a cut, speed of fat loss, speed of muscle gain, speed of weight gain, sessions that keep strength, and the lighter week (its six-week trigger is still partly ours). The whole check is in `SOURCE_AUDIT_2026_12_30.md`.
+No plan changes. Six rules that stood as coaching now name the study or guideline that states them: lowest calories on a cut, speed of fat loss, speed of muscle gain and of weight gain (expert advice on few studies, so both also stay marked as coaching), sessions that keep strength, and the lighter week (its six-week trigger is still partly ours). The whole check is in `SOURCE_AUDIT_2026_12_30.md`.
 
 ## Added in 3.17
 
@@ -58,5 +58,5 @@ No plan changes. Six rules that stood as coaching now name the study or guidelin
 
 ## Known limits
 
-- Without meat, fish and milk on a usual budget, tofu still comes on most days (6 or 7 of 7 in our test weeks at 1,550 to 1,900 kcal). Soya chunks no longer do. Measured 2026-12-30: it stays because of calcium. For a vegan at 1,550 kcal, the same week without tofu falls from 109% to 58% of the average need, and no other food in the planner fills that gap.
+- Without meat, fish and milk on a usual budget, tofu still comes on most days (6 or 7 of 7 in our test weeks at 1,550 to 1,900 kcal). Soya chunks no longer do. Measured 2026-12-30: it stays because of calcium. For a vegan at 1,550 kcal, the same week without tofu falls from 109% to 58% of the average need, and allowing up to 30 g of sesame a day did not close the gap (ragi is not in the released food table).
 - With no milk, no nuts and no cooking at all, the week turns on oats, sattu and tofu. More variety needs a kettle that cooks, a microwave or a stove.
