@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   nextPace, plannedDays,
-  applyAnswers, cardFor, CHECKIN_KINDS, type CheckinFacts, cleanAnswers, coachBrief, DAY_LINE, dayAdvice, withoutDayLines, dueCheckin, fewerSessionsWeeks, levelsFromTests, missedGapDays,
+  applyAnswers, cardFor, CHECKIN_KINDS, type CheckinFacts, cleanAnswers, coachBrief, DAY_LINE, dayAdvice, withoutDayLines, dueCheckin, fewerSessionsWeeks, levelsFromTests, liftLevel, missedGapDays,
   type PastCheckin, stalledLifts, testLevel, triggered, rangeProblem, FOOD_PICKS, FOOD_START, START_POINT, foodAnswers,
   levelUpLine,
 } from './checkins.ts';
@@ -749,4 +749,19 @@ test('the pain card says what the app then does: the area rests after pain in mo
   assert.doesNotMatch(answer('one_move').note!, /leave its moves out/);
   // Coached like in the chat: what to leave out, what to do, when to have it seen (owner request 2026-12-29).
   assert.match(answer('one_move').note!, /Leave out overhead presses[^]*Try rows[^]*half your usual sets[^]*See a doctor/); assert.match(answer('daily').note!, /see a doctor or physiotherapist about it before[^]*Still fine: your legs/);
+});
+
+test('a re-test reads the logged barbell lifts: strength can reach Level 3, by the weakest lift', () => {
+  const lift = (exercise: string, kg: number, day = '2026-12-20', reps = 5) => ({ exercise, day, reps, kg });
+  const f = (lifts: ReturnType<typeof lift>[], kg = 80) => ({ lifts, weights: [{ day: '2026-12-21', kg }], planKg: 90, today: '2026-12-30' });
+  const three = [lift('qXTaZnJ', 80), lift('EIeI8Vf', 60), lift('ila4NZS', 100)], tests = [{ test: 'pushup_max', value: 30, variant: 'full' }, { test: 'squat_bw_ctrl', value: 30, variant: null }];
+  assert.equal(liftLevel(f(three), 'male'), 3);
+  assert.equal(liftLevel(f([lift('qXTaZnJ', 80), lift('EIeI8Vf', 40)]), 'male'), 2, 'the bench is the weakest');
+  assert.equal(liftLevel(f([lift('qXTaZnJ', 51), lift('EIeI8Vf', 34)], 60), 'female'), 3, 'her own targets');
+  assert.equal(liftLevel(f([lift('qXTaZnJ', 80)]), 'male'), null, 'one lift is not enough');
+  assert.equal(liftLevel(f([lift('qXTaZnJ', 80, '2026-10-01'), lift('EIeI8Vf', 60)]), 'male'), null, 'too long ago');
+  assert.equal(liftLevel(f([lift('qXTaZnJ', 80, '2026-12-20', 3), lift('EIeI8Vf', 60)]), 'male'), null, 'fewer than 5 reps');
+  assert.deepEqual(levelsFromTests(tests, ['strength'], 'male'), { strength: 2 });
+  assert.deepEqual(levelsFromTests(tests, ['strength', 'general'], 'male', {}, 3), { strength: 3, general: 3 });
+  assert.deepEqual(levelsFromTests(tests, ['strength'], 'male', {}, 1), { strength: 2 }, 'light training weights never take a level away');
 });

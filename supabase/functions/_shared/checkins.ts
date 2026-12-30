@@ -881,9 +881,28 @@ export const MAX_TEST_LEVEL = 3; // as the goal_levels policy allows for anythin
 const EXPERIENCE_LEVEL: Record<string, number> = { none: 0, beginner: 1, intermediate: 2, advanced: 3 };
 const GENERAL_TEST_MAX = 1;
 
+// Squat, bench press and deadlift for 5 reps against body weight, levels 2 to 4: plan-engine's TEST_TABLE and its women's share (coaching
+// estimates, Encyclopedia 17). Read from the log, so nobody has to lift a maximum for a test.
+const LIFT_LADDERS: Record<string, { men: number[]; women: number }> = {
+  qXTaZnJ: { men: [0.75, 1, 1.5], women: 0.85 }, EIeI8Vf: { men: [0.5, 0.75, 1], women: 0.75 }, ila4NZS: { men: [1, 1.25, 1.75], women: 0.85 },
+};
+const LIFT_GOALS = new Set(['strength', 'powerlifting']);
+const LIFT_DAYS = 42; // the tests are repeated every 4 to 8 weeks
+/** The level the logged barbell lifts of the last six weeks show, by the weakest one. Null without a squat, a bench press and a body weight: then the tests decide alone. */
+export function liftLevel(f: Pick<CheckinFacts, 'lifts' | 'weights' | 'planKg' | 'today'> | undefined, sex: string | null): number | null {
+  const kg = f && ([...f.weights].sort((a, b) => b.day.localeCompare(a.day))[0]?.kg ?? f.planKg);
+  if (!kg) return null;
+  const best = (id: string) => Math.max(0, ...f.lifts.filter((l) => l.exercise === id && l.reps >= 5 && daysBetween(l.day, f.today) <= LIFT_DAYS).map((l) => l.kg ?? 0));
+  if (!best('qXTaZnJ') || !best('EIeI8Vf')) return null;
+  return Math.min(...Object.entries(LIFT_LADDERS).filter(([id]) => best(id) > 0).map(([id, l]) => {
+    const passed = l.men.filter((r) => best(id) / kg >= r * (sex === 'female' ? l.women : 1) - 1e-9).length;
+    return passed ? passed + 1 : 1;
+  }));
+}
+
 /** A starting level per goal from the test results: the weakest relevant test (a coach places at the weakest link),
  * capped by the experience the person reported for that goal, when known. */
-export function levelsFromTests(results: Effects['tests'], goals: string[], sex: string | null, experience: Record<string, string> = {}): Record<string, number> {
+export function levelsFromTests(results: Effects['tests'], goals: string[], sex: string | null, experience: Record<string, string> = {}, lifted: number | null = null): Record<string, number> {
   const lv = new Map(results.map((r) => [r.test, testLevel(r.test, r.value, r.variant, sex)]));
   const out: Record<string, number> = {};
   for (const g of goals) {
@@ -895,6 +914,8 @@ export function levelsFromTests(results: Effects['tests'], goals: string[], sex:
     if (general && GOAL_TESTS[g]?.every((t) => t === 'run_5k')) continue; // a plank says nothing about running
     const use = general ? ['plank_hold', 'sit_to_stand_30s'].filter((t) => lv.has(t)) : own;
     if (!use.length) continue;
+    // The squat without weight stops at Level 2, so by the tests alone nobody reached Level 3 in strength: the weights they lift say more.
+    if (lifted !== null && lifted > 2 && LIFT_GOALS.has(g)) { out[g] = Math.min(MAX_TEST_LEVEL, lifted); continue; }
     let level = Math.min(MAX_TEST_LEVEL, ...use.map((t) => lv.get(t)!));
     if (general) level = Math.min(level, GENERAL_TEST_MAX);
     const exp = EXPERIENCE_LEVEL[experience[g] ?? ''];
@@ -950,7 +971,7 @@ export function applyAnswers(
         e.tests.push({ test: t, value: a[t] as number, variant });
       }
       // A first test is capped by reported experience; a re-test moves on from the current level (checkin-io).
-      e.levels = levelsFromTests(e.tests, ctx.goals, ctx.sex, kind === 'level_test' ? ctx.experience : {});
+      e.levels = levelsFromTests(e.tests, ctx.goals, ctx.sex, kind === 'level_test' ? ctx.experience : {}, kind === 'retest' ? liftLevel(ctx.facts, ctx.sex) : null);
       e.rebuild = Object.keys(e.levels).length > 0;
       e.note = e.tests.length && kind === 'retest' ? testChange(e.tests, ctx.facts?.tests) : e.tests.length
         ? (e.rebuild ? 'Now I know where you stand. Your plan starts from what you can do, and we test again after about 12 sessions.' : 'Good, that is your start. We compare with it at the next test.')

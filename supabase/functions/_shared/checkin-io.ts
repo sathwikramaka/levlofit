@@ -149,7 +149,7 @@ export async function answerAction(ctx: Ctx, raw: unknown, today: string): Promi
   const row = await openRow(ctx, body.id);
   if (row instanceof Response) return row;
   const uid = ctx.userClaims!.id;
-  const loaded = await readCheckinFacts(ctx.supabase, uid, today, { lifts: isReview(row.kind) || row.kind === 'stall' });
+  const loaded = await readCheckinFacts(ctx.supabase, uid, today, { lifts: isReview(row.kind) || row.kind === 'stall' || row.kind === 'retest' });
   if (!loaded) return fail(503, 'Could not load your details. Try again in a moment.');
   const card = cardFor(row.kind, loaded.facts, row.reason);
   const outOfRange = rangeProblem(card, body.answers);
