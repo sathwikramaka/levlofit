@@ -996,6 +996,15 @@ test('"Why is my plan built this way?" is answered from their own plan (new-user
     assert.ok(a.includes(`set to ${n.energyKcal}`) && a.includes(`${n.proteinG} g a day`) && a.includes('left knee hurts on stairs') && /\*Sources: .{20,}\*$/.test(a), a);
     assert.ok(!/undefined|NaN|null/.test(a), a);
   }
+  for (const weightGoal of WEIGHT_GOALS) for (const c of CATALOG) for (const experience of EXPERIENCE) {
+    const p = generatePlan({ ...base, weightGoal, goals: [g(c.goal, experience)] }) as unknown as Record<string, any>, a = planWhy('Why is my plan built this way?', p, null, false), who = `${weightGoal} ${c.goal} ${experience}`;
+    if (p.medicalHold) continue;
+    const gap = p.nutrition.energyKcal - p.nutrition.energy.maintenanceKcal;
+    assert.ok(a && !/undefined|NaN|null|\.\./.test(a), `${who}: ${a}`);
+    assert.equal(/ less: enough to lose fat/.test(a), gap < -20, who);
+    assert.equal(/ more, so your body has/.test(a), gap > 20, who);
+    assert.ok(!/(?:intervals|week|easy|minutes|seconds|s) sets of|(?:minutes|time|easy|seconds) repetitions|still do [a-z]/i.test(a), `${who}: ${a}`);
+  }
   for (const q of ['Why is my protein so high?', 'change my plan', 'explain my plan to my doctor in a letter', 'why is my weight not going down this week', 'my plan is boring, make it harder']) assert.equal(planWhy(q, plan, null, false), null, q);
   assert.equal(planWhy('Why is my plan built this way?', plan, null, true), null, 'a doctor’s hold keeps its own words');
 });

@@ -555,7 +555,7 @@ class _DashboardState extends State<Dashboard> {
       short: (d.input['sessionMinutes'] as int? ?? 60) > starterMinutes,
       easy: {
         for (final r in light) DateTime.parse(r['day'] as String),
-        if (roughDay(before?.cast()) != null) today,
+        if ((roughToday(tonight?.cast()) ?? roughDay(before?.cast())) != null) today,
         if (roughDay(tonight?.cast()) != null) DateTime(today.year, today.month, today.day + 1),
       },
       noTraining: noTraining,

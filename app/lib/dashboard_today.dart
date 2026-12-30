@@ -410,7 +410,10 @@ class _TodayState extends State<_Today> {
     }));
     final (f, foodRead) = await widget.loadFacts(today, _firstMove(_todayPlan(widget.data, _week(), _now)));
     if (mounted && _factsFor == today) setState(() => _facts = mergeFacts(before, _facts, f, foodRead: foodRead));
-    if ((roughToday(_facts?.today ?? f.today) ?? roughDay(f.yesterday)) != null) _easyOn = today;
+    if ((roughToday(_facts?.today ?? f.today) ?? roughDay(f.yesterday)) != null) {
+      _easyOn = today;
+      coachWeekSheet = _weekSheet(widget.data); // the coach reads out the session as it is set now
+    }
     final talks = await widget.loadTalks().then<List<_Json>?>((v) => v, onError: (Object _) => null);
     if (mounted && talks != null) setState(() => _talks = talks);
     final weighed = await widget.loadWeighed().then<List<DateTime>?>((v) => v, onError: (Object _) => null);
@@ -423,7 +426,10 @@ class _TodayState extends State<_Today> {
 
   void _start(_TodayPlan p, {bool short = false, bool full = false}) {
     if (_locked(widget.data)) return; // no way in, whatever asked for it
-    if (full) prefs.setBool(_fullKey, true);
+    if (full) {
+      prefs.setBool(_fullKey, true);
+      coachWeekSheet = _weekSheet(widget.data);
+    }
     final name = (p.goal['name'] ?? p.goal['goal']) as String, wasDone = widget.logged.contains(_day(_now));
     if (sessionOpen(openSessionStart, DateTime.now())) {
       short = prefs.getBool(_shortKey) ?? false; // Continue opens the session as it was started
@@ -495,6 +501,7 @@ class _TodayState extends State<_Today> {
     bumpGame();
     if (mounted && logsWaiting) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text(keptLine)));
     _easyOn = (roughToday(saved) ?? roughDay(_facts?.yesterday)) != null ? _day(_now) : null;
+    coachWeekSheet = _weekSheet(widget.data);
     if (mounted) setState(() => _facts = (today: saved, yesterday: _facts?.yesterday, last: _facts?.last, eaten: _facts?.eaten ?? const {}));
   }
 

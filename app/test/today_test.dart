@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:levlo/coach_chat.dart' show coachWeekSheet;
 import 'package:levlo/dashboard.dart';
 import 'package:levlo/level.dart';
 import 'package:levlo/main.dart' show prefs;
@@ -329,6 +330,16 @@ void main() {
     expect(find.text('Full session'), findsOneWidget);
     await show(tester, todayForTest(_plan(), logged: {_mon}, planSince: _old, now: _wed));
     expect(find.text('Full session'), findsNothing);
+  });
+
+  testWidgets('a rough check-in today: the coach reads out the lighter session too, and the full one once they choose it', (tester) async {
+    // The real date, as the session itself uses it; seven training days, so today is always one.
+    final now = DateTime.now(), plan = {..._plan(), 'trainingDaysPerWeek': 7}..['goals'] = [{...(_plan()['goals'] as List).first as Map<String, dynamic>, 'sessionsPerWeek': 7}];
+    String today() => coachWeekSheet!.split(RegExp(r'\n(?=[A-Z]{3} )')).firstWhere((d) => d.contains('(today)'));
+    await show(tester, todayForTest(plan, logged: {for (var i = 1; i <= 8; i++) DateTime(now.year, now.month, now.day - i)}, planSince: _old, now: now, facts: (today: {'soreness': 3}, yesterday: null, last: null, eaten: const {})));
+    expect(find.text('Full session'), findsOneWidget);
+    expect(today(), contains('3 or more left'));
+    expect(coachWeekSheet!.replaceFirst(today(), ''), isNot(contains('3 or more left')), reason: 'the other days stay as planned');
   });
 
   testWidgets('a weigh-in is asked for on a morning it is due, and never over pain', (tester) async {

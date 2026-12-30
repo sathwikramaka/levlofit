@@ -424,6 +424,8 @@ export function planWhy(message: string, plan: Json | null | undefined, injury: 
   const phase = plan.phase as { why?: string; source?: string } | undefined, change = (plan.timeline as { weightChange?: { source?: string } } | undefined)?.weightChange, days = Number(plan.trainingDaysPerWeek) || 0;
   const kcal = Number(n.energyKcal) || 0, use = Number(n.energy?.maintenanceKcal) || 0, gap = kcal - use, dose = goals[0]?.dose;
   if (!kcal || !use || !days || !goals.length) return null;
+  // A run or a mobility session has no sets of repetitions to count.
+  const counted = [dose?.setsPerExercise, dose?.reps, dose?.repsInReserve ?? '1'].every((x) => /^\d[\d\s–-]*(?:to\s*\d+)?$/.test(String(x)));
   const food = gap < -20 ? `You use about ${use} kcal a day. Your food is set to ${kcal}, which is ${-gap} less: enough to lose fat, and small enough to help you keep your muscle.`
     : gap > 20 ? `You use about ${use} kcal a day. Your food is set to ${kcal}, which is ${gap} more, so your body has something to build with, and the gap is kept small to limit fat gain.`
     : `You use about ${use} kcal a day, and your food is set to ${kcal}, so your weight stays about the same.`;
@@ -432,7 +434,7 @@ export function planWhy(message: string, plan: Json | null | undefined, injury: 
     n.proteinG ? `- **Protein:** ${n.proteinG} g a day, because it ${aim === 'cut' ? 'helps you keep muscle while the fat goes' : 'repairs and builds muscle after training'}.` : '',
     `- **Days:** ${days} a week, because that is what you said a normal week allows. A plan you can keep beats a perfect one you cannot.`,
     `- **Training:** ${phase?.why ?? `You start at Level ${goals[0].startLevel ?? 0} in ${goals[0].name}.`}`,
-    dose?.setsPerExercise && dose.reps ? `- **Each move:** ${dose.setsPerExercise} sets of ${dose.reps} repetitions${dose.repsInReserve ? `, stopping when you could still do ${dose.repsInReserve} more` : ''}. ${/double progression/.test(dose.note ?? '') ? 'When every set reaches the top number, add a little weight or a harder version.' : dose.note ?? ''}`.trim() : '',
+    dose?.setsPerExercise && dose.reps ? `${counted ? `- **Each move:** ${dose.setsPerExercise} sets of ${dose.reps} repetitions${dose.repsInReserve ? `, stopping when you could still do ${dose.repsInReserve} more` : ''}.` : `- **Each session:** ${[dose.setsPerExercise, dose.reps, dose.repsInReserve].filter(Boolean).join('; ')}.`} ${/double progression/.test(dose.note ?? '') ? 'When every set reaches the top number, add a little weight or a harder version.' : dose.note ?? ''}`.trim() : '',
     injury ? `- **Your body:** you told me "${injury}". Every session is checked against that, so moves that load it hard are left out or marked.` : '',
   ].filter(Boolean);
   const sources = [...new Set([change?.source, dose?.source?.split('; ').slice(0, 2).join('; '), phase?.source?.split('; ').at(-1)].filter(Boolean))];

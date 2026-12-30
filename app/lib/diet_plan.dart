@@ -963,7 +963,7 @@ Rebalanced rebalanceDay(WeekRequest r, int day, List<PlanMeal> planned, Map<Stri
     final soya = kept.expand((m) => m.items).where((i) => i.code == 'X001').fold(0.0, (s, i) => s + i.grams);
     final rest = planDay(
       foods: r.foods, kcal: kcal, protein: math.max(protein, 5), excluded: r.excluded, custom: r.custom, tier: r.tier, day: day, soyaCapG: math.max(0, r.soyaCapG - soya),
-      region: r.region, mealCodes: r.mealCodes, training: r.trainingOn(day), before: before, enough: needsOf(r.sex).enough, skip: skip, had: kept, oilKcalOf: wantKcal,
+      region: r.region, mealCodes: r.mealCodes, training: r.trainingOn(day), before: before, enough: needsOf(r.sex).enough, skip: skip, had: kept, oilKcalOf: wantKcal, eatMore: r.eatMore,
     );
     final again = [for (final m in now) held.contains(m.name) ? m : rest.meals.where((x) => x.name == m.name).map((x) => withShakes(x, m)).firstOrNull ?? m];
     // The vegetables and fruit of the plan stay when they serve as well: only what has to change changes.

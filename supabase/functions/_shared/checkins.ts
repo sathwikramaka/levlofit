@@ -1004,6 +1004,7 @@ export function applyAnswers(
       // Foods they will not eat and a lower protein step are read from the answers when the plan is built.
       const had = ctx.food ?? foodAnswers([]), now = ctx.proteinTarget ?? 0, from = ctx.proteinFrom ?? now, full = ctx.proteinFull ?? null;
       const moved = Array.isArray(a.avoid) && a.avoid.filter((x) => x !== 'none').sort().join() !== [...had.avoid].sort().join();
+      const more = Array.isArray(a.eat_more) && a.eat_more.filter((x) => x !== 'none').sort().join() !== [...had.more].sort().join(); // the meals bring these back more often
       const wants = Array.isArray(a.eat_more) ? a.eat_more : had.more, refuses = Array.isArray(a.avoid) ? a.avoid : had.avoid;
       const first = FOOD_PICKS[wants.filter((x) => !refuses.includes(x))[0]]?.label.toLowerCase();
       if (a.target === 'too_much') {
@@ -1012,12 +1013,13 @@ export function applyAnswers(
       } else if (a.target === 'ok' && full) e.note = `Good. Your protein target moves up to ${full} g.`;
       else if (a.target === 'stretch') e.note = `Then build up: add one protein food a day${first ? `, starting with ${first}` : ''}.${from < now ? ` Get to ${from} g first; that already supports muscle.` : ''} Ask me how to close the gap any time.`;
       else if (a.budget || a.cook_time) e.note = `Got it. Your meals now fit ${[a.budget ? 'your budget' : '', a.cook_time ? 'the time you have to cook' : ''].filter(Boolean).join(' and ')}.`;
+      // Not a promise that they come every day: a tight day or a short cooking time can leave no room (new-user walk 2026-12-30).
+      else if (more && (a.eat_more as string[]).some((x) => x !== 'none')) e.note = `Got it. Your meals bring ${(a.eat_more as string[]).filter((x) => Object.hasOwn(FOOD_PICKS, x)).map((x) => FOOD_PICKS[x].label.toLowerCase()).join(', ')} in as often as your calories, protein and cooking time allow.${moved ? ' What you will not eat stays out.' : ''}`;
       else if (moved || a.eat_more || a.protein_powder) e.note = 'Got it. Your meals and my advice now follow what you told me.';
       if (a.did || a.hard) {
         const own = a.target || a.budget || a.cook_time || moved ? e.note : '';
         e.note = [...foodReply(a, { past: ctx.facts?.past ?? [], diet: ctx.diet ?? null, avoid: refuses, gain: weightDirection(ctx.weightGoal ?? null) === 'gain', doctor: Boolean(ctx.conditions?.length || ctx.healthFlags.length), first: a.target === 'too_much' || a.target === 'stretch' ? undefined : first }), own].filter(Boolean).join('\n') || e.note;
       }
-      const more = Array.isArray(a.eat_more) && a.eat_more.filter((x) => x !== 'none').sort().join() !== [...had.more].sort().join(); // the meals bring these back more often
       e.rebuild = Object.keys(e.diet).length > 0 || moved || more || (a.target === 'too_much' && !full && now > from) || (a.target === 'ok' && full !== null);
       return e;
     }

@@ -700,11 +700,12 @@ String _weekSheet(_Data data) {
   final light = plan['medicalHold'] == true;
   final injury = data.profile['injuries'] as String?, reps = _repsFor(data);
   String rest(String id) => restFor(id) % 60 == 0 ? '${restFor(id) ~/ 60} min' : '${restFor(id)} s';
-  String move(String id, int level, [RunStep? run]) => [
+  final easyDay = !data.lighter && _easySession(); // a change confirmed in the chat is applied by the server itself
+  String move(String id, int level, [RunStep? run, bool easy = false]) => [
         moveGuide[id]?.name ?? id,
         if (moveGuide[id]?.main case final m? when m.isNotEmpty) 'targets ${m.join(', ').toLowerCase()}',
-        doseFor(id, level, lighter: light, run: run, reps: reps),
-        if (setsFor(id, level, lighter: light) > 0) 'rest ${rest(id)}',
+        doseFor(id, level, lighter: light || easy, run: run, reps: reps),
+        if (setsFor(id, level, lighter: light || easy) > 0) 'rest ${rest(id)}',
       ].join(' | ');
   final out = <String>[
     'Week of ${monday.day} ${_months[monday.month - 1]}; ${dayGoal.length} training days${minutes == null ? '' : ', $minutes min sessions'}${light ? '; medical hold: lighter dose, no added load' : ''}.',
@@ -726,7 +727,7 @@ String _weekSheet(_Data data) {
     out.add('$head: ${g['name'] ?? g['goal']}, level $level${title == null ? '' : ' ($title)'}');
     out.add('  Warm-up: ${[for (final w in warmUpFor(kind: kind, level: level, gym: data.tier == Tier.gym, injury: injury, light: light, older: _balance(data))) '${w.move} ${w.dose}'].join('; ')}');
     for (final (n, id) in shown.indexed) {
-      out.add('  ${n + 1}. ${move(id, level, own ? null : _runOf(data, g, today))}${serves[id] == null ? '' : ' | ${servesLine(serves[id]!)}'}');
+      out.add('  ${n + 1}. ${move(id, level, own ? null : _runOf(data, g, today, lighter: easyDay && day == today), easyDay && day == today)}${serves[id] == null ? '' : ' | ${servesLine(serves[id]!)}'}');
     }
     for (final b in own ? const <AddOnBlock>[] : blocksFor(week, i + 1, data.tier, kitOf(data.profile), ids)) {
       out.add('  Add-on: ${blockSummary(b)}${b.ids.isEmpty ? '' : ': ${[for (final id in b.ids) moveGuide[id]?.name ?? id].join(', ')}'}');
