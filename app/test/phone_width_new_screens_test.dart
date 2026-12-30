@@ -71,7 +71,7 @@ void main() {
 
   test('the waist note starts at 90 cm for men and 80 cm for women, and never in a pregnancy or after a birth', () {
     expect(waistNote(89.9, const {'sex': 'male'}), isNull);
-    expect(waistNote(90, const {'sex': 'male'}), contains('ask a doctor'));
+    expect(waistNote(90, const {'sex': 'male'}), contains('Next time you see a doctor'));
     expect(waistNote(79.9, const {'sex': 'female'}), isNull);
     expect(waistNote(80, const {'sex': 'female'}), contains('80 cm or more'));
     for (final f in ['pregnancy', 'recent_birth']) {

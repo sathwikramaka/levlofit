@@ -58,7 +58,7 @@ function theDay(p: DayFacts, tomorrow: boolean): string | null {
   else out.push(`**Eat:** your planned meals from the **Food** tab, with protein in each one${p.proteinG && !p.health ? `, about ${Math.round(p.proteinG)} g over the day` : ''}.`);
   // Some conditions come with a fluid limit, so water is then the doctor's to set.
   if (!p.health) out.push(p.waterMl ? `**Drink:** about ${Math.round(p.waterMl / 100) / 10} litres over the day, a glass with each meal to start.` : '**Drink:** a glass of water with each meal, and some before, during and after training.');
-  out.push(train && !done && !p.health ? '**Sleep:** 7 hours or more tonight. That is when the training pays off.' : '**Sleep:** 7 hours or more tonight.');
+  out.push(train && !done && !p.health ? '**Sleep:** 7 hours or more tonight.' : '**Sleep:** 7 hours or more tonight.');
   out.push('**Tell me how it went:** tap "How is today going?" on **Today**. I plan the next day with it.');
   return [`Here is your day${tomorrow ? ' tomorrow' : ''}, in order:`, '', ...out.map((x, i) => `${i + 1}. ${x}`), '', `If you manage only one thing, make it the first. What could get in the way ${tomorrow ? 'tomorrow' : 'today'}?`].join('\n');
 }

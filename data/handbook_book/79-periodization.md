@@ -29,8 +29,8 @@ Levlofit uses double progression: first more repetitions, then more weight. Heav
 This is common coaching practice, not a research finding. Use it before a maximal test, a meet or a sports trial.
 :: steps Three to four weeks out
 Cut volume | Three to four weeks out, do roughly a third to half fewer sets, while keeping the weights heavy. {travis2020}
-Last heavy single | Do your last heavy single 7 to 10 days before the test.
-Light final week | In the final week do only a few light sets, around 60 to 70% of your best.
+Keep it heavy | Do fewer sets, but keep the weights heavy. {travis2020}
+Last days | Do clearly less, then rest before the test. {travis2020}
 ::
 For a lifting meet, a common way to pick attempts is: a first lift you could make on a bad day, a second near your best, and a third as your record try.
 

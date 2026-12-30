@@ -58,3 +58,8 @@ Clinical policy and nutrition targets are unchanged and wait for professional re
 
 ## AI provider (open, 2026-10-22)
 Groq not chosen yet. Run the prepared benchmark (AI_PROVIDER_COMPARISON.md) with your own keys on synthetic data, read the replies, then decide. Check Groq Data Controls for Zero Data Retention first.
+
+## Waist limit and proven sources (2026-12-30)
+- A waist limit is back as an optional health note: 90 cm for men, 80 cm for women. The waist-to-height ratio stays out.
+- Every number and rule in the app and the engine is to come from a proven source; what has none is replaced, removed or
+  labelled as our own guidance (docs/content/SOURCE_AUDIT_2026_12_30.md).

@@ -47,7 +47,7 @@ Heavy lifting, explosive lifts and jumps were all used in those studies. [[combi
 ## Plans for common goals
 These ranges are common coaching practice, not research findings. Beginners should stay at the low end, and your Levlofit plan sets your own sessions.
 | Goal | Typical week | Key sessions | Plan length |
-| First 5 km, from walking | 3 walk-run sessions | 1 minute run, 2 minutes walk, building to 30 minutes of running | 8 to 10 weeks |
+| First 5 km, from walking | 3 walk-run sessions | 1 minute run, 2 minutes walk, building to 30 minutes of running | 9 weeks or more, like the Couch to 5K running plan {nhsc25k} |
 | Faster 5 km | 20 to 40 km | One interval session, one tempo run, one long run | 8 to 12 weeks |
 | 10 km | 30 to 50 km | Threshold intervals, a long run of up to about 15 km | 10 to 12 weeks |
 | Half marathon | 35 to 60 km | Tempo runs, a long run of up to 18 to 20 km | 12 to 16 weeks |

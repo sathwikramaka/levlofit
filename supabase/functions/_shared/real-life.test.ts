@@ -29,7 +29,7 @@ test('every move fits the kit and the joints, for every mix of the two', () => {
 // The words of the recorded questions, and others for the same thing that were not used to write the answers.
 const SAID: [string, Partial<Parameters<typeof who>[0]>, RegExp][] = [
   ['kidney doctor', { conditions: ['kidney'] }, /what should i eat for more muscle at my age|doctor said kidney problem but trainer says take protein shake, should i take it/],
-  ['8 to 10 weeks', {}, /can i do a 10k race next month, i just walk now|my daughter wants me to run 5k with her next sunday, i only walk now. possible\?/],
+  ['takes 9 weeks', {}, /can i do a 10k race next month, i just walk now|my daughter wants me to run 5k with her next sunday, i only walk now. possible\?/],
   ['After your main sleep'.replace('A', 'a'), {}, /on night duty this month, when should i train|night shift all week. gym before shift or after\?/],
   ['Half true', {}, /is 50 squats daily enough for legs|my friend says do 100 pushups a day for 30 days and you get chest. true\?/],
   ['67 studies', {}, /how many sets per week for back is best|how many sets for chest is actually proven/],

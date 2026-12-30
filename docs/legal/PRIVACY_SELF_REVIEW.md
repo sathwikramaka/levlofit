@@ -17,8 +17,10 @@ Owner sign-off: ____________________  Date: __________
   The Handbook says on its first screen that it is general information, not medical advice, and not reviewed by a
   clinician.
 - Waist-to-height is removed from the app (Waist check tool, Progress line, onboarding waist field, plan-engine
-  finding and snapshot). The waist tape measurement in Progress stays as a plain measurement. The
-  `profiles.waist_cm` column is left in place (no destructive migration); the app no longer writes or reads it.
+  finding and snapshot). The waist tape measurement in Progress stays.
+  Since 2026-12-30 (owner decision) a waist of 90 cm or more (men) or 80 cm or more (women) shows a health note, worked
+  out from the sex and the health answers already stored; nothing new is collected, and no AI gets the waist or the note.
+  The coach's check-in and monthly review store the waist in `body_metrics.waist_cm` and `profiles.waist_cm`.
 
 ## Checklist
 

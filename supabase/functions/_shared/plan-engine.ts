@@ -55,9 +55,10 @@
 
 // 3.16 (2026-12-29): a doctor's yes to normal training lifts the light plan (doctorCleared), never a food limit; and a cut takes at
 // most 500 kcal a day off below BMI 30.
-export const ENGINE_VERSION = '3.17.0';
+export const ENGINE_VERSION = '3.18.0';
 export const MAX_GOALS = 6; // one primary + up to five optional extras
 
+// 3.18 (2026-12-30): six rules that stood as coaching name the study or guideline that states them; no plan changes.
 // 3.17 (2026-12-30, from the research documents): sessions in a pregnancy leave out jumps, single-leg squats and lying flat (the app does
 // it, session.dart forPregnancy); high blood pressure told under food settings keeps heavy sets and heaviest-lift tests back until a doctor
 // agrees; and someone of 65 or over with fewer than 3 sessions is told to do balance work on one more day. The protein
@@ -268,8 +269,10 @@ const DATA_SRC = {
   schumann2022: 'Schumann M et al. Compatibility of concurrent aerobic and strength training for skeletal muscle size and function: an updated systematic review and meta-analysis. Sports Med 2022;52(3):601-612',
   concurrentGap: 'Petré H et al. Development of maximal dynamic strength during concurrent resistance and endurance training. Sports Med 2021;51(5):991-1010 (trained people lost leg strength with both in one session, hardly any with over 2 hours between; new lifters lost none) and Schumann M et al. Sports Med 2022;52(3):601-612 (fast strength fell only without a gap)',
   racinais2015: 'Racinais S et al. Consensus recommendations on training and competing in the heat. Br J Sports Med 2015;49:1164-1173',
+  kcalFloor: 'Tham KW et al. Obesity in South and Southeast Asia: a new consensus on care and management. Obes Rev 2023, doi:10.1111/obr.13520 (1,200 to 1,500 kcal a day for women, 1,500 to 1,800 for men, as in the 2013 AHA/ACC/TOS guideline)',
+  spiering2021: 'Spiering BA et al. Maintaining physical performance: the minimal dose of exercise needed to preserve endurance and strength over time. J Strength Cond Res 2021;35(5):1449-1458',
   bickel2011: 'Bickel CS, Cross JM, Bamman MM. Exercise dosing to retain resistance training adaptations in young and older adults. Med Sci Sports Exerc 2011;43(7):1177-1187',
-  deload: 'Coleman M et al. PeerJ 2024;12:e16777 (a planned week off: no more muscle, possibly a little less strength) and Pancar Z et al. Sci Rep 2026, doi:10.1038/s41598-026-40612-5 (planned lighter weeks: no difference)',
+  deload: 'Coleman M et al. PeerJ 2024;12:e16777 (a planned week off: no more muscle, possibly a little less strength) and Pancar Z et al. Sci Rep 2026, doi:10.1038/s41598-026-40612-5 (planned lighter weeks: no difference); Rogerson D et al. Sports Med Open 2024;10:26 (246 strength and physique athletes took a lighter week every 5.6 weeks on average)',
   mujika2000: 'Mujika I, Padilla S. Detraining: loss of training-induced physiological and performance adaptations. Part I. Sports Med 2000;30(2):79-87',
   milanovic2015: 'Milanović Z, Sporiš G, Weston M. Effectiveness of high-intensity interval training and continuous endurance training for VO2max improvements: a systematic review and meta-analysis. Sports Med 2015;45(10):1469-1481',
   benito2020: 'Benito PJ et al. A systematic review with meta-analysis of the effect of resistance training on whole-body muscle growth in healthy adult males. Int J Environ Res Public Health 2020;17(4):1285',
@@ -305,16 +308,16 @@ export const RULES = {
     meat: { all: [0.22, 0.28, 0.32], noSoya: [0.22, 0.28, 0.32], noWheat: [0.16, 0.24, 0.30], neither: [0.14, 0.24, 0.28] },
   } as Record<'low' | 'usual' | 'meat', Record<'all' | 'noSoya' | 'noWheat' | 'neither', [number, number, number]>>, noStoveG: { low: 90, usual: 125, noSoyaOrMilk: 70, noSoya: 100, neither: 45 }, least: 0.85, varied: { low: 0.20, usual: 0.22, perKg: 1.4 }, scoop: { kcal: 120, g: 24 }, evidence: ['coaching'], source: 'Levlofit measurement of whole weeks from the app\'s own meal planner; the least is the ICMR-NIN 2020 allowance (0.83 g per kg)' },
   r_protein_meal: { id: 'r_protein_meal', appliesWhen: 'every plan', action: 'protein per meal, about 0.25 g per kg, within 20 to 40 g, every 3 to 4 hours', value: [20, 40] as [number, number], evidence: ['research'], source: 'ISSN Position Stand: Protein and Exercise (Jäger et al., 2017)' },
-  r_cut_floor: { id: 'r_cut_floor', appliesWhen: 'a cut', action: 'minimum kcal a day (women, men), and never below estimated BMR', value: [1200, 1500] as [number, number], evidence: ['coaching'], source: 'Levlofit rule' },
+  r_cut_floor: { id: 'r_cut_floor', appliesWhen: 'a cut', action: 'minimum kcal a day (women, men), and never below estimated BMR', value: [1200, 1500] as [number, number], evidence: ['guideline'], source: DATA_SRC.kcalFloor },
   r_cut_deficit_max: { id: 'r_cut_deficit_max', appliesWhen: 'a cut below a BMI of 30', action: 'at most this many kcal a day under maintenance', value: 500, evidence: ['research'], source: DATA_SRC.murphy2022 },
-  r_cut_rate: { id: 'r_cut_rate', appliesWhen: 'a cut', action: 'target weekly loss, % of body weight (slower when already lean)', value: [0.5, 1] as [number, number], evidence: ['coaching'], source: DATA_SRC.helms2014 },
-  r_bulk_rate: { id: 'r_bulk_rate', appliesWhen: 'a bulk', action: 'target weekly gain, % of body weight (the low end at Level 3 and above)', value: [0.25, 0.5] as [number, number], evidence: ['coaching'], source: DATA_SRC.iraki2019 },
+  r_cut_rate: { id: 'r_cut_rate', appliesWhen: 'a cut', action: 'target weekly loss, % of body weight (slower when already lean)', value: [0.5, 1] as [number, number], evidence: ['research'], source: DATA_SRC.helms2014 },
+  r_bulk_rate: { id: 'r_bulk_rate', appliesWhen: 'a bulk', action: 'target weekly gain, % of body weight (the low end at Level 3 and above)', value: [0.25, 0.5] as [number, number], evidence: ['research'], source: DATA_SRC.iraki2019 },
   r_gain_surplus: { id: 'r_gain_surplus', appliesWhen: 'weight gain', action: 'extra kcal a day above maintenance, by pace (easy, balanced, hard)', value: [300, 400, 500] as [number, number, number], evidence: ['guideline'], source: DATA_SRC.nhsGain },
-  r_gain_rate: { id: 'r_gain_rate', appliesWhen: 'weight gain', action: 'expected gain, kg a week: what 300 to 500 extra kcal a day come to at about 7,700 kcal a kg', value: [0.25, 0.5] as [number, number], evidence: ['coaching'], source: DATA_SRC.nhsGain },
+  r_gain_rate: { id: 'r_gain_rate', appliesWhen: 'weight gain', action: 'expected gain, kg a week: what 300 to 500 extra kcal a day come to at about 7,700 kcal a kg', value: [0.25, 0.5] as [number, number], evidence: ['research'], source: DATA_SRC.iraki2019 },
   r_concurrent: { id: 'r_concurrent', appliesWhen: 'strength and endurance both active', action: 'hours between hard cardio and heavy leg work, at least, or different days. Worth it for people who already lift heavy; for a beginner one session with both is fine', value: 3, evidence: ['research'], source: DATA_SRC.concurrentGap },
   r_heat: { id: 'r_heat', appliesWhen: 'training at midday', action: 'move hard sessions to the cooler hours; keep sweat loss under this % of body weight', value: 2, evidence: ['guideline', 'research'], source: DATA_SRC.racinais2015 },
-  r_deload: { id: 'r_deload', appliesWhen: 'Level 2 and above in a strength, physique or hybrid goal', action: 'no lighter week by the calendar: trials found no gain from a planned one. It is offered after this many weeks in a row, and only with signs of tiredness (hard sessions, poor sleep, soreness)', value: 6, evidence: ['coaching'], source: DATA_SRC.deload },
-  r_maintain: { id: 'r_maintain', appliesWhen: 'a busy period', action: 'strength sessions a week that keep strength (adults under 60, 60 and over); keep the weights, cut sets to about a third', value: [1, 2] as [number, number], evidence: ['coaching'], source: DATA_SRC.bickel2011 },
+  r_deload: { id: 'r_deload', appliesWhen: 'Level 2 and above in a strength, physique or hybrid goal', action: 'no lighter week by the calendar: trials found no gain from a planned one. It is offered after this many weeks in a row, and only with signs of tiredness (hard sessions, poor sleep, soreness)', value: 6, evidence: ['research', 'coaching'], source: DATA_SRC.deload },
+  r_maintain: { id: 'r_maintain', appliesWhen: 'a busy period', action: 'strength sessions a week that keep strength (adults under 60, 60 and over); keep the weights, cut sets to about a third', value: [1, 2] as [number, number], evidence: ['research'], source: `${DATA_SRC.spiering2021}; ${DATA_SRC.bickel2011}` },
   r_no_beef_pork: { id: 'r_no_beef_pork', appliesWhen: 'every diet', action: 'never offered', value: ['beef', 'pork'] as string[], evidence: ['coaching'], source: 'Levlofit product rule (owner)' },
 } as const;
 
@@ -573,7 +576,7 @@ const PACE_FACTOR: Record<'cut' | 'bulk', Record<Pace, number>> = {
 // NHS, Healthy ways to gain weight: about 300 to 500 extra kcal a day for adults. A percentage gives the smallest people,
 // who need it most, the least.
 const GAIN_KCAL: Record<Pace, number> = { easy: RULES.r_gain_surplus.value[0], balanced: RULES.r_gain_surplus.value[1], hard: RULES.r_gain_surplus.value[2] };
-// Levlofit rule: a cut never goes below 1,200 kcal (women) or 1,500 kcal (men) a day, nor above maintenance.
+// The low end of the daily intakes in obesity guidelines (r_cut_floor): a cut never goes below 1,200 kcal (women) or 1,500 kcal (men) a day, nor above maintenance.
 export const CUT_FLOOR_KCAL = { female: RULES.r_cut_floor.value[0], male: RULES.r_cut_floor.value[1] } as const;
 
 // Standard activity multipliers used with Mifflin-St Jeor. The higher of the training-based and

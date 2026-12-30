@@ -121,9 +121,9 @@ Do you feel fine training before breakfast? If you get dizzy or shaky, tell your
 - **Sleep first:** dark, cool and quiet, and tell your family your hours. That helps your training more than any session.
 - **Slept under 6 hours?** Make the session easier: one set fewer on each move, 3 good reps left in each set. After 3 hours or less, only walk.
 - **Think in "after I wake up",** not in clock times, when your shifts change.
-- **Coffee:** the last one about 6 hours before you want to sleep.
+- **Coffee:** the last cup about 9 hours before bed. In a review of 24 studies, a cup later than that still cost sleep.
 
-No study shows one best training time for shift workers, so this is practical guidance. If your eyes close on the way home, stop and sleep before you drive on.${/\b(?:all|whole|every) week\b/.test(t) ? '\n\nFor this week, two good sessions are enough. How many nights are left?' : ''}`, source: 'Jeon, Frontiers in Public Health, 2023; Levlofit Handbook, night shifts' },
+No study shows one best training time for shift workers, so this is practical guidance. If your eyes close on the way home, stop and sleep before you drive on.${/\b(?:all|whole|every) week\b/.test(t) ? '\n\nFor this week, two good sessions are enough. How many nights are left?' : ''}`, source: 'Gardiner, Sleep Medicine Reviews, 2023; Jeon, Frontiers in Public Health, 2023; Levlofit Handbook, night shifts' },
   { id: 'travel', ask: (t) => /\b(?:travel\w*|trip|hotel|work tour|going to \w+ for (?:work|\d+ days?))\b/.test(t) && (TRAIN.test(t) || /\blose (?:everything|my|all|muscle|gains)\b/.test(t)) && !FOOD.test(t) && !/\b(?:missed|skipped|dropped|(?:got|came|am|just) back|after (?:a|my|the) (?:\w+ )?trip)\b|\bbeach\b|\bgive me\b|\b\d+[- ]minutes?\b/.test(t),
     say: (t, p) => {
       const ids = pickMoves(['quads', 'chest', 'back', 'glutes', 'core'], { ...p.body, rules: { ...p.body.rules, equipment: new Set(['body weight']) } }, 4), n = shortNight(t);
@@ -144,16 +144,16 @@ Which day do you leave?`;
 
 ${h <= 3 ? '- **The session is not lost.** Do it on your next good day. Nothing is added on top.' : `- **If you train:** ${min && min < 25 ? `${min} minutes are enough: warm up, then the first two moves of your session, two sets each.` : 'your own session with one set fewer on each move, and a little less weight.'} Stop each set with 3 good reps left.`}${own}
 - **Why:** short sleep costs some strength, and more of your skill and control. It makes the same session feel harder.
-- **Coffee:** it can wake you up, but it does not replace sleep. One cup is enough, and none in the 6 hours before bed.
-- **Tonight:** ${/\bexam\w*\b/.test(t) ? 'sleep before the exam is worth more than any session.' : /\b(?:baby|kid|child|son|daughter)\b/.test(t) ? 'go to bed when the little one does, even if it feels early.' : 'go to bed earlier, and we go on tomorrow.'}`; }, source: 'Craven, Sports Medicine, 2022; Levlofit Handbook, Sleep' },
+- **Coffee:** it can wake you up, but it does not replace sleep. One cup is enough, and none in the 9 hours before bed.
+- **Tonight:** ${/\bexam\w*\b/.test(t) ? 'sleep before the exam is worth more than any session.' : /\b(?:baby|kid|child|son|daughter)\b/.test(t) ? 'go to bed when the little one does, even if it feels early.' : 'go to bed earlier, and we go on tomorrow.'}`; }, source: 'Gardiner, Sleep Medicine Reviews, 2023; Craven, Sports Medicine, 2022; Levlofit Handbook, Sleep' },
   { id: 'run-soon', ask: (t) => /\b(?:run|marathon|race)\b/.test(t) && /\b(?:\d+ ?k(?:m|ms)?|marathon|race)\b/.test(t) && /\b(?:only walk|just walk|never run|don'?t run|do not run|cannot run|can'?t run|walk now|not a runner)\b/.test(t),
-    say: (t, p) => `**Go with them, yes. Run all of it, not yet.** From walking to running 5 km takes most people 8 to 10 weeks.
+    say: (t, p) => `**Go with them, yes. Run all of it, not yet.** The NHS plan from no running to 5 km takes 9 weeks, or longer if you need it.
 
 - **This time:** walk it briskly. If you already walk that far without trouble, add 1 minute of easy jogging and 2 minutes of walking in turns, only while you can still talk.
 - **Afterwards:** three times a week, 1 minute of running and 2 minutes of walking, and slowly more running.
 - **Do not train hard for it now.** A few days cannot build it, and tired legs make the day worse.
 ${kept(p) ? `\n${kept(p).replace('I chose these with', 'Go by').replace(' in mind', '')}\n` : ''}
-How far do you walk without a break now?`, source: 'Levlofit Handbook, Endurance training' },
+How far do you walk without a break now?`, source: 'NHS, Couch to 5K; Levlofit Handbook, Endurance training' },
   { id: 'fat-burn', ask: (t) => /\b(?:burns?|burning|lose|melt\w*)\b[^.?!]{0,25}\bfat\b|\bfat[- ]?burn\w*\b|\bfat loss\b/.test(t) && /\b(?:which|what|best|fast\w*|quick\w*|most)\b/.test(t) && /\b(?:exercises?|cardio|work-?outs?|hiit|moves?|machine)\b/.test(t) && !/\b(?:tea|coffee|pills?|food|diet|belly|tummy|stomach|arms?|face|thighs?)\b/.test(t),
     say: (t, p) => `**No single exercise melts fat fast.** Fat goes when you eat a little less than you use, week after week. So the best one is the one you will still do next month.
 

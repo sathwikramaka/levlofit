@@ -30,7 +30,7 @@ We found no trial that shows the best training time for shift workers. These ste
 - **Train before the shift or after your main sleep,** not at the end of a night without sleep.
 - **On changing shifts, plan sessions by "after I wake up"** and not by the clock.
 - **Eat your main meals around your sleep,** and take food from home for the night.
-- **Stop caffeine about 6 hours before you want to sleep.**
+- **Stop caffeine about 9 hours before you want to sleep.** {gardiner2023}
 - **After a bad stretch, do less.** Fewer sets are better than no session. [[sleep-guide|Sleep]] has more.
 > warn: Driving home tired is dangerous
 > If your eyes close on the way home, stop and sleep before you drive on.

@@ -607,7 +607,7 @@ test('a reply says what changed, never only "saved" (2026-12-26)', () => {
   assert.match(note('fewer_sessions', { why: 'pain', change: 'fewer_days' }), /doctor/);
   assert.equal(note('extras_body', { waist: 84 }), '84 cm, written down. We measure again in about four weeks.');
   // From 90 cm (men) and 80 cm (women) a health note follows, but not in a pregnancy or after a birth, and not twice in a row.
-  assert.match(note('extras_body', { waist: 90, photos: 'no' }), /^Fine\..*\nYour waist is 90 cm\. For Indian men, 90 cm or more.*ask a doctor/s);
+  assert.match(note('extras_body', { waist: 90, photos: 'no' }), /^Fine\..*\nYour waist is 90 cm\. For Indian men, 90 cm or more.*Next time you see a doctor/s);
   const her = (waist: number, healthFlags: string[] = []) => applyAnswers('extras_body', { waist }, { ...ctx, sex: 'female', healthFlags }).note;
   assert.match(her(80), /For Indian women, 80 cm or more/);
   for (const n of [her(79.5), her(95, ['pregnancy']), her(95, ['recent_birth']), waistNote(95, 'male', [], 97)]) assert.doesNotMatch(n, /For Indian/);

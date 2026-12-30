@@ -28,13 +28,13 @@ Training one body part is a poor way to lose the fat over it. Expect that fat to
 So treat a body-fat reading as a wide band, not an exact figure. A scale reading of 17.4% is false precision. Your waist measurement, seven-day average weight, training log and photos are more practical. The body-fat tool in Levlofit gives an estimate too, so read it the same way.
 
 ## How body fat tends to look
-This table is a rough habit of speaking about men, not a measurement. Women carry more body fat at a similar appearance, so these numbers do not transfer. Two people at the same reading can look very different.
-| Approximate range (men) | Commonly described look |
-| 20% and above | Little visible definition |
-| Mid to high teens | Some shape, little abdominal definition |
-| Low teens | Upper abs visible for many people |
-| Around 10% | Clear abdominal definition |
-| Below 10% | Very lean, and hard to hold year-round |
+We found no study that ties a look to an exact number, so this table gives none. Women carry more body fat at a similar appearance. Two people at the same reading can look very different.
+| Body fat | Commonly described look |
+| Higher | Little visible definition |
+| Middle | Some shape, little abdominal definition |
+| Lower | Upper abs visible for many people |
+| Low | Clear abdominal definition |
+| Very low | Very lean, and hard to hold year-round |
 
 ## When getting leaner becomes a health problem
 > evidence: Evidence: a joint statement of experts

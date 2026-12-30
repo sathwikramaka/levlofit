@@ -7,12 +7,12 @@ The first weeks decide whether you keep going. Most worries beginners have are c
 
 ## Feeling self-conscious
 :: compare What is usually true | What it feels like
-Most people are focused on their own sets and their phone. | Everyone is watching me.
+Everyone here started once. | Everyone is watching me.
 Every strong person started light; many remember being new. | They are judging how little I lift.
 A gym is for anyone who trains, at any level. | I do not belong here.
 ::
 :: steps Making the first visits easier
-Go at quiet hours | Mid-morning or early afternoon is calmer than 6 to 8 pm.
+Go at quiet hours | Ask the staff when your gym is quiet.
 Arrive with a plan | Open today's session in Levlofit so you always know the next move.
 Start with what you know | Machines and dumbbells first; add barbell lifts as you learn them.
 Keep going back | The place, the people and the moves become familiar one visit at a time.

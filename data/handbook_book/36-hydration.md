@@ -63,7 +63,7 @@ These are practical suggestions.
 | Situation | What is enough |
 | Ordinary gym session in normal conditions | Water. |
 | Long session, heavy sweating or real heat | Fluid with some salt. Nimbu paani with salt, or an ORS-style drink, can do this cheaply. |
-| Endurance exercise over about 90 minutes | Fluid, sodium and carbohydrate. |
+| Endurance exercise over about 90 minutes | Drink by a plan, not only by thirst {kenefick2018}, with some salt and carbohydrate. |
 | Trying to lose fat | Remember that sports drinks contain calories. |
 If you have high blood pressure, or kidney or heart disease, ask your doctor about added salt.
 

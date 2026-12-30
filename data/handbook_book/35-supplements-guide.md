@@ -62,7 +62,7 @@ These are the official reference intakes and upper limits for healthy adults, no
 Iron and calcium | At least 2 hours apart; calcium makes your body take in less iron.
 Iron and tea or coffee | With an iron-rich meal, wait about an hour; that rests on one study of 12 women. {ahmadfuzi2017} With iron tablets, 2 hours is a careful Levlofit rule.
 Zinc and iron | Separate high doses; each makes your body take in less of the other. {lpizinc}
-Caffeine and sleep | Levlofit tip: none within about 6 hours of bed.
+Caffeine and sleep | A cup of coffee no later than about 9 hours before bed, a pre-workout drink no later than about 13. {gardiner2023}
 ::
 
 ## The rest of the shelf

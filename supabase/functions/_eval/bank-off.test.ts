@@ -297,7 +297,7 @@ test('a sugar reading that is too high keeps them from training', async () => {
 
 test('live test of version 103: cut answers', async () => {
   assert.match((await ask('farah', 'none', 'how do i stop my sugar from going low at night')).reply, /^Please tell your doctor soon/);
-  assert.match((await ask('rohan', 'none', 'i eat a lot at night, how to stop')).reply, /starts earlier in the day/);
+  assert.match((await ask('rohan', 'none', 'i eat a lot at night, how to stop')).reply, /Look at the whole day first/);
   assert.match((await ask('priya', 'none', 'i feel fat today')).reply, /a feeling, not a measurement/);
 });
 

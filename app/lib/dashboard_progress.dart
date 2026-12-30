@@ -601,7 +601,7 @@ String? waistNote(double cm, Map<String, dynamic> profile) {
   final flags = (profile['health_flags'] as List?) ?? const [];
   if (!const {'male', 'female'}.contains(profile['sex']) || cm < limit || flags.contains('pregnancy') || flags.contains('recent_birth')) return null;
   return 'For Indian ${man ? 'men' : 'women'}, a waist of $limit cm or more goes with a higher risk of diabetes and heart disease. It is a sign, not a diagnosis. '
-      'If your blood pressure, sugar and cholesterol were not checked in the last year, ask a doctor for that. (Misra and Shrivastava, 2013)';
+      'Next time you see a doctor, ask whether to check your blood pressure, sugar and cholesterol. (Misra and Shrivastava, 2013)';
 }
 
 List<Widget> _progressBody(

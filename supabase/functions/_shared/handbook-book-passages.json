@@ -68,6 +68,7 @@
   "fuller2020": "Fuller D et al. Reliability and Validity of Commercially Available Wearable Devices for Measuring Steps, Energy Expenditure, and Heart Rate: Systematic Review. JMIR Mhealth Uhealth 2020;8(9):e18694. doi:10.2196/18694",
   "gao2023": "Gao J, Yu L. Effects of concurrent training sequence on VO2max and lower limb strength performance: A systematic review and meta-analysis. Front. Physiol. 2023;14:1072679. doi:10.3389/fphys.2023.1072679",
   "garber2011": "Garber CE et al. American College of Sports Medicine position stand. Quantity and quality of exercise for developing and maintaining cardiorespiratory, musculoskeletal, and neuromotor fitness in apparently healthy adults. Med Sci Sports Exerc 2011;43(7):1334-1359.",
+  "gardiner2023": "Gardiner C et al. The effect of caffeine on subsequent sleep: A systematic review and meta-analysis. Sleep Med Rev 2023;69:101764. doi:10.1016/j.smrv.2023.101764",
   "gardiner2025": "Gardiner C et al. The effect of alcohol on subsequent sleep in healthy adults: A systematic review and meta-analysis. Sleep Med Rev 2025;80:102030. doi:10.1016/j.smrv.2024.102030",
   "garthe2011": "Garthe I, Raastad T, Refsnes PE, Koivisto A, Sundgot-Borgen J. Effect of two different weight-loss rates on body composition and strength and power-related performance in elite athletes. Int J Sport Nutr Exerc Metab 2011;21(2):97-104.",
   "ghazzawi2026": "Ghazzawi HA et al. Protecting women's health in sport: the role of low energy availability in the Female Athlete Triad and RED-S. Front Sports Act Living 2026. doi:10.3389/fspor.2026.1776533",
@@ -176,6 +177,7 @@
   "nhsanaemia": "NHS. Iron deficiency anaemia.",
   "nhsback": "NHS. Back pain. Health A to Z.",
   "nhsbdd": "NHS. Body dysmorphic disorder. Mental health A to Z.",
+  "nhsc25k": "NHS. Get running with Couch to 5K. Better Health.",
   "nhscramps": "NHS. Leg cramps. Health A to Z.",
   "nhsdehydration": "NHS. Dehydration. Health A to Z.",
   "nhsdvt": "NHS. DVT (deep vein thrombosis). Health A to Z.",
@@ -273,6 +275,7 @@
   "triki2024": "Triki R et al. Effects of time-of-day resistance training on muscle strength, hormonal adaptations, and sleep quality during Ramadan fasting. Front Nutr 2024;11:1439738. doi:10.3389/fnut.2024.1439738",
   "trommelen2023": "Trommelen J et al. The anabolic response to protein ingestion during recovery from exercise has no upper limit in magnitude and duration in vivo in humans. Cell Rep Med 2023;4(12):101324.",
   "usda174275": "U.S. Department of Agriculture, Agricultural Research Service. FoodData Central: Soy flour, defatted (FDC ID 174275, SR Legacy 16117).",
+  "vandenhoek2024": "van den Hoek DJ et al. Normative data for the squat, bench press and deadlift exercises in powerlifting: Data from 809,986 competition entries. J Sci Med Sport 2024;27(10):734-742. doi:10.1016/j.jsams.2024.07.005",
   "vandyk2019": "van Dyk N, Behan FP, Whiteley R. Including the Nordic hamstring exercise in injury prevention programmes halves the rate of hamstring injuries: a systematic review and meta-analysis of 8459 athletes. Br J Sports Med 2019;53(21):1362-1370. doi:10.1136/bjsports-2018-100045",
   "vikaslabels": "Vikaspedia (Government of India). Food labels and healthy food choices, from the Dietary Guidelines for Indians 2024.",
   "vispute2011": "Vispute SS, Smith JD, LeCheminant JD, Hurley KS. The effect of abdominal exercise on abdominal fat. J Strength Cond Res 2011;25(9):2559-2564.",
@@ -4312,7 +4315,7 @@
    "chapter": "gym-first-weeks",
    "chapterTitle": "Your first weeks at the gym",
    "blockType": "compare",
-   "text": "What is usually true. Most people are focused on their own sets and their phone.. Every strong person started light; many remember being new.. A gym is for anyone who trains, at any level.. What it feels like. Everyone is watching me.. They are judging how little I lift.. I do not belong here.",
+   "text": "What is usually true. Everyone here started once.. Every strong person started light; many remember being new.. A gym is for anyone who trains, at any level.. What it feels like. Everyone is watching me.. They are judging how little I lift.. I do not belong here.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -4338,7 +4341,7 @@
    "chapter": "gym-first-weeks",
    "chapterTitle": "Your first weeks at the gym",
    "blockType": "steps",
-   "text": "Making the first visits easier. Go at quiet hours · Mid-morning or early afternoon is calmer than 6 to 8 pm.. Arrive with a plan · Open today's session in Levlofit so you always know the next move.. Start with what you know · Machines and dumbbells first; add barbell lifts as you learn them.. Keep going back · The place, the people and the moves become familiar one visit at a time.",
+   "text": "Making the first visits easier. Go at quiet hours · Ask the staff when your gym is quiet.. Arrive with a plan · Open today's session in Levlofit so you always know the next move.. Start with what you know · Machines and dumbbells first; add barbell lifts as you learn them.. Keep going back · The place, the people and the moves become familiar one visit at a time.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -15341,6 +15344,7 @@
     "iom2011",
     "ahmadfuzi2017",
     "lpizinc",
+    "gardiner2023",
     "trexler2015",
     "wang2026c",
     "bonilla2021",
@@ -15395,6 +15399,7 @@
     "iom2011",
     "ahmadfuzi2017",
     "lpizinc",
+    "gardiner2023",
     "trexler2015",
     "wang2026c",
     "bonilla2021",
@@ -15449,6 +15454,7 @@
     "iom2011",
     "ahmadfuzi2017",
     "lpizinc",
+    "gardiner2023",
     "trexler2015",
     "wang2026c",
     "bonilla2021",
@@ -15508,6 +15514,7 @@
     "iom2011",
     "ahmadfuzi2017",
     "lpizinc",
+    "gardiner2023",
     "trexler2015",
     "wang2026c",
     "bonilla2021",
@@ -15565,6 +15572,7 @@
     "iom2011",
     "ahmadfuzi2017",
     "lpizinc",
+    "gardiner2023",
     "trexler2015",
     "wang2026c",
     "bonilla2021",
@@ -15621,6 +15629,7 @@
     "iom2011",
     "ahmadfuzi2017",
     "lpizinc",
+    "gardiner2023",
     "trexler2015",
     "wang2026c",
     "bonilla2021",
@@ -15677,6 +15686,7 @@
     "iom2011",
     "ahmadfuzi2017",
     "lpizinc",
+    "gardiner2023",
     "trexler2015",
     "wang2026c",
     "bonilla2021",
@@ -15735,6 +15745,7 @@
     "iom2011",
     "ahmadfuzi2017",
     "lpizinc",
+    "gardiner2023",
     "trexler2015",
     "wang2026c",
     "bonilla2021",
@@ -15796,6 +15807,7 @@
     "iom2011",
     "ahmadfuzi2017",
     "lpizinc",
+    "gardiner2023",
     "trexler2015",
     "wang2026c",
     "bonilla2021",
@@ -15851,6 +15863,7 @@
     "iom2011",
     "ahmadfuzi2017",
     "lpizinc",
+    "gardiner2023",
     "trexler2015",
     "wang2026c",
     "bonilla2021",
@@ -15908,6 +15921,7 @@
     "iom2011",
     "ahmadfuzi2017",
     "lpizinc",
+    "gardiner2023",
     "trexler2015",
     "wang2026c",
     "bonilla2021",
@@ -15962,6 +15976,7 @@
     "iom2011",
     "ahmadfuzi2017",
     "lpizinc",
+    "gardiner2023",
     "trexler2015",
     "wang2026c",
     "bonilla2021",
@@ -16021,6 +16036,7 @@
     "iom2011",
     "ahmadfuzi2017",
     "lpizinc",
+    "gardiner2023",
     "trexler2015",
     "wang2026c",
     "bonilla2021",
@@ -16080,6 +16096,7 @@
     "iom2011",
     "ahmadfuzi2017",
     "lpizinc",
+    "gardiner2023",
     "trexler2015",
     "wang2026c",
     "bonilla2021",
@@ -16135,6 +16152,7 @@
     "iom2011",
     "ahmadfuzi2017",
     "lpizinc",
+    "gardiner2023",
     "trexler2015",
     "wang2026c",
     "bonilla2021",
@@ -16198,6 +16216,7 @@
     "iom2011",
     "ahmadfuzi2017",
     "lpizinc",
+    "gardiner2023",
     "trexler2015",
     "wang2026c",
     "bonilla2021",
@@ -16235,9 +16254,10 @@
    "chapter": "supplements-guide",
    "chapterTitle": "Supplements",
    "blockType": "steps",
-   "text": "Keep these apart. Iron and calcium · At least 2 hours apart; calcium makes your body take in less iron.. Iron and tea or coffee · With an iron-rich meal, wait about an hour; that rests on one study of 12 women. With iron tablets, 2 hours is a careful Levlofit rule.. Zinc and iron · Separate high doses; each makes your body take in less of the other.. Caffeine and sleep · Levlofit tip: none within about 6 hours of bed.",
+   "text": "Keep these apart. Iron and calcium · At least 2 hours apart; calcium makes your body take in less iron.. Iron and tea or coffee · With an iron-rich meal, wait about an hour; that rests on one study of 12 women. With iron tablets, 2 hours is a careful Levlofit rule.. Zinc and iron · Separate high doses; each makes your body take in less of the other.. Caffeine and sleep · A cup of coffee no later than about 9 hours before bed, a pre-workout drink no later than about 13.",
    "sources": [
     "ahmadfuzi2017",
+    "gardiner2023",
     "lpizinc"
    ],
    "unknownSources": [],
@@ -16262,6 +16282,7 @@
     "iom2011",
     "ahmadfuzi2017",
     "lpizinc",
+    "gardiner2023",
     "trexler2015",
     "wang2026c",
     "bonilla2021",
@@ -16320,6 +16341,7 @@
     "iom2011",
     "ahmadfuzi2017",
     "lpizinc",
+    "gardiner2023",
     "trexler2015",
     "wang2026c",
     "bonilla2021",
@@ -16384,6 +16406,7 @@
     "iom2011",
     "ahmadfuzi2017",
     "lpizinc",
+    "gardiner2023",
     "trexler2015",
     "wang2026c",
     "bonilla2021",
@@ -16447,6 +16470,7 @@
     "iom2011",
     "ahmadfuzi2017",
     "lpizinc",
+    "gardiner2023",
     "trexler2015",
     "wang2026c",
     "bonilla2021",
@@ -16510,6 +16534,7 @@
     "iom2011",
     "ahmadfuzi2017",
     "lpizinc",
+    "gardiner2023",
     "trexler2015",
     "wang2026c",
     "bonilla2021",
@@ -16572,6 +16597,7 @@
     "iom2011",
     "ahmadfuzi2017",
     "lpizinc",
+    "gardiner2023",
     "trexler2015",
     "wang2026c",
     "bonilla2021",
@@ -16635,6 +16661,7 @@
     "iom2011",
     "ahmadfuzi2017",
     "lpizinc",
+    "gardiner2023",
     "trexler2015",
     "wang2026c",
     "bonilla2021",
@@ -16695,6 +16722,7 @@
     "iom2011",
     "ahmadfuzi2017",
     "lpizinc",
+    "gardiner2023",
     "trexler2015",
     "wang2026c",
     "bonilla2021",
@@ -17229,8 +17257,10 @@
    "chapter": "hydration",
    "chapterTitle": "Hydration and electrolytes",
    "blockType": "rows",
-   "text": "Situation | What is enough. Situation: Ordinary gym session in normal conditions; What is enough: Water.. Situation: Long session, heavy sweating or real heat; What is enough: Fluid with some salt. Nimbu paani with salt, or an ORS-style drink, can do this cheaply.. Situation: Endurance exercise over about 90 minutes; What is enough: Fluid, sodium and carbohydrate.. Situation: Trying to lose fat; What is enough: Remember that sports drinks contain calories.",
-   "sources": [],
+   "text": "Situation | What is enough. Situation: Ordinary gym session in normal conditions; What is enough: Water.. Situation: Long session, heavy sweating or real heat; What is enough: Fluid with some salt. Nimbu paani with salt, or an ORS-style drink, can do this cheaply.. Situation: Endurance exercise over about 90 minutes; What is enough: Drink by a plan, not only by thirst, with some salt and carbohydrate.. Situation: Trying to lose fat; What is enough: Remember that sports drinks contain calories.",
+   "sources": [
+    "kenefick2018"
+   ],
    "unknownSources": [],
    "chapterSources": [
     "kenefick2018",
@@ -17243,7 +17273,7 @@
     "openstax2022",
     "baker2019"
    ],
-   "evidence": "editorial",
+   "evidence": "partly_checked",
    "clinicalReview": true,
    "claimIds": [
     "hydration:b27:head",
@@ -22236,7 +22266,7 @@
    "chapter": "body-fat-lean",
    "chapterTitle": "Body fat and getting lean",
    "blockType": "p",
-   "text": "This table is a rough habit of speaking about men, not a measurement. Women carry more body fat at a similar appearance, so these numbers do not transfer. Two people at the same reading can look very different.",
+   "text": "We found no study that ties a look to an exact number, so this table gives none. Women carry more body fat at a similar appearance. Two people at the same reading can look very different.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -22260,7 +22290,7 @@
    "chapter": "body-fat-lean",
    "chapterTitle": "Body fat and getting lean",
    "blockType": "rows",
-   "text": "Approximate range (men) | Commonly described look. Approximate range (men): 20% and above; Commonly described look: Little visible definition. Approximate range (men): Mid to high teens; Commonly described look: Some shape, little abdominal definition. Approximate range (men): Low teens; Commonly described look: Upper abs visible for many people. Approximate range (men): Around 10%; Commonly described look: Clear abdominal definition. Approximate range (men): Below 10%; Commonly described look: Very lean, and hard to hold year-round",
+   "text": "Body fat | Commonly described look. Body fat: Higher; Commonly described look: Little visible definition. Body fat: Middle; Commonly described look: Some shape, little abdominal definition. Body fat: Lower; Commonly described look: Upper abs visible for many people. Body fat: Low; Commonly described look: Clear abdominal definition. Body fat: Very low; Commonly described look: Very lean, and hard to hold year-round",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -30822,6 +30852,7 @@
     "frandsen2025",
     "blagrove2018",
     "llanos2024",
+    "nhsc25k",
     "bosquet2007",
     "jeukendrup2014",
     "kerksick2017"
@@ -30851,6 +30882,7 @@
     "frandsen2025",
     "blagrove2018",
     "llanos2024",
+    "nhsc25k",
     "bosquet2007",
     "jeukendrup2014",
     "kerksick2017"
@@ -30882,6 +30914,7 @@
     "frandsen2025",
     "blagrove2018",
     "llanos2024",
+    "nhsc25k",
     "bosquet2007",
     "jeukendrup2014",
     "kerksick2017"
@@ -30910,6 +30943,7 @@
     "frandsen2025",
     "blagrove2018",
     "llanos2024",
+    "nhsc25k",
     "bosquet2007",
     "jeukendrup2014",
     "kerksick2017"
@@ -30939,6 +30973,7 @@
     "frandsen2025",
     "blagrove2018",
     "llanos2024",
+    "nhsc25k",
     "bosquet2007",
     "jeukendrup2014",
     "kerksick2017"
@@ -30968,6 +31003,7 @@
     "frandsen2025",
     "blagrove2018",
     "llanos2024",
+    "nhsc25k",
     "bosquet2007",
     "jeukendrup2014",
     "kerksick2017"
@@ -30998,6 +31034,7 @@
     "frandsen2025",
     "blagrove2018",
     "llanos2024",
+    "nhsc25k",
     "bosquet2007",
     "jeukendrup2014",
     "kerksick2017"
@@ -31026,6 +31063,7 @@
     "frandsen2025",
     "blagrove2018",
     "llanos2024",
+    "nhsc25k",
     "bosquet2007",
     "jeukendrup2014",
     "kerksick2017"
@@ -31053,6 +31091,7 @@
     "frandsen2025",
     "blagrove2018",
     "llanos2024",
+    "nhsc25k",
     "bosquet2007",
     "jeukendrup2014",
     "kerksick2017"
@@ -31085,6 +31124,7 @@
     "frandsen2025",
     "blagrove2018",
     "llanos2024",
+    "nhsc25k",
     "bosquet2007",
     "jeukendrup2014",
     "kerksick2017"
@@ -31115,6 +31155,7 @@
     "frandsen2025",
     "blagrove2018",
     "llanos2024",
+    "nhsc25k",
     "bosquet2007",
     "jeukendrup2014",
     "kerksick2017"
@@ -31145,6 +31186,7 @@
     "frandsen2025",
     "blagrove2018",
     "llanos2024",
+    "nhsc25k",
     "bosquet2007",
     "jeukendrup2014",
     "kerksick2017"
@@ -31172,6 +31214,7 @@
     "frandsen2025",
     "blagrove2018",
     "llanos2024",
+    "nhsc25k",
     "bosquet2007",
     "jeukendrup2014",
     "kerksick2017"
@@ -31202,6 +31245,7 @@
     "frandsen2025",
     "blagrove2018",
     "llanos2024",
+    "nhsc25k",
     "bosquet2007",
     "jeukendrup2014",
     "kerksick2017"
@@ -31231,6 +31275,7 @@
     "frandsen2025",
     "blagrove2018",
     "llanos2024",
+    "nhsc25k",
     "bosquet2007",
     "jeukendrup2014",
     "kerksick2017"
@@ -31258,6 +31303,7 @@
     "frandsen2025",
     "blagrove2018",
     "llanos2024",
+    "nhsc25k",
     "bosquet2007",
     "jeukendrup2014",
     "kerksick2017"
@@ -31273,8 +31319,10 @@
    "chapter": "endurance-training",
    "chapterTitle": "Endurance training in depth",
    "blockType": "rows",
-   "text": "Goal | Typical week | Key sessions | Plan length. Goal: First 5 km, from walking; Typical week: 3 walk-run sessions; Key sessions: 1 minute run, 2 minutes walk, building to 30 minutes of running; Plan length: 8 to 10 weeks. Goal: Faster 5 km; Typical week: 20 to 40 km; Key sessions: One interval session, one tempo run, one long run; Plan length: 8 to 12 weeks. Goal: 10 km; Typical week: 30 to 50 km; Key sessions: Threshold intervals, a long run of up to about 15 km; Plan length: 10 to 12 weeks. Goal: Half marathon; Typical week: 35 to 60 km; Key sessions: Tempo runs, a long run of up to 18 to 20 km; Plan length: 12 to 16 weeks. Goal: Marathon; Typical week: 50 to 90 km; Key sessions: A long run of up to 30 to 35 km, race-pace segments; Plan length: 16 to 20 weeks",
-   "sources": [],
+   "text": "Goal | Typical week | Key sessions | Plan length. Goal: First 5 km, from walking; Typical week: 3 walk-run sessions; Key sessions: 1 minute run, 2 minutes walk, building to 30 minutes of running; Plan length: 9 weeks or more, like the Couch to 5K running plan. Goal: Faster 5 km; Typical week: 20 to 40 km; Key sessions: One interval session, one tempo run, one long run; Plan length: 8 to 12 weeks. Goal: 10 km; Typical week: 30 to 50 km; Key sessions: Threshold intervals, a long run of up to about 15 km; Plan length: 10 to 12 weeks. Goal: Half marathon; Typical week: 35 to 60 km; Key sessions: Tempo runs, a long run of up to 18 to 20 km; Plan length: 12 to 16 weeks. Goal: Marathon; Typical week: 50 to 90 km; Key sessions: A long run of up to 30 to 35 km, race-pace segments; Plan length: 16 to 20 weeks",
+   "sources": [
+    "nhsc25k"
+   ],
    "unknownSources": [],
    "chapterSources": [
     "stoggl2015",
@@ -31285,11 +31333,12 @@
     "frandsen2025",
     "blagrove2018",
     "llanos2024",
+    "nhsc25k",
     "bosquet2007",
     "jeukendrup2014",
     "kerksick2017"
    ],
-   "evidence": "editorial",
+   "evidence": "partly_checked",
    "clinicalReview": false,
    "claimIds": [
     "endurance-training:b23:head",
@@ -31319,6 +31368,7 @@
     "frandsen2025",
     "blagrove2018",
     "llanos2024",
+    "nhsc25k",
     "bosquet2007",
     "jeukendrup2014",
     "kerksick2017"
@@ -31347,6 +31397,7 @@
     "frandsen2025",
     "blagrove2018",
     "llanos2024",
+    "nhsc25k",
     "bosquet2007",
     "jeukendrup2014",
     "kerksick2017"
@@ -31376,6 +31427,7 @@
     "frandsen2025",
     "blagrove2018",
     "llanos2024",
+    "nhsc25k",
     "bosquet2007",
     "jeukendrup2014",
     "kerksick2017"
@@ -31407,6 +31459,7 @@
     "frandsen2025",
     "blagrove2018",
     "llanos2024",
+    "nhsc25k",
     "bosquet2007",
     "jeukendrup2014",
     "kerksick2017"
@@ -31434,6 +31487,7 @@
     "frandsen2025",
     "blagrove2018",
     "llanos2024",
+    "nhsc25k",
     "bosquet2007",
     "jeukendrup2014",
     "kerksick2017"
@@ -31461,6 +31515,7 @@
     "frandsen2025",
     "blagrove2018",
     "llanos2024",
+    "nhsc25k",
     "bosquet2007",
     "jeukendrup2014",
     "kerksick2017"
@@ -31676,7 +31731,7 @@
    "chapter": "periodization",
    "chapterTitle": "Periodisation and peaking",
    "blockType": "steps",
-   "text": "Three to four weeks out. Cut volume · Three to four weeks out, do roughly a third to half fewer sets, while keeping the weights heavy.. Last heavy single · Do your last heavy single 7 to 10 days before the test.. Light final week · In the final week do only a few light sets, around 60 to 70% of your best.",
+   "text": "Three to four weeks out. Cut volume · Three to four weeks out, do roughly a third to half fewer sets, while keeping the weights heavy.. Keep it heavy · Do fewer sets, but keep the weights heavy.. Last days · Do clearly less, then rest before the test.",
    "sources": [
     "travis2020"
    ],
@@ -33777,10 +33832,11 @@
    "chapter": "fitness-benchmarks",
    "chapterTitle": "Fitness benchmarks: a full test battery and targets",
    "blockType": "p",
-   "text": "A good coach tests before planning and retests to see what is working. Baseline tests gives six simple tests to start with. This chapter has one test for each part of fitness, adds targets to aim for, and covers the tests used for older adults.",
+   "text": "A good coach tests before planning and retests to see what is working. Baseline tests gives six simple tests to start with. This chapter has one test for each part of fitness, shows what contest lifters reach, and covers the tests used for older adults.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
+    "vandenhoek2024",
     "rikli2013"
    ],
    "evidence": "editorial",
@@ -33798,6 +33854,7 @@
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
+    "vandenhoek2024",
     "rikli2013"
    ],
    "evidence": "editorial",
@@ -33815,6 +33872,7 @@
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
+    "vandenhoek2024",
     "rikli2013"
    ],
    "evidence": "editorial",
@@ -33834,6 +33892,7 @@
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
+    "vandenhoek2024",
     "rikli2013"
    ],
    "evidence": "editorial",
@@ -33857,13 +33916,16 @@
    "chapter": "fitness-benchmarks",
    "chapterTitle": "Fitness benchmarks: a full test battery and targets",
    "blockType": "p",
-   "text": "These are Levlofit coaching targets for healthy adults under about 40, built from common strength standards and fitness-test tables. They are not research norms. Adjust them for your age, body size and training history, and compare yourself mainly with your own last test.",
-   "sources": [],
+   "text": "We found no study that says how strong an everyday adult should be. The best figures come from powerlifting contests. Those people train for exactly these lifts, so read their numbers as a ceiling. Compare yourself with your own last test.",
+   "sources": [
+    "vandenhoek2024"
+   ],
    "unknownSources": [],
    "chapterSources": [
+    "vandenhoek2024",
     "rikli2013"
    ],
-   "evidence": "editorial",
+   "evidence": "partly_checked",
    "clinicalReview": false,
    "claimIds": [
     "fitness-benchmarks:b08:text"
@@ -33874,13 +33936,16 @@
    "chapter": "fitness-benchmarks",
    "chapterTitle": "Fitness benchmarks: a full test battery and targets",
    "blockType": "rows",
-   "text": "Test | Solid (men / women) | Strong (men / women) | Excellent (men / women). Test: Squat 1RM, times body weight; Solid (men / women): 1.25 / 1.0; Strong (men / women): 1.75 / 1.25; Excellent (men / women): 2.25 / 1.75. Test: Bench press 1RM, times body weight; Solid (men / women): 1.0 / 0.6; Strong (men / women): 1.25 / 0.8; Excellent (men / women): 1.5 / 1.0. Test: Deadlift 1RM, times body weight; Solid (men / women): 1.5 / 1.25; Strong (men / women): 2.0 / 1.5; Excellent (men / women): 2.5 / 2.0. Test: Strict pull-ups; Solid (men / women): 8 / 3; Strong (men / women): 15 / 8; Excellent (men / women): 20 / 12 or more. Test: Push-ups; Solid (men / women): 30 / 15; Strong (men / women): 50 / 30; Excellent (men / women): 70 / 45 or more. Test: 5 km run, minutes; Solid (men / women): 27 / 30; Strong (men / women): 22 / 25; Excellent (men / women): 19 / 21.5. Test: 2,000 m row, minutes; Solid (men / women): 8 / 9; Strong (men / women): 7.25 / 8.25; Excellent (men / women): 6.75 / 7.7. Test: Plank; Solid (men / women): 1 minute; Strong (men / women): 2 minutes; Excellent (men / women): 3 minutes. Test: Dead hang; Solid (men / women): 60 seconds; Strong (men / women): 90 seconds; Excellent (men / women): 120 seconds",
-   "sources": [],
+   "text": "Test | Top 1 in 10 contest lifters, 18 to 35 (men / women) | Your own mark. Test: Squat 1RM, times body weight; Top 1 in 10 contest lifters, 18 to 35 (men / women): 2.83 / 2.26; Your own mark: A little more than last time. Test: Bench press 1RM, times body weight; Top 1 in 10 contest lifters, 18 to 35 (men / women): 1.95 / 1.35; Your own mark: A little more than last time. Test: Deadlift 1RM, times body weight; Top 1 in 10 contest lifters, 18 to 35 (men / women): 3.25 / 2.66; Your own mark: A little more than last time. Test: Strict pull-ups; Top 1 in 10 contest lifters, 18 to 35 (men / women): No good figures found; Your own mark: One more clean rep. Test: Push-ups; Top 1 in 10 contest lifters, 18 to 35 (men / women): No good figures found; Your own mark: One more clean rep. Test: 5 km run; Top 1 in 10 contest lifters, 18 to 35 (men / women): No good figures found; Your own mark: The same route, a little faster. Test: 2,000 m row; Top 1 in 10 contest lifters, 18 to 35 (men / women): No good figures found; Your own mark: A little faster. Test: Plank; Top 1 in 10 contest lifters, 18 to 35 (men / women): No good figures found; Your own mark: A few seconds longer, still straight. Test: Dead hang; Top 1 in 10 contest lifters, 18 to 35 (men / women): No good figures found; Your own mark: A few seconds longer",
+   "sources": [
+    "vandenhoek2024"
+   ],
    "unknownSources": [],
    "chapterSources": [
+    "vandenhoek2024",
     "rikli2013"
    ],
-   "evidence": "editorial",
+   "evidence": "partly_checked",
    "clinicalReview": false,
    "claimIds": [
     "fitness-benchmarks:b09:head",
@@ -33904,6 +33969,7 @@
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
+    "vandenhoek2024",
     "rikli2013"
    ],
    "evidence": "partly_checked",
@@ -33923,6 +33989,7 @@
    ],
    "unknownSources": [],
    "chapterSources": [
+    "vandenhoek2024",
     "rikli2013"
    ],
    "evidence": "checked",
@@ -33941,6 +34008,7 @@
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
+    "vandenhoek2024",
     "rikli2013"
    ],
    "evidence": "partly_checked",
@@ -33963,6 +34031,7 @@
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
+    "vandenhoek2024",
     "rikli2013"
    ],
    "evidence": "editorial",
@@ -33976,10 +34045,11 @@
    "chapter": "fitness-benchmarks",
    "chapterTitle": "Fitness benchmarks: a full test battery and targets",
    "blockType": "list",
-   "text": "Test each quality every 8 to 12 weeks, the same way each time.. Train the quality that lags furthest behind.. The adult targets are coaching goals, not research norms; compare yourself with yourself first.. After 60, the Senior Fitness Test checks what you need to live on your own: strength, endurance, balance and flexibility.",
+   "text": "Test each quality every 8 to 12 weeks, the same way each time.. Train the quality that lags furthest behind.. Contest numbers are a ceiling, not a target; compare yourself with yourself.. After 60, the Senior Fitness Test checks what you need to live on your own: strength, endurance, balance and flexibility.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
+    "vandenhoek2024",
     "rikli2013"
    ],
    "evidence": "partly_checked",
@@ -35609,7 +35679,8 @@
     "lakicevic2019",
     "parr2014",
     "nhsalcohol",
-    "jeon2023"
+    "jeon2023",
+    "gardiner2023"
    ],
    "evidence": "editorial",
    "clinicalReview": false,
@@ -35634,7 +35705,8 @@
     "lakicevic2019",
     "parr2014",
     "nhsalcohol",
-    "jeon2023"
+    "jeon2023",
+    "gardiner2023"
    ],
    "evidence": "partly_checked",
    "clinicalReview": false,
@@ -35660,7 +35732,8 @@
     "lakicevic2019",
     "parr2014",
     "nhsalcohol",
-    "jeon2023"
+    "jeon2023",
+    "gardiner2023"
    ],
    "evidence": "partly_checked",
    "clinicalReview": true,
@@ -35685,7 +35758,8 @@
     "lakicevic2019",
     "parr2014",
     "nhsalcohol",
-    "jeon2023"
+    "jeon2023",
+    "gardiner2023"
    ],
    "evidence": "partly_checked",
    "clinicalReview": true,
@@ -35710,7 +35784,8 @@
     "lakicevic2019",
     "parr2014",
     "nhsalcohol",
-    "jeon2023"
+    "jeon2023",
+    "gardiner2023"
    ],
    "evidence": "partly_checked",
    "clinicalReview": true,
@@ -35737,7 +35812,8 @@
     "lakicevic2019",
     "parr2014",
     "nhsalcohol",
-    "jeon2023"
+    "jeon2023",
+    "gardiner2023"
    ],
    "evidence": "partly_checked",
    "clinicalReview": false,
@@ -35763,7 +35839,8 @@
     "lakicevic2019",
     "parr2014",
     "nhsalcohol",
-    "jeon2023"
+    "jeon2023",
+    "gardiner2023"
    ],
    "evidence": "partly_checked",
    "clinicalReview": true,
@@ -35788,7 +35865,8 @@
     "lakicevic2019",
     "parr2014",
     "nhsalcohol",
-    "jeon2023"
+    "jeon2023",
+    "gardiner2023"
    ],
    "evidence": "partly_checked",
    "clinicalReview": false,
@@ -35812,7 +35890,8 @@
     "lakicevic2019",
     "parr2014",
     "nhsalcohol",
-    "jeon2023"
+    "jeon2023",
+    "gardiner2023"
    ],
    "evidence": "editorial",
    "clinicalReview": false,
@@ -35825,8 +35904,10 @@
    "chapter": "smoking-alcohol-shifts",
    "chapterTitle": "Smoking, alcohol and night shifts",
    "blockType": "list",
-   "text": "Sleep first. Keep the room dark, cool and quiet, and tell your family your sleeping hours.. Train before the shift or after your main sleep, not at the end of a night without sleep.. On changing shifts, plan sessions by \"after I wake up\" and not by the clock.. Eat your main meals around your sleep, and take food from home for the night.. Stop caffeine about 6 hours before you want to sleep.. After a bad stretch, do less. Fewer sets are better than no session. Sleep has more.",
-   "sources": [],
+   "text": "Sleep first. Keep the room dark, cool and quiet, and tell your family your sleeping hours.. Train before the shift or after your main sleep, not at the end of a night without sleep.. On changing shifts, plan sessions by \"after I wake up\" and not by the clock.. Eat your main meals around your sleep, and take food from home for the night.. Stop caffeine about 9 hours before you want to sleep.. After a bad stretch, do less. Fewer sets are better than no session. Sleep has more.",
+   "sources": [
+    "gardiner2023"
+   ],
    "unknownSources": [],
    "chapterSources": [
     "petersen2007",
@@ -35835,7 +35916,8 @@
     "lakicevic2019",
     "parr2014",
     "nhsalcohol",
-    "jeon2023"
+    "jeon2023",
+    "gardiner2023"
    ],
    "evidence": "partly_checked",
    "clinicalReview": true,
@@ -35863,7 +35945,8 @@
     "lakicevic2019",
     "parr2014",
     "nhsalcohol",
-    "jeon2023"
+    "jeon2023",
+    "gardiner2023"
    ],
    "evidence": "editorial",
    "clinicalReview": false,

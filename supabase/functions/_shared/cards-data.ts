@@ -22,14 +22,14 @@ export const CARDS: Card[] = [
 
 - **Open today's session** in the app before you go in, so you always know the next move.
 - **Start light:** machines and dumbbells first. Stop each set while the reps still look the same.
-- **Go at a quiet hour,** mid-morning or early afternoon, if you can.
+- **Go at a quiet hour** if you can; the staff know when that is.
 - **Fix two days a week** you can surely keep. Add a third in week 3 if the first two felt easy.
 
 Which two days can you keep even in a bad week?`, src: ['gym-first-weeks:b04', 'start-here:b11', 'technique:b06'] },
   { id: 'gym-nerves', ask: 'i feel shy in the gym everyone is looking at me|gym anxiety|scared to go to the gym|embarrassed to lift light weights in front of others|people judge me at the gym|i feel i do not belong in the gym|gym me sharam aati hai',
-    say: `**Almost nobody is watching you: people look at their own sets and their phones.** The nerves are normal, and the place becomes familiar one visit at a time.
+    say: `**You belong there from day one.** The nerves are normal, and the place becomes familiar one visit at a time.
 
-- **Go at a quiet hour:** mid-morning or early afternoon is calmer than 6 to 8 pm.
+- **Go at a quiet hour:** ask the staff when that is.
 - **Arrive with a plan.** Open today's session, so you never stand there wondering what is next.
 - **Start with what you know,** machines and dumbbells first.
 - **Keep going back.** Comfort comes from repetition, not from waiting until you feel ready.
@@ -233,22 +233,21 @@ Is time your problem? Then tell me how many minutes you have.`, src: ['muscle-to
 
 **For a real test day:**
 1. **Three to four weeks before:** a third to half fewer sets, weights stay heavy.
-2. **7 to 10 days before:** the last heavy single.
-3. **The last week:** only a few light sets.
+2. **The last days:** clearly less, then rest before the test.
 
 **On the day:** warm up in small steps, use safety bars or a person who can help, and stop before your form breaks. Never test alone. Which lift is it?`, src: ['fitness-benchmarks:b06', 'fitness-benchmarks:b04', 'periodization:b13', 'choosing-a-programme:b12'] },
   { id: 'am-i-strong', ask: 'is my bench press good for my weight|how strong should i be|what is a good squat for my body weight|am i strong for my age|strength standards|how many pull ups is good|how many push ups should a man do', hard: true,
-    say: `**Compare yourself first with your own last test.** As a goal, these are our coaching marks for healthy adults under about 40 (men / women):
+    say: `**Compare yourself with your own last test.** I know no study that says how strong an everyday gym-goer should be.
 
-| | Solid | Strong |
-|---|---|---|
-| Squat, times body weight | 1.25 / 1.0 | 1.75 / 1.25 |
-| Bench press | 1.0 / 0.6 | 1.25 / 0.8 |
-| Deadlift | 1.5 / 1.25 | 2.0 / 1.5 |
-| Strict pull-ups | 8 / 3 | 15 / 8 |
-| Push-ups | 30 / 15 | 50 / 30 |
+The best figures come from powerlifting contests. Only 1 in 10 lifters aged 18 to 35 lifted this much, once (men / women):
 
-They are not research norms. Most people need long, steady training for "solid". What are your numbers now?`, src: ['fitness-benchmarks:b08', 'fitness-benchmarks:b09'] },
+| | Times body weight |
+|---|---|
+| Squat | 2.83 / 2.26 |
+| Bench press | 1.95 / 1.35 |
+| Deadlift | 3.25 / 2.66 |
+
+These people train for exactly that, so it is a ceiling, not a target. Better than your last test is strong progress. What are your numbers now?`, src: ['fitness-benchmarks:b08', 'fitness-benchmarks:b09'], from: '809,986 results from powerlifting contests' },
   { id: 'track-what', ask: 'how do i know if my training is working|how to track progress properly|what should i track|signs that my workout plan is working|not seeing results how to measure|how to measure progress in gym',
     say: `**Your training log tells you first: more reps or weight than a month ago means it works.** Four things are plenty:
 
@@ -410,7 +409,7 @@ Your calorie target already counts your training. What does your weight do since
 - **Slow enough to talk** the whole time. If you cannot, walk.
 - **When it feels easy,** jog longer and walk less.
 
-From walking to 30 minutes of running takes most plans 8 to 10 weeks. How long can you jog now and still talk?`, src: ['running-guide:b17', 'endurance-training:b23'] },
+The NHS plan from the sofa to 30 minutes of running takes 9 weeks, or longer if you need it. How long can you jog now and still talk?`, src: ['running-guide:b17', 'endurance-training:b23'], from: 'the NHS Couch to 5K plan, and Levlofit\'s own coaching guidance' },
   { id: 'cardio-lean', ask: 'only lifting no cardio to get lean|do i need cardio to lose fat|can i lose fat without cardio|weights only for fat loss|is lifting alone enough to get lean|weights or cardio for fat loss|bina cardio ke fat loss|cardio is useless for getting lean', hard: true,
     say: `**Half true: you can get lean without cardio, but lifting alone does not do it.** Losing fat depends on eating a little less than you use, over weeks.
 
@@ -605,7 +604,7 @@ Flat for two weeks or more? Then we change one thing. What is hardest for you: e
 - **Week 1 and 2:** the same two days, short sessions, with a day between.
 - **Week 3:** a third day, if the first two felt easy. Log your sets from now on.
 - **Week 4:** reach your protein on most days, and step on the scale once a week.
-- **Busy hours:** gyms are often fullest from 6 to 8 pm. Go before or after if you can.
+- **Busy hours:** ask the staff when your gym is quiet, and go then if you can.
 
 Give me your free days and I fit your plan to them. Which evenings are really free?`, src: ['start-here:b11', 'gym-first-weeks:b04'] },
   { id: 'work-slump', ask: 'how do i get more energy during the day|i get sleepy at work after lunch|energy crash in the afternoon|how to get more energy during the day|i hit a wall after a few hours of work|healthy energy boost at work|office me neend aati hai',
@@ -614,10 +613,10 @@ Give me your free days and I fit your plan to them. Which evenings are really fr
 - **Sleep:** if you get under 7 hours, that is the most likely reason.
 - **Breakfast and lunch with protein,** at regular times, and not one huge plate.
 - **Stand up and walk a few minutes** when the dip comes. Drink some water.
-- **Coffee or tea** is fine early. Half of the caffeine is still in you 4 to 6 hours later.
+- **Coffee or tea** is fine early: the last cup about 9 hours before bed. In a review of studies, a cup later than that still cost sleep.
 - **A nap of 20 minutes** helps thinking after a short night, if you can take one.
 
-**See a doctor** if you are tired for weeks although you rest. How many hours did you sleep last night?`, src: ['sleep-guide:b14', 'supplements-guide:b12', 'healthy-plate:b24', 'training-answers:b27', 'recovery:b32', 'sleep-guide:b03'] },
+**See a doctor** if you are tired for weeks although you rest. How many hours did you sleep last night?`, src: ['sleep-guide:b14', 'supplements-guide:b23', 'supplements-guide:b12', 'healthy-plate:b24', 'training-answers:b27', 'recovery:b32', 'sleep-guide:b03'] },
   { id: 'after-birth', ask: 'how to start exercise after having a baby or a maternity break|how to start exercise after having a baby|postpartum workout for beginners|gym after delivery when|get fit again after pregnancy|mom of two getting back in shape|c section ke baad exercise',
     say: `**Once your doctor or midwife says yes, start small and build up step by step.** Being active in the first year after birth helps mood, fitness and the pelvic floor, and lowers tiredness.
 
@@ -742,8 +741,8 @@ When you gain muscle, every three months is enough. If a number decides your moo
   { id: 'waist-limit', ask: 'is my waist too big|what is a healthy waist size|my waist is 95 cm is that bad|what should my waist size be for good health|safe waist size for indian men|safe waist size for indian women|does belly fat raise my risk of diabetes|waist limit for health',
     say: `**For Indian adults the line is 90 cm for men and 80 cm for women.** From there on, diabetes and heart disease are more common. It is a sign, not a diagnosis.
 
-- **Measure at the navel,** relaxed, after breathing out. Take three readings and use the middle one.
-- **Over the line?** If your blood pressure, sugar and cholesterol were not checked in the last year, ask a doctor for that.
+- **Measure halfway** between your lowest rib and the top of your hip bone, relaxed, after breathing out. Take three readings and use the middle one.
+- **Over the line?** Next time you see a doctor, ask whether to check your blood pressure, sugar and cholesterol.
 - **What you can do:** keep your training, walk every day, and lose weight slowly if your weight is high too.
 
 The line does not count in a pregnancy. You can write your waist down in Progress; it is optional.`, src: ['body-measurements:b09', 'body-measurements:b12'], from: 'Misra and Shrivastava 2013, with the consensus limits for Asian Indians' },
@@ -1024,9 +1023,9 @@ What do you usually have for breakfast? That is where I would start.`, src: ['su
 - **After a short night you can still train.** One night of 6 hours or less costs about 3% of your strength, and more on tasks that need skill. Train earlier in the day if you can, and learn no new lift that day.
 - **Two short full-body sessions a week** are enough while you sleep this little. Walk on the other days.
 - **A nap of 20 minutes** makes you sharper. Allow about 30 minutes to wake up before you train.
-- **Coffee and tea early:** half of the caffeine is still in you 4 to 6 hours later.
+- **Coffee and tea early:** the last cup about 9 hours before bed. In a review of studies, a cup later than that still cost sleep.
 
-**See a doctor** if you cannot sleep for several weeks although you have the time, if you snore loudly or gasp at night, or if you fall asleep without meaning to. What keeps you up: work, the phone, or lying awake?`, src: ['sleep-guide:b03', 'sleep-guide:b07', 'sleep-guide:b14', 'sleep-guide:b19', 'sleep-guide:b20', 'sleep-guide:b24', 'supplements-guide:b12', 'breaks-and-illness:b19'], from: 'a statement of two American sleep societies (2015), a review of 77 studies on sleep loss and a review of 25 sleep studies in athletes. The 30-minute steps are our own coaching guidance' },
+**See a doctor** if you cannot sleep for several weeks although you have the time, if you snore loudly or gasp at night, or if you fall asleep without meaning to. What keeps you up: work, the phone, or lying awake?`, src: ['sleep-guide:b03', 'sleep-guide:b07', 'sleep-guide:b14', 'sleep-guide:b19', 'sleep-guide:b20', 'sleep-guide:b24', 'supplements-guide:b23', 'supplements-guide:b12', 'breaks-and-illness:b19'], from: 'a statement of two American sleep societies (2015), a review of 77 studies on sleep loss and a review of 25 sleep studies in athletes. The 30-minute steps are our own coaching guidance' },
   { id: 'walk-at-work', ask: 'how do i fit a walk or more movement into my office day or lunch break|how can i walk in my lunch break|20 minute walk at lunch|i sit all day how do i move more|busy office worker how to get more steps|office me walk kaise kare',
     say: `**Eat first, then walk ten minutes, and walk the other ten after dinner.** That splits a longer walk into two that fit any day.
 

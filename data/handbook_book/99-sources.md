@@ -3,7 +3,7 @@ title: Sources
 summary: Every study, guideline and food table this Handbook cites, gathered in one list.
 
 ## Chapter overview
-Each chapter cites its sources by number where they are used, and lists them at its end. This chapter gathers all 298 of them in alphabetical order, so you can see the whole evidence base in one place.
+Each chapter cites its sources by number where they are used, and lists them at its end. This chapter gathers all 301 of them in alphabetical order, so you can see the whole evidence base in one place.
 Each chapter's evidence notes say how strong the evidence behind a finding is. Levlofit keeps a register that records, for every finding, whether it was matched against a passage in the source's own text. That review was done by an AI reviewer, not by a doctor, so health questions still belong with your doctor.
 
 ## All sources, A to Z
@@ -76,6 +76,7 @@ Each chapter's evidence notes say how strong the evidence behind a finding is. L
 - Gao J, Yu L. Effects of concurrent training sequence on VO2max and lower limb strength performance: A systematic review and meta-analysis. Front. Physiol. 2023;14:1072679. doi:10.3389/fphys.2023.1072679
 - Garber CE et al. American College of Sports Medicine position stand. Quantity and quality of exercise for developing and maintaining cardiorespiratory, musculoskeletal, and neuromotor fitness in apparently healthy adults. Med Sci Sports Exerc 2011;43(7):1334-1359.
 - Gardiner C et al. The effect of alcohol on subsequent sleep in healthy adults: A systematic review and meta-analysis. Sleep Med Rev 2025;80:102030. doi:10.1016/j.smrv.2024.102030
+- Gardiner C et al. The effect of caffeine on subsequent sleep: A systematic review and meta-analysis. Sleep Med Rev 2023;69:101764. doi:10.1016/j.smrv.2023.101764
 - Garthe I, Raastad T, Refsnes PE, Koivisto A, Sundgot-Borgen J. Effect of two different weight-loss rates on body composition and strength and power-related performance in elite athletes. Int J Sport Nutr Exerc Metab 2011;21(2):97-104.
 - Ghazzawi HA et al. Protecting women's health in sport: the role of low energy availability in the Female Athlete Triad and RED-S. Front Sports Act Living 2026. doi:10.3389/fspor.2026.1776533
 - Gollwitzer PM, Sheeran P, Michalski V, Seifert AE. When intentions go public: does social reality widen the intention-behavior gap? Psychol Sci 2009;20(5):612-618.
@@ -187,6 +188,7 @@ Each chapter's evidence notes say how strong the evidence behind a finding is. L
 - NHS. Diet, lifestyle and medicines for IBS (irritable bowel syndrome).
 - NHS. DVT (deep vein thrombosis). Health A to Z.
 - NHS. Eating disorders: overview. Mental health A to Z.
+- NHS. Get running with Couch to 5K. Better Health.
 - NHS. Hair loss. Health A to Z.
 - NHS. Heart attack. Health A to Z.
 - NHS. Heart failure: symptoms.
@@ -278,6 +280,7 @@ Each chapter's evidence notes say how strong the evidence behind a finding is. L
 - Triki R et al. Effects of time-of-day resistance training on muscle strength, hormonal adaptations, and sleep quality during Ramadan fasting. Front Nutr 2024;11:1439738. doi:10.3389/fnut.2024.1439738
 - Trommelen J et al. The anabolic response to protein ingestion during recovery from exercise has no upper limit in magnitude and duration in vivo in humans. Cell Rep Med 2023;4(12):101324.
 - U.S. Department of Agriculture, Agricultural Research Service. FoodData Central: Soy flour, defatted (FDC ID 174275, SR Legacy 16117).
+- van den Hoek DJ et al. Normative data for the squat, bench press and deadlift exercises in powerlifting: Data from 809,986 competition entries. J Sci Med Sport 2024;27(10):734-742. doi:10.1016/j.jsams.2024.07.005
 - van Dyk N, Behan FP, Whiteley R. Including the Nordic hamstring exercise in injury prevention programmes halves the rate of hamstring injuries: a systematic review and meta-analysis of 8459 athletes. Br J Sports Med 2019;53(21):1362-1370. doi:10.1136/bjsports-2018-100045
 - Vikaspedia (Government of India). Food labels and healthy food choices, from the Dietary Guidelines for Indians 2024.
 - Vispute SS, Smith JD, LeCheminant JD, Hurley KS. The effect of abdominal exercise on abdominal fat. J Strength Cond Res 2011;25(9):2559-2564.

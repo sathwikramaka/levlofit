@@ -1,9 +1,9 @@
 slug: fitness-benchmarks
 title: Fitness benchmarks: a full test battery and targets
-summary: One test for each fitness quality, coaching targets for an all-round adult, and the functional tests used after 60.
+summary: One test for each fitness quality, what contest lifters reach, and the functional tests used after 60.
 
 ## Chapter overview
-A good coach tests before planning and retests to see what is working. [[baseline-tests|Baseline tests]] gives six simple tests to start with. This chapter has one test for each part of fitness, adds targets to aim for, and covers the tests used for older adults.
+A good coach tests before planning and retests to see what is working. [[baseline-tests|Baseline tests]] gives six simple tests to start with. This chapter has one test for each part of fitness, shows what contest lifters reach, and covers the tests used for older adults.
 
 ## Testing well
 This is Levlofit guidance. The short level test in the app comes back after about 12 logged sessions. Do the full tests here every 8 to 12 weeks, with the same tests, at the same time of day and in the same conditions. Warm up fully, take full rest between maximal efforts, and stop a test as soon as your form breaks. Then train the quality that lags furthest behind.
@@ -24,18 +24,18 @@ This is Levlofit guidance. The short level test in the app comes back after abou
 | Grip | Dead hang time | Best of two |
 | Body shape | Waist, weekly average weight | Same time of day |
 
-## Targets for an all-round adult
-These are Levlofit coaching targets for healthy adults under about 40, built from common strength standards and fitness-test tables. They are not research norms. Adjust them for your age, body size and training history, and compare yourself mainly with your own last test.
-| Test | Solid (men / women) | Strong (men / women) | Excellent (men / women) |
-| Squat 1RM, times body weight | 1.25 / 1.0 | 1.75 / 1.25 | 2.25 / 1.75 |
-| Bench press 1RM, times body weight | 1.0 / 0.6 | 1.25 / 0.8 | 1.5 / 1.0 |
-| Deadlift 1RM, times body weight | 1.5 / 1.25 | 2.0 / 1.5 | 2.5 / 2.0 |
-| Strict pull-ups | 8 / 3 | 15 / 8 | 20 / 12 or more |
-| Push-ups | 30 / 15 | 50 / 30 | 70 / 45 or more |
-| 5 km run, minutes | 27 / 30 | 22 / 25 | 19 / 21.5 |
-| 2,000 m row, minutes | 8 / 9 | 7.25 / 8.25 | 6.75 / 7.7 |
-| Plank | 1 minute | 2 minutes | 3 minutes |
-| Dead hang | 60 seconds | 90 seconds | 120 seconds |
+## How strong is strong?
+We found no study that says how strong an everyday adult should be. The best figures come from powerlifting contests. {vandenhoek2024} Those people train for exactly these lifts, so read their numbers as a ceiling. Compare yourself with your own last test.
+| Test | Top 1 in 10 contest lifters, 18 to 35 (men / women) | Your own mark |
+| Squat 1RM, times body weight | 2.83 / 2.26 {vandenhoek2024} | A little more than last time |
+| Bench press 1RM, times body weight | 1.95 / 1.35 {vandenhoek2024} | A little more than last time |
+| Deadlift 1RM, times body weight | 3.25 / 2.66 {vandenhoek2024} | A little more than last time |
+| Strict pull-ups | No good figures found | One more clean rep |
+| Push-ups | No good figures found | One more clean rep |
+| 5 km run | No good figures found | The same route, a little faster |
+| 2,000 m row | No good figures found | A little faster |
+| Plank | No good figures found | A few seconds longer, still straight |
+| Dead hang | No good figures found | A few seconds longer |
 
 ## Tests after 60
 The Senior Fitness Test is a set of simple tests built for older adults.
@@ -52,5 +52,5 @@ A trained tester can compare your results with the standards for your age. This 
 ## Key takeaways
 - Test each quality every 8 to 12 weeks, the same way each time.
 - Train the quality that lags furthest behind.
-- The adult targets are coaching goals, not research norms; compare yourself with yourself first.
+- Contest numbers are a ceiling, not a target; compare yourself with yourself.
 - After 60, the Senior Fitness Test checks what you need to live on your own: strength, endurance, balance and flexibility.

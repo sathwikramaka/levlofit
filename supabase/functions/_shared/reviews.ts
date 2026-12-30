@@ -174,7 +174,7 @@ const WAIST_LIMIT: Record<string, number> = { male: 90, female: 80 };
 export function waistNote(waist: number | null, sex: string | null | undefined, healthFlags: string[], before?: number | null): string {
   const limit = WAIST_LIMIT[sex ?? ''];
   if (!limit || waist === null || waist < limit || (before ?? 0) >= limit || healthFlags.some((h) => h === 'pregnancy' || h === 'recent_birth')) return '';
-  return `Your waist is ${waist} cm. For Indian ${sex === 'male' ? 'men' : 'women'}, ${limit} cm or more goes with a higher risk of diabetes and heart disease. It is a sign, not a diagnosis. If your blood pressure, sugar and cholesterol were not checked in the last year, ask a doctor for that. (Misra and Shrivastava, 2013)`;
+  return `Your waist is ${waist} cm. For Indian ${sex === 'male' ? 'men' : 'women'}, ${limit} cm or more goes with a higher risk of diabetes and heart disease. It is a sign, not a diagnosis. Next time you see a doctor, ask whether to check your blood pressure, sugar and cholesterol. (Misra and Shrivastava, 2013)`;
 }
 export const lastWaist = (f: CheckinFacts) => f.past.filter((p) => p.answered_at && typeof p.answers?.waist === 'number').sort((a, b) => at(b.answered_at!) - at(a.answered_at!))[0]?.answers?.waist as number | undefined;
 
@@ -204,7 +204,7 @@ export function reviewCard(kind: ReviewKind, f: CheckinFacts): CheckinCard {
     return {
       kind, title: 'Your month, looked at together', intro: `${seen(f)} ${why ? `You told me why you started: ${why[0].toLowerCase()}${why.slice(1)}` : 'A few things only show over a month.'} Skip any you like.`.trim(),
       questions: [
-        ...(f.pregnant ? [] : [{ id: 'waist', text: 'Waist at the navel', type: 'number' as const, unit: 'cm', min: 40, max: 200, optional: true, help: `Relaxed, after breathing out.${past ? ` Last time: ${past} cm.` : ' It can shrink while the scale stands still.'}` }]),
+        ...(f.pregnant ? [] : [{ id: 'waist', text: 'Waist, halfway between your lowest rib and hip bone', type: 'number' as const, unit: 'cm', min: 40, max: 200, optional: true, help: `Relaxed, after breathing out. If you used your navel before, the number may differ a little.${past ? ` Last time: ${past} cm.` : ' It can shrink while the scale stands still.'}` }]),
         pick('photos', 'Take a photo to compare?', [['yes', 'Yes'], ['no', 'Not for me']], 'Same place, light and pose as before. No AI sees it.'),
         months % 3 === 2
           ? pick('goal', 'Three months in: is your main goal still the right one?', [['same', 'Yes'], ['change', 'I want to change it']])

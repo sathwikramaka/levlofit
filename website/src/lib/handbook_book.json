@@ -2487,7 +2487,7 @@
   "volume": "Volume I · Training",
   "title": "Your first weeks at the gym",
   "summary": "Nerves, gym manners, learning lifts, coming back after a break, bad days, illness and grip.",
-  "minutes": 5,
+  "minutes": 4,
   "sources": {
    "halonen2024": "Halonen EJ et al. Does Taking a Break Matter-Adaptations in Muscle Strength and Size Between Continuous and Periodic Resistance Training. Scand J Med Sci Sports 2024;34(10):e14739. doi:10.1111/sms.14739",
    "mueller2013": "Mueller-Wohlfahrt HW et al. Terminology and classification of muscle injuries in sport: the Munich consensus statement. Br J Sports Med 2013. doi:10.1136/bjsports-2012-091448",
@@ -2530,7 +2530,7 @@
     "do": {
      "title": "What is usually true",
      "items": [
-      "Most people are focused on their own sets and their phone.",
+      "Everyone here started once.",
       "Every strong person started light; many remember being new.",
       "A gym is for anyone who trains, at any level."
      ]
@@ -2550,7 +2550,7 @@
     "items": [
      {
       "title": "Go at quiet hours",
-      "text": "Mid-morning or early afternoon is calmer than 6 to 8 pm."
+      "text": "Ask the staff when your gym is quiet."
      },
      {
       "title": "Arrive with a plan",
@@ -9378,6 +9378,7 @@
    "iom2011": "Institute of Medicine. Dietary Reference Intakes for Calcium and Vitamin D. Washington, DC: National Academies Press; 2011. doi:10.17226/13050",
    "ahmadfuzi2017": "Ahmad Fuzi SF et al. A 1-h time interval between a meal containing iron and consumption of tea attenuates the inhibitory effects on iron absorption: a controlled trial in a cohort of healthy UK women using a stable iron isotope. The American Journal of Clinical Nutrition 2017;106(6):1413-1421. doi:10.3945/ajcn.117.161364",
    "lpizinc": "Linus Pauling Institute, Oregon State University. Micronutrient Information Center: zinc.",
+   "gardiner2023": "Gardiner C et al. The effect of caffeine on subsequent sleep: A systematic review and meta-analysis. Sleep Med Rev 2023;69:101764. doi:10.1016/j.smrv.2023.101764",
    "trexler2015": "Trexler ET et al. International society of sports nutrition position stand: Beta-Alanine. J Int Soc Sports Nutr 2015;12:30. doi:10.1186/s12970-015-0090-y",
    "wang2026c": "Wang X et al. Effects of Citrulline Malate Supplementation on Exercise Performance: A Systematic Review and Three-Level Meta-Analysis. Nutrients 2026;18(12):1881. doi:10.3390/nu18121881",
    "bonilla2021": "Bonilla DA et al. Effects of Ashwagandha (Withania somnifera) on Physical Performance: Systematic Review and Bayesian Meta-Analysis. J Funct Morphol Kinesiol 2021;6(1):20. doi:10.3390/jfmk6010020",
@@ -9665,7 +9666,7 @@
      },
      {
       "title": "Caffeine and sleep",
-      "text": "Levlofit tip: none within about 6 hours of bed."
+      "text": "A cup of coffee no later than about 9 hours before bed, a pre-workout drink no later than about 13. {gardiner2023}"
      }
     ]
    },
@@ -10080,7 +10081,7 @@
      ],
      [
       "Endurance exercise over about 90 minutes",
-      "Fluid, sodium and carbohydrate."
+      "Drink by a plan, not only by thirst {kenefick2018}, with some salt and carbohydrate."
      ],
      [
       "Trying to lose fat",
@@ -13274,33 +13275,33 @@
    },
    {
     "t": "p",
-    "text": "This table is a rough habit of speaking about men, not a measurement. Women carry more body fat at a similar appearance, so these numbers do not transfer. Two people at the same reading can look very different."
+    "text": "We found no study that ties a look to an exact number, so this table gives none. Women carry more body fat at a similar appearance. Two people at the same reading can look very different."
    },
    {
     "t": "rows",
     "head": [
-     "Approximate range (men)",
+     "Body fat",
      "Commonly described look"
     ],
     "rows": [
      [
-      "20% and above",
+      "Higher",
       "Little visible definition"
      ],
      [
-      "Mid to high teens",
+      "Middle",
       "Some shape, little abdominal definition"
      ],
      [
-      "Low teens",
+      "Lower",
       "Upper abs visible for many people"
      ],
      [
-      "Around 10%",
+      "Low",
       "Clear abdominal definition"
      ],
      [
-      "Below 10%",
+      "Very low",
       "Very lean, and hard to hold year-round"
      ]
     ]
@@ -19058,6 +19059,7 @@
    "frandsen2025": "Frandsen JSB et al. How much running is too much? Identifying high-risk running sessions in a 5200-person cohort study. Br J Sports Med 2025;59(17):e109380. doi:10.1136/bjsports-2024-109380",
    "blagrove2018": "Blagrove RC, Howatson G, Hayes PR. Effects of strength training on the physiological determinants of middle- and long-distance running performance: a systematic review. Sports Med 2018;48(5):1117-1149. doi:10.1007/s40279-017-0835-7",
    "llanos2024": "Llanos-Lagos C et al. The Effect of Strength Training Methods on Middle-Distance and Long-Distance Runners' Athletic Performance: A Systematic Review with Meta-analysis. Sports Med 2024;54(7):1801-1833. doi:10.1007/s40279-024-02018-z",
+   "nhsc25k": "NHS. Get running with Couch to 5K. Better Health.",
    "bosquet2007": "Bosquet L, Montpetit J, Arvisais D, Mujika I. Effects of tapering on performance: a meta-analysis. Med Sci Sports Exerc 2007;39(8):1358-1365. doi:10.1249/mss.0b013e31806010e0",
    "jeukendrup2014": "Jeukendrup A. A step towards personalized sports nutrition: carbohydrate intake during exercise. Sports Med 2014;44(Suppl 1):S25-S33. doi:10.1007/s40279-014-0148-z",
    "kerksick2017": "Kerksick CM et al. International Society of Sports Nutrition position stand: nutrient timing. J Int Soc Sports Nutr 2017;14:33."
@@ -19264,7 +19266,7 @@
       "First 5 km, from walking",
       "3 walk-run sessions",
       "1 minute run, 2 minutes walk, building to 30 minutes of running",
-      "8 to 10 weeks"
+      "9 weeks or more, like the Couch to 5K running plan {nhsc25k}"
      ],
      [
       "Faster 5 km",
@@ -19518,12 +19520,12 @@
       "text": "Three to four weeks out, do roughly a third to half fewer sets, while keeping the weights heavy. {travis2020}"
      },
      {
-      "title": "Last heavy single",
-      "text": "Do your last heavy single 7 to 10 days before the test."
+      "title": "Keep it heavy",
+      "text": "Do fewer sets, but keep the weights heavy. {travis2020}"
      },
      {
-      "title": "Light final week",
-      "text": "In the final week do only a few light sets, around 60 to 70% of your best."
+      "title": "Last days",
+      "text": "Do clearly less, then rest before the test. {travis2020}"
      }
     ]
    },
@@ -20972,9 +20974,10 @@
   "partTitle": "Reference",
   "volume": "Volume VII · Reference",
   "title": "Fitness benchmarks: a full test battery and targets",
-  "summary": "One test for each fitness quality, coaching targets for an all-round adult, and the functional tests used after 60.",
+  "summary": "One test for each fitness quality, what contest lifters reach, and the functional tests used after 60.",
   "minutes": 3,
   "sources": {
+   "vandenhoek2024": "van den Hoek DJ et al. Normative data for the squat, bench press and deadlift exercises in powerlifting: Data from 809,986 competition entries. J Sci Med Sport 2024;27(10):734-742. doi:10.1016/j.jsams.2024.07.005",
    "rikli2013": "Rikli RE, Jones CJ. Development and validation of criterion-referenced clinically relevant fitness standards for maintaining physical independence in later years. Gerontologist 2013;53(2):255. PubMed 22613940"
   },
   "blocks": [
@@ -20984,7 +20987,7 @@
    },
    {
     "t": "p",
-    "text": "A good coach tests before planning and retests to see what is working. [[baseline-tests|Baseline tests]] gives six simple tests to start with. This chapter has one test for each part of fitness, adds targets to aim for, and covers the tests used for older adults."
+    "text": "A good coach tests before planning and retests to see what is working. [[baseline-tests|Baseline tests]] gives six simple tests to start with. This chapter has one test for each part of fitness, shows what contest lifters reach, and covers the tests used for older adults."
    },
    {
     "t": "h2",
@@ -21100,74 +21103,64 @@
    },
    {
     "t": "h2",
-    "text": "Targets for an all-round adult"
+    "text": "How strong is strong?"
    },
    {
     "t": "p",
-    "text": "These are Levlofit coaching targets for healthy adults under about 40, built from common strength standards and fitness-test tables. They are not research norms. Adjust them for your age, body size and training history, and compare yourself mainly with your own last test."
+    "text": "We found no study that says how strong an everyday adult should be. The best figures come from powerlifting contests. {vandenhoek2024} Those people train for exactly these lifts, so read their numbers as a ceiling. Compare yourself with your own last test."
    },
    {
     "t": "rows",
     "head": [
      "Test",
-     "Solid (men / women)",
-     "Strong (men / women)",
-     "Excellent (men / women)"
+     "Top 1 in 10 contest lifters, 18 to 35 (men / women)",
+     "Your own mark"
     ],
     "rows": [
      [
       "Squat 1RM, times body weight",
-      "1.25 / 1.0",
-      "1.75 / 1.25",
-      "2.25 / 1.75"
+      "2.83 / 2.26 {vandenhoek2024}",
+      "A little more than last time"
      ],
      [
       "Bench press 1RM, times body weight",
-      "1.0 / 0.6",
-      "1.25 / 0.8",
-      "1.5 / 1.0"
+      "1.95 / 1.35 {vandenhoek2024}",
+      "A little more than last time"
      ],
      [
       "Deadlift 1RM, times body weight",
-      "1.5 / 1.25",
-      "2.0 / 1.5",
-      "2.5 / 2.0"
+      "3.25 / 2.66 {vandenhoek2024}",
+      "A little more than last time"
      ],
      [
       "Strict pull-ups",
-      "8 / 3",
-      "15 / 8",
-      "20 / 12 or more"
+      "No good figures found",
+      "One more clean rep"
      ],
      [
       "Push-ups",
-      "30 / 15",
-      "50 / 30",
-      "70 / 45 or more"
+      "No good figures found",
+      "One more clean rep"
      ],
      [
-      "5 km run, minutes",
-      "27 / 30",
-      "22 / 25",
-      "19 / 21.5"
+      "5 km run",
+      "No good figures found",
+      "The same route, a little faster"
      ],
      [
-      "2,000 m row, minutes",
-      "8 / 9",
-      "7.25 / 8.25",
-      "6.75 / 7.7"
+      "2,000 m row",
+      "No good figures found",
+      "A little faster"
      ],
      [
       "Plank",
-      "1 minute",
-      "2 minutes",
-      "3 minutes"
+      "No good figures found",
+      "A few seconds longer, still straight"
      ],
      [
       "Dead hang",
-      "60 seconds",
-      "90 seconds",
-      "120 seconds"
+      "No good figures found",
+      "A few seconds longer"
      ]
     ]
    },
@@ -21229,7 +21222,7 @@
     "items": [
      "Test each quality every 8 to 12 weeks, the same way each time.",
      "Train the quality that lags furthest behind.",
-     "The adult targets are coaching goals, not research norms; compare yourself with yourself first.",
+     "Contest numbers are a ceiling, not a target; compare yourself with yourself.",
      "After 60, the Senior Fitness Test checks what you need to live on your own: strength, endurance, balance and flexibility."
     ]
    }
@@ -21951,7 +21944,8 @@
    "lakicevic2019": "Lakićević N. The Effects of Alcohol Consumption on Recovery Following Resistance Exercise: A Systematic Review. J Funct Morphol Kinesiol 2019;4(3):E41. doi:10.3390/jfmk4030041",
    "parr2014": "Parr EB et al. Alcohol Ingestion Impairs Maximal Post-Exercise Rates of Myofibrillar Protein Synthesis following a Single Bout of Concurrent Training. PLoS ONE 2014;9(2):e88384. doi:10.1371/journal.pone.0088384",
    "nhsalcohol": "NHS. Calories in alcohol.",
-   "jeon2023": "Jeon BM et al. Effectiveness of sleep interventions for rotating night shift workers: a systematic review and meta-analysis. Front Public Health 2023;11:1187382. doi:10.3389/fpubh.2023.1187382"
+   "jeon2023": "Jeon BM et al. Effectiveness of sleep interventions for rotating night shift workers: a systematic review and meta-analysis. Front Public Health 2023;11:1187382. doi:10.3389/fpubh.2023.1187382",
+   "gardiner2023": "Gardiner C et al. The effect of caffeine on subsequent sleep: A systematic review and meta-analysis. Sleep Med Rev 2023;69:101764. doi:10.1016/j.smrv.2023.101764"
   },
   "blocks": [
    {
@@ -22073,7 +22067,7 @@
      "**Train before the shift or after your main sleep,** not at the end of a night without sleep.",
      "**On changing shifts, plan sessions by \"after I wake up\"** and not by the clock.",
      "**Eat your main meals around your sleep,** and take food from home for the night.",
-     "**Stop caffeine about 6 hours before you want to sleep.**",
+     "**Stop caffeine about 9 hours before you want to sleep.** {gardiner2023}",
      "**After a bad stretch, do less.** Fewer sets are better than no session. [[sleep-guide|Sleep]] has more."
     ]
    },
@@ -23912,7 +23906,7 @@
    },
    {
     "t": "p",
-    "text": "Each chapter cites its sources by number where they are used, and lists them at its end. This chapter gathers all 298 of them in alphabetical order, so you can see the whole evidence base in one place."
+    "text": "Each chapter cites its sources by number where they are used, and lists them at its end. This chapter gathers all 301 of them in alphabetical order, so you can see the whole evidence base in one place."
    },
    {
     "t": "p",
@@ -23994,6 +23988,7 @@
      "Gao J, Yu L. Effects of concurrent training sequence on VO2max and lower limb strength performance: A systematic review and meta-analysis. Front. Physiol. 2023;14:1072679. doi:10.3389/fphys.2023.1072679",
      "Garber CE et al. American College of Sports Medicine position stand. Quantity and quality of exercise for developing and maintaining cardiorespiratory, musculoskeletal, and neuromotor fitness in apparently healthy adults. Med Sci Sports Exerc 2011;43(7):1334-1359.",
      "Gardiner C et al. The effect of alcohol on subsequent sleep in healthy adults: A systematic review and meta-analysis. Sleep Med Rev 2025;80:102030. doi:10.1016/j.smrv.2024.102030",
+     "Gardiner C et al. The effect of caffeine on subsequent sleep: A systematic review and meta-analysis. Sleep Med Rev 2023;69:101764. doi:10.1016/j.smrv.2023.101764",
      "Garthe I, Raastad T, Refsnes PE, Koivisto A, Sundgot-Borgen J. Effect of two different weight-loss rates on body composition and strength and power-related performance in elite athletes. Int J Sport Nutr Exerc Metab 2011;21(2):97-104.",
      "Ghazzawi HA et al. Protecting women's health in sport: the role of low energy availability in the Female Athlete Triad and RED-S. Front Sports Act Living 2026. doi:10.3389/fspor.2026.1776533",
      "Gollwitzer PM, Sheeran P, Michalski V, Seifert AE. When intentions go public: does social reality widen the intention-behavior gap? Psychol Sci 2009;20(5):612-618.",
@@ -24105,6 +24100,7 @@
      "NHS. Diet, lifestyle and medicines for IBS (irritable bowel syndrome).",
      "NHS. DVT (deep vein thrombosis). Health A to Z.",
      "NHS. Eating disorders: overview. Mental health A to Z.",
+     "NHS. Get running with Couch to 5K. Better Health.",
      "NHS. Hair loss. Health A to Z.",
      "NHS. Heart attack. Health A to Z.",
      "NHS. Heart failure: symptoms.",
@@ -24196,6 +24192,7 @@
      "Triki R et al. Effects of time-of-day resistance training on muscle strength, hormonal adaptations, and sleep quality during Ramadan fasting. Front Nutr 2024;11:1439738. doi:10.3389/fnut.2024.1439738",
      "Trommelen J et al. The anabolic response to protein ingestion during recovery from exercise has no upper limit in magnitude and duration in vivo in humans. Cell Rep Med 2023;4(12):101324.",
      "U.S. Department of Agriculture, Agricultural Research Service. FoodData Central: Soy flour, defatted (FDC ID 174275, SR Legacy 16117).",
+     "van den Hoek DJ et al. Normative data for the squat, bench press and deadlift exercises in powerlifting: Data from 809,986 competition entries. J Sci Med Sport 2024;27(10):734-742. doi:10.1016/j.jsams.2024.07.005",
      "van Dyk N, Behan FP, Whiteley R. Including the Nordic hamstring exercise in injury prevention programmes halves the rate of hamstring injuries: a systematic review and meta-analysis of 8459 athletes. Br J Sports Med 2019;53(21):1362-1370. doi:10.1136/bjsports-2018-100045",
      "Vikaspedia (Government of India). Food labels and healthy food choices, from the Dietary Guidelines for Indians 2024.",
      "Vispute SS, Smith JD, LeCheminant JD, Hurley KS. The effect of abdominal exercise on abdominal fat. J Strength Cond Res 2011;25(9):2559-2564.",

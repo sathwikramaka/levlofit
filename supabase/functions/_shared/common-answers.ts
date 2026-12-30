@@ -135,10 +135,10 @@ Drink it if you like it: without sugar it has almost no calories. For losing fat
 
 - **When:** studies mostly give it about 60 minutes before.
 - **How much:** start small. For healthy adults, up to 200 mg of caffeine at once and 400 mg in a day raise no safety concern. A strong coffee can be a large part of that.
-- **Evening sessions:** better without. Half of the caffeine is still in your body 4 to 6 hours later, and 100 mg close to bedtime can already disturb sleep. Coffee cannot replace sleep.
+- **Evening sessions:** better without. A cup of coffee can cost sleep up to about 9 hours later, and a pre-workout drink up to about 13 hours later (review of 24 studies). Coffee cannot replace sleep.
 
 Skip it if it makes you shaky or anxious or your heart races.`,
-    source: 'International Society of Sports Nutrition, caffeine, 2021; European Food Safety Authority, caffeine',
+    source: 'Gardiner, Sleep Medicine Reviews, 2023; International Society of Sports Nutrition, caffeine, 2021; European Food Safety Authority, caffeine',
   },
   {
     id: 'carbs-night', need: [/\b(?:rice|carbs?|carbohydrates?|rotis?|chapatis?|chapattis?|eat(?:ing)?)\b/, /\b(?:at night|(?:in the )?evening|before (?:bed|sleep)|late|night|dinner|after (?:7|8|9) ?pm)\b/, /\b(?:fat|weight|bad|ok(?:ay)?|allowed|fine|avoid|gain|wrong|stop|good)\b/], words: 'chapatis turn turns into after 6 10 allowed rice carb carbs carbohydrate carbohydrates roti rotis chapati eat eating night evening bed bedtime sleep late dinner fat weight gain gaining avoid stop cut leave white brown 7 8 9 pm',
@@ -1433,9 +1433,9 @@ Do you want it shorter than now? Write "change my sessions to 20 minutes", and I
     answer: `No. Leave them behind and do only what is planned for this week.
 
 - **Extra sessions on top** make you more tired and sore, and that costs you the next ones.
-- **After a week away,** start a little lighter in the first session. Most people are back at their old weights within a session or two.
+- **After a week away,** start a little lighter in the first session. A week off costs you little: in trained players strength held for up to three weeks.
 - **It keeps happening?** Then the plan has too many days for your life. Tell me how many days you can really train, and I show you the smaller plan before anything changes.`,
-    source: "Levlofit's own coaching guidance",
+    source: "McMaster, Sports Medicine, 2013; Levlofit's own coaching guidance",
   },
   {
     id: 'lift-and-race', need: [/\b(?:run|running|5k|10k|race|half marathon|marathon)\b/, /\b(?:abs|six ?pack|muscles?|strength|lift\w*|gym|physique)\b/, /\b(?:both|together|same time|at once)\b/], words: 'abs six pack sixpack muscle muscles strength lift lifting gym physique run running 5k 10k race half marathon both together same time once build train training january february march april may june july august september october november december next year month',
@@ -1513,24 +1513,24 @@ If a knee hurts, stop and tell me, and we leave the leg press out.`,
     id: 'night-eating', need: [/\b(?:eat\w*|snack\w*|hungry|hunger|munch\w*)\b/, /\b(?:at night|late|night|midnight|after dinner)\b/, /\b(?:stop|avoid|control|reduce|a lot|too much|always|habit|how)\b/], words: 'i eat eating snack snacks snacking hungry hunger munching a lot too much at night late midnight after dinner how to do stop avoid control reduce always habit it this every',
     not: /\b(?:gym|train\w*|work-?out|before bed|protein|binge\w*|guilt\w*|bad|good|ok|okay|fat|weight|rice|carbs)\b/,
     fact: 'Eating a lot at night: usually too little earlier in the day; eat regular meals, plan a snack, no ban. Out of control or with guilt: doctor.',
-    answer: `It often starts earlier in the day. If breakfast and lunch are small, the evening has to make up for it.
+    answer: `Look at the whole day first. If breakfast and lunch are small, you may simply be hungry by evening.
 
 - **Eat your planned meals at regular times,** with a protein food in each one.
 - **Plan a snack for the evening** instead of banning it, for example curd with fruit or roasted chana. Take it on a plate, then put the rest away.
 - **Notice what it is.** Hungry, tired, bored or stressed? Only the first one needs food.
 - **Do not skip breakfast** to make up for a big night.
 
-If it feels out of control, or you feel bad about it afterwards, tell me or a doctor. That is common, and there is good help for it.
+If it feels out of control, or you feel bad about it afterwards, tell me or a doctor. There is good help for it.
 
 What does a normal day look like for you: when is your last real meal before the evening?`,
-    other: `It often starts earlier in the day. If breakfast and lunch are small, the evening has to make up for it.
+    other: `Look at the whole day first. If breakfast and lunch are small, you may simply be hungry by evening.
 
 - **Eat your planned meals at regular times,** with a protein food in each one.
 - **Plan a snack for the evening** instead of banning it. Take it on a plate, then put the rest away.
 - **Notice what it is.** Hungry, tired, bored or stressed? Only the first one needs food.
 - **Do not skip breakfast** to make up for a big night.
 
-If it feels out of control, or you feel bad about it afterwards, tell me or a doctor. That is common, and there is good help for it.`,
+If it feels out of control, or you feel bad about it afterwards, tell me or a doctor. There is good help for it.`,
     source: 'Levlofit coaching guidance',
   },
   {
@@ -1786,11 +1786,11 @@ Do the chair part on two or more days a week. For the floor part, have someone w
     answer: `That is common, and it does not mean your training fails. You cannot choose where fat comes off first, and for many people the belly is late. Whether fat comes off at all depends mostly on food.
 
 1. **Look at the trend:** compare your average weight of this week with three or four weeks ago in the **Progress** tab. One day says nothing.
-2. **Log everything for one week** in the **Food** tab, also oil, tea with sugar, snacks and weekend food. That is where the missing calories usually are.
+2. **Log everything for one week** in the **Food** tab, also oil, tea with sugar, snacks and weekend food. People often miss a lot here: in one study, people who could not lose weight ate about twice what they wrote down.
 3. **Keep lifting and walk more.** Extra ab exercises do not take fat off the belly.
 
 If fat loss is your goal and the average has not moved for three to four weeks, tell me your week of food and we change one thing. If your lifts go up while your weight stays the same, you are getting stronger, so stay with it.`,
-    source: "Levlofit's own guidance",
+    source: "Lichtman, New England Journal of Medicine, 1992; Levlofit's own guidance",
   },
 ];
 

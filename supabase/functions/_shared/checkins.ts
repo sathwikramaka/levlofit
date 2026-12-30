@@ -545,7 +545,7 @@ function stuckLift(f: CheckinFacts | undefined): string {
   const loaded = !id || f!.lifts.some((l) => l.exercise === id && (l.kg ?? 0) > 0);
   const ideas = [
     `For the next 3 weeks, do ${name} first in the session, while you are fresh, and rest a full 3 minutes between its sets.`,
-    loaded ? `On ${name}, take about 10% off the weight and build back up over 3 weeks. Many people pass their old best that way.` : `On ${name}, go slower: 3 seconds down and a short stop at the bottom. Fewer reps are fine; they do more.`,
+    loaded ? `On ${name}, take about 10% off the weight and build back up over 3 weeks.` : `On ${name}, go slower: 3 seconds down and a short stop at the bottom. Fewer reps are fine.`,
     `Give ${name} one more set in each session, for the next 3 weeks.`,
   ];
   return ideas[stallsBefore(f?.past, f?.today).length % ideas.length];
@@ -680,7 +680,7 @@ export function cardFor(kind: CheckinKind, f: CardFacts, reason?: string): Check
         return {
           kind, title: 'Where you start', intro: f.pregnant ? 'In a few weeks you will want to see how far you came. It is optional, and no AI sees it.' : 'In a few weeks you will want to see how far you came. Both are optional, and no AI sees them.',
           questions: [
-            ...(f.pregnant ? [] : [{ id: 'waist', text: 'Waist at the navel', type: 'number' as const, unit: 'cm', min: 40, max: 200, optional: true, help: 'Relaxed, after breathing out. Your weight can stand still while your waist gets smaller.' }]),
+            ...(f.pregnant ? [] : [{ id: 'waist', text: 'Waist, halfway between your lowest rib and hip bone', type: 'number' as const, unit: 'cm', min: 40, max: 200, optional: true, help: 'Relaxed, after breathing out. If you used your navel before, the number may differ a little. Your weight can stand still while your waist gets smaller.' }]),
             { id: 'photos', text: 'Take a start photo, from the front?', type: 'choice', options: [yes('yes', 'Yes'), yes('no', 'Not for me')], optional: true, help: 'Use your camera, then add the photo in Progress. Take the next one in the same place and light.' },
           ],
         };
@@ -689,7 +689,7 @@ export function cardFor(kind: CheckinKind, f: CardFacts, reason?: string): Check
       return {
         kind, title: 'Ready for more?', intro: measured ? 'You have found your rhythm. One optional thing.' : 'Two optional things that sharpen your plan.',
         questions: [
-          ...(measured ? [] : [{ id: 'waist', text: 'Waist at the navel', type: 'number' as const, unit: 'cm', min: 40, max: 200, optional: true, help: 'Relaxed, after breathing out. For Indians it tracks health risk better than weight alone.' }]),
+          ...(measured ? [] : [{ id: 'waist', text: 'Waist, halfway between your lowest rib and hip bone', type: 'number' as const, unit: 'cm', min: 40, max: 200, optional: true, help: 'Relaxed, after breathing out. If you used your navel before, the number may differ a little. For Indians it tracks health risk better than weight alone.' }]),
           { id: 'extra_goal', text: 'Add an extra goal beside your main one?', type: 'choice', options: [yes('yes', 'Yes, show me'), yes('no', 'Not now')], optional: true },
         ],
       };
