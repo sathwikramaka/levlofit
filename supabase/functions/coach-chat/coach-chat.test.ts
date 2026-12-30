@@ -1591,6 +1591,13 @@ test('privacy texts: the website policy and the in-app policy name every coach d
 
 // ---- first assessment and live research (2026-10-28) ------------------------------------------------------------
 
+test('assess: the level chat has the coach\'s fixed safety words, also for the next message', async () => {
+  const say = async (...turns: string[]) => (await (await post({ assess: { goals: [{ id: 'strength', name: 'Strength', experience: 'beginner' }], body: {}, turns: turns.map((content, i) => ({ role: i % 2 ? 'user' : 'assistant', content })) } })).json()).reply as string;
+  assert.match(await say('Any pain?', 'my bp is 190/125 and my vision is blurry'), /^\*\*Stop now/);
+  assert.match(await say('Any pain?', 'i make myself throw up to lose weight'), /^Thank you for telling me/);
+  assert.match(await say('How are you?', 'i want to die', 'I am really glad you told me. Are you safe at this moment?', 'no'), /^\*\*Then please get help now/);
+});
+
 test('assess: one model turn, levels only from a complete LEVELS line, capped at 3, nothing saved', async () => {
   useDb(tables({ curriculum_levels: { data: [{ goal: 'strength', level: 1, title: 'Basics', advance_when: '3 x 10 push-ups' }] } }));
   fakeLlm(['Your BMI is in the normal band. How many push-ups can you do in a row?']);

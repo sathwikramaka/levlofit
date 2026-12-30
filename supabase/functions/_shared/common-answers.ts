@@ -952,6 +952,20 @@ If you have heavy periods, or are often tired or out of breath, ask a doctor for
     source: 'NHS, the vegan diet; NHS, iron',
   },
   {
+    id: 'turmeric', need: [/\b(?:turmeric|haldi|curcumin|golden milk)\b/], words: 'turmeric haldi curcumin golden milk doodh water capsule capsules tablet tablets supplement supplements powder drink drinking night morning bed muscle muscles recovery recover soreness sore reduce reduces inflammation joint joints pain gym workout training benefits healthy health gains growth weight loss fat burn immunity',
+    not: /\b(?:recipe|allerg\w*|rice|dal|sabzi|curry|calories|kcal|protein in)\b/,
+    fact: 'Turmeric or curcumin: not proven for any health purpose, so nothing to add for recovery. Fine as a spice; strong curcumin products have been linked to liver damage.',
+    answer: `Drink it if you like the taste, but do not count on it for recovery. It is not yet clear that turmeric, or the curcumin in it, helps with any health problem. For painful knees with osteoarthritis the first results look good, but better studies are needed.
+
+- **As a spice in food or milk:** fine for most people. In milk, the milk brings the protein.
+- **Capsules:** I would skip them. Liver damage has been reported in some people, mostly with products made to be absorbed better. They can also upset your stomach.
+- **Taking them already?** Stop and see a doctor if you get very tired, feel sick, or have dark urine or yellow skin or eyes.
+- **Pregnant?** No turmeric capsules. They may be unsafe.
+
+What does help you recover: enough sleep, enough protein over the day, and a day or two before the same muscle works hard again.`,
+    source: 'US National Center for Complementary and Integrative Health, turmeric; Levlofit Handbook, Recovery',
+  },
+  {
     id: 'multivitamin', need: [/\bmulti-?vitamins?\b/], words: 'multivitamin multivitamins multi-vitamin tablet tablets take need daily every day worth necessary gym',
     fact: 'A multivitamin is at most low-cost cover for a narrow diet; it does not replace food.',
     answer: `Most people who eat a varied diet do not need one. A multivitamin is at best a cheap safety net when your diet is narrow, and it does not replace food.

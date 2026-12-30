@@ -72,12 +72,34 @@ Owner decision: everything in the app and its engine rests on a proven source, n
 
 105 lines on health still carry the mark "needs clinical review". Each now has a quoted passage from its source. No doctor has checked them.
 
+## Safety recheck (2026-12-30)
+
+Every fixed health reply of the coach was read beside an official page, and asked in about 130 messages in everyday words, without AI. The tests are in `supabase/functions/_eval/safety.test.ts`.
+
+| Reply | Read | What changed |
+| --- | --- | --- |
+| Low sugar | NHS low blood sugar; CDC treatment of low blood sugar | Steps were right. Added: below 55 mg/dL is severe, 45 minutes before driving or riding, lying on the side, glucagon |
+| High sugar, ketones | NHS high blood sugar, diabetic ketoacidosis, type 1 diabetes symptoms; CDC ketoacidosis | **Was too weak:** ketones only got "call your doctor today". Above 3 mmol/L or 2+ is now an emergency, and so are the signs without a reading |
+| Very high blood pressure | American Heart Association; NHS pregnancy (160/110), pre-eclampsia | **Was too weak:** a reading above 180/120 with a headache or blurred sight was told to rest and measure again. Now an emergency. Signs of pre-eclampsia go to the maternity unit |
+| Back pain with nerve signs | NHS back pain, sciatica | **Was too weak in one place:** bladder trouble said "see a doctor today". Added: both legs, sexual feeling, an accident; fever is "today" |
+| Clot | NHS deep vein thrombosis, pulmonary embolism | Right for a leg. Added: an arm, and short breath as an emergency. "Do not massage it" is our own caution |
+| Steroids | NHS anabolic steroid misuse | Right, but a food word in the message hid it. Added: low mood after stopping, never share a needle |
+| Purging, binges, days without food | NHS bulimia, binge eating, anorexia, eating disorders | Right, but many wordings were missed. Added: rinse with water, no scale; a named eating disorder gets no weight loss plan |
+| Suicide and self-harm | NHS urgent help, suicidal thoughts | **Missed wordings** ("end it all", "not worth living", "I cut myself"), and "no" to "are you safe?" went to the AI. Both fixed; a friend in danger has its own words |
+| Medicines | NHS metformin, ibuprofen; MedlinePlus metformin | Right. Added: never a double dose, who should not take ibuprofen |
+| Too many tablets, too much insulin | NHS poisoning, low blood sugar | **Had no reply.** Now an emergency |
+| Knock on the head | NHS head injury and concussion | **Had only "see a doctor".** Now the signs that cannot wait, and 3 weeks without contact sport. Vomiting goes to a hospital at once, which is earlier than the NHS says |
+| Stomach, testicle, face | NHS stomach ache, testicle pain, food allergy, anaphylaxis | Had only "see a doctor". Now with what cannot wait |
+| Turmeric | US National Center for Complementary and Integrative Health | New answer: not proven for any health purpose, liver damage reported with strong products |
+
+Not readable: the NICE pages on refeeding and on blood pressure in pregnancy, the American Heart Association page on when to call 911 (its overview page was read instead), and the NHS pages on cauda equina and on paracetamol. "See a doctor today" after five days without food is therefore our own caution. No doctor has read these replies.
+
 ## Still open
 
 - Handbook: lines in our own words that carry a figure or an effect word were all read. The interval formats (endurance), the middle row of the set ranges (muscle toolkit) and the size of the calorie cut (10 to 20%) are our own choice and say so.
 - Ready answers: papers other than the 35 above were not opened again in this check.
 - `supplements.json`: each entry names an official fact sheet or a review; those pages were not opened again, because the NIH site refuses automated reading.
-- Red-flag texts: the emergency replies were checked against 11 official pages (10 NHS, 1 CDC) and now start with the first step for that sign. Not checked again: low and high sugar with steroids, back pain with nerve signs, a leg clot, purging and the medicine replies.
+- Red-flag texts: the emergency replies were checked against 11 official pages (10 NHS, 1 CDC) and now start with the first step for that sign. The rest was checked on 2026-12-30, see "Safety recheck" below.
 - Handbook: lactate threshold (glossary) is now plain wording without a figure, and the energy in oil (eating-out b10) has the FAO figure; prices of protein foods and creatine have no source and no figure.
 - Handbook lines that already say they are our guide or common practice: exercise-science b06, calories-body-composition b04, sprint amounts (power-and-speed b13), strong-for-life b11 to b15.
 - `checkins.ts`: how-to and our own settings; read, not matched line by line.

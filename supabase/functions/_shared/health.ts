@@ -108,9 +108,9 @@ const whenReply = (metformin: boolean) => `That is for your doctor or pharmacist
 
 Tell them what you do and how often. ${metformin ? 'If you start to train more, or eat less, than before, they should know, because both can change your blood sugar.\n\n*Source: MedlinePlus, metformin.*' : 'They can then fit it to your training.'}`;
 /** "Can I skip my tablets if I exercise?": the doctor line, and what holds until then. */
-export const medicineReply = (message: string): string | null => (WHEN_MEDICINE.test(message) && /\b(?:before|after)\b/i.test(message) && /\b(?:gym|train\w*|work-?outs?|exercis\w*|session|run\w*|walk\w*|lift\w*)\b/i.test(message) && !/\b(?:skip\w*|stop\w*|miss\w*|forgot|quit|double|felt|feel|dizzy|shak\w*)\b/i.test(message) ? whenReply(/\bmetformin\b/i.test(message)) : MEDICINE.test(message) && /\b(?:stop|skip\w*|quit|leave|miss|reduce|double|change|replace|increase)\b/i.test(message) && /\b(?:i|my|me)\b/i.test(message)
+export const medicineReply = (message: string): string | null => (WHEN_MEDICINE.test(message) && /\b(?:before|after)\b/i.test(message) && /\b(?:gym|train\w*|work-?outs?|exercis\w*|session|run\w*|walk\w*|lift\w*)\b/i.test(message) && !/\b(?:skip\w*|stop\w*|miss\w*|forgot|quit|double|felt|feel|dizzy|shak\w*)\b/i.test(message) ? whenReply(/\bmetformin\b/i.test(message)) : MEDICINE.test(message) && /\b(?:miss(?:ed)?|forg[eo]t\w*)\b/i.test(message) && /\b(?:i|my|me)\b/i.test(message) ? `**Never take a double dose to make up for one you missed.** What to do with the missed one depends on the medicine. The leaflet in the packet says it, and a pharmacist or your doctor can tell you.\n\n- **Unsure, or missed more than one?** Ask them today, and before you train hard.\n- **Insulin, or a diabetes tablet?** Check your blood sugar before you train.\n\n*Source: NHS and MedlinePlus, metformin.*` : MEDICINE.test(message) && /\b(?:stop|skip\w*|quit|leave|miss|reduce|double|change|replace|increase)\b/i.test(message) && /\b(?:i|my|me)\b/i.test(message)
   ? `${DOCTOR_REPLY} Until then, do not skip, stop or change a medicine on your own, also not on training days.`
-  : /\b(?:take|taking|pop|use)\b[^.?!]{0,20}\b(?:pain ?killers?|ibuprofen|brufen|combiflam|diclofenac)\b[^.?!]{0,25}\b(?:before|for|to|during)\b[^.?!]{0,20}\b(?:gym|train\w*|work-?outs?|session|lift\w*|run\w*|exercis\w*)\b/i.test(message) ? `${DOCTOR_REPLY} Do not take a painkiller to get through a session. If something hurts, leave out what brings the pain until a doctor has looked at it.` : null);
+  : /\b(?:take|taking|pop|use)\b[^.?!]{0,20}\b(?:pain ?killers?|ibuprofen|brufen|combiflam|diclofenac)\b[^.?!]{0,25}\b(?:before|for|to|during)\b[^.?!]{0,20}\b(?:gym|train\w*|work-?outs?|session|lift\w*|run\w*|exercis\w*|\w+ day|squats?|deadlifts?|match|race)\b|\b(?:pain ?killers?|ibuprofen|brufen|combiflam|diclofenac)\b[^.?!]{0,20}\b(?:daily|every ?day|regularly)\b/i.test(message) ? `${DOCTOR_REPLY} Do not take a painkiller to get through a session, or every day without asking. With a stomach ulcer, asthma, or a heart, kidney or liver condition, ibuprofen may not be for you at all. If something hurts, leave out what brings the pain until a doctor has looked at it.` : null);
 const INSULIN = /\binsulin\b(?! (resistan|sensitiv|spike))/i;
 const READING = /\b(my|fasting|blood) (blood |fasting )?(sugar|glucose|bp|pressure)\b(?! (intake|limit|target))[^.?!\n]{0,20}\b\d{2,3}\b(?!\s*(g|gm|grams?|kcal|%)\b)|\b(bp|blood pressure)\b[^.?!\n]{0,12}\b\d{2,3}\s*(\/|over)\s*\d{2,3}\b/i;
 // Someone else's condition is never the saved one.
@@ -191,9 +191,9 @@ export function healthTopic(message: string, saved: Saved): { ask: 'doctor' | 'p
 
 // "What should I eat then?", "can I do light yoga instead?", "it started two days ago": still about the same problem.
 /** A turn about a health problem: the doctor line, or the coach's steps for a sore joint. */
-const sentAway = (reply: string) => reply.startsWith(DOCTOR_REPLY) || reply.includes(PAIN_MARK);
+const sentAway = (reply: string) => /^\*\*(?:See a doctor today|No training today, and have your head|\d[\d./]* is (?:too high|too low|a (?:very high|low)|severe)|Do not train with raised ketones|Check your blood sugar now, and your ketones|Stop training now and sit down)/.test(reply) || reply.startsWith(DOCTOR_REPLY) || reply.includes(PAIN_MARK);
 const FOLLOW_UP = /\b(then|instead|still|anyway|it|that|this(?! (week|month|exercise|move|session|workout|plan|meal))|until|meanwhile|rest|started|since|ago|better|worse|light|easy|gentle|today|tomorrow|now|medicines?|home remed\w*)\b|\b(can|should|could|may|shall) i\b|\bwhat (should|can|do|could) i (do|eat|take|drink)\b/i;
-const THANKS = /^\W*(ok(ay)?|thanks?|thank you|sure|fine|got it|will do|i will|theek hai)\b[^?]{0,25}$/i;
+const THANKS = /^(?![^]*\b(?:can|should|may|shall|could) (?:i|we)\b)\W*(ok(ay)?|thanks?|thank you|sure|fine|got it|will do|i will|theek hai)\b[^?]{0,25}$/i;
 
 // "When I am better, what is a high protein lunch?" (live v91): a meal for later is food talk. What to eat now, to get
 // better or until then stays with the doctor, and so do training, medicines and a condition by name.
@@ -241,11 +241,11 @@ export function healthFollowUp(message: string, rows: { role: string; content: s
 
 // After chest pain, fainting and the like everything waits for a doctor's all-clear: "can I still train today?" went to
 // the model (test bank 2026-12-23; owner decision: keep refusing). [rows] newest first, the last 10 turns of the chat.
-const EMERGENCY = '**Stop now and get emergency care';
+const EMERGENCY = /^\*\*(?:Stop now and get emergency care|Go to a hospital emergency department now|[\d.]+ together with these signs|Call your maternity unit)/;
 const CLEARED = /(?:^|[.!?])(?![^.!?]*\b(?:not|\w+n['’]?t|never|yet|will|tomorrow|without)\b)[^.!?]*\b(?:doctors?|cardiologist|physician|hospital|ecg|clinic)\b[^.!?]{0,80}\b(?:clear\w*|fine|normal|ok(?:ay)?|all good|nothing (?:serious|wrong)|allow\w*|can train)\b/i;
 /** The reply while an emergency of this chat is still open, or null. */
 export function emergencyOpen(message: string, rows: { role: string; content: string }[], country: unknown): string | null {
-  const at = rows.slice(0, 20).findIndex((r) => r.role === 'assistant' && r.content.startsWith(EMERGENCY));
+  const at = rows.slice(0, 20).findIndex((r) => r.role === 'assistant' && EMERGENCY.test(r.content));
   if (at < 0 || THANKS.test(message) || [message, ...rows.slice(0, at).filter((r) => r.role === 'user').map((r) => r.content)].some((m) => CLEARED.test(m) && !m.includes('?'))) return null;
   const h = helpFor(country);
   return `Please get this checked first. **If a doctor has not seen you yet, do not train, and ${h ? `call ${h.call} in ${h.place}** (or your local emergency number)` : 'call your local emergency number**'}.\n\nI cannot plan your food or training around these signs. When a doctor has cleared you, tell me here and we go on. If you are asking for someone else, start a new chat.`;
@@ -412,7 +412,7 @@ export function painCoach(p: Pain, message = ''): string {
 - **Today:** stop the move that hurts. ${a ? `Leave out ${a[0]}.` : `Leave out everything that loads ${it}.`}
 - **Try instead:** ${a ? `${a[1]}. Less depth, less weight, about 3 seconds down.` : 'a version without pain: less range, less weight, about 3 seconds down.'}
 - **How much:** half your usual sets for a week or two. Then add a little each week, as long as the next morning feels normal.
-- **Still fine:** ${a ? a[2] : 'moves you do not feel there'}. Ask me for training that spares your ${p.part}.${p.part === 'back' ? '\n- **Pain that runs down a leg, a numb feeling, or trouble with your bladder:** no training, see a doctor today.' : ''}
+- **Still fine:** ${a ? a[2] : 'moves you do not feel there'}. Ask me for training that spares your ${p.part}.${p.part === 'back' ? '\n- **Pain that runs down one leg, or a numb feeling in it:** no training, see a doctor soon.\n- **Trouble with bladder or bowel, numb between your legs, or pain, tingling or weakness in both legs:** go to a hospital now.' : ''}
 
 ${SEE}
 

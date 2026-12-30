@@ -921,10 +921,10 @@ export function recipeAsk(message: string): string | null {
  * A recipe for one, in words of our own; buildFood weighs it. The AI's left steps out, named pans in a room with a kettle, and
  * counted cooked food for dry amounts (question rounds 2026-12-24). Null: a food they do not eat, or a kitchen that cannot.
  */
-export function recipeDraft(dish: string, message: string, facts: FoodFacts, l: Limits): string | null {
+export function recipeDraft(dish: string, message: string, facts: FoodFacts, l: Limits, conditions: string[] = []): string | null {
   const p = l.person;
   if (!p || p.kidney) return null;
-  const have = p.kitchen?.have, eats = (name: string) => { const f = FOODS.find((x) => x.name === name); return !!f && known(facts, f) && !restrictedMentions(f.name, p.terms).length && !p.terms.some((x) => f.re.test(x)) && !refusals(p.said).some((r) => f.re.test(r)) && (!/egg/.test(name) || p.diet === 'eggitarian' || p.diet === 'non_vegetarian'); };
+  const have = p.kitchen?.have ?? (/\bkettle\b/i.test(message) ? new Set(['kettle']) : undefined), eats = (name: string) => { const f = FOODS.find((x) => x.name === name); return !!f && known(facts, f) && !restrictedMentions(f.name, p.terms).length && !p.terms.some((x) => f.re.test(x)) && !refusals(p.said).some((r) => f.re.test(r)) && (!/egg/.test(name) || p.diet === 'eggitarian' || p.diet === 'non_vegetarian'); };
   const milk = eats('milk') ? 'milk' : eats(SOYA_MILK) ? SOYA_MILK : null, stove = !have, hot = !!have && (have.has('kettle') || have.has('multi_kettle')), soya = Math.min(50, l.soyaCap ?? 0);
   type R = [title: string, foods: string[], steps: string[], minutes: number];
   const r: R | null = dish === 'smoothie' ? (stove || have!.has('blender')) && milk && eats('banana') ? ['Banana peanut smoothie', [`300 ml ${milk}`, '1 banana', ...(eats('peanut butter') ? ['30 g peanut butter'] : eats('almonds') ? ['20 g almonds'] : []), ...(eats('dry oats') ? ['40 g dry oats'] : [])], ['Put the oats and the milk in the blender and leave them for 5 minutes, so the oats get soft.', 'Add the rest and blend for about a minute, until it is smooth.', 'Drink it fresh. If it is too thick, add a little water.'], 8] : null
@@ -936,7 +936,8 @@ export function recipeDraft(dish: string, message: string, facts: FoodFacts, l: 
     : dish === 'oats' ? !eats('dry oats') || !milk ? null : ['Oats with banana', ['50 g dry oats', `200 ml ${milk}`, '1 banana'], stove ? ['Bring the oats and the milk to a gentle boil and stir for 3 to 5 minutes.', 'Slice the banana on top. Add cinnamon if you like it.'] : ['Mix the oats and the milk in a covered bowl and leave them in a fridge overnight. Without a fridge, soak the oats in just-boiled water for 5 minutes and drink the milk with them.', 'Slice the banana on top before you eat.'], 8]
     : dish === 'egg' ? !eats('boiled egg') || have && !have.has('multi_kettle') ? null : ['Boiled eggs with salad', ['2 boiled eggs', '100 g tomato', '100 g cucumber'], ['Cover the eggs with water, bring it to a boil and cook them for 9 to 10 minutes, until the yolk is firm.', 'Cool them in cold water for a minute and peel them.', 'Slice them over the chopped tomato and cucumber with salt and pepper.'], 15] : null;
   if (!r || r[1].some((x) => { const f = readItem(x, facts)?.food; return f && restrictedMentions(f.name, p.terms).length; })) return null;
-  return [`**${r[0]}** (for one, about ${r[3]} minutes)`, '', '| Food |', '| --- |', ...r[1].map((x) => `| ${x} |`), '', '**How to make it:**', ...r[2].map((x, i) => `${i + 1}. ${x}`)].join('\n');
+  return [`**${r[0]}** (for one, about ${r[3]} minutes)`, '', '| Food |', '| --- |', ...r[1].map((x) => `| ${x} |`), '', '**How to make it:**', ...r[2].map((x, i) => `${i + 1}. ${x}`),
+    ...(conditions.length ? ['', `**With your health condition:** ${conditions.some((c) => /hypertension|heart/.test(c)) ? 'leave the salt out or use very little, and take lemon and spices for taste. ' : ''}Show this to your doctor or dietitian if they gave you limits for food.`] : [])].join('\n');
 }
 /** "And how much protein is in that?" after two ideas for a meal: the figures of both, as they were given. */
 export function ideaFigures(last: string): string | null {
