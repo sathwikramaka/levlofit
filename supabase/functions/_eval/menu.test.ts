@@ -62,3 +62,24 @@ test('the router: a day, a meal and a food that is missing', () => {
   assert.equal((readRoute('0', 'i only get 4-5hrs sleep, how do i keep energy for workouts?') as any).card.id, 'short-nights');
   assert.deepEqual(readRoute('F tomato', 'no tomato at home'), { swap: 'What can I use instead of tomato?' });
 });
+
+test('a food group turned down in the message is left out whole: tofu is soy, roti is gluten, paneer is dairy', async () => {
+  const food = (text: string) => text.split('\n').filter((l) => /^(?:\||- \*\*)/.test(l) && !/^- \*\*(?:Before|No )/.test(l)).join('\n');
+  const cases: [string, RegExp][] = [
+    ['no soy', /\b(?:tofu|soya)\b/i], ["can't eat soya", /\b(?:tofu|soya)\b/i], ['no dairy', /\b(?:paneer|curd|ghee)\b|(?<!soya )\bmilk\b/i], ['without gluten', /\b(?:rotis?|bread|oats|muesli)\b/i], ['no nuts', /\b(?:almonds?|peanuts?|cashews?|walnuts?)\b/i],
+  ];
+  await Promise.all(PEOPLE.flatMap((who) => cases.map(async ([say, never]) => {
+    for (const q of [`Give me a full day menu, ${say}.`, `Swap chicken biryani for something lighter, ${say}.`]) { const { text } = await ask(who, q); assert.doesNotMatch(food(text), never, `${who}: ${q}`); }
+  })));
+  const { text } = await ask('rohan', 'Give me a full day menu. I have no gluten allergy.');
+  assert.match(text, /This day has about/);
+});
+
+test('a swap they name themselves is judged first', async () => {
+  const says = async (who: string, q: string) => (await ask(who, q)).text;
+  assert.match(await says('farah', 'i love dosa, can i swap it for idli to cut carbs?'), /Yes, that works:\*\* 100 g idli/);
+  assert.match(await says('rohan', 'i want to replace rice with quinoa, is it cheaper?'), /^\*\*Yes, you can[^]*no shop prices/);
+  assert.match(await says('rohan', 'swap paneer for tofu, cheaper?'), /less protein/);
+  assert.match(await says('priya', 'can i replace rajma with mung bean curry for less calories?'), /moong dal/);
+  assert.doesNotMatch(await says('lata', 'can i replace chicken biryani with a low calorie option'), /curd|coming back/);
+});

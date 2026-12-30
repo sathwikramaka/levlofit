@@ -20,7 +20,7 @@ import {
   summariseFoodLog, summariseLifts, summaryDue, SUMMARY_KEEP, SUMMARY_MIN_LEFT_MS, SUMMARY_READ, SUMMARY_RULES, SUMMARY_TIMEOUT_MS, summaryRequest,
   summaryTurns, type Fact,
   isInjuryRelevant,
-  allergySaid, dietSaid,
+  allergySaid, dietSaid, groupsOut,
   SHORT_SLEEP,
 } from '../_shared/coach-context.ts';
 import { chainFromEnv, completeWithFallback, endCleanly, type LlmResult, estimateTokens, type LlmConfig, MIN_REPLY_TOKENS, statusForFailure, type Turn } from '../_shared/llm.ts';
@@ -116,6 +116,7 @@ const REPLY_CHARS = 4000; // coach_messages.content's limit
 // "Note:" in ordinary writing is part of the answer unless a category follows: a "Note: sharp pain means stop" was
 // taken out of a sore-chest reply (Docker test 2026-12-23).
 const OUR_TARGETS = /^Your plan's targets are [^\n]*$/gm; // added by code, so it is no answer of the AI's
+const FOOD_WANTED = /\b(?:menu|meals?|diet|recipes?|snacks?|breakfast|lunch|dinner|swap\w*|replac\w*|substitut\w*|alternatives?|instead|day of (?:food|eating)|what (?:can|should|do) i (?:eat|have|cook)|(?:give|suggest|make|plan|need|want)\b[^.?!]{0,40}\b(?:food|protein|eat))\b/i; // food to be planned, so what they turn down counts as a group
 const NOTE = /^[ \t]*(?:[-*>]\s+)?[*_`]*\s*(?:NOTE\s*:\s*[*_`]*\s*|[Nn]ote\s*:\s*[*_`]*\s*(?=\[?(?:injury|schedule|equipment|preference|goal|other)\]?\s*:))(.+?)[*_`\s]*$/gm;
 
 const fail = (status: number, error: string, extra: Record<string, unknown> = {}) => Response.json({ error, ...extra }, { status });
@@ -661,7 +662,7 @@ export default {
     // Handbook passages for this question: Handbook text only, placed before the personal data block, and never
     // passages that name a food this person must avoid. Retrieval matches keywords; it does not validate content.
     const theirDiet = restrictedTerms(diet.data ?? null), terms = [...theirDiet, ...fastTerms(message), ...(dietSaid(message, null) && /\bi(?:['’]?m| am)\b(?:(?!\b(?:not|non|becom\w*|going|turn\w*|think\w*|want)\b)[^.?!]){0,60}\b(?:vegan|vegetarian)\b/i.test(message) ? restrictedTerms({ diet_type: dietSaid(message, null) }) : []),
-      ...restrictedTerms({ other_restrictions: [...allergySaid(message), ...allergiesTold([...[...rows].reverse(), { role: 'user', content: english(typed) === typed ? typed : message }])] })]; // a vrat's rules count for this answer, and an allergy they told in this chat
+      ...restrictedTerms({ other_restrictions: [...allergySaid(message), ...(FOOD_WANTED.test(message) ? groupsOut(message) : []), ...allergiesTold([...[...rows].reverse(), { role: 'user', content: english(typed) === typed ? typed : message }])] })]; // a vrat's rules count for this answer, and an allergy they told in this chat
     let hits = retrieve(message, undefined, { exclude: terms });
     let research = await researchRun;
     if (researchTerms) console.log(JSON.stringify({ event: 'research', results: research.length }));
@@ -946,11 +947,17 @@ export default {
       const picked = await completeWithFallback([{ ...cfg, model: routeModel, maxRetries: 0 }], { system: ROUTE_RULES, turns: [{ role: 'user', content: message }], temperature: 0, maxTokens: 800, deadline: Math.min(deadline, Date.now() + ROUTE_MS) });
       const to = picked.ok ? readRoute(picked.text, message) : null, answer = !to ? null : 'day' in to ? loadedCheckins?.facts.foodHold || loadedCheckins?.facts.pregnant || loadedCheckins?.facts.medicalHold ? null : dayFor(0) : 'meal' in to ? loadedCheckins?.facts.foodHold || loadedCheckins?.facts.pregnant || careful && saved.conditions.includes('kidney') ? null : mealAnswer(message, to.meal, figures, foodSheet().limits, null) : 'swap' in to ? loadedCheckins?.facts.foodHold || loadedCheckins?.facts.pregnant ? null : okFood(to.swap, figures, foodSheet().limits) ?? dishPart(to.swap, figures, foodSheet().limits) ?? closeSwap(to.swap, figures, foodSheet().limits) ?? sameJob(to.swap, figures, foodSheet().limits) ?? needSwap(to.swap, figures, foodSheet().limits) : 'fear' in to || 'sore' in to && !feared && onlyFeared(message) ? noFear || !mayFear(message) ? null : worry ?? worryCoach('fear' in to ? to.fear : (to as { sore: string }).sore, message) : 'sore' in to ? feared ? worry : stiffCoach(message, to.sore) ?? painCoach(soreAt(to.sore), message) : 'form' in to ? ((a) => (a ? `${a}${liftNotes(to.form, message)}` : null))(savedAnswer(`How do I do a ${to.form}?`, [], them)) : 'moves' in to ? movesFor(`${message}. Which exercises for my ${to.moves}?`, whoAsks) ?? movesFor(`Which exercises are best for my ${to.moves}?${kitWords(message)}`, whoAsks) : (() => { const d = routed(to.card, message, whoAsks); return d ? decided(d) : unfit(to.card, whoAsks); })();
       if (once(answer)) ready = fixed = answer;
+      if (ready && to && 'day' in to) codeDraft = answer; // finished: weighed again as if an AI wrote it, it lost the kcal they asked for
       console.log(JSON.stringify({ event: 'route', ok: picked.ok, hit: !!to, used: !!ready }));
     }
     // Cheap protein is never the AI's to name: it made up a brand (fresh questions 2026-12-29).
     if (unanswered && !ready && !codeOnly && CHEAPER.test(message) && /\bprotein\b/i.test(message) && !/\b(?:day|plan|breakfast|lunch|dinner|meals?|recipe)\b/i.test(message) && !loadedCheckins?.facts.foodHold) {
       const d = routed(TOPIC_CARDS.find((c) => c.id === 'cheap-protein')!, message, whoAsks);
+      if (d) ready = fixed = d.text;
+    }
+    // Stretches for tight legs are the app's own card; the topic model did not see it in a long question.
+    if (unanswered && !ready && !codeOnly && !pain && /\btouch (?:my|the) toes\b/i.test(message)) {
+      const d = routed(TOPIC_CARDS.find((c) => c.id === 'touch-toes')!, message, whoAsks);
       if (d) ready = fixed = d.text;
     }
     if (decision && !ready && !codeOnly) {

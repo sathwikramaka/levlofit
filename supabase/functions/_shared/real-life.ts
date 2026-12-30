@@ -623,7 +623,8 @@ export const saidPain = (earlier: string[]) => earlier.map((m) => worryOf(m)?.re
 /** Moves for the part they want to train, from the app and fitted to them, or null. */
 export function movesFor(message: string, p: Person): string | null {
   const t = plainly(message);
-  return !t || p.hold || p.pain || HURT.test(t) || p.body.sore && p.body.rules.injury.any && !p.body.rules.injury.areas.size ? null : p.light ? lighter(moves(t, p) ?? '') || null : moves(t, p);
+  // Someone who wants to loosen a muscle is not asking for sets that load it.
+  return !t || /\b(?:mobility|flexib\w*|stretch\w*|loosen\w*|touch (?:my|your|the) toes)\b/.test(t) || p.hold || p.pain || HURT.test(t) || p.body.sore && p.body.rules.injury.any && !p.body.rules.injury.areas.size ? null : p.light ? lighter(moves(t, p) ?? '') || null : moves(t, p);
 }
 export const REAL_LIFE_IDS = ENTRIES.map((e) => e.id);
 /** Every answer of someone, for the test that reads them all. */

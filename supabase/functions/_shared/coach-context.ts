@@ -850,6 +850,12 @@ export function dietSaid(message: string, saved: string | null): string | null {
 /** Foods they say in this message that they cannot have: "lactose allergy", "allergic to nuts", "gluten free". */
 export const allergySaid = (message: string): string[] => [...allergyNamed(message), ...[...message.matchAll(/\b([a-z]+) (?:allerg\w*|intoleran\w*)|\b(?:allergic|allergy|intolerant) to ([a-z]+)|\b([a-z]+)[- ]free\b/gi)].map((m) => (m[1] ?? m[2] ?? m[3]).toLowerCase()).map((w) => (w === 'lactose' || w === 'milk' ? 'dairy' : w)).filter((w) => tagsFromWords([w]).length > 0)];
 
+const GROUP = '(?:soya?|dairy|lactose|gluten|wheat|(?:tree )?nuts?|peanuts?|eggs?|fish|seafood|shellfish)\\b(?![- ](?:allerg|intoleran|problem|issue|free|yolk|white|oil))';
+const GROUPS_OUT = new RegExp('\\b(?:no|without|avoid(?:ing)?|skip(?:ping)?|minus|(?:can\'?t|cannot|can not|don\'?t|do not|never) (?:eat|have|want|like|digest|tolerate|use|take)) (?:any )?(' + GROUP + '(?:(?:, ?| )(?:(?:or|and|no) )?' + GROUP + ')*)', 'gi');
+/** Food groups turned down in a request for food: "a full day menu, no dairy", "can't eat soy". Tofu is soy and roti is gluten, so a match on the food's own name is not enough. */
+export const groupsOut = (message: string): string[] => [...message.replace(/[’‘]/g, "'").matchAll(GROUPS_OUT)]
+  .flatMap((m) => m[1].toLowerCase().match(new RegExp(GROUP, 'g')) ?? []).map((w) => (w === 'lactose' ? 'dairy' : /^(?:tree )?nuts?$/.test(w) ? 'tree nuts' : w)).flatMap((w) => (w === 'tree nuts' ? [w, 'peanut'] : w === 'seafood' ? ['fish', 'shellfish'] : [w]));
+
 /** What they named themselves as an allergy or exclusion, without what only their diet rules out. */
 export const allergyTerms = (diet: Json | null): string[] => restrictedTerms({ restrictions: diet?.restrictions, other_restrictions: diet?.other_restrictions } as Json).filter((t) => !ALWAYS.includes(t));
 /** The foods in a message that their settings name as an allergy or intolerance (not the diet they chose). Milk and wheat are more

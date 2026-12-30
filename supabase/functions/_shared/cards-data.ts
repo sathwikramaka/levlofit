@@ -271,7 +271,7 @@ Stop each set with 1 to 3 clean reps left. If you carry extra weight, losing som
   { id: 'first-pushup', ask: 'i cannot do a single push up|how to do my first push up|push ups are too hard for me|how to progress to a full push up|knee push ups to normal push ups', loads: ['shoulder', 'wrist'],
     say: `**Start with your hands on something high, not on the floor.** A push-up on the knees puts about 53% of your weight on your hands, a normal one about 66%.
 
-1. **Hands on a wall or table,** body straight, chest close to it. 2 or 3 sets, with 2 to 3 clean reps left.
+1. **Hands on a wall or table,** body straight, chest close to it. 2 or 3 sets. No fixed number: stop each set when 2 to 3 clean reps are left.
 2. **Lower the support** when all sets feel easy: table, then chair, then a step.
 3. **Then the floor.** One clean push-up is worth more than ten with sagging hips.
 
