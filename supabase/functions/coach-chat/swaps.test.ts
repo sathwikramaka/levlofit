@@ -3,7 +3,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { allergyNamed, allergySaid, dietSaid, restrictedTerms } from '../_shared/coach-context.ts';
-import { buildFood, closeSwap, dayDraft, dishPart, foodFacts, insteadAnswer, moneySaid, needSwap, oilFor, type Person, swapNeed, swapsFat } from '../_shared/food-facts.ts';
+import { tidyLists } from '../_shared/red-flags.ts';
+import { readRoute } from '../_shared/route.ts';
+import { mealAnswer, buildFood, closeSwap, dayDraft, dishPart, foodFacts, insteadAnswer, moneySaid, needSwap, oilFor, type Person, swapNeed, swapsFat } from '../_shared/food-facts.ts';
 import { FOOD_ROWS } from '../_eval/live-replies.ts';
 
 const facts = foodFacts(FOOD_ROWS);
@@ -136,4 +138,31 @@ test('new set 2026-12-30: refused food ends at the question, a named swap leads,
   const m = 'full day menu, 2000 kcal, 90 g protein', l = { ...lim(m, { lowBudget: false }), kcal: 2000, proteinG: 90, fill: true };
   const day = buildFood(dayDraft(m, facts, l as never)!, facts, l as never);
   assert.ok(Number(/This day has about ([\d,]+) kcal/.exec(day)![1].replace(',', '')) >= 1880, day);
+});
+
+test('every food counted in a day stands in its table, for every diet, kitchen and budget', () => {
+  const kitchens = [null, { have: new Set(['none']), mess: [] }, { have: new Set(['kettle']), mess: [] }, { have: new Set(['none']), mess: ['lunch', 'dinner'] }];
+  let n = 0;
+  for (const diet of ['vegetarian', 'vegan', 'eggitarian', 'non_vegetarian']) for (const restrictions of [[], ['soy'], ['lactose'], ['gluten'], ['nuts'], ['soy', 'lactose', 'gluten']]) for (const lowBudget of [true, false]) for (const quick of [true, false]) for (const kitchen of kitchens) for (const [kcal, proteinG] of [[1500, 90], [2000, 100], [2600, 150]]) {
+    const message = 'Give me a full day of eating.', l = { soyaCap: 50, kcal, proteinG, message, fill: true, person: person({ diet, restrictions, lowBudget, quick, kitchen } as never) } as never;
+    const draft = dayDraft(message, facts, l), day = draft && buildFood(draft, facts, l);
+    if (!day) continue;
+    for (const row of day.split('\n').filter((x) => /^\| (?:Breakfast|Mid-morning snack|Lunch|Evening snack|Dinner)/.test(x))) {
+      const [, , foods, kcalCell] = row.split('|').map((x) => x.trim());
+      const again = buildFood(`| Food |\n| --- |\n${foods.split(' + ').map((x) => `| ${x} |`).join('\n')}`, facts, { soyaCap: null, proteinG: null, kcal: null, message: '' } as never);
+      const sum = [...again.matchAll(/^\| (?!\*\*Total)(?:[^|]*\d[^|]*)\| ([\d,]+) \|/gm)].reduce((k, m) => k + Number(m[1].replace(',', '')), 0);
+      assert.ok(Math.abs(sum - Number(kcalCell.replace(/[,*]/g, ''))) <= 8, `${diet} ${restrictions} ${lowBudget} ${quick} ${kcal}\n${row}\n${again}`);
+      n++;
+    }
+  }
+  assert.ok(n > 1000, String(n));
+});
+
+test('a table without rows goes, one with rows stays; a dinner for 2 is a dinner', () => {
+  assert.equal(tidyLists('Hi.\n\n**Quick swap**\n| A | B |\n|---|---|\n\nEnjoy!'), 'Hi.\n\n\nEnjoy!');
+  assert.equal(tidyLists('**T**\n| A | B |\n|---|---|\n| 1 | 2 |'), '**T**\n| A | B |\n|---|---|\n| 1 | 2 |');
+  const m = 'need 1500 cal, 90g protein, can you plan a simple dinner for 2 people';
+  assert.deepEqual(readRoute('D', m), { meal: 'dinner' });
+  assert.deepEqual(readRoute('D', 'give me a full day menu with a light dinner'), { day: true });
+  assert.match(mealAnswer(m, 'dinner', facts, { soyaCap: 50, proteinG: 90, kcal: 1700, message: m, person: person() }) ?? '', /For 2 people, cook 2 times/);
 });

@@ -60,7 +60,9 @@ const wishes = (said: string, message: string): string[] => {
 export function readRoute(text: string, message = ''): { card: Card } | { form: string } | { sore: string } | { fear: string } | { moves: string } | { swap: string } | { day: true } | { meal: string } | null {
   const t = text.trim().replace(/[*"'`.]/g, ''), sore = /^S[: ]+([a-z]+)$/i.exec(t)?.[1].toLowerCase();
   const fear = /^W[: ]+([a-z]+)$/i.exec(t)?.[1].toLowerCase(), swap = /^F[: ]+([a-z ]{2,40}?)(?: ?> ?([a-z ]{2,30}?))?((?:[ ,]+(?:(?:fewer|lower|low|less|more|high) )?(?:carbs|calories|fat|protein|cheap|other)){0,2})$/i.exec(t);
-  if (/^D$/i.test(t)) return { day: true };
+  // "Plan a simple dinner for 2" is one meal, whatever the AI calls it.
+  const one = /\b(?:a|an|my|some) (?:(?!full|whole)[a-z-]+ ){0,3}?(breakfast|lunch|dinner)\b/i.exec(message)?.[1].toLowerCase();
+  if (/^D$/i.test(t)) return one && !/\b(?:day|daily|menu|meals|diet|week)\b/i.test(message) ? { meal: one } : { day: true };
   const meal = /^E[: ]+(breakfast|lunch|dinner|snack)s?$/i.exec(t)?.[1].toLowerCase();
   if (meal) return { meal };
   if (fear) return PARTS.includes(fear) ? { fear } : null;

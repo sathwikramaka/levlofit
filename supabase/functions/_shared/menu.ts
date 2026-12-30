@@ -73,6 +73,8 @@ export function menuLimits(message: string, l: Limits, b: MenuBounds): { limits:
   if (by) after.push(`**Dinner before ${by.trim()}:** move it forward and keep the amounts. Going to bed without a late meal is fine.`);
   if (/\b(?:office|work|college|school|tiffin|lunch ?box|canteen)\b/.test(t) && !l.person?.kitchen) after.push('**Lunch away from home:** it packs well in a box. Keep anything wet in its own small one.');
   if (l.person?.lowBudget) after.push(`**Money:** I have no shop prices, so I cannot add up ${/\d ?(?:rs|rupees?|₹|inr)|(?:rs\.?|₹|inr) ?\d/.test(t) ? 'the rupees' : 'the cost'}. I kept to foods that usually cost little, so check the total where you buy.`);
+  if (/\b(?:week|weekly|7 days?)\b/.test(t)) after.push('**For the week:** this is one day. Write "Give me another full day of meals", and I plan one with other foods.');
+  if (/\b(?:add|with|and|plus|also)\b[^.?!]{0,30}\b(?:work-?out|exercise) ?(?:plan|routine)?\b(?! (?:at|after|before|from|days?))/.test(t) && !/\b(?:after|before|around|post|pre)[ -](?:my |the |a )?work-?out/.test(t)) after.push('**The workout:** ask me for it in a message of its own, and I plan it for you.');
   const changed = kcal !== l.kcal || proteinG !== l.proteinG;
   // buildFood reads the message again for foods to add up or a question about water; here it is a request for a day and nothing else.
   return { limits: { ...l, kcal, proteinG, weightGoal, fill: true, proteinFrom: changed ? null : l.proteinFrom, reachNote: changed ? null : l.reachNote, message: 'Give me a full day of eating.' }, before, after, changed };

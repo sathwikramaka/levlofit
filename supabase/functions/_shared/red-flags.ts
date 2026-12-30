@@ -634,7 +634,8 @@ export const lighterMeansLighter = (reply: string) => { const all = /\b(?:keep|m
 /** A list whose line went counts on (1, 3 becomes 1, 2), and no answer ends in a bare "---" (test bank 2026-12-24). */
 export function tidyLists(text: string): string {
   let last = 0;
-  return text.replace(/(?:\n\s*[-*_]{3,}\s*)+$/, '').split('\n').map((x) => {
+  // A table whose rows were all left out: its head, and the bold title over it, go too.
+  return text.replace(/(?:^\*\*[^\n]*\*\*:?[ \t]*\n+)?^\|[^\n]*\|[ \t]*\n\|[ :|-]+\|[ \t]*(?=\n(?!\|)|$(?![^]))\n?/gm, '').replace(/(?:\n\s*[-*_]{3,}\s*)+$/, '').split('\n').map((x) => {
     const l = x.replace(/ ?\([\s≤≥<>≈~,]+(?:\)|(?=\**\s*$))/, '').replace(/[;,]\.(?=\s|$)/g, '.'); // "Evening snack (≤, ≥" once its figures went
     const m = /^(\d+)([.)]\s)/.exec(l);
     if (!m) return l;
