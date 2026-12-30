@@ -14,7 +14,7 @@ import { MOVES, UNWELL as UNWELL_TALK } from './swap.ts';
 import { painNote } from './health.ts';
 import { DOCTOR_FIRST, HEALTH_FLAGS, type HealthFlag, weightDirection } from './plan-engine.ts';
 import { restrictedMentions, restrictedTerms, weeklyTrendPct } from './coach-context.ts';
-import { dueReview, FOOD_WAIT_DAYS, isReview, lastFoodOffer, reviewCard, reviewResult, startedOn } from './reviews.ts';
+import { dueReview, FOOD_WAIT_DAYS, isReview, lastFoodOffer, lastWaist, reviewCard, reviewResult, startedOn, waistNote } from './reviews.ts';
 import { NONSTOP, runFor, type RunState, runWords } from './run-plan.ts';
 import { appetiteTip, isTalk, isTalkAnswer, remembered, TALK_AGAIN, TALK_START, talkCard, talkReply } from './talk.ts';
 
@@ -960,7 +960,8 @@ export function applyAnswers(
       if (r.days) e.profile.days_per_week = days(r.days);
       if (r.metrics.waist_cm !== undefined) e.profile.waist_cm = r.metrics.waist_cm;
       const plan = Object.keys(e.profile).some((k) => k !== 'waist_cm') || Object.keys(e.diet).length > 0;
-      return { ...e, note: r.note, next: r.next, rebuild: plan, metrics: r.metrics, lighterWeek: r.took?.lighterWeek, keep: { ...(r.offered ? { offered: r.offered } : {}), reply: r.note, ...(r.focus ? { focus: r.focus } : {}) } };
+      const waist = waistNote(r.metrics.waist_cm ?? null, ctx.sex, ctx.healthFlags, ctx.facts ? lastWaist(ctx.facts) : null);
+      return { ...e, note: [r.note, waist].filter(Boolean).join('\n'), next: r.next, rebuild: plan, metrics: r.metrics, lighterWeek: r.took?.lighterWeek, keep: { ...(r.offered ? { offered: r.offered } : {}), reply: r.note, ...(r.focus ? { focus: r.focus } : {}) } };
     }
     case 'level_test':
     case 'retest': {
@@ -1028,6 +1029,8 @@ export function applyAnswers(
       if (a.extra_goal === 'yes') e.next = 'edit_goals';
       if (a.photos === 'yes') e.next = 'start_photos'; // builds before 1.2.3 show the note only
       e.note = a.photos === 'yes' ? 'Good. Open Progress and add your photo there. Then weigh yourself on 2 or 3 mornings a week: I read the weekly average, not one day.' : a.photos === 'no' ? 'Fine. Weigh yourself on 2 or 3 mornings a week: I read the weekly average, not one day.' : a.extra_goal === 'yes' ? 'Pick one or two extra goals next; your main goal keeps most sessions.' : typeof a.waist === 'number' ? `${a.waist} cm, written down. We measure again in about four weeks.` : e.note;
+      const waist = waistNote(typeof a.waist === 'number' ? a.waist : null, ctx.sex, ctx.healthFlags, ctx.facts ? lastWaist(ctx.facts) : null);
+      if (waist) e.note += `\n${waist}`;
       return { ...e, rebuild: Object.keys(e.profile).length > 0 };
     }
     case 'too_hard': {

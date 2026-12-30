@@ -27,7 +27,7 @@ export const CARDS: Card[] = [
 
 Which two days can you keep even in a bad week?`, src: ['gym-first-weeks:b04', 'start-here:b11', 'technique:b06'] },
   { id: 'gym-nerves', ask: 'i feel shy in the gym everyone is looking at me|gym anxiety|scared to go to the gym|embarrassed to lift light weights in front of others|people judge me at the gym|i feel i do not belong in the gym|gym me sharam aati hai',
-    say: `**Almost nobody is watching you: people look at their own sets and their phones.** The nerves are normal, and they fade by the fourth or fifth visit.
+    say: `**Almost nobody is watching you: people look at their own sets and their phones.** The nerves are normal, and the place becomes familiar one visit at a time.
 
 - **Go at a quiet hour:** mid-morning or early afternoon is calmer than 6 to 8 pm.
 - **Arrive with a plan.** Open today's session, so you never stand there wondering what is next.
@@ -739,6 +739,14 @@ What does your waist do since last month?`, src: ['weight-change-answers:b20', '
 - **A change of 1 to 2 cm is no change yet.** Several centimetres over months are.
 
 When you gain muscle, every three months is enough. If a number decides your mood or your meals, stop measuring and tell me.`, src: ['body-measurements:b12', 'body-measurements:b16', 'body-measurements:b06', 'body-measurements:b18', 'body-measurements:b23', 'body-measurements:b19'], from: 'a study of home measurements in 41 women, and Levlofit\'s own coaching guidance' },
+  { id: 'waist-limit', ask: 'is my waist too big|what is a healthy waist size|my waist is 95 cm is that bad|what should my waist size be for good health|safe waist size for indian men|safe waist size for indian women|does belly fat raise my risk of diabetes|waist limit for health',
+    say: `**For Indian adults the line is 90 cm for men and 80 cm for women.** From there on, diabetes and heart disease are more common. It is a sign, not a diagnosis.
+
+- **Measure at the navel,** relaxed, after breathing out. Take three readings and use the middle one.
+- **Over the line?** If your blood pressure, sugar and cholesterol were not checked in the last year, ask a doctor for that.
+- **What you can do:** keep your training, walk every day, and lose weight slowly if your weight is high too.
+
+The line does not count in a pregnancy. You can write your waist down in Progress; it is optional.`, src: ['body-measurements:b09', 'body-measurements:b12'], from: 'Misra and Shrivastava 2013, with the consensus limits for Asian Indians' },
   { id: 'photos', ask: 'how to take progress photos|how often should i take progress pictures|i look the same in photos|progress pictures show no change|best time for progress photo',
     say: `**Take one every four weeks, and compare only after three to six months.** One month is often smaller than the error of the photo.
 

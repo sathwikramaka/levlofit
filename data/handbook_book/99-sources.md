@@ -3,7 +3,7 @@ title: Sources
 summary: Every study, guideline and food table this Handbook cites, gathered in one list.
 
 ## Chapter overview
-Each chapter cites its sources by number where they are used, and lists them at its end. This chapter gathers all 297 of them in alphabetical order, so you can see the whole evidence base in one place.
+Each chapter cites its sources by number where they are used, and lists them at its end. This chapter gathers all 298 of them in alphabetical order, so you can see the whole evidence base in one place.
 Each chapter's evidence notes say how strong the evidence behind a finding is. Levlofit keeps a register that records, for every finding, whether it was matched against a passage in the source's own text. That review was done by an AI reviewer, not by a doctor, so health questions still belong with your doctor.
 
 ## All sources, A to Z
@@ -165,6 +165,7 @@ Each chapter's evidence notes say how strong the evidence behind a finding is. L
 - Messina M et al. Neither soyfoods nor isoflavones warrant classification as endocrine disruptors: a technical review of the observational and clinical data. Critical Reviews in Food Science and Nutrition 2022;62(21):5824-5885. doi:10.1080/10408398.2021.1895054
 - Messina M et al. No Difference Between the Effects of Supplementing With Soy Protein Versus Animal Protein on Gains in Muscle Mass and Strength in Response to Resistance Exercise. International Journal of Sport Nutrition and Exercise Metabolism 2018;28(6):674-685. doi:10.1123/ijsnem.2018-0071
 - Milanović Z, Sporiš G, Weston M. Effectiveness of high-intensity interval training (HIT) and continuous endurance training for VO2max improvements: a systematic review and meta-analysis of controlled trials. Sports Med 2015;45:1469-1481. doi:10.1007/s40279-015-0365-0
+- Misra A, Shrivastava U. Obesity and dyslipidemia in South Asians. Nutrients 2013;5(7):2708-2733. doi:10.3390/nu5072708
 - Moesgaard L, Beck MM, Christiansen L, Aagaard P, Lundbye-Jensen J. Effects of periodization on strength and muscle hypertrophy in volume-equated resistance training programs: a systematic review and meta-analysis. Sports Med 2022;52(7):1647-1666. doi:10.1007/s40279-021-01636-1
 - Morton D et al. Exercise-related transient abdominal pain (ETAP). Sports Med 2015;45(1):23-35. doi:10.1007/s40279-014-0245-z
 - Morton RW et al. A systematic review, meta-analysis and meta-regression of the effect of protein supplementation on resistance training-induced gains in muscle mass and strength in healthy adults. Br J Sports Med 2018;52(6):376-384.

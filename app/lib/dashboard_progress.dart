@@ -397,6 +397,7 @@ class _ProgressScreenState extends State<_ProgressScreen> {
         ..._progressBody(
         context,
         plan: widget.data.plan,
+        profile: _pregnant(widget.data) ? const {} : widget.data.profile,
         logs: logs,
         body: _body,
         sets: _sets,
@@ -420,11 +421,11 @@ class _ProgressScreenState extends State<_ProgressScreen> {
 
 /// Renders the progress body from rows, without Supabase, so layout can be tested.
 @visibleForTesting
-Widget progressBodyForTest(Map<String, dynamic> plan, List<Map<String, dynamic>> logs, List<Map<String, dynamic>> body, {List<DateTime> photoDays = const [], List<Map<String, dynamic>> sets = const []}) => Builder(
+Widget progressBodyForTest(Map<String, dynamic> plan, List<Map<String, dynamic>> logs, List<Map<String, dynamic>> body, {List<DateTime> photoDays = const [], List<Map<String, dynamic>> sets = const [], Map<String, dynamic> profile = const {}}) => Builder(
       builder: (context) => _Page(
         title: progressHead(liftProgress(sets), logs.length).title,
         bar: 'Progress',
-        children: _progressBody(context, plan: plan, logs: logs, body: body, sets: sets, photos: [for (final (i, d) in photoDays.indexed) (id: '$i', path: '$i', day: d, url: null)], uploading: false, onLogWeight: () {}, onLogTape: () {}, onAddPhoto: () {}, onViewPhoto: (_) {}),
+        children: _progressBody(context, plan: plan, profile: profile, logs: logs, body: body, sets: sets, photos: [for (final (i, d) in photoDays.indexed) (id: '$i', path: '$i', day: d, url: null)], uploading: false, onLogWeight: () {}, onLogTape: () {}, onAddPhoto: () {}, onViewPhoto: (_) {}),
       ),
     );
 
@@ -592,6 +593,17 @@ class _Closed extends StatelessWidget {
   }
 }
 
+/// The health note under a waist at or over the consensus limit for Asian Indians (owner 2026-12-30): 90 cm for men, 80 cm for women
+/// (Misra and Shrivastava 2013, doi:10.3390/nu5072708). The coach's reviews.ts holds the same numbers. Null in a pregnancy or after a birth.
+@visibleForTesting
+String? waistNote(double cm, Map<String, dynamic> profile) {
+  final man = profile['sex'] == 'male', limit = man ? 90 : 80;
+  final flags = (profile['health_flags'] as List?) ?? const [];
+  if (!const {'male', 'female'}.contains(profile['sex']) || cm < limit || flags.contains('pregnancy') || flags.contains('recent_birth')) return null;
+  return 'For Indian ${man ? 'men' : 'women'}, a waist of $limit cm or more goes with a higher risk of diabetes and heart disease. It is a sign, not a diagnosis. '
+      'If your blood pressure, sugar and cholesterol were not checked in the last year, ask a doctor for that. (Misra and Shrivastava, 2013)';
+}
+
 List<Widget> _progressBody(
   BuildContext context, {
   required _Json plan,
@@ -603,6 +615,7 @@ List<Widget> _progressBody(
   _Json? coach,
   required List<_Photo> photos,
   bool photosOpen = false,
+  _Json profile = const {},
   required bool uploading,
   required VoidCallback onLogWeight,
   required VoidCallback onLogTape,
@@ -778,6 +791,9 @@ List<Widget> _progressBody(
                   Text('${m.now.toStringAsFixed(1)} cm', style: monoNumber(context, size: 15)),
                 ]),
               ),
+          if (tape.where((m) => m.label == 'Waist').firstOrNull case final m?)
+            if (waistNote(m.now, profile) case final note?)
+              Padding(padding: const EdgeInsets.only(top: 10), child: Text(note, style: t.bodyMedium?.copyWith(color: c.onSurfaceVariant))),
         ]),
       ),
       const SizedBox(height: 12),

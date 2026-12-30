@@ -21,7 +21,7 @@ So self-measuring can work well with simple instruction. But 10% of a 90 cm wais
 ## Measure fewer sites
 Eight noisy numbers a month will almost always show something moving. Try two, with a third if you like.
 | Site | Status |
-| Waist | Keep this one. It is your practical alternative to a body-fat reading. |
+| Waist | Keep this one. For Indian adults, 90 cm or more in men and 80 cm or more in women goes with more diabetes and heart disease. It is a sign to get checked, not a diagnosis. {misra2013} |
 | Chest or upper arm | Reasonable when gaining muscle. Pick one. |
 | Thigh | Optional. |
 | Others | Measure if you are curious. Leave them out of your monthly review. |
@@ -57,7 +57,7 @@ These intervals are practical guidance. No study here sets the best one.
 
 ## Common mistakes
 - **Reporting more precision than a tape can give.**
-- **Comparing your number with a published standard or another person.**
+- **Comparing your number with another person.**
 - **Measuring eight sites and treating the noisiest as a trend.**
 - **Taking one reading instead of three.**
 - **Changing your tape, spot, time or measurer.**

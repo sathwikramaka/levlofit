@@ -69,6 +69,17 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  test('the waist note starts at 90 cm for men and 80 cm for women, and never in a pregnancy or after a birth', () {
+    expect(waistNote(89.9, const {'sex': 'male'}), isNull);
+    expect(waistNote(90, const {'sex': 'male'}), contains('ask a doctor'));
+    expect(waistNote(79.9, const {'sex': 'female'}), isNull);
+    expect(waistNote(80, const {'sex': 'female'}), contains('80 cm or more'));
+    for (final f in ['pregnancy', 'recent_birth']) {
+      expect(waistNote(95, {'sex': 'female', 'health_flags': [f]}), isNull);
+    }
+    expect(waistNote(120, const {}), isNull);
+  });
+
   testWidgets('tape list in Progress, no waist-to-height ratio', (tester) async {
     phone(tester);
     String ago(int d) => DateTime.now().subtract(Duration(days: d)).toIso8601String().substring(0, 10);
@@ -77,7 +88,7 @@ void main() {
       home: progressBodyForTest(const {'trainingDaysPerWeek': 3, 'weightGoal': 'cut'}, const [], <Map<String, dynamic>>[
         {'measured_on': ago(30), 'waist_cm': 101.5},
         {'measured_on': ago(1), 'waist_cm': 99.0},
-      ]),
+      ], profile: const {'sex': 'male'}),
     ));
     await tester.pump(const Duration(seconds: 2));
     final closed = find.text('Weight and measurements');
@@ -90,6 +101,7 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     expect(find.text('99.0 cm'), findsOneWidget);
     expect(find.textContaining('Waist to height'), findsNothing);
+    expect(find.textContaining('For Indian men, a waist of 90 cm or more'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

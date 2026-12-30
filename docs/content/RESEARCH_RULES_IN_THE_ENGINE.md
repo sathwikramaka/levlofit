@@ -14,6 +14,7 @@ source disagree, the engine keeps its own. The last part of the A to Z guide's b
 | A pregnancy told under food settings counts for training too | same | `dashboard_menu.dart` `_pregnant` |
 | High blood pressure told under food settings: sets of 8 or more, no heaviest-lift test, until a doctor agrees | AHA 2023 update (heavy loads are for people without contraindications); ACSM screening 2015 | finding `blood_pressure`, `levelTestsFor`, `_easyOnly` |
 | 65 and over with fewer than 3 sessions: balance work on one more day | WHO 2020 (3 or more days) | finding `older_adults` |
+| A waist of 90 cm or more (men) or 80 cm or more (women) gets a health note; it changes no plan | Misra and Shrivastava 2013, consensus limits for Asian Indians; owner decision 2026-12-30 | `waistNote` in `reviews.ts` and `dashboard_progress.dart`, coach card `waist-limit` |
 | Without meat, fish and milk the protein target leaves room for a varied week, not under 1.4 g per kg for it | ISSN 2017 (1.4 to 2.0 for people who train); own measurement of whole weeks | `r_protein_food_reach.varied` |
 
 ## Already there
@@ -49,7 +50,6 @@ source disagree, the engine keeps its own. The last part of the A to Z guide's b
 | Nordic hamstring curls in the sessions | The trials are of team sport players and no goal in the app is a field sport. The coach names them for football |
 | Training by cycle phase | The review in the documents found no benefit |
 | Lower body mass index bands for Asian Indians | Owner's decision of 2026-10-27: WHO bands, with the lower risk point named in the calculator |
-| A waist limit (90 cm for men, 80 cm for women) | Waits for the owner: the waist-to-height feature was taken out on 2026-10-27 |
 | Web search and a second AI service in the coach design | Needs the owner's keys |
 
 ## Known limits

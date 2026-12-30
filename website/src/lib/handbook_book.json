@@ -15116,7 +15116,8 @@
   "summary": "Cheap and useful, with error you should know about.",
   "minutes": 3,
   "sources": {
-   "barrios2016": "Barrios P et al. Reliability and criterion validity of self-measured waist, hip, and neck circumferences. BMC Med Res Methodol 2016;16:49. doi:10.1186/s12874-016-0150-2"
+   "barrios2016": "Barrios P et al. Reliability and criterion validity of self-measured waist, hip, and neck circumferences. BMC Med Res Methodol 2016;16:49. doi:10.1186/s12874-016-0150-2",
+   "misra2013": "Misra A, Shrivastava U. Obesity and dyslipidemia in South Asians. Nutrients 2013;5(7):2708-2733. doi:10.3390/nu5072708"
   },
   "blocks": [
    {
@@ -15187,7 +15188,7 @@
     "rows": [
      [
       "Waist",
-      "Keep this one. It is your practical alternative to a body-fat reading."
+      "Keep this one. For Indian adults, 90 cm or more in men and 80 cm or more in women goes with more diabetes and heart disease. It is a sign to get checked, not a diagnosis. {misra2013}"
      ],
      [
       "Chest or upper arm",
@@ -15309,7 +15310,7 @@
     "t": "list",
     "items": [
      "**Reporting more precision than a tape can give.**",
-     "**Comparing your number with a published standard or another person.**",
+     "**Comparing your number with another person.**",
      "**Measuring eight sites and treating the noisiest as a trend.**",
      "**Taking one reading instead of three.**",
      "**Changing your tape, spot, time or measurer.**",
@@ -23911,7 +23912,7 @@
    },
    {
     "t": "p",
-    "text": "Each chapter cites its sources by number where they are used, and lists them at its end. This chapter gathers all 297 of them in alphabetical order, so you can see the whole evidence base in one place."
+    "text": "Each chapter cites its sources by number where they are used, and lists them at its end. This chapter gathers all 298 of them in alphabetical order, so you can see the whole evidence base in one place."
    },
    {
     "t": "p",
@@ -24082,6 +24083,7 @@
      "Messina M et al. Neither soyfoods nor isoflavones warrant classification as endocrine disruptors: a technical review of the observational and clinical data. Critical Reviews in Food Science and Nutrition 2022;62(21):5824-5885. doi:10.1080/10408398.2021.1895054",
      "Messina M et al. No Difference Between the Effects of Supplementing With Soy Protein Versus Animal Protein on Gains in Muscle Mass and Strength in Response to Resistance Exercise. International Journal of Sport Nutrition and Exercise Metabolism 2018;28(6):674-685. doi:10.1123/ijsnem.2018-0071",
      "Milanović Z, Sporiš G, Weston M. Effectiveness of high-intensity interval training (HIT) and continuous endurance training for VO2max improvements: a systematic review and meta-analysis of controlled trials. Sports Med 2015;45:1469-1481. doi:10.1007/s40279-015-0365-0",
+     "Misra A, Shrivastava U. Obesity and dyslipidemia in South Asians. Nutrients 2013;5(7):2708-2733. doi:10.3390/nu5072708",
      "Moesgaard L, Beck MM, Christiansen L, Aagaard P, Lundbye-Jensen J. Effects of periodization on strength and muscle hypertrophy in volume-equated resistance training programs: a systematic review and meta-analysis. Sports Med 2022;52(7):1647-1666. doi:10.1007/s40279-021-01636-1",
      "Morton D et al. Exercise-related transient abdominal pain (ETAP). Sports Med 2015;45(1):23-35. doi:10.1007/s40279-014-0245-z",
      "Morton RW et al. A systematic review, meta-analysis and meta-regression of the effect of protein supplementation on resistance training-induced gains in muscle mass and strength in healthy adults. Br J Sports Med 2018;52(6):376-384.",

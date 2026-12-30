@@ -168,7 +168,15 @@ export function reviewOffer(f: CheckinFacts, monthly: boolean): Offer | null {
 // ------------------------------------------------------------------ the card
 
 const pick = (id: string, text: string, options: [string, string][], help?: string): Question => ({ id, text, type: 'choice', options: options.map(([value, label]) => ({ value, label })), optional: true, ...(help ? { help } : {}) });
-const lastWaist = (f: CheckinFacts) => f.past.filter((p) => p.answered_at && typeof p.answers?.waist === 'number').sort((a, b) => at(b.answered_at!) - at(a.answered_at!))[0]?.answers?.waist as number | undefined;
+/** The waist from which the consensus for Asian Indians speaks of belly fat that matters for health (owner 2026-12-30). app/lib/dashboard_progress.dart holds the same two numbers. */
+const WAIST_LIMIT: Record<string, number> = { male: 90, female: 80 };
+/** A health note for a waist at or over the limit, once: not again while the last one was over it too. Never in a pregnancy or after a birth. */
+export function waistNote(waist: number | null, sex: string | null | undefined, healthFlags: string[], before?: number | null): string {
+  const limit = WAIST_LIMIT[sex ?? ''];
+  if (!limit || waist === null || waist < limit || (before ?? 0) >= limit || healthFlags.some((h) => h === 'pregnancy' || h === 'recent_birth')) return '';
+  return `Your waist is ${waist} cm. For Indian ${sex === 'male' ? 'men' : 'women'}, ${limit} cm or more goes with a higher risk of diabetes and heart disease. It is a sign, not a diagnosis. If your blood pressure, sugar and cholesterol were not checked in the last year, ask a doctor for that. (Misra and Shrivastava, 2013)`;
+}
+export const lastWaist = (f: CheckinFacts) => f.past.filter((p) => p.answered_at && typeof p.answers?.waist === 'number').sort((a, b) => at(b.answered_at!) - at(a.answered_at!))[0]?.answers?.waist as number | undefined;
 
 /** What the logs of the week say, in one or two plain sentences. */
 function seen(f: CheckinFacts): string {
