@@ -2,6 +2,7 @@
 // for these the app's own data already holds the whole answer. Nothing is guessed: the WHOLE message has to be one known
 // question. One word more ("... and why?", "... for weight loss") and it goes to the AI as before.
 // Nobody's AI answer is ever kept for someone else: the saved answers below are written by hand from checked sources.
+import { menuAsk } from './menu.ts';
 import { commonAnswer, DOCTOR_LEADS } from './common-answers.ts';
 import { unplannedFood, isFoodTalk, plurals, SUPPLEMENTS } from './coach-context.ts';
 import { firstAim, onlyFoods, readPlate, dishAsk, oneFoodAmount, recipeAsk, twoFoods } from './food-facts.ts';
@@ -266,6 +267,7 @@ export function dayGaps(message: string, meals: string | null, conditions: strin
 
 /** One known question, or null. [before]: what they said before, newest first. */
 export function simpleQuestion(message: string, before: string[] = []): Simple | null {
+  if (menuAsk(message)) return { kind: 'day', about: message, wants: /This day has about/ };
   if (message.length > 300 || /\n/.test(message.trim())) return null;
   const t = bare(message), typo = bare(spelled(message));
   if (!/^(?:is|are|should|do|will|have|can)\b/.test(typo) && typo.split(/[\s,]+/).every((w) => SESSION_WORDS.has(w)) && isOwnSession(spelled(message))) return { kind: 'session', about: message, wants: /^\*\*[^\n]*(?:session: |week in the app)[\s\S]*\n\|.*\|/m };
@@ -334,6 +336,9 @@ const FOOD_WORDS = new Set("what what's which whats should can do could would i 
 function aroundTraining(t: string): 'before' | 'after' | null {
   const said = AROUND.exec(t);
   if (said) return said[1] === 'before' || said[2] === 'pre' ? 'before' : 'after';
+  // "Tired after shopping, what quick pre-workout snack helps me?": the snack is named, whatever stands around it.
+  const snack = /\b(pre|post)[- ]?work ?-?out (?:snack|meal|food)s?\b/.exec(t)?.[1];
+  if (snack && t.length <= 300 && !/\b(?:powder|whey|creatine|caffeine|supplements?|drinks?|allerg\w*)\b/.test(t)) return snack === 'pre' ? 'before' : 'after';
   const when = [...t.matchAll(/\b(before|after|pre|post)\b/g)].map((m) => (/before|pre/.test(m[1]) ? 'before' as const : 'after' as const));
   return new Set(when).size === 1 && /\b(?:eat|have|snacks?|meals?|foods?|fuel)\b/.test(t) && /\b(?:what|which|give|suggest|ideas?|good|best|should i eat|do i need to eat)\b/.test(t) && /\b(?:gym|work ?-?outs?|training|sessions?|train|lift(?:ing)?|exercis\w+|run(?:ning)?|jog(?:ging)?)\b/.test(t)
     && t.replace(/-/g, ' ').split(/[\s,?.!]+/).filter(Boolean).every((w) => FOOD_WORDS.has(w) || /^\d{1,2}(?::\d\d)?(?:am|pm)?$/.test(w)) ? when[0] : null;

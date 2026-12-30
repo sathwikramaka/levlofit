@@ -1,0 +1,64 @@
+// The whole day, the dish swaps and the everyday topics the engine writes without any AI (2026-12-30).
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { play } from './bank-run.ts';
+import { restrictedMentions } from '../_shared/coach-context.ts';
+import { menuAsk, menuWant } from '../_shared/menu.ts';
+import { readRoute } from '../_shared/route.ts';
+
+const PEOPLE = ['rohan', 'priya', 'dev', 'arjun', 'lata', 'farah'];
+const ask = async (who: string, say: string) => { const [p] = await play([{ id: 'm', who, today: 'train', says: [{ say }] }] as never, async () => null); return { text: String(p.reply), who: p.who as any }; };
+
+test('a request for a whole day is seen, and other food questions are not', () => {
+  for (const q of ['draft a whole day meal plan, 1800 kcal, 90g protein, no pork', 'need a whole day menu 1500 cal 80g protein', 'which diet plan is best to gain 5 kg?', 'can u design a full day menu for me']) assert.ok(menuAsk(q), q);
+  for (const q of ['What should I eat today?', 'can i swap rice for quinoa', 'is 1500 calories enough', 'what is my workout today', 'does whey fit in my meal plan?']) assert.ok(!menuAsk(q), q);
+  assert.equal(menuWant('a 1500 cal day with 80g protein')?.kcal, 1500); assert.equal(menuWant('a 1500 cal day with 80g protein')?.proteinG, 80);
+});
+
+test('every person gets a whole day near its calories, with nothing they leave out, and no beef or pork', async () => {
+  const extra = ['', ' I am allergic to peanuts.', ' No onion and no garlic.', ' My budget is 300 rupees.', ' I live in a hostel.'];
+  await Promise.all(PEOPLE.flatMap((who) => extra.map(async (x) => {
+    const { text } = await ask(who, `Give me a whole day menu with 1800 kcal and 80g protein.${x}`), name = `${who}${x}`;
+    assert.match(text, /This day has about/, `${name}: ${text.slice(0, 200)}`);
+    const table = text.split('\n').filter((l) => l.startsWith('|')).join('\n');
+    assert.ok(table, name);
+    assert.doesNotMatch(table, /\b(?:beef|pork|ham|bacon)\b/i, name);
+    if (/peanut/.test(x)) assert.deepEqual(restrictedMentions(table, ['peanut']), [], name);
+    if (/onion/.test(x)) assert.doesNotMatch(table, /\b(?:onions?|garlic)\b/i, name);
+    const [, kcal, protein, aim, least] = (/This day has about ([\d,]+) kcal and ([\d.]+) g of protein; [^\n]*? ([\d,]+) kcal and ([\d.]+) g/.exec(text) ?? []).map((v) => Number(v.replace(',', '')));
+    assert.ok(Math.abs(kcal - aim) <= aim * 0.12, `${name}: ${kcal} for ${aim}`);
+    assert.ok(protein >= least || /g of protein short/.test(text), `${name}: ${protein} g for ${least}`);
+  })));
+});
+
+test('a dish is swapped for a plate close to it, and less is less', async () => {
+  for (const who of ['rohan', 'priya', 'dev', 'lata']) for (const dish of ['biryani', 'noodles', 'butter chicken', 'dal chawal', 'masala dosa', 'pizza']) {
+    const { text } = await ask(who, `Swap ${dish} for something with fewer calories`);
+    if (!/In place of/.test(text)) continue; // their settings leave out every plate
+    const was = Number(/Before: [^\n]*?about ([\d,]+) kcal/.exec(text)?.[1].replace(',', '') ?? NaN), each = [...text.matchAll(/^- \*\*.*?about ([\d,]+) kcal/gm)].map((m) => Number(m[1].replace(',', '')));
+    assert.ok(each.length > 0 && (Number.isNaN(was) || each.every((k) => k < was)), `${who} ${dish}: ${was} ${each}`);
+    assert.match(text, /kitchen practice, not research/, `${who} ${dish}`);
+  }
+  assert.doesNotMatch((await ask('priya', 'Swap biryani for something with fewer calories')).text, /chicken|fish/i);
+  for (const who of ['priya', 'rohan']) for (const food of ['paneer', 'chana masala']) assert.match((await ask(who, `Swap ${food} for something with more protein and cheap`)).text, /cheaper and still high in protein[^]*g of protein[^]*no shop prices/, `${who} ${food}`);
+  assert.match((await ask('rohan', 'What can I use instead of tomato?')).text, /kitchen practice/);
+  assert.match((await ask('rohan', 'What can I use instead of rice?')).text, /same energy/);
+});
+
+test('the router: a day, a meal and a food that is missing', () => {
+  assert.deepEqual(readRoute('D'), { day: true });
+  assert.deepEqual(readRoute('E snack'), { meal: 'snack' });
+  assert.equal(readRoute('E party'), null);
+  assert.deepEqual(readRoute('F tomato other', 'no tomato at home'), { swap: 'What can I use instead of tomato?' });
+  // Their own words decide what they want, and a food they never named is not theirs.
+  assert.deepEqual(readRoute('F butter chicken other', 'can i swap butter chicken with something lower carb, more protein, budget friendly?'), { swap: 'Swap butter chicken for something with fewer carbs and more protein and a cheaper price' });
+  assert.deepEqual(readRoute('F chana masala > beans protein', 'can i replace chana masala with something cheaper but still high protein?'), { swap: 'Swap chana masala for something with more protein and a cheaper price' });
+  assert.deepEqual(readRoute('F dosa carbs', 'replace masala dosa with a lighter version that is cheaper'), { swap: 'Swap masala dosa for something with fewer calories and a cheaper price' });
+  assert.deepEqual(readRoute('F tofu marinated spices other', 'my wife is off dairy, can we replace paneer tikka with tofu marinated in the same spices?'), { swap: 'Can I swap paneer tikka for tofu?' });
+  assert.deepEqual(readRoute('F roasted chickpeas calories', 'can i snack on some roasted chickpeas after work, can it fit in 500 calories?'), { swap: 'Can I eat roasted chickpeas in 500 calories?' });
+  assert.deepEqual(readRoute('207', 'the best squat form for someone who sits 10 hrs a day? can i use a chair?'), { form: 'squat' });
+  assert.equal((readRoute('61', "lost 5 kilos but belly fat's stuck, any diet fix?") as any).card.via, 'How do I lose belly fat?');
+  assert.deepEqual(readRoute('F rice > millet carbs', 'a carb-free swap for rice?'), { swap: 'Swap rice for something with fewer carbs' });
+  assert.equal((readRoute('0', 'i only get 4-5hrs sleep, how do i keep energy for workouts?') as any).card.id, 'short-nights');
+  assert.deepEqual(readRoute('F tomato', 'no tomato at home'), { swap: 'What can I use instead of tomato?' });
+});

@@ -34,7 +34,7 @@ test('a topic that does not suit someone gets the reason and the next step from 
   for (const q of ['back to the gym after my delivery shift', 'what to eat after delivery', 'safe exercises in pregnancy', 'i am pregnant again after my baby, can i train?', 'back after 3 months away from the gym']) assert.equal(birthAnswer(q), null, q);
   for (const q of ['my heart rate goes up when i run, is that normal?', 'doctor said my heart is fine, how do i start running?']) assert.equal(healthTopic(q, { conditions: [], injuries: [] }), null, q);
   assert.equal((readRoute('S calf') as any).card.id, 'soreness-relief');
-  const all = new Set(TOPIC_CARDS.map((c) => c.via));
+  const all = new Set(TOPIC_CARDS.map((c) => c.via ?? c.id));
   for (const k of Object.keys(LABELS)) assert.ok(all.has(k), k);
   assert.ok(routed(card('race-plan'), "i'm 20, college kid, 5 km plan?", p()));
 });

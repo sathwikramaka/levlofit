@@ -303,7 +303,7 @@ export function worryOf(message: string, saved: Saved = { conditions: [], injuri
   return { part, rest };
 }
 const HALF_FINE = new RegExp(`\\b${JOINT} (?:is|are|feels?|was|were) (?:\\w+ )?(?:fine|ok(?:ay)?|good)\\b[^.?!\\n]{0,40}\\b(?:but|until|except)\\b[^.?!\\n]{0,15}\\b(?:hurts?|aches?|pains?)\\b(?! my)|\\bmy (?:\\w+ )?${JOINT} hurt (?:a (?:bit|little|lot) )?(?:yesterday|last (?:night|week)|this morning)\\b`, 'i');
-const OLD_INJURY = new RegExp(`\\b(?:off|away|break|gap|rest)\\b[^.?!\\n]{0,15}\\b(?:due to|because of|after|for|from|with) (?:a |an |my )?(?:\\w+ )?(?:${JOINT} )?(?:injury|sprain) (?:recovery|rehab)\\b|\\brecovered (?:fully )?from (?:a |an |my )?(?:${JOINT} )?(?:injury|sprain)\\b`, 'gi');
+const OLD_INJURY = new RegExp(`\\b(?:off|away|break|gap|rest)\\b[^.?!\\n]{0,15}\\b(?:due to|because of|after|for|from|with) (?:a |an |my )?(?:\\w+ )?(?:${JOINT} )?(?:injury|sprain) (?:recovery|rehab)\\b|\\brecovered (?:fully )?from (?:a |an |my )?(?:${JOINT} )?(?:injury|sprain)\\b|\\b(?:have |had |with )?(?:a |an )?(?:history of|past|previous) (?:\\w+ )?(?:knee|ankle|shoulder|wrist|elbow|hip) (?:pain|injur\\w*|problems?|issues?)\\b`, 'gi');
 const NOT_ONLY_SORE = /\b(?:bladder|bowels?|urine|pee|calf|calves|stomach|tummy|belly|abdomen|head|ears?|tooth|teeth|eyes?|throat|jaw|ribs?|spine|chest|breath\w*|heart|fell|fall|accident|crash\w*|twist\w*|t[eo]re|torn|crack\w*|broke\w*|lock\w*|stuck|burning|weak\w*|can(?:no|['’])t (?:move|walk|stand|lift|bend|feel)|bruis\w*|red|hot|night|weeks|months|ibuprofen|paracetamol|pain ?killers?|tablets?|pills?|medicines?|injections?)\b/i;
 export type Pain = { part: string; area: Area | null; /** A sprain they name themselves. */ sprain?: true };
 /** A sore part by its name, for the coaching steps. */
@@ -405,7 +405,9 @@ export function painCoach(p: Pain, message = ''): string {
   const a = p.area && AROUND[p.area], it = p.part === 'joints' ? 'them' : 'it';
   // "Knee pain when I run, can I start with walking?" has an answer (live test 2026-12-29).
   const walk = /\b(?:can|may|should|okay|ok)\b[^.?!]{0,25}\bwalk\w*/i.test(message) ? '**Yes, walk, as long as it does not hurt while you walk or the next morning.** Start with 10 to 15 minutes on flat ground. Leave running out for now.\n\n' : '';
-  return `${walk}${p.sprain ? `**Move it early, but in small steps: guided exercise helps a sprain more than long rest.** If it is new, swollen or you cannot stand on it, have it seen first.` : `**Do not train through it: change the load, not the whole plan.** Your ${p.part} ${p.part === 'joints' ? 'come' : 'comes'} first now.`}
+  // They asked for stretches: the first line says what to do with them (practice questions 2026-12-30).
+  const loosen = !p.sprain && /\b(?:stretch\w*|mobility|loosen\w*)\b/i.test(message) ? `**Gentle movement yes, stretching into the pain no.** For now: ${LOOSEN[p.part] ?? 'move it slowly through the range that does not hurt, 10 times'}. Do it twice a day, only as far as it is comfortable.\n\n` : '';
+  return `${walk}${loosen}${p.sprain ? `**Move it early, but in small steps: guided exercise helps a sprain more than long rest.** If it is new, swollen or you cannot stand on it, have it seen first.` : `**Do not train through it: change the load, not the whole plan.** Your ${p.part} ${p.part === 'joints' ? 'come' : 'comes'} first now.`}
 
 - **Today:** stop the move that hurts. ${a ? `Leave out ${a[0]}.` : `Leave out everything that loads ${it}.`}
 - **Try instead:** ${a ? `${a[1]}. Less depth, less weight, about 3 seconds down.` : 'a version without pain: less range, less weight, about 3 seconds down.'}

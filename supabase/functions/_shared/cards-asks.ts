@@ -107,6 +107,12 @@ export const ASKS: Record<string, string> = {
   'other-supplements': 'ashwagandha benefits for gym|test boosters|boost testosterone|collagen for skin and joints|citrulline malate|glutamine powder|beta alanine tingles|shilajit benefits|herbal supplements for muscle|natural testosterone foods|zma tribulus|which other supplements help muscle',
   'fake-protein': 'original whey how to identify|protein powder quality test|best protein brand|cheap protein powder safe|lead in protein powder|duplicate whey in market|third party tested protein|which whey should i buy|is my supplement genuine|nakli protein powder|choose whey isolate or concentrate brand',
   detox: 'detox drinks|green juice cleanse|acv for belly fat|cumin water weight loss|lemon water in the morning fat|honey warm water|fat cutter drink|flush toxins|cleanse my body|3 day juice fast|methi water|jeera ajwain water|nimbu shahad pani|tea that melts belly fat',
+  'short-nights': 'only 5 hours of sleep and exhausted every day|i get 4 hours of sleep how do i wake up fresh|long working hours little sleep how to stay energized|sleeping very little and still working out',
+  'walk-at-work': 'fit a walk into my lunch break|walking at the office|how to be active with a desk job|no time to walk at work',
+  'start-cardio': 'cardio plan for beginners|how do i build stamina from zero|which cardio routine should i begin with|improve my stamina',
+  'cardio-back': 'reintroduce cardio after skipping it for months|running after a long break|get my stamina back|cardio after three months off',
+  'sport-warmup': 'warm up before badminton|what should i do before i play|ten minute warm up|warm up for football',
+  'yoga-older': 'yoga for a 65 year old|light cardio and yoga for my mom|gentle yoga for older people|safe exercise for old parents',
 };
 /** Questions no card may take: the plan, the log, today's food and the person's own figures are answered by other parts of the app. */
 export const OTHER = `which day should be my rest day this week|which days are my rest days|how do i reach my protein target|how many calories should i eat|how did you work out my calories|what do i pack|my gym is closed change my plan|gain muscle on mess food|what should i eat today|what is a good dinner|dinner ideas|what about lunch|give me a snack|plan my meals for today|plan my day|what should i eat for breakfast|i had dinner|what did i eat|lunch and dinner|snack before bed

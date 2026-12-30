@@ -296,7 +296,7 @@ Wrists, elbows and shoulders take a lot here, so build up slowly and stop if som
 
 What do you have at home: a bar, a band, a heavy bag?`, src: ['home-training-guide:b04', 'home-training-guide:b12', 'home-training-guide:b08', 'calisthenics-ladders:b06', 'calisthenics-ladders:b10'], from: 'a trial of push-ups and bench press in 18 men' },
   // ---- running and cardio ----
-  { id: 'race-plan', ask: 'how do i train for a 5k, 10k or marathon|how to train for 10k|how to train for a 5k|preparing for a half marathon|i want to run a marathon how to start|how many weeks to train for 10 km|half marathon training plan|running plan for first race', hard: true, loads: ['knee', 'ankle'],
+  { id: 'race-plan', ask: 'how do i train for a race: 5k, 10k or marathon|how to train for 10k|how to train for a 5k|preparing for a half marathon|i want to run a marathon how to start|how many weeks to train for 10 km|half marathon training plan|running plan for first race', hard: true, loads: ['knee', 'ankle'],
     say: `**Give yourself the weeks, and keep most of the running easy.** From our coaching practice:
 
 | Goal | Weeks | What matters |
@@ -1008,4 +1008,71 @@ I name no brand. How much protein is still missing on a normal day?`, src: ['sup
 - **A juice cleanse** takes away protein, just what protects your muscle.
 
 What do you usually have for breakfast? That is where I would start.`, src: ['supplements-guide:b29', 'nutrition-myths:b03', 'calories-body-composition:b03', 'healthy-plate:b24'] },
+  // ---- everyday questions the practice set showed no topic for (2026-12-30) ----
+  { id: 'short-nights', ask: 'i sleep only 4 to 6 hours, how do i keep my energy and train|i sleep 4 hours a night how do i have energy|working 12 hours and sleeping 5 hours exhausted daily|short nights and still want to train|little sleep because of work what routine|kam neend me energy kaise rakhe',
+    say: `**More sleep comes first: no routine, food or coffee replaces it.** Adults need 7 or more hours a night, so the most useful change is an earlier time in bed.
+
+- **Tonight:** go to bed 30 minutes earlier than usual, and keep the same time to get up. Add another 30 minutes next week.
+- **After a short night you can still train.** One night of 6 hours or less costs about 3% of your strength, and more on tasks that need skill. Train earlier in the day if you can, and learn no new lift that day.
+- **Two short full-body sessions a week** are enough while you sleep this little. Walk on the other days.
+- **A nap of 20 minutes** makes you sharper. Allow about 30 minutes to wake up before you train.
+- **Coffee and tea early:** half of the caffeine is still in you 4 to 6 hours later.
+
+**See a doctor** if you cannot sleep for several weeks although you have the time, if you snore loudly or gasp at night, or if you fall asleep without meaning to. What keeps you up: work, the phone, or lying awake?`, src: ['sleep-guide:b03', 'sleep-guide:b07', 'sleep-guide:b14', 'sleep-guide:b19', 'sleep-guide:b20', 'sleep-guide:b24', 'supplements-guide:b12', 'breaks-and-illness:b19'], from: 'a statement of two American sleep societies (2015), a review of 77 studies on sleep loss and a review of 25 sleep studies in athletes. The 30-minute steps are our own coaching guidance' },
+  { id: 'walk-at-work', ask: 'how do i fit a walk or more movement into my office day or lunch break|how can i walk in my lunch break|20 minute walk at lunch|i sit all day how do i move more|busy office worker how to get more steps|office me walk kaise kare',
+    say: `**Eat first, then walk ten minutes, and walk the other ten after dinner.** That splits a longer walk into two that fit any day.
+
+- **Long lunch break:** eat, then walk ten minutes away from your desk and ten back.
+- **Short lunch break:** ten minutes after the meal is enough. Do the rest after dinner or on the way home.
+- **No break at all:** take calls standing, pace while you talk, and use the stairs for a few floors.
+- **Set a reminder** for the end of your meal, so it does not depend on your mood.
+
+From a low start, every extra thousand steps counts most. People who walk more tend to live longer, which is a link and not proof. In two small studies, a brisk half hour soon after eating also gave a lower peak in blood sugar.
+
+How long is your break, and is there somewhere to walk?`, src: ['daily-steps:b03', 'daily-steps:b04', 'daily-steps:b06', 'daily-steps:b08'], from: 'a meta-analysis on daily steps (2022) and two small studies on walking after meals. The minutes in your break are our own coaching guidance' },
+  { id: 'start-cardio', ask: 'how do i start cardio or get fitter, a beginner cardio plan|beginner cardio routine|improve my cardio as a beginner|i want to add cardio but cannot run long|workout plan to improve my cardio and stamina|cardio kaise shuru kare',
+    say: `**Start with three sessions a week at a pace where you can still talk, and make them longer before you make them harder.**
+
+| Weeks | Three days a week | How it should feel |
+|---|---|---|
+| 1 and 2 | 15 to 20 minutes of brisk walking or easy cycling | 5 or 6 out of 10 |
+| 3 and 4 | 30 minutes | 5 or 6 out of 10 |
+| 5 to 8 | 30 minutes. If you want to run: 1 minute of jogging, 2 minutes of walking, in turn | you can still speak in sentences |
+
+- **Where it leads:** 150 minutes of moderate activity a week. 75 hard minutes count the same.
+- **Hard intervals** only after a few weeks of easy training.
+- **Keep your strength sessions,** on other days or before the cardio.
+
+**Stop and see a doctor** for chest pain, dizziness or unusual breathlessness. Which do you like most: walking, cycling, swimming or running?`, src: ['cardio-intensity:b03', 'cardio-intensity:b06', 'cardio-intensity:b09', 'cardio-intensity:b14', 'endurance-training:b07', 'endurance-training:b08', 'endurance-training:b13', 'endurance-training:b23', 'strong-for-life:b15'], from: 'the WHO guideline on physical activity (2020). The weeks and steps are our own coaching guidance' },
+  { id: 'cardio-back', ask: 'how do i get back to running or cardio after a break|slowly reintroduce cardio after months off|start running again after a break|i lost my stamina after a break|weak after one run after months without training|break ke baad running kaise shuru kare', hard: true, loads: ['knee', 'ankle'],
+    say: `**Come back with half of what you ran before, and at a pace where you can still talk.** Feeling weak after the first run is normal, because the work is new again.
+
+- **Week 1:** three sessions, half your old distance. If you cannot run that far, jog 1 minute and walk 2 minutes, in turn.
+- **Week 2:** 30% less than before the break.
+- **From week 3:** your old distance. Add only a little to your longest run, at most about 10% in a month.
+- **All of it easy** in the first weeks. Hard intervals come after a few weeks of easy training.
+- **Off more than a few months?** Stay longer in week 1. No study gives the exact steps.
+
+If you stopped because of an illness or an injury, ask your doctor first. How far did you run before the break?`, src: ['breaks-and-illness:b07', 'breaks-and-illness:b08', 'breaks-and-illness:b21', 'endurance-training:b13', 'endurance-training:b15', 'endurance-training:b17', 'endurance-training:b23'], from: 'the advice of two associations of strength coaches (2019), written for college athletes, and a study of more than 5,200 runners. The steps for you are our own coaching guidance' },
+  { id: 'sport-warmup', ask: 'give me a warm-up before a game, a run, yoga or training|warm up routine for badminton|simple warm up routine|warm up before yoga|mobility warm up before workout|khelne se pehle warm up',
+    say: `**About 10 minutes: first get warm, then move the joints you will use, then start the real thing slowly.**
+
+1. **Get warm, 3 to 5 minutes:** walk fast or march on the spot, then a little faster.
+2. **Move, 4 to 6 minutes:** 10 arm circles each way, 10 leg swings on each side while holding a wall, 10 slow bodyweight squats as deep as is comfortable, and 10 turns of your upper body.
+3. **Start slowly:** for a game, 5 minutes of easy rallies or passes before you play for points. For running, walk and jog. For yoga, begin with the gentlest poses. For lifting, do light sets of the first move.
+
+- **No long held stretches just before a fast game.** Holding one for 60 seconds or more made people slower and weaker for a while.
+- **It makes you play better.** That it prevents injuries is not proven. Strength training is the better protection.
+- **Leave out a move that hurts.** After a long time without sport, play half as long as you would like for the first two weeks.
+
+What are you warming up for?`, src: ['warmup-mobility:b04', 'warmup-mobility:b09', 'warmup-mobility:b11', 'warmup-mobility:b12', 'warmup-mobility:b13', 'warmup-mobility:b18', 'breaks-and-illness:b08', 'over-40:b09'], from: 'a comparison of 35 studies on stretching before sport (2023) and six trials of strength training and injuries (2018). The moves are our own coaching guidance' },
+  { id: 'yoga-older', ask: 'is yoga and light cardio good for me or an older person, how do we do it safely|yoga and light cardio for my mother|gentle exercise for an older person with weak hips|can an older parent do yoga|yoga with my parents at home|buzurg ke liye yoga',
+    say: `**Yes, gentle yoga and brisk walks suit almost everyone, and older people too.** In 12 studies, yoga made older people stronger, steadier and more flexible. It trains the heart little, so the walk belongs with it.
+
+- **Three days a week, 20 to 30 minutes of walking** at a pace where you can still talk.
+- **Ten minutes of gentle yoga** on those days: cat-cow, side bends on a chair, and slow turns of the upper back. Hold a wall or a chair.
+- **For the hips:** small ranges only. Leave out deep lunges, cross-legged sitting and wide splits as long as a hip is sore.
+- **From 65, add balance and strength** on 3 days: stand on one leg beside a support, 20 to 30 seconds each side, and stand up from a chair 10 times.
+
+**Ask the doctor first** with osteoporosis, a new hip, high blood pressure that is not controlled, glaucoma or a recent eye operation, or if a hip hurts at rest. Does the hip hurt now, or is it only stiff?`, src: ['yoga-and-pilates:b03', 'yoga-and-pilates:b04', 'yoga-and-pilates:b11', 'yoga-and-pilates:b14', 'over-40:b03', 'strong-for-life:b10', 'strong-for-life:b11', 'strong-for-life:b15', 'yoga-and-pilates:b16'], from: 'an analysis of 12 studies of yoga in older people (2021) and the WHO guideline (2020). The moves are our own coaching guidance' },
 ];

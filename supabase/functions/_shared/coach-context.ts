@@ -489,7 +489,7 @@ export function busyAnswer(message: string, terms: string[], injured: boolean, e
         `- **Leave out:** ${or(['cooked food', ...fits(['meat', 'fish', 'dairy'])])} that has stood in the heat for hours.`, '- **Water:** sealed bottles, a few sips through the day.'].join('\n'),
       `**Training:** a couple of days off costs you nothing. ${injured ? 'Walk a little and stretch when you can, only as far as nothing hurts.' : 'Walk a little when you can. If you have a room, do 10 minutes of squats, push-ups against a table and planks.'} When you are back, go on with your next planned session; after more than a week away, start a little lighter.`].join('\n\n');
   }
-  if (/\b(?:exams?|deadlines?|very little time|no time|too busy|hardly any time)\b/i.test(message) && /\b(?:least|minimum|enough|how do i (?:keep|stay|manage|train)|what (?:can|should|do) i do)\b/i.test(message) && !/\b(?:eat\w*|foods?|cook\w*|meals?|today|tonight)\b/i.test(message))
+  if (!SHORT_SLEEP.test(message) && /\b(?:exams?|deadlines?|very little time|no time|too busy|hardly any time)\b/i.test(message) && /\b(?:least|minimum|enough|how do i (?:keep|stay|manage|train)|what (?:can|should|do) i do)\b/i.test(message) && !/\b(?:eat\w*|foods?|cook\w*|meals?|today|tonight)\b/i.test(message))
     return ['The least that keeps your habit is one or two short sessions a week. You lose very little in a few weeks, and your plan waits for you.',
       ['- **Each short session:** open your next session in the **Train** tab, warm up, and do only its first three moves, two sets each.', '- **No time even for that:** take a 10 minute walk between study or work blocks.', '- **Food:** keep your planned meals, with a protein food in each one.', '- **Sleep:** protect it before extra training.'].join('\n'),
       'When this is over, go back to your full sessions and start the first one a little lighter. If the busy time lasts longer, ask me for fewer days a week and I will change the plan.'].join('\n\n');
@@ -939,6 +939,8 @@ function refused(clause: string, at: number, length: number, listed: RegExp): bo
   return REFUSED_NOUN.test(lead);
 }
 
+/** "I only get 4-5hrs sleep", "sleep 5 hrs": how they live, not one bad night. */
+export const SHORT_SLEEP = /\b(?:sleep\w*|slept)\b[^.?!\d]{0,25}\b(?:only |just |about |barely )?[2-5](?:\.5)?(?: ?(?:-|to|or) ?[3-6])? ?(?:h|hrs?|hours?)\b|\b[2-5](?:\.5)?(?: ?(?:-|to|or) ?[3-6])? ?(?:h|hrs?|hours?)\b(?: of)?[^.?!\d]{0,12}\bsleep/i;
 /** Restricted food words a text names. With [refusals] false every named food counts (a food's own name, "without salt"). */
 export function restrictedMentions(reply: string, terms: string[], refusals = true): string[] {
   const text = reply.replace(/[’‘]/g, "'");
