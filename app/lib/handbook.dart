@@ -840,8 +840,18 @@ class _BookRows extends StatelessWidget {
     final flex = [
       for (var i = 0; i < head.length; i++) math.sqrt(rows.fold<int>(head[i].length, (n, r) => n + r[i].length) / (rows.length + 1)).clamp(3.0, 9.0)
     ];
+    // Never narrower than its longest word: "Disciplines" broke before its last letter (new-user walk 2026-12-30).
+    final scaler = MediaQuery.textScalerOf(context);
+    double longest(int i) {
+      final word = [head[i], for (final r in rows) r[i]].expand((x) => x.split(RegExp(r'\s+'))).fold('', (a, b) => b.length > a.length ? b : a);
+      final painter = TextPainter(text: TextSpan(text: word, style: t.titleSmall?.merge(body)), textDirection: TextDirection.ltr, textScaler: scaler)..layout();
+      final width = painter.width;
+      painter.dispose();
+      return width + 14;
+    }
+
     return Table(
-      columnWidths: {for (var i = 0; i < head.length; i++) i: FlexColumnWidth(flex[i])},
+      columnWidths: {for (var i = 0; i < head.length; i++) i: MaxColumnWidth(FixedColumnWidth(longest(i)), FlexColumnWidth(flex[i]))},
       border: TableBorder(horizontalInside: line),
       children: [
         TableRow(children: [

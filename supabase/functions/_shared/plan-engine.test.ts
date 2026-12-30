@@ -3,6 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ageFromBirthYear, bmiCategory, CUT_FLOOR_KCAL, MEDICAL_MAX_LEVEL, buildRoadmap, DIETS, doseFor, EXPERIENCE, type Experience, generatePlan, type GoalInput, proteinWeightKg, RULES, validateInput, weightDirection, WEIGHT_GOALS, type PlanInput } from './plan-engine.ts';
+import { planWhy } from './coach-context.ts';
 
 // Fixture mirroring goal_catalog rows: every session kind, plus coach-led combat.
 const CATALOG: Omit<GoalInput, 'experience'>[] = [
@@ -985,4 +986,21 @@ test('every body goal has a direction the rest of the code can ask for', () => {
     assert.equal(Math.sign(diff(p)), { loss: -1, gain: 1, none: 0 }[weightDirection(w) ?? 'none'], w);
     assert.equal(p.timeline.weightChange?.direction ?? null, weightDirection(w), w);
   }
+});
+
+test('"Why is my plan built this way?" is answered from their own plan (new-user walk 2026-12-30: it got the card about tracking progress)', () => {
+  const plan = generatePlan({ ...base, weightGoal: 'cut' }) as unknown as Record<string, unknown>, n = plan.nutrition as { energyKcal: number; proteinG: number };
+  for (const q of ['Why is my plan built this way?', 'why is my plan like this', 'Can you explain my plan?', 'why did you make this plan', 'Why was my workout plan designed this way?']) {
+    const a = planWhy(q, plan, 'left knee hurts on stairs', false);
+    assert.ok(a, q);
+    assert.ok(a.includes(`set to ${n.energyKcal}`) && a.includes(`${n.proteinG} g a day`) && a.includes('left knee hurts on stairs') && /\*Sources: .{20,}\*$/.test(a), a);
+    assert.ok(!/undefined|NaN|null/.test(a), a);
+  }
+  for (const q of ['Why is my protein so high?', 'change my plan', 'explain my plan to my doctor in a letter', 'why is my weight not going down this week', 'my plan is boring, make it harder']) assert.equal(planWhy(q, plan, null, false), null, q);
+  assert.equal(planWhy('Why is my plan built this way?', plan, null, true), null, 'a doctor’s hold keeps its own words');
+});
+
+test('foods they could eat more of travel in the plan for the app’s meals, and only when they named some', () => {
+  assert.deepEqual(generatePlan(validateInput({ ...base, eatMore: ['eggs', 'toor dal|moong dal'] })).nutrition.eatMore, ['eggs', 'toor dal|moong dal']);
+  assert.ok(!('eatMore' in generatePlan(base).nutrition));
 });

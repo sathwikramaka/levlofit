@@ -82,6 +82,14 @@ void main() {
     expect(a({'soreness': 3}, training: false), isNull);
   });
 
+  test('a rough check-in before today\'s session makes that session lighter, one after it does not', () {
+    String? a(CheckIn? t) => dayAfterAdvice(null, today: t, training: true);
+    expect(a({'soreness': 3, 'workout': null}), startsWith('You said you were very sore. Go lighter today: one set fewer'));
+    expect(a({'soreness': 3, 'workout': 'done'}), isNull);
+    expect(a({'sleep': 4, 'energy': 4}), isNull);
+    expect(checkInReply({'soreness': 3}, open: true), contains('one set fewer on each move, and stop with 3 or more reps left'));
+  });
+
   testWidgets('very sore shows the conservative care note', (tester) async {
     await pumpCard(tester);
     await tester.tap(find.byType(CheckInCard));

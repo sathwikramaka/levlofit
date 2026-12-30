@@ -19,8 +19,9 @@ SessionTotals sessionTotals({
   required Map<String, List<({int reps, double? kg})>> today,
   required Map<String, Set<int>> bests,
   required String? Function(String id) groupOf,
+  Map<String, int> held = const {}, // sets of a hold or core move that was ticked off without numbers
 }) {
-  var sets = 0, reps = 0;
+  var sets = held.values.fold(0, (n, s) => n + s), reps = 0;
   var kg = 0.0;
   final groups = <String>[];
   for (final e in today.entries) {
@@ -39,7 +40,7 @@ SessionTotals sessionTotals({
     reps: reps,
     kg: kg,
     bests: bests.values.fold(0, (n, s) => n + s.length),
-    moves: today.values.where((v) => v.isNotEmpty).length,
+    moves: today.values.where((v) => v.isNotEmpty).length + held.length,
     groups: groups,
   );
 }

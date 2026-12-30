@@ -435,6 +435,40 @@ Set<BodyArea> _restAreas(String? text) => {
     if (RegExp(r'pain \((?:during|daily)\)').hasMatch(part)) ...?readInjury(part)?.areas,
 };
 
+/// What the note says brings the pain on: the words for it, its name, and the moves that are that same action (labels above).
+/// ponytail: leg actions only, because arm notes already set the hard presses, dips and hangs aside.
+final _painActions = <(RegExp, String, RegExp)>[
+  (RegExp(r'\b(?:stairs?|steps?|climb\w*)\b'), 'stairs', RegExp('Step-up')),
+  (RegExp(r'\b(?:squat\w*|sit(?:ting)? down|(?:get|getting|stand|standing) up|chair)\b'), 'squatting', RegExp('squat', caseSensitive: false)),
+  (RegExp(r'\blung\w*'), 'lunges', RegExp('Lunge|Split squat')),
+  (RegExp(r'\b(?:run|runs|running|jog\w*)\b'), 'going for a run', RegExp(r'^Run$|High knees')),
+];
+final _hurts = RegExp(r"\b(?:hurt(?:s|ing)?|pain(?:s|ful)?|ach(?:es|ing|e)|sore|can(?:no|')?t)\b");
+final _isFine = RegExp(r"\b(?:fine|ok|okay|no (?:pain|problem)|(?:does not|doesn'?t|do not|don'?t|not|never) hurt|pain[- ]free|without pain)\b");
+
+/// The actions the note says hurt ("left knee hurts on stairs"). Read clause by clause, so "stairs are fine" sets nothing aside.
+List<(RegExp, String, RegExp)> _painfulActions(String? note) {
+  final clauses = (note ?? '').toLowerCase().replaceAll('\u2019', "'").split(RegExp(r'[.;,\n]|\bbut\b')).where((c) => _hurts.hasMatch(c) && !_isFine.hasMatch(c));
+  return [for (final a in _painActions) if (clauses.any(a.$1.hasMatch)) a];
+}
+
+/// The move is the very action the person said hurts, and it loads the area they named.
+bool _isPainful(String id, Set<BodyArea> areas, List<(RegExp, String, RegExp)> actions) {
+  final load = moveLoads[id];
+  return load != null && load.$3.intersection(areas).isNotEmpty && actions.any((a) => a.$3.hasMatch(load.$1));
+}
+
+const _gluteBridge = 'u0cNiij';
+
+/// The session with the first move that is the painful action swapped for a glute bridge, which loads none of the five areas, so the
+/// hips still get their work ("another exercise for the same muscle", Handbook 93). [checkInjury] sets any other one aside.
+/// New-user walk 2026-12-30: "left knee hurts on stairs" got a step-up as the first move of the first session.
+List<String> aroundPain(List<String> ids, String? injury) {
+  final areas = readInjury(injury)?.areas ?? const <BodyArea>{}, actions = _painfulActions(injury);
+  final i = ids.indexWhere((id) => _isPainful(id, areas, actions));
+  return i < 0 || ids.contains(_gluteBridge) ? ids : ([...ids]..[i] = _gluteBridge);
+}
+
 typedef InjuryCheck = ({
   List<String> ids, // the session after setting moves aside
   List<String> setAside,
@@ -445,7 +479,7 @@ typedef InjuryCheck = ({
 
 /// Applies the injury note to a session. With no note the session is returned unchanged.
 InjuryCheck checkInjury(List<String> ids, String? injury) {
-  final note = readInjury(injury), rest = _restAreas(injury);
+  final note = readInjury(injury), rest = _restAreas(injury), actions = _painfulActions(injury);
   if (note == null) return (ids: ids, setAside: const [], care: const {}, notAssessed: const [], note: null);
   final setAside = <String>[], kept = <String>[], care = <String, Set<BodyArea>>{}, notAssessed = <String>[];
   for (final id in ids) {
@@ -453,7 +487,7 @@ InjuryCheck checkInjury(List<String> ids, String? injury) {
     if (load == null) {
       kept.add(id);
       notAssessed.add(id);
-    } else if (load.$2.intersection(note.areas).isNotEmpty || load.$3.intersection(rest).isNotEmpty) {
+    } else if (load.$2.intersection(note.areas).isNotEmpty || load.$3.intersection(rest).isNotEmpty || _isPainful(id, note.areas, actions)) {
       setAside.add(id);
     } else {
       kept.add(id);
@@ -465,7 +499,7 @@ InjuryCheck checkInjury(List<String> ids, String? injury) {
 }
 
 /// The lines the session shows about the injury check; empty when there is no note.
-List<String> injuryNotice(InjuryCheck c) {
+List<String> injuryNotice(InjuryCheck c, [String? injury]) {
   final note = c.note;
   if (note == null) return const [];
   final areas = note.areas.map(areaName).join(', ');
@@ -473,8 +507,10 @@ List<String> injuryNotice(InjuryCheck c) {
     if (note.areas.isEmpty)
       'Your injury note does not name a body part Levlofit can check (knee, ankle, wrist, shoulder or lower back), so these moves were not checked against it.'
     else
-      'You noted an injury (read as: $areas). This is a simple screen, not medical advice.',
+      'You told me about your $areas. This is a simple check, not medical advice.',
     if (note.areas.isNotEmpty && note.unmatched) 'Part of your note names something Levlofit cannot check, so not every risk is covered.',
+    if (note.areas.isNotEmpty)
+      if (_painfulActions(injury).map((a) => a.$2).join(', ') case final said when said.isNotEmpty) 'You said this hurts: $said. Moves like that are left out for now.',
     if (c.setAside.isNotEmpty) 'Set aside today: ${c.setAside.map((id) => moveLoads[id]!.$1).join(', ')}.',
     if (note.areas.isNotEmpty && c.notAssessed.isNotEmpty)
       '${c.notAssessed.length} ${c.notAssessed.length == 1 ? 'move was' : 'moves were'} not checked against your injury.',
@@ -1838,7 +1874,7 @@ class _SessionScreenState extends State<SessionScreen> {
             fullscreenDialog: true,
             builder: (_) => SessionRecap(
               title: widget.title,
-              totals: sessionTotals(minutes: minutes, today: _today, bests: _bests, groupOf: (id) => moveGuide[id]?.group),
+              totals: sessionTotals(minutes: minutes, today: _today, bests: _bests, held: {for (final e in _ticked.entries) if (e.value > 0 && _core.contains(e.key) && (_today[e.key]?.isEmpty ?? true)) e.key: e.value}, groupOf: (id) => moveGuide[id]?.group),
               words: sessionWords(rpe: said?.rpe, pain: said?.pain, best: _bestToday(), light: !_push, lighter: widget.lighter, run: widget.run != null, fast: (widget.run?.easy ?? 0) > 0, cut: _runCut, next: [?widget.next, ?nextRun].join(' '), day: DateTime.now().difference(DateTime(2026)).inDays),
             ),
           ),
@@ -1996,6 +2032,8 @@ class _SessionScreenState extends State<SessionScreen> {
               if (id == _run && widget.run != null)
                 Text('${runSeconds(widget.run!) ~/ 60} minutes, ${roughKm(widget.run!)} (a rough guess).', style: t.bodyMedium?.copyWith(color: tone.ink))
               else if (widget.preview) Text(doseFor(id, _levelOf(id), lighter: _light, reps: widget.reps), style: t.bodyMedium?.copyWith(color: tone.ink)) else Text('Set ${(_ticked[id] ?? 0) + 1} of ${setsOf(now!)}, ${doseFor(id, _levelOf(id), lighter: _light, reps: widget.reps).replaceFirst(RegExp(r'^\d+ (sets? ×|sets?,|walks,|holds,) '), '')}', style: t.bodyMedium?.copyWith(color: tone.ink)),
+              // Beside the move they are about to do, not only in the list below (new-user walk 2026-12-30).
+              if (_check.care[id] case final areas?) Padding(padding: const EdgeInsets.only(top: 6), child: Text(careNote(areas), style: t.bodyMedium?.copyWith(color: tone.ink, fontWeight: FontWeight.w600))),
             ],
       actions: [
         if (id != null) ...[
@@ -2026,7 +2064,7 @@ class _SessionScreenState extends State<SessionScreen> {
           const SizedBox(height: 12),
         ],
         if (_check.note != null) ...[
-          _InjuryNotice(lines: injuryNotice(_check)),
+          _InjuryNotice(lines: injuryNotice(_check, widget.injury)),
           const SizedBox(height: 12),
         ],
         if (leftOutNames.isNotEmpty) ...[

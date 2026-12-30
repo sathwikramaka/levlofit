@@ -270,7 +270,9 @@ export function simpleQuestion(message: string, before: string[] = []): Simple |
   if (menuAsk(message)) return { kind: 'day', about: message, wants: /This day has about/ };
   if (message.length > 300 || /\n/.test(message.trim())) return null;
   const t = bare(message), typo = bare(spelled(message));
-  if (!/^(?:is|are|should|do|will|have|can)\b/.test(typo) && typo.split(/[\s,]+/).every((w) => SESSION_WORDS.has(w)) && isOwnSession(spelled(message))) return { kind: 'session', about: message, wants: /^\*\*[^\n]*(?:session: |week in the app)[\s\S]*\n\|.*\|/m };
+  // "Walk me through today's session" is the app's own first suggestion (new-user walk 2026-12-30: it waited for the AI).
+  const shown = typo.replace(/^(?:please )?(?:(?:can|could) you )?(?:please )?(?:walk|talk|take|guide) me through\b|^(?:please )?(?:(?:can|could) you )?(?:please )?(?:go through|explain)\b/, 'show me');
+  if (!/^(?:is|are|should|do|will|have|can)\b/.test(shown) && shown.split(/[\s,]+/).every((w) => SESSION_WORDS.has(w)) && isOwnSession(spelled(message))) return { kind: 'session', about: message, wants: /^\*\*[^\n]*(?:session: |week in the app)[\s\S]*\n\|.*\|/m };
   const about = figures(message, before);
   if (about) return { kind: 'figures', about, wants: /\b(?:has|have) about \d[^\n]*\bprotein\b/ };
   if (THAT.test(t)) return { kind: 'figures', about: message, wants: /^(?:That|This|The|Together|In that|Your)[^\n]* (?:has|have|is|comes to) about \d[^\n]*\bprotein\b/m };

@@ -270,6 +270,7 @@ class _DietScreenState extends State<_DietScreen> {
       sex: widget.data.profile['sex'] as String?,
       trainingDays: {for (final d in weekPlan(widget.data.plan).days.keys) d - 1},
       trainingTime: (widget.data.plan['schedule'] as _Json?)?['trainingTime'] as String?,
+      eatMore: ((food['eatMore'] as List?) ?? const []).cast<String>(),
       topUpScoop: powderAdvised && scoops == 0 && _tier >= 2 && !conditions.contains('kidney') && !conditions.contains('pregnancy'),
     );
     final key = weekKey(request);

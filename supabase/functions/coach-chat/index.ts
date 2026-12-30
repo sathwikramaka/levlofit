@@ -16,7 +16,7 @@
 // LLM_API_KEY, and LLM_DATA_APPROVED naming the provider once its data terms are reviewed. Optional: LLM_PROVIDER (groq | openrouter | gemini), LLM_MODEL, LLM_BASE_URL, LLM_TIMEOUT_MS, LLM_MAX_RETRIES.
 import { withSupabase } from 'npm:@supabase/server@1.9.1';
 import {
-  APP_LIMITS, appHelp, foodLogAnswer, hiddenAnswer, hiddenNote, liftLog, conditionDietAnswer, crashAnswer, busyAnswer, eventAnswer, fastAnswer, fastTerms, fastTrainAnswer, momentRule, overateAnswer, weightJumpAnswer, withoutEarlyReview, withoutAvoided, leftOutLine, withoutNeedlessRefusals, withoutBeef, withoutFalseAppClaims, withoutFalseLogged, withPlanPace, withRightDays, acceptSummary, buildCoachContext, isSupplementTalk, supplementsNamed, localDayOf, firstSentences, HISTORY_LIMIT, isLiftTalk, isProgressTalk, PROGRESS_DAYS, PROGRESS_RULES, summariseProgress, WEIGHT_DAYS, isFoodTalk, isSmallTalk, SMALL_TALK_BLOCK, SMALL_TALK_MAX_WORDS, wordCount, newSuggestions, parseSheet, parseSteps, replyProblem, restrictedReply, allergyTerms, ateExcluded, restrictedMentions, restrictedTerms,
+  APP_LIMITS, appHelp, planWhy, foodLogAnswer, hiddenAnswer, hiddenNote, liftLog, conditionDietAnswer, crashAnswer, busyAnswer, eventAnswer, fastAnswer, fastTerms, fastTrainAnswer, momentRule, overateAnswer, weightJumpAnswer, withoutEarlyReview, withoutAvoided, leftOutLine, withoutNeedlessRefusals, withoutBeef, withoutFalseAppClaims, withoutFalseLogged, withPlanPace, withRightDays, acceptSummary, buildCoachContext, isSupplementTalk, supplementsNamed, localDayOf, firstSentences, HISTORY_LIMIT, isLiftTalk, isProgressTalk, PROGRESS_DAYS, PROGRESS_RULES, summariseProgress, WEIGHT_DAYS, isFoodTalk, isSmallTalk, SMALL_TALK_BLOCK, SMALL_TALK_MAX_WORDS, wordCount, newSuggestions, parseSheet, parseSteps, replyProblem, restrictedReply, allergyTerms, ateExcluded, restrictedMentions, restrictedTerms,
   summariseFoodLog, summariseLifts, summaryDue, SUMMARY_KEEP, SUMMARY_MIN_LEFT_MS, SUMMARY_READ, SUMMARY_RULES, SUMMARY_TIMEOUT_MS, summaryRequest,
   summaryTurns, type Fact,
   isInjuryRelevant,
@@ -892,7 +892,9 @@ export default {
       || ownSession(PLAIN, message, sheet.week, localDay, false, asPlanned, session !== null, injuredAreas, inputs.lifts ?? []) !== PLAIN ? null : card;
     const decided = (d: { id: string; text: string }) => { const line = theirLine(d.id, message, loadedCheckins?.facts, sheet.week, !gentle); return line ? `${line}\n\n${d.text}` : d.text; };
     if (decision?.sure) fixed = once(decided(decision));
-    let ready = appHelp(message) ?? theirFood ?? theirDay ?? soreFirst ?? theirSession ?? liftLog(message, inputs.lifts) ?? foodLogAnswer(message, inputs.foodLog, localDay, { kcal: Number(nutrition.energyKcal) || null, protein: Number(nutrition.proteinG) || null }) ?? byPace?.reply ?? fixed;
+    const whyPlan = pain || health || editFrom !== null ? null : planWhy(message, plan.data.plan as Record<string, unknown>, typeof profile.data?.injuries === 'string' ? profile.data.injuries.trim() || null : null, isLocked || !!loadedCheckins?.facts.medicalHold || !!loadedCheckins?.facts.foodHold || !!loadedCheckins?.facts.pregnant);
+    if (whyPlan) fixed = whyPlan; // it names its own sources, so no line of it is cut
+    let ready = appHelp(message) ?? whyPlan ?? theirFood ?? theirDay ?? soreFirst ?? theirSession ?? liftLog(message, inputs.lifts) ?? foodLogAnswer(message, inputs.foodLog, localDay, { kcal: Number(nutrition.energyKcal) || null, protein: Number(nutrition.proteinG) || null }) ?? byPace?.reply ?? fixed;
     let codeDraft: string | null = theirFood ?? theirDay; // a meal the app put together
     // "What is my workout today?" with an old injury: their session without the moves the app sets aside for it.
     const ownInjury = injuredAreas.size > 0 && !/\b(?:tomorrow|kal|week|schedule|plan)\b/i.test(message) && simpleQuestion(message, inputs.recentUserMessages)?.kind === 'session';

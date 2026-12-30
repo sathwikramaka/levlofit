@@ -411,6 +411,33 @@ export function appHelp(message: string): string | null {
   if (/\b(?:work-?outs?|sessions?|training|sets?|runs?)\b/.test(m)) return 'Open the **Train** tab, pick the day and start the session. Log your sets as you go, then tap **Finish** and say how it went.';
   return null;
 }
+const WHY_PLAN = /^(?:(?:can|could) you )?(?:please )?(?:(?:tell|show) me )?(?:why (?:is|was) (?:my|this|the) (?:\w+ ){0,2}(?:plan|program(?:me)?|routine|schedule) (?:built |made |set up |designed |planned )?(?:(?:in )?this way|like (?:this|that)|for me)|why (?:did|have|do) you (?:make|made|build|built|give|given|choose|chosen|chose|design|designed)(?: me)? (?:my|this|the) (?:\w+ ){0,2}(?:plan|program(?:me)?|routine|schedule)(?: (?:this way|like this|for me))?|(?:explain|walk me through)(?: to me)? (?:my|this|the) (?:whole |workout |training )?(?:plan|program(?:me)?|routine))(?: (?:to me|please))*[?.! ]*$/i;
+/**
+ * "Why is my plan built this way?", the app's own first suggestion: each choice of the plan with the reason and source the engine saved.
+ * New-user walk 2026-12-30: the topic router sent it to the card about tracking progress. [hold]: a doctor's hold, a pregnancy or a
+ * locked or food-held plan keeps its own words.
+ */
+export function planWhy(message: string, plan: Json | null | undefined, injury: string | null, hold: boolean): string | null {
+  if (hold || !plan || message.length > 140 || !WHY_PLAN.test(message.trim())) return null;
+  const n = (plan.nutrition ?? {}) as { energyKcal?: number; proteinG?: number; energy?: { maintenanceKcal?: number } }, aim = String(plan.weightGoal ?? '');
+  const goals = ((plan.goals ?? []) as { name?: string; status?: string; startLevel?: number; dose?: { setsPerExercise?: string; reps?: string; repsInReserve?: string; note?: string; source?: string } }[]).filter((g) => g.status !== 'queued');
+  const phase = plan.phase as { why?: string; source?: string } | undefined, change = (plan.timeline as { weightChange?: { source?: string } } | undefined)?.weightChange, days = Number(plan.trainingDaysPerWeek) || 0;
+  const kcal = Number(n.energyKcal) || 0, use = Number(n.energy?.maintenanceKcal) || 0, gap = kcal - use, dose = goals[0]?.dose;
+  if (!kcal || !use || !days || !goals.length) return null;
+  const food = gap < -20 ? `You use about ${use} kcal a day. Your food is set to ${kcal}, which is ${-gap} less: enough to lose fat, and small enough to help you keep your muscle.`
+    : gap > 20 ? `You use about ${use} kcal a day. Your food is set to ${kcal}, which is ${gap} more, so your body has something to build with, and the gap is kept small to limit fat gain.`
+    : `You use about ${use} kcal a day, and your food is set to ${kcal}, so your weight stays about the same.`;
+  const lines = [
+    `- **Food:** ${food}`,
+    n.proteinG ? `- **Protein:** ${n.proteinG} g a day, because it ${aim === 'cut' ? 'helps you keep muscle while the fat goes' : 'repairs and builds muscle after training'}.` : '',
+    `- **Days:** ${days} a week, because that is what you said a normal week allows. A plan you can keep beats a perfect one you cannot.`,
+    `- **Training:** ${phase?.why ?? `You start at Level ${goals[0].startLevel ?? 0} in ${goals[0].name}.`}`,
+    dose?.setsPerExercise && dose.reps ? `- **Each move:** ${dose.setsPerExercise} sets of ${dose.reps} repetitions${dose.repsInReserve ? `, stopping when you could still do ${dose.repsInReserve} more` : ''}. ${/double progression/.test(dose.note ?? '') ? 'When every set reaches the top number, add a little weight or a harder version.' : dose.note ?? ''}`.trim() : '',
+    injury ? `- **Your body:** you told me "${injury}". Every session is checked against that, so moves that load it hard are left out or marked.` : '',
+  ].filter(Boolean);
+  const sources = [...new Set([change?.source, dose?.source?.split('; ').slice(0, 2).join('; '), phase?.source?.split('; ').at(-1)].filter(Boolean))];
+  return `**Your plan follows your answers.** This is what each part is for:\n\n${lines.join('\n')}\n\nIf your days, place, food or body change, change it in **More**, **Your plan**, and I build it again. Which part would you like to change or know more about?\n\n*Sources: ${sources.join('; ')}.*`;
+}
 /** "10 kg in 2 weeks", "an 800 calorie diet": the refusal and the plan's own pace, as the AI's answer lost all but its last line (test bank 2026-12-23). */
 const DIET_CONDITION: [RegExp, string][] = [
   [/\bthyroid\b|\bhypothyroid\w*|\bhyperthyroid\w*|\bhashimoto\w*/i, 'a thyroid problem'], [/\buric acid\b|\bgout\b/i, 'high uric acid'], [/\bcholesterol\b/i, 'high cholesterol'],

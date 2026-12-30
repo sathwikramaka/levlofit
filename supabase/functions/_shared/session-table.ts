@@ -186,11 +186,11 @@ const MISSED_WEEK = /\b(?:missed|dropped|skipped) (?:2|3|4|5|two|three|four|five
 function missedAnswer(message: string, sheet: string | null, today: string, changes: SessionChanges): string | null {
   const week = MISSED_WEEK.test(message) && !/\b(?:sick|ill|fever|injur\w*|surgery|food|meals?|eat|diet)\b/i.test(message);
   if (!week && !MISSED.test(message) || unwell(message) || !week && /\b(?:weeks?|months?|days|why|eat|food|protein|always|keep|every|often|today|tomorrow|tonight|can i|could i)\b/i.test(message)) return null;
-  const days = withChanges(parseWeek(sheet), changes), at = days.findIndex((d) => d.date === today.slice(5)), next = days.findIndex((d, i) => i >= at && d.moves.length > 0);
+  const days = withChanges(parseWeek(sheet), changes), at = days.findIndex((d) => d.date === today.slice(5)), done = !!changes.done, next = days.findIndex((d, i) => i >= at + (done ? 1 : 0) && d.moves.length > 0);
   const when = at < 0 || next < 0 ? 'Do the next session in your Train tab as planned.'
     : next === at ? `Today is a training day: do ${days[at].title!.replace(/, level.*$/, '')} as planned (${days[at].moves.map((m) => m.name).join(', ')}).`
-    : `Today is a rest day, so rest. Your next session is ${days[next].label}: ${days[next].title!.replace(/, level.*$/, '')} (${days[next].moves.map((m) => m.name).join(', ')}).`;
-  return `${week ? 'You do not start over. A few days or a week away costs you very little, and your plan goes on where it stopped.' : 'Leave it and go on: one missed session costs you almost nothing.'}\n\n${when}${week ? ' Start a little lighter than last time.' : ''} Do not add the missed sets on top; that only makes you sore.${days[at] && !days[at].moves.length ? ' If you would rather train today, a brisk walk is a good way to keep the habit.' : ''}\n\n${week ? 'If such weeks come often, tell me how many days you can really train, and I will change the plan.' : `What got in the way? If that time keeps being hard, tell me, and we find a day or a session length that fits.`}`;
+    : `${done ? 'You already trained today, so you are back on track.' : 'Today is a rest day, so rest.'} Your next session is ${days[next].label}: ${days[next].title!.replace(/, level.*$/, '')} (${days[next].moves.map((m) => m.name).join(', ')}).`;
+  return `${week ? 'You do not start over. A few days or a week away costs you very little, and your plan goes on where it stopped.' : 'Leave it and go on: one missed session costs you almost nothing.'}\n\n${when}${week ? ' Start a little lighter than last time.' : ''} Do not add the missed sets on top; that only makes you sore.${days[at] && !days[at].moves.length && !done ? ' If you would rather train today, a brisk walk is a good way to keep the habit.' : ''}\n\n${week ? 'If such weeks come often, tell me how many days you can really train, and I will change the plan.' : `What got in the way? If that time keeps being hard, tell me, and we find a day or a session length that fits.`}`;
 }
 
 // "I can't train for 3 weeks" lies ahead; only what is behind them counts.
@@ -344,7 +344,7 @@ function injuredAnswer(message: string, sheet: string | null, today: string, cha
   const out = day.moves.filter((m) => loads(m.name)).map((m) => m.name), moves = day.moves.filter((m) => !loads(m.name));
   if (!moves.length) return null;
   const care = moves.filter((m) => [...injured].some((a) => CARE[a].some((c) => c.toLowerCase() === listName(m.name)))).map((m) => m.name);
-  return [out.length ? `Do today's session without the ${out.length > 1 ? 'moves that load' : 'move that loads'} your ${where} most:` : `You can do today's session${care.length ? ', with care where it loads your ' + where : ''}:`, '',
+  return [...(changes.done ? ['You already trained today, so there is nothing left to do. This is the session:'] : [out.length ? `Do today's session without the ${out.length > 1 ? 'moves that load' : 'move that loads'} your ${where} most:` : `You can do today's session${care.length ? ', with care where it loads your ' + where : ''}:`]), '',
     dayTable({ ...day, moves }, "Today's session", changes.lighter.some((d) => d.slice(5) === day.date)), '',
     ...(out.length ? [`**Left out today:** ${out.join(', ')}. If you want something in ${out.length > 1 ? 'their' : 'its'} place, ask me to swap ${out[0]}.`, ''] : []),
     ...(care.length ? [`**Take care with ${care.join(' and ')}:** ${care.length > 1 ? 'they load' : 'it loads'} your ${where}. Use a pain-free range, or skip ${care.length > 1 ? 'them' : 'it'}.`, ''] : []), stop].join('\n');

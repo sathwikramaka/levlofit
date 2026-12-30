@@ -129,7 +129,8 @@ _TodayPlan _todayPlan(_Data data, WeekPlan week, DateTime now) {
   final goal = week.days[from] ?? week.days[now.weekday] ?? goals.first;
   // Which session of this goal it is, so A and B alternate through the week.
   final nth = [for (var d = 1; d < (from ?? now.weekday); d++) if (week.days[d]?['goal'] == goal['goal']) d].length;
-  final (ids: planned, :serves) = sharedSession(goal, data.tier, nth, kit: kit);
+  final shared = sharedSession(goal, data.tier, nth, kit: kit), serves = shared.serves, injury = data.profile['injuries'] as String?;
+  final planned = aroundPain(shared.ids, injury);
   final monday = _monday(now);
   final freeLater = [
     for (var d = now.weekday + 1; d <= 7; d++)
@@ -143,7 +144,7 @@ _TodayPlan _todayPlan(_Data data, WeekPlan week, DateTime now) {
     training: from != null || own != null,
     own: own != null,
     goal: own == null ? goal : {...own.session, 'name': '${own.name} add-on', 'startLevel': blocks.first.level},
-    ids: own == null ? ids : blocks.first.ids,
+    ids: own == null ? ids : aroundPain(blocks.first.ids, injury),
     serves: own == null ? serves : const {},
     blocks: own == null ? blocks : const [],
     minutes: own == null ? _dayMinutes(data, goal, ids, blocks, now) : blocks.first.minutes + 5, // the block and a warm-up
@@ -363,7 +364,7 @@ class _TodayState extends State<_Today> {
         if (short == null || !mounted) return;
         startAsked.value = null;
         // Last night's check-in decides whether this one is lighter; two seconds at most, then it opens as planned.
-        if (_facts == null) await widget.loadFacts(_day(_now), null).then((f) => roughDay(f.$1.yesterday) != null ? _easyOn = _day(_now) : null).timeout(const Duration(seconds: 2), onTimeout: () => null).catchError((Object _) => null);
+        if (_facts == null) await widget.loadFacts(_day(_now), null).then((f) => (roughToday(f.$1.today) ?? roughDay(f.$1.yesterday)) != null ? _easyOn = _day(_now) : null).timeout(const Duration(seconds: 2), onTimeout: () => null).catchError((Object _) => null);
         if (!mounted) return;
         final p = _todayPlan(widget.data, _week(), _now), profile = widget.data.profile;
         // An old message, a rest day, a session already done or open on top, or something to read first: Today is enough.
@@ -408,8 +409,8 @@ class _TodayState extends State<_Today> {
       if (mounted && k != null && _facts == null && _factsFor == today) setState(() => _facts = before = k);
     }));
     final (f, foodRead) = await widget.loadFacts(today, _firstMove(_todayPlan(widget.data, _week(), _now)));
-    if (roughDay(f.yesterday) != null) _easyOn = today;
     if (mounted && _factsFor == today) setState(() => _facts = mergeFacts(before, _facts, f, foodRead: foodRead));
+    if ((roughToday(_facts?.today ?? f.today) ?? roughDay(f.yesterday)) != null) _easyOn = today;
     final talks = await widget.loadTalks().then<List<_Json>?>((v) => v, onError: (Object _) => null);
     if (mounted && talks != null) setState(() => _talks = talks);
     final weighed = await widget.loadWeighed().then<List<DateTime>?>((v) => v, onError: (Object _) => null);
@@ -493,6 +494,7 @@ class _TodayState extends State<_Today> {
     if (saved == null) return;
     bumpGame();
     if (mounted && logsWaiting) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text(keptLine)));
+    _easyOn = (roughToday(saved) ?? roughDay(_facts?.yesterday)) != null ? _day(_now) : null;
     if (mounted) setState(() => _facts = (today: saved, yesterday: _facts?.yesterday, last: _facts?.last, eaten: _facts?.eaten ?? const {}));
   }
 
@@ -559,7 +561,7 @@ class _TodayState extends State<_Today> {
 
     final name = (p.goal['name'] ?? p.goal['goal']) as String;
     final first = moveGuide[_firstMove(p)]?.name;
-    final advice = dayAfterAdvice(comeback ? ({...?_facts?.yesterday}..remove('workout')) : _facts?.yesterday, training: p.training && !moved && !hold && !hurt && !flags.contains('pregnancy'));
+    final advice = dayAfterAdvice(comeback ? ({...?_facts?.yesterday}..remove('workout')) : _facts?.yesterday, today: _facts?.today, training: p.training && !moved && !hold && !hurt && !flags.contains('pregnancy'));
     final String title, line;
     if (left == 0 && !locked) {
       title = 'Level. That is today done.';
@@ -652,7 +654,7 @@ class _TodayState extends State<_Today> {
                   LevelLink('I am unwell', tone: tone, onPressed: () => widget.onAskCoach('I am unwell today. Should I train?')),
               ] else ...[
                 LevelButton('Start workout', tone: tone, onPressed: () => _start(p)),
-                if (advice != null && !data.lighter && roughDay(_facts?.yesterday) != null)
+                if (advice != null && !data.lighter && (roughToday(_facts?.today) ?? roughDay(_facts?.yesterday)) != null)
                   LevelLink('Full session', tone: tone, onPressed: () => _start(p, full: true))
                 else if (short) LevelLink('Only $starterMinutes min?', tone: tone, onPressed: () => _start(p, short: true)),
               ],

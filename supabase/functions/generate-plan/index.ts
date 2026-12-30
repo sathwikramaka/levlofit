@@ -89,6 +89,7 @@ export default {
         trainingDays: p.training_days ?? undefined,
         trainingTime: p.training_time ?? undefined,
         dislikes: food.avoid.length ? food.avoid.flatMap((x) => FOOD_PICKS[x].keepOut) : undefined,
+        eatMore: food.more.length ? food.more.map((x) => FOOD_PICKS[x].keepOut.join('|')) : undefined,
         proteinStep: food.lowTarget ? 'low' : undefined,
       });
     } catch (e) {

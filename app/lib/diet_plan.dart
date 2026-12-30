@@ -800,6 +800,8 @@ typedef _Pick = (int, _Slot, Food); // meal index, slot, food
 
 /// How many plates a day is chosen from.
 const _plates = 40;
+/// The second round, for tight days (much protein, little energy), tries plates up to this one before tofu may repeat in a day.
+const _repeatsFrom = 240;
 
 /// Foods nobody minds every day; the others should not come twice a day or two days running.
 const _everyDay = {'L002', 'curd', 'hungcurd', 'A015', 'A019', 'sesame', 'flax', 'pumpkinseed', 'D043', 'T012', 'T006'};
@@ -1255,7 +1257,10 @@ DayPlan planDay({
   Set<int> skip = const {},
   List<PlanMeal> had = const [],
   double? oilKcalOf,
+  List<String> eatMore = const [],
 }) {
+  final wanted = [for (final f in eatMore) f.split('|')];
+  bool isWanted(String code) => wanted.any((w) => w.any((foods[code]?.name ?? '').toLowerCase().contains));
   final templates = [
     for (final t in _templates(training))
       (oilKcalOf ?? kcal) >= _smallDay ? t : (t.$1, t.$2, [for (final s in t.$3) identical(s, _preSnack[1]) ? _smallCarb : s], t.$4),
@@ -1269,7 +1274,8 @@ DayPlan planDay({
   // dairy and soya once reached eight (2026-12-27).
   final eggMeals = had.any((m) => m.items.any((i) => i.code == 'M004')) ? const <int>[] : [for (var mi = 0; mi < templates.length; mi++) if (templates[mi].$3.any((s) => s.codes.contains('M004')) && anyMeal(mi, 'M004')) mi];
   var eggMeal = eggMeals.isEmpty ? -1 : eggMeals[day % eggMeals.length];
-  bool okAt(int mi, String c) => anyMeal(mi, c) && (c != 'M004' || mi == eggMeal);
+  int? tofuMeal; // the search below first allows tofu in this meal alone
+  bool okAt(int mi, String c) => anyMeal(mi, c) && (c != 'M004' || mi == eggMeal) && (c != 'tofu' || tofuMeal == null || mi == tofuMeal);
   double density(Food f) => f.kcal <= 0 ? 0 : f.protein / f.kcal;
 
   DayCheck check(double k, double p, bool hasFood, {double? ceiling, bool hitStepLimit = false, double? fatShare, List<String> fatUnknown = const []}) {
@@ -1512,7 +1518,10 @@ DayPlan planDay({
     final soyaDays = before.where((d) => d.meals.any((m) => m.items.any((i) => i.code == 'X001'))).length;
     double gramsOf(Set<String> codes, Iterable<PlanMeal> ms) => ms.expand((m) => m.items).where((i) => codes.contains(i.code)).fold(0.0, (t, i) => t + i.grams);
     final eggsSoFar = gramsOf(const {'M004'}, before.expand((d) => d.meals)) / 50;
+    final others = _mains.any((c) => c != 'tofu' && c != 'X001' && ok(c)); // eggs, paneer, chicken or fish
+    int eggsAt(int n) => eggMeals.isEmpty ? -1 : eggMeals[(day + (n < _plates ? 0 : n)) % eggMeals.length]; // a tight day tries them in every meal
     List<_Pick> plate(int n) {
+      eggMeal = eggsAt(n);
       final rnd = math.Random(day * 1000 + n), picks = <_Pick>[], used = {for (final m in had) for (final i in m.items) _family(i.code)};
       List<String> keep(List<String> from, bool Function(String) test) {
         final left = from.where(test).toList();
@@ -1525,10 +1534,17 @@ DayPlan planDay({
           if (open.isEmpty) continue;
           if (open.first == 'curd' && slot.scale == _Scale.fixed && picks.any((p) => p.$1 == mi && p.$3.code == 'hungcurd')) continue; // one curd a meal
           var pool = keep(open, (c) => _everyDay.contains(c) || !used.contains(_family(c)));
+          // Tofu once a day: with milk out it won every meal, 425 g a day for an egg eater (new-user walk 2026-12-30). An extra protein
+          // slot stays empty before it repeats tofu; twice for a vegan (more pulses instead take fibre past 60 g) and in the last round.
+          if (picks.where((p) => p.$3.code == 'tofu').length >= (n < _repeatsFrom && others ? 1 : 2)) {
+            pool = pool.where((c) => c != 'tofu').toList();
+            if (pool.isEmpty) continue;
+          }
           final main = picks.any((p) => p.$1 == mi && _mains.contains(p.$3.code));
           if (slot.dense && main) pool = keep(pool, (c) => !_mains.contains(c)); // one main a meal; beside it a dal
           if (n < _plates) pool = keep(pool, (c) => c != 'X001' || (soyaDays < 3 && !recent.take(1).any((d) => d.contains(c))));
           if (regional.isNotEmpty && rnd.nextDouble() < 0.6) pool = keep(pool, regional.contains);
+          if (wanted.isNotEmpty && rnd.nextDouble() < 0.4) pool = keep(pool, isWanted);
           final tight = n >= _plates && slot.scale == _Scale.protein;
           if (rnd.nextDouble() < 0.8 && !tight) pool = keep(pool, (c) => _everyDay.contains(c) || !recent.take(1).any((d) => d.contains(c)));
           // A tight day (much protein, little energy) needs the leaner sources: a third of the plates, and all of the second
@@ -1566,7 +1582,13 @@ DayPlan planDay({
       for (final (i, r) in recent.indexed) {
         s += codes.where(r.contains).length * (i == 0 ? 0.3 : 0.1);
       }
+      // What they said they could eat more of counts for as much as it takes to win a close day, never over a target.
+      // Eggs stop counting once the week holds about one a day.
+      final eggsFull = eggsSoFar + gramsOf(const {'M004'}, all) / 50 > before.length + 2;
+      final names = [for (final m in all) for (final i in m.items) if (i.code != 'M004' || !eggsFull) (foods[i.code]?.name ?? '').toLowerCase()];
+      s -= 2.0 * wanted.where((w) => names.any((n) => w.any(n.contains))).length;
       if (codes.contains('X001')) s += 0.5 + 0.4 * soyaDays;
+      s += 0.8 * math.max(0, d.meals.where((m) => m.items.any((i) => i.code == 'tofu')).length - (others ? 1 : 2));
       // About one whole egg a day over the week, and a handful of nuts or seeds a day (docs/content/NUTRITION_AND_COACHING_EVIDENCE.md).
       s += 0.5 * math.max(0.0, eggsSoFar + gramsOf(const {'M004'}, all) / 50 - (before.length + 1));
       s += 0.6 * math.max(0.0, 1 - gramsOf(_nuts, all) / 30);
@@ -1574,14 +1596,15 @@ DayPlan planDay({
       return s + (fat > maxFatEnergyShare ? 2 + (fat - maxFatEnergyShare) * 40 : 0);
     }
 
-    (DayPlan, List<_Pick>, double)? best;
+    (DayPlan, List<_Pick>, double, int)? best;
     // Soya every day only for someone nothing else can feed: that is the second round.
-    for (var n = 0; n < 3 * _plates && (n < _plates || best == null); n++) {
+    for (var n = 0; n < _repeatsFrom + _plates && (best == null || (n != _plates && n != _repeatsFrom)); n++) { // each round is finished, and its best day taken
       final picks = plate(n), d = build(picks);
       if (!d.check.feasible) continue;
       final s = score(d);
-      if (best == null || s < best.$3) best = (d, picks, s);
+      if (best == null || s < best.$3) best = (d, picks, s, n);
     }
+    eggMeal = eggsAt(best?.$4 ?? 0);
     if (best != null) return fatty(best.$1) ? leaner(best.$2, best.$1) : best.$1;
   }
 
@@ -1595,7 +1618,7 @@ DayPlan planDay({
 
   if (helping.isFinite) {
     return planDay(
-        foods: foods, kcal: kcal, protein: protein, excluded: excluded, custom: custom, tier: tier, day: day, soyaCapG: soyaCapG, proteinPowder: proteinPowder, region: region, mealCodes: mealCodes, training: training, before: before, enough: enough, skip: skip, had: had, oilKcalOf: oilKcalOf,
+        foods: foods, kcal: kcal, protein: protein, excluded: excluded, custom: custom, tier: tier, day: day, soyaCapG: soyaCapG, proteinPowder: proteinPowder, region: region, mealCodes: mealCodes, training: training, before: before, enough: enough, skip: skip, had: had, oilKcalOf: oilKcalOf, eatMore: eatMore,
         helping: helping < 1.5 ? helping + 0.25 : double.infinity);
   }
 
@@ -1604,7 +1627,8 @@ DayPlan planDay({
   // The eggs move to another meal when the day misses its protein with them in this one.
   var layers = const <_Layer>[];
   _Grid grid = (ceiling: 0, picks: const [], grams: const [], found: false);
-  for (final m in [eggMeal, ...eggMeals.where((m) => m != eggMeal)]) {
+  for (final (tofu, m) in [for (final t in [3, 1, 0, null]) for (final m in [eggMeal, ...eggMeals.where((m) => m != eggMeal)]) (t, m)]) {
+    tofuMeal = tofu;
     eggMeal = m;
     final l = _layers(templates, foods, okAt, soyaCapG);
     final g = _gridSearch(l,
@@ -2053,8 +2077,9 @@ const libraryFoods = <(String, String, String)>[
 class WeekRequest {
   const WeekRequest({
     required this.foods, required this.kcal, required this.protein, required this.excluded, required this.custom, required this.tier, required this.soyaCapG,
-    required this.proteinPowder, required this.region, required this.mealCodes, required this.topUpScoop, this.powder, this.sex, this.trainingDays = const {}, this.trainingTime,
+    required this.proteinPowder, required this.region, required this.mealCodes, required this.topUpScoop, this.powder, this.sex, this.trainingDays = const {}, this.trainingTime, this.eatMore = const [],
   });
+  final List<String> eatMore; // foods they said they could eat more of, each as name words joined by "|"
   final Map<String, Food> foods;
   final double kcal, protein, soyaCapG;
   final Set<String> excluded;
@@ -2083,7 +2108,7 @@ String weekKey(WeekRequest r) {
   }).join(',');
   final custom = r.custom.map((c) => c.trim().toLowerCase()).where((c) => c.isNotEmpty).toSet().toList()..sort();
   final meals = r.mealCodes == null ? 'any' : (r.mealCodes!.entries.toList()..sort((a, b) => a.key - b.key)).map((e) => '${e.key}:${(e.value.toList()..sort()).join('+')}').join(';');
-  return [foods, r.kcal, r.protein, (r.excluded.toList()..sort()).join('+'), custom.join('+'), r.tier, r.soyaCapG, r.proteinPowder, r.region ?? 'any', meals, r.powder ?? '', r.topUpScoop, r.sex ?? '', (r.trainingDays.toList()..sort()).join('+'), r.trainingTime ?? ''].join('|');
+  return [foods, r.kcal, r.protein, (r.excluded.toList()..sort()).join('+'), custom.join('+'), r.tier, r.soyaCapG, r.proteinPowder, r.region ?? 'any', meals, r.powder ?? '', r.topUpScoop, r.sex ?? '', (r.trainingDays.toList()..sort()).join('+'), r.trainingTime ?? '', r.eatMore.join('+')].join('|');
 }
 
 // ---- protein shake (Build my plate, whey step) ----------------------------------------------------------------
@@ -2236,6 +2261,7 @@ DayPlan _planOne(WeekRequest r, int day, List<DayPlan> before) {
         training: r.trainingOn(day),
         before: before,
         enough: needsOf(r.sex).enough,
+        eatMore: r.eatMore,
       );
   final d = plan(r.kcal, r.protein);
   if (!r.topUpScoop || d.check.feasible) return d;

@@ -40,7 +40,7 @@ void main() {
     expect(checkInReply({'sleep': 2, 'energy': 4}, next: next), allOf(contains('30 minutes earlier'), contains('nap'), contains('Next is Strength on Friday')));
     expect(checkInReply({'sleep': 2}, nap: false), allOf(contains('Go to bed 30 minutes earlier'), isNot(contains('nap'))), reason: 'too late in the day');
     expect(checkInReply({'sleep': 2}, open: true, next: next), allOf(contains('still there today'), isNot(contains('Friday'))), reason: 'today is not done yet');
-    expect(checkInReply({'sleep': 1}, open: true, next: next), allOf(contains('If you still train today'), isNot(contains('omorrow'))));
+    expect(checkInReply({'sleep': 1}, open: true, next: next), allOf(contains('session is lighter now'), isNot(contains('omorrow'))));
     expect(checkInReply({'workout': 'skipped'}, open: true, next: next), contains('nothing is added'));
     expect(checkInReply({'sleep': 1}, open: true, light: true), isNot(contains('reps')));
     expect(checkInReply({'sleep': 1}, next: next), allOf(contains('early one'), contains('lighter')));

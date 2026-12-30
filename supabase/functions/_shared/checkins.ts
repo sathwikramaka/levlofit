@@ -1017,7 +1017,8 @@ export function applyAnswers(
         const own = a.target || a.budget || a.cook_time || moved ? e.note : '';
         e.note = [...foodReply(a, { past: ctx.facts?.past ?? [], diet: ctx.diet ?? null, avoid: refuses, gain: weightDirection(ctx.weightGoal ?? null) === 'gain', doctor: Boolean(ctx.conditions?.length || ctx.healthFlags.length), first: a.target === 'too_much' || a.target === 'stretch' ? undefined : first }), own].filter(Boolean).join('\n') || e.note;
       }
-      e.rebuild = Object.keys(e.diet).length > 0 || moved || (a.target === 'too_much' && !full && now > from) || (a.target === 'ok' && full !== null);
+      const more = Array.isArray(a.eat_more) && a.eat_more.filter((x) => x !== 'none').sort().join() !== [...had.more].sort().join(); // the meals bring these back more often
+      e.rebuild = Object.keys(e.diet).length > 0 || moved || more || (a.target === 'too_much' && !full && now > from) || (a.target === 'ok' && full !== null);
       return e;
     }
     case 'extras_body': {

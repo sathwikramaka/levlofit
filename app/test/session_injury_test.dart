@@ -113,6 +113,27 @@ void main() {
     });
   });
 
+  group('what brings the pain on', () {
+    final home = sessionIds('strength', Tier.home, 0, 1);
+    test('knee pain on stairs: no step-up; a glute bridge takes its place', () {
+      const step = 'aXtJhlg', bridge = 'u0cNiij';
+      const ids = [step, 'A6wtbuL', 'BJ0Hz5L'];
+      expect(aroundPain(ids, 'left knee hurts on stairs'), [bridge, 'A6wtbuL', 'BJ0Hz5L']);
+      expect(checkInjury(ids, 'left knee hurts on stairs').setAside, [step], reason: 'add-on blocks go through the check alone');
+      expect(injuryNotice(checkInjury([bridge], 'left knee hurts on stairs'), 'left knee hurts on stairs').join(' '), contains('You said this hurts: stairs.'));
+      expect(aroundPain([step, bridge], 'knee pain on stairs'), [step, bridge], reason: 'never the same move twice');
+    });
+    test('other actions, and notes that say an action is fine', () {
+      expect(aroundPain(const ['QChZi3x'], "can't squat, knee"), const ['u0cNiij']);
+      expect(aroundPain(const ['QChZi3x', 'IZVHb27'], 'my knee hurts when I squat'), const ['u0cNiij', 'IZVHb27']);
+      expect(checkInjury(const ['oLrKqDH', 'QChZi3x'], 'knee pain when running').setAside, const ['oLrKqDH']);
+      for (final note in ['old knee injury', 'sore knee, stairs are fine', 'knee hurts at night but no pain on stairs', 'shoulder hurts on stairs', null]) {
+        expect(aroundPain(const ['aXtJhlg'], note), const ['aXtJhlg'], reason: '$note');
+      }
+      expect(aroundPain(home, null), home);
+    });
+  });
+
   group('unaffected moves and missing metadata', () {
     test('moves that do not load the reported area are kept without a note', () {
       final c = checkInjury(sessionIds('strength', Tier.gym, 1, 0), 'wrist pain');

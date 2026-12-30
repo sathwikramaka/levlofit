@@ -56,11 +56,18 @@ String? roughDay(CheckIn? y) {
                   : null;
 }
 
+/// [roughDay] for a check-in made today before training: it is about the session still to come (new-user walk 2026-12-30:
+/// the coach said "stop with 3 or more left" and the session still said 2 to 3).
+String? roughToday(CheckIn? t) => t?['workout'] == null ? roughDay(t) : null;
+
 /// What to do today after yesterday's check-in, or null. The rules of dayAdvice in _shared/checkins.ts (which also counts
 /// three low days in a row): an easier session
 /// after a very sore or run-down day, no doubling up after a missed one, no eating less after a food day that slipped.
 /// [training]: a session still to do today, and no medical hold, pregnancy or recent pain.
-String? dayAfterAdvice(CheckIn? y, {required bool training}) {
+String? dayAfterAdvice(CheckIn? y, {required bool training, CheckIn? today}) {
+  if (training) {
+    if (roughToday(today) case final why?) return 'You said $why. Go lighter today: one set fewer on each move, and stop with 3 or more reps left. Your session is set that way.';
+  }
   if (y == null) return null;
   if (training) {
     if (roughDay(y) case final why?) return 'Yesterday $why. Go lighter today: one set fewer on each move, and stop with 3 or more reps left. Your session is set that way.';
@@ -83,7 +90,7 @@ String? checkInReply(CheckIn? c, {bool light = false, bool nap = true, bool open
   final up = next == null ? null : 'Next is ${next.name} ${next.when}';
   if (c['soreness'] == 3 || sleep == 1 || energy == 1 || sleep <= 2 && energy <= 2) {
     final early = sleep <= 2 ? ' Make tonight an early one.' : '';
-    if (open && c['workout'] == null) return 'Thanks for telling me. If you still train today, keep it short and stop with 3 or more reps left.$early';
+    if (open && c['workout'] == null) return 'Thanks for telling me. Today\'s session is lighter now: one set fewer on each move, and stop with 3 or more reps left. Resting is fine too.$early';
     return next == null
         ? 'Thanks for telling me.$early If you train tomorrow, go lighter.'
         : next.days == 1

@@ -531,7 +531,7 @@ class _WorkoutScreenState extends State<_WorkoutScreen> {
         // Also on a rest day: the first day of a new person often is one (new-user walk 2026-12-29).
         if (_canClear(data)) Align(alignment: Alignment.centerLeft, child: TextButton(onPressed: () => _askNormal(context, data, widget.onPlanChanged), child: const Text('My doctor allows normal training'))),
         if (s != null) ...[
-          Text(locked ? 'You can read the session and show it to your doctor.' : light ? medicalHoldNotice : kind == 'endurance' ? 'Easy means you can talk in full sentences. When you cannot, slow down or walk. Only the fast parts of the plan are faster. Never run through pain.' : 'Lower each rep under control and lift with intent. Stop every set with the reps in reserve shown; never train through pain.', style: muted),
+          Text(locked ? 'You can read the session and show it to your doctor.' : light ? medicalHoldNotice : kind == 'endurance' ? 'Easy means you can talk in full sentences. When you cannot, slow down or walk. Only the fast parts of the plan are faster. Never run through pain.' : 'Lower the weight slowly, then lift it strongly. Stop each set while you could still do the few more reps shown. Never train through pain.', style: muted),
           // A run day's strength add-on goes first: lift first, then run (liftFirstBlocks).
           for (final b in lead) block(b),
           const SizedBox(height: 18),
@@ -637,12 +637,12 @@ class _LinkRow extends StatelessWidget {
     final own = week.addOns.where((a) => a.day == day).firstOrNull;
     if (own == null) return null;
     final block = blocksFor(week, day, data.tier, kitOf(data.profile), const []).first;
-    return (goal: {...own.session, 'name': '${own.name} add-on', 'startLevel': block.level}, ids: block.ids, serves: const {}, own: true);
+    return (goal: {...own.session, 'name': '${own.name} add-on', 'startLevel': block.level}, ids: aroundPain(block.ids, data.profile['injuries'] as String?), serves: const {}, own: true);
   }
   final g = week.days[src]!;
   final nth = [for (var d = 1; d < src; d++) if (week.days[d]?['goal'] == g['goal']) d].length;
   final (:ids, :serves) = sharedSession(g, data.tier, nth, kit: kitOf(data.profile));
-  return (goal: g, ids: ids, serves: serves, own: false);
+  return (goal: g, ids: aroundPain(ids, data.profile['injuries'] as String?), serves: serves, own: false);
 }
 
 /// The moves that aim for other reps than 8 to 12 in this plan (session.dart planReps). Heavy sets of few reps wait on a doctor's

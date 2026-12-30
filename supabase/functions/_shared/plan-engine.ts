@@ -158,6 +158,8 @@ export interface PlanInput {
   trainingDays?: number[]; // weekdays the person can train, 1 = Monday (3.4); absent or empty = any day
   trainingTime?: TrainingTime; // when they usually can train (3.4)
   dislikes?: string[]; // 3.10: foods they said they will not eat in a food check-in; kept out by name, never a whole food group
+  /** Foods they said they could eat more of, each as name words joined by "|": the app's meals bring them back more often. */
+  eatMore?: string[];
   proteinStep?: 'low'; // 3.10: they said the full protein target is too much for now
 }
 
@@ -242,6 +244,7 @@ export interface Plan {
     maxSoyaChunksDryG: number;
     excludedFoodTags: string[];
     customExclusions: string[];
+    eatMore?: string[];
     supplements: SupplementAdvice[];
   };
   sources: string[];
@@ -741,6 +744,7 @@ export function validateInput(raw: unknown): PlanInput {
     trainingDays: x.trainingDays == null ? undefined : weekdays(x.trainingDays),
     trainingTime: optOneOf('trainingTime', TRAINING_TIMES),
     dislikes: x.dislikes == null ? undefined : textList('dislikes', 20, 40),
+    eatMore: x.eatMore == null ? undefined : textList('eatMore', 20, 80),
     proteinStep: optOneOf('proteinStep', ['low'] as const),
   };
   for (const [k, v] of Object.entries(optional)) if (v !== undefined) (input as unknown as Record<string, unknown>)[k] = v;
@@ -986,7 +990,7 @@ export function reviewInput(input: PlanInput): { weightGoal: WeightGoal; finding
       id: 'injuries',
       level: 'advice',
       title: 'Train around your injury',
-      why: `You mentioned: "${input.injuries}". Skip movements that cause pain and choose pain-free variations. Pain that persists needs a professional assessment.`,
+      why: `You mentioned: "${input.injuries}". I check every session against it. For a knee, ankle, wrist, shoulder or lower back, the hardest moves are left out and others carry a note. If a move still hurts, make it smaller or lighter, or skip it. See a doctor or physiotherapist if it gets worse, or is no better after two weeks of doing less.`,
       source: `${SRC.curriculum}, ch. 1 and 7`,
     });
   }
@@ -1469,6 +1473,7 @@ export function generatePlan(raw: PlanInput): Plan {
       maxSoyaChunksDryG: excluded.has('soy') ? 0 : MAX_SOYA_CHUNKS_DRY_G,
       excludedFoodTags: [...excluded].sort(),
       customExclusions: [...new Set([...(input.otherRestrictions ?? []), ...(input.dislikes ?? [])])],
+      ...(input.eatMore?.length ? { eatMore: input.eatMore } : {}),
       supplements: supplementAdvice(input, proteinG, excluded),
     },
     sources: [

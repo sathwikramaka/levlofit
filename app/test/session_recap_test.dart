@@ -22,6 +22,8 @@ void main() {
     );
     expect((x.minutes, x.sets, x.reps, x.kg, x.bests, x.moves), (42, 4, 30, 680.0, 1, 3));
     expect(x.groups, ['Thighs', 'Chest']);
+    final y = sessionTotals(minutes: 14, today: {'pushup': [(reps: 10, kg: null)]}, bests: const {}, groupOf: (_) => null, held: const {'side bridge': 2});
+    expect((y.sets, y.reps, y.moves), (3, 10, 2), reason: 'a hold ticked off without numbers was missing from the count (new-user walk 2026-12-30)');
   });
 
   testWidgets('recap: minutes, facts, the body and the EXP it earned, at phone width', (tester) async {
