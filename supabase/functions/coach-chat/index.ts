@@ -16,7 +16,7 @@
 // LLM_API_KEY, and LLM_DATA_APPROVED naming the provider once its data terms are reviewed. Optional: LLM_PROVIDER (groq | openrouter | gemini), LLM_MODEL, LLM_BASE_URL, LLM_TIMEOUT_MS, LLM_MAX_RETRIES.
 import { withSupabase } from 'npm:@supabase/server@1.9.1';
 import {
-  APP_LIMITS, appHelp, planWhy, foodLogAnswer, hiddenAnswer, hiddenNote, liftLog, conditionDietAnswer, crashAnswer, busyAnswer, eventAnswer, fastAnswer, fastTerms, fastTrainAnswer, momentRule, overateAnswer, weightJumpAnswer, withoutEarlyReview, withoutAvoided, leftOutLine, withoutNeedlessRefusals, withoutBeef, withoutFalseAppClaims, withoutFalseLogged, withPlanPace, withRightDays, acceptSummary, buildCoachContext, isSupplementTalk, supplementsNamed, localDayOf, firstSentences, HISTORY_LIMIT, isLiftTalk, isProgressTalk, PROGRESS_DAYS, PROGRESS_RULES, summariseProgress, WEIGHT_DAYS, isFoodTalk, isSmallTalk, SMALL_TALK_BLOCK, SMALL_TALK_MAX_WORDS, wordCount, newSuggestions, parseSheet, parseSteps, replyProblem, restrictedReply, allergyTerms, ateExcluded, restrictedMentions, restrictedTerms,
+  APP_LIMITS, appHelp, planWhy, foodLogAnswer, hiddenAnswer, hiddenNote, saveAllergyNote, liftLog, conditionDietAnswer, crashAnswer, busyAnswer, eventAnswer, fastAnswer, fastTerms, fastTrainAnswer, momentRule, overateAnswer, weightJumpAnswer, withoutEarlyReview, withoutAvoided, leftOutLine, withoutNeedlessRefusals, withoutBeef, withoutFalseAppClaims, withoutFalseLogged, withPlanPace, withRightDays, acceptSummary, buildCoachContext, isSupplementTalk, supplementsNamed, localDayOf, firstSentences, HISTORY_LIMIT, isLiftTalk, isProgressTalk, PROGRESS_DAYS, PROGRESS_RULES, summariseProgress, WEIGHT_DAYS, isFoodTalk, isSmallTalk, SMALL_TALK_BLOCK, SMALL_TALK_MAX_WORDS, wordCount, newSuggestions, parseSheet, parseSteps, replyProblem, restrictedReply, allergyTerms, ateExcluded, restrictedMentions, restrictedTerms,
   summariseFoodLog, summariseLifts, summaryDue, SUMMARY_KEEP, SUMMARY_MIN_LEFT_MS, SUMMARY_READ, SUMMARY_RULES, SUMMARY_TIMEOUT_MS, summaryRequest,
   summaryTurns, type Fact,
   isInjuryRelevant,
@@ -854,7 +854,9 @@ export default {
       ?? goalsAnswer(message, (plan.data.plan as { review?: unknown } | null)?.review)
       ?? busyAnswer(message, terms, saved.injuries.some((x) => typeof x === 'string' && x.trim() !== ''), ['non_vegetarian', 'eggitarian'].includes(String((diet.data as { diet_type?: unknown } | null)?.diet_type)));
     // Asked for another answer (editFrom), they get the AI's.
+    const born = Number((loadedCheckins?.profile as { birth_year?: unknown } | undefined)?.birth_year) || null, age = born && Number(localDay.slice(0, 4)) - born;
     const them: Them = {
+      age,
       firstName: String((profile.data as { display_name?: unknown } | null)?.display_name ?? '').trim().split(/\s+/)[0] || null, newChat: stored.length === 0,
       session: session !== null ? true : null, logged: logs.error ? null : inputs.logs.some((l) => String(l.performed_on).slice(0, 10) === localDay),
       waterMl: Number((profile.data as { water_target_ml?: unknown } | null)?.water_target_ml) || null, health: saved.conditions.length > 0 || !!health || !!pain || !!loadedCheckins?.facts.medicalHold || !!loadedCheckins?.facts.pregnant,
@@ -874,7 +876,7 @@ export default {
     // What people really ask a coach (real-life.ts): moves, doses and evidence from the app, never the AI's own pick.
     const once = (a: string | null) => (a && a.length > 200 && stored.some((m) => m.role === 'assistant' && m.content.includes(a.split('\n')[0])) ? null : a);
     const busyWithReal = wantsDay || smallTalk || !!pain || !!later || isLocked || !!currentTalk || editFrom !== null;
-    const whoAsks = { body: doable, conditions: saved.conditions, health: careful, gaining, hold: !!health || !!pain || !!loadedCheckins?.facts.pregnant, light: !!loadedCheckins?.facts.medicalHold, pain: saidPain(inputs.recentUserMessages ?? []), names: them.names! };
+    const whoAsks = { age, body: doable, conditions: saved.conditions, health: careful, gaining, hold: !!health || !!pain || !!loadedCheckins?.facts.pregnant, light: !!loadedCheckins?.facts.medicalHold, pain: saidPain(inputs.recentUserMessages ?? []), names: them.names! };
     const real = busyWithReal ? null : once(realLife(spelled(message), whoAsks) ?? realLife(message, whoAsks));
     const chatty = busyWithReal ? null : reworded(message);
     // Their week as planned, before the changes they confirmed are read.
@@ -1219,7 +1221,7 @@ export default {
       const cared = withNutCare(withBalanceCare(possible), restrictedMentions('peanuts', allergyTerms(withTold)).length > 0);
       const sourced = citeResearch(withClinicalSafety(withSupplementSafety(cared, aboutSupplements), careful && HARD_EFFORT.test(`${message}\n${text}`) || health?.ask === 'plan' || isClinicalTalk(message) || (saved.conditions.length > 0 && (text.includes(GAP_TITLE) || text.includes('This day has about') || asksIfOk(message)))), research);
       if (named.length && !leftOutFood) return restrictedReply(named);
-      return citeWeb(sourced.text, web).text + (mark.source && !ready ? `\n\n${mark.source}` : '') + (fixed || smallTalk ? '' : hiddenNote(sourced.text, withTold)) + (smallTalk || pain ? '' : injuryCare(message, sourced.text, injuredAreas)) + (leftOut ? `\n\n${leftOut}` : '') + (pain ? `\n\n${painLine(pain)}` : '') + (later ? `\n\n${WELL_LINE}` : '');
+      return citeWeb(sourced.text, web).text + (mark.source && !ready ? `\n\n${mark.source}` : '') + (fixed || smallTalk ? '' : hiddenNote(sourced.text, withTold)) + (smallTalk || pain ? '' : injuryCare(message, sourced.text, injuredAreas)) + (leftOut ? `\n\n${leftOut}` : '') + (smallTalk ? '' : saveAllergyNote(message, diet.data ?? null)) + (pain ? `\n\n${painLine(pain)}` : '') + (later ? `\n\n${WELL_LINE}` : '');
     };
     let reply = finish(grounding.text);
     if (isLocked && !smallTalk && !/see a doctor before you train/.test(reply)) reply = withoutSessions(reply, message);

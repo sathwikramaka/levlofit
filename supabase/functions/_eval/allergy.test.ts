@@ -103,3 +103,16 @@ test('an allergy told in the chat or kept as a fact reaches the safety replies t
   kept.push({ id: 99, category: 'preference', fact: 'is gluten free', status: 'confirmed' });
   try { assert.doesNotMatch((await say('rohan', ['Give me a full day of food'], DRAFT)).split('\n').filter((l) => l.startsWith('|')).join('\n'), /\boats\b|muesli|corn ?flakes|\brotis?\b/i); } finally { kept.pop(); }
 });
+
+test('an allergy told in the chat but not saved: the reply says where to add it, once, and only for the person', async () => {
+  const say = async (says: string[]) => String((await play([{ id: 'n', who: 'rohan', today: 'train', says: says.map((s) => ({ say: s })) }] as never, async () => ({ raw: DRAFT }))).at(-1)!.reply);
+  const note = /open \*\*Build my plate\*\* and add peanuts under Keep out of every meal/;
+  assert.match(await say(['I am allergic to peanuts. Give me a full day of food']), note);
+  assert.doesNotMatch(await say(['I am allergic to peanuts. Give me a full day of food', 'Give me a full day of food']), note);
+  const { saveAllergyNote } = await import('../_shared/coach-context.ts');
+  assert.equal(saveAllergyNote('my friend is allergic to peanuts, what can I cook', null), '');
+  assert.equal(saveAllergyNote('I am allergic to groundnuts', { restrictions: ['peanut'] }), '');
+  assert.equal(saveAllergyNote('I am allergic to nuts', { restrictions: ['peanut', 'tree_nut'] }), '');
+  assert.match(saveAllergyNote('I am allergic to nuts', { restrictions: ['tree_nut'] }), /add nuts/);
+  assert.match(saveAllergyNote('I am allergic to kiwi', null), /add kiwi/);
+});

@@ -361,10 +361,13 @@ class _DashboardState extends State<Dashboard> {
   /// Everything the dashboard shows, from the server.
   Future<_Rows> _fetchRows(DateTime now) async {
     unawaited(sendKept(_uid).then((_) => _sayRefused())); // logged without a signal
-    final [profile, latest] = await Future.wait([
+    final [profile, latest, eats] = await Future.wait([
       supabase.from('profiles').select('display_name, sex, birth_year, height_cm, weight_kg, equipment, equipment_items, injuries, health_flags, doctor_cleared, days_per_week, session_minutes, water_target_ml, avatar').eq('id', _uid).single(),
       supabase.from('generated_plans').select('plan, input, created_at').eq('user_id', _uid).order('created_at', ascending: false).limit(1).single(),
+      supabase.from('dietary_profiles').select('restrictions, other_restrictions').eq('user_id', _uid).single(),
     ]).timeout(const Duration(seconds: 8)); // a dead network can hang far longer; then the saved copy opens instead
+    // Here, so the meals, the food search and the saved copy all leave out what they cannot eat today.
+    latest['plan'] = withAllergies(latest['plan'] as _Json, restrictions: ((eats['restrictions'] as List?) ?? const []).cast<String>(), other: ((eats['other_restrictions'] as List?) ?? const []).cast<String>());
     final goals = ((latest['plan'] as _Json)['goals'] as List).cast<_Json>();
     await _countLeftOpen(latest['plan'] as _Json, now);
     final results = await Future.wait<Object?>([
@@ -402,6 +405,9 @@ class _DashboardState extends State<Dashboard> {
         saved = copy.rows;
         profile = (copy.rows['profile'] as Map).cast<String, dynamic>();
         latest = (copy.rows['latest'] as Map).cast<String, dynamic>();
+        // A copy kept by an older version of the app holds the plan's own exclusions only.
+        final then = (latest['input'] as Map?) ?? const {};
+        latest['plan'] = withAllergies((latest['plan'] as Map).cast<String, dynamic>(), restrictions: ((then['restrictions'] as List?) ?? const []).cast<String>(), other: ((then['otherRestrictions'] as List?) ?? const []).cast<String>());
         results = copy.rows['results'] as List;
         _offlineAt = copy.at;
         unawaited(rowsToCome.then((_) {

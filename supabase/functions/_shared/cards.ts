@@ -88,7 +88,7 @@ function theirFoods(text: string, names: (t: string) => boolean): string | null 
 /** Whether a card suits this person: joints, conditions, a light plan, a hold. */
 export const suits = (c: Card, p: Person): boolean => !p.hold && !(c.hard && (p.light || p.health && !p.conditions.length)) && !(p.pain && c.loads) && !(c.loads && (p.body.rules.injury.any && !p.body.rules.injury.areas.size || c.loads.some((a) => p.body.rules.injury.areas.has(a)))) && !(c.not?.some((x) => p.conditions.includes(x)));
 /** What the app itself answers to [q], for this person. */
-export const savedFor = (q: string, p: Person): string | null => { const a = p.body.rules.injury.areas; return realLife(q, p) ?? commonAnswer(q, { health: p.health, conditions: p.conditions, badBack: a.has('lowerBack'), injured: a.size > 0, names: p.names }); };
+export const savedFor = (q: string, p: Person): string | null => { const a = p.body.rules.injury.areas; return realLife(q, p) ?? commonAnswer(q, { health: p.health, conditions: p.conditions, badBack: a.has('lowerBack'), injured: a.size > 0, age: p.age, names: p.names }); };
 const written = (c: Card, p: Person) => { if (c.via) return savedFor(c.via, p); const t = theirFoods(c.say, p.names); return t && `${t}\n\n*Source: ${c.from ? `${c.from}; Levlofit Handbook` : OWN}.*`; };
 
 // Measured on every phrasing left out in turn (cards.test.ts): at these marks about 94 of 100 sure answers are the right card.

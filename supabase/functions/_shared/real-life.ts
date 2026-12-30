@@ -12,6 +12,7 @@ export type Person = {
   /** Pain, illness or a pregnancy now: no training answer from here. */ hold: boolean;
   /** Trains light until a doctor allows more (diabetes on the health screen): the same answers, with that limit. */ light?: boolean;
   /** Told a pain earlier in this chat (saidPain). */ pain?: boolean;
+  /** Null when not known. */ age?: number | null;
   /** Whether a text names something they do not eat. */ names: (text: string) => boolean;
 };
 type Entry = { id: string; ask: (t: string, p: Person) => boolean; say: (t: string, p: Person) => string | null; source?: string; /** also on a hold */ always?: true };

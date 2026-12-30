@@ -817,6 +817,17 @@ export function withoutUnsourced(reply: string, message: string): string {
   // Creatine's 1 to 2 kg of water is in the supplement reference, with its source (ISSN 2017).
   if (!/\bcreatine\b/i.test(`${message}\n${reply}`)) reply = reply.split('\n').map((l) => (l.includes('|') || SOURCED.test(l) ? l : withoutWaterWeights(l))).join('\n');
   reply = withoutPrices(withoutWindow(UNITS(reply), message), message);
+  // "Side effects: muscle cramps" (live 2026-12-25): the ISSN review of creatine found no sign of it, so no source beside it can carry it.
+  if (/\bcreatine\b/i.test(`${message}\n${reply}`)) {
+    const CRAMP = /\bcramp\w*/i, DENIED = /\b(?:no|not|never|myth|without|neither|nor|false|rather than)\b|n['’]t\b/i, wrong = (s: string) => CRAMP.test(s) && !DENIED.test(s) && !/\bcramps? (?:during|after|in) (?:a |your |the )?(?:run|sleep|night|match)/i.test(s);
+    const kept = reply.split('\n').flatMap((l) => {
+      if (!wrong(l)) return [l];
+      if (l.includes('|')) return [];
+      const left = l.split(/(?<=[.!?][*_)]*)\s+(?![a-z])/).filter((s) => !wrong(s)).join(' ');
+      return left.replace(/[*_>\s\d.)-]/g, '') ? [left] : [];
+    });
+    if (kept.join('\n') !== reply) reply = renumbered(withoutEmptyHeadings(reply.split('\n'), kept)).join('\n').replace(/\n{3,}/g, '\n\n').trim() || 'In healthy people, studies of creatine found no sign that it causes cramps or dehydration. A small rise in weight at first is the one side effect that studies report.';
+  }
   // "Finish your usual 2-litre daily target before the workout" (live v95): a day's water at once is too much.
   const FLOOD = /\b(?:finish|drink|complete|reach|hit|get)\b[^.!?]*\b(?:daily|day['’]s|whole|usual|full)\b[^.!?]*\b(?:water|target|goal|litres?|ml)\b[^.!?]*\bbefore (?:the |your |you )?(?:work-?out|session|gym|train\w*)/i;
   const WAKING = /\bwithin \*{0,2}(?:an?|\d+(?:\s*(?:-|\u2013|to)\s*\d+)?)[ -]?(?:hours?|hrs?|min(?:ute)?s?)\*{0,2} (?:of|after) (?:waking|you wake|getting up|rising)\b/i;

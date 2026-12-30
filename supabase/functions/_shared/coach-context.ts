@@ -676,7 +676,7 @@ export function liftLog(message: string, lifts: LiftSummary[] | null | undefined
 export const APP_LIMITS = 'Food is logged with Ate it on a planned meal in Food (Change there if they cooked something else), or in Food diary in More; training by starting the session in Train; weight in Progress. Tabs: Today, Train, Food, Progress, More; name no other. It shows daily steps from Health Connect if allowed. It never measures heart rate, calories burnt, distance or sleep.';
 const TABS = new Set(['today', 'train', 'food', 'progress', 'more', 'handbook', 'five']); // Handbook is a page in More
 /** The tabs were called Workout and Diet until the redesign; the AI still picks the old names up from older chats. */
-const newTabNames = (s: string) => s.replace(/\b(Workout|Diet)(?=[*_"”']* (?:tab|page|screen)\b)/g, (m) => (m === 'Diet' ? 'Food' : 'Train'));
+export const newTabNames = (s: string) => s.replace(/\b(Workout|Diet)(?=[*_"”']*(?:,? (?:and|or) [*_"“']*(?:Workout|Diet|Train|Food)[*_"”']*)? (?:tabs?|pages?|screens?)\b)|\b(workout|diet)(?=[*_"”']* tab\b)/g, (m) => (/diet/i.test(m) ? 'Food' : 'Train'));
 const noSuchTab = (s: string) => [...s.matchAll(/\b(?:[Tt]he|[Yy]our|[Aa]pp['’]s) [*_"“']*([A-Z][\w-]*)[*_"”']* tab\b/g)].some((m) => !TABS.has(m[1].toLowerCase()));
 const APP_NAMED = /\b(?:the|this|your) app\b|\blevlofit\b(?! (?:ai|handbook))|\b(?:today|train|food|progress|more|your plan)\b[*_"”]* (?:tab|page|screen|card)\b/i;
 const NOT_MEASURED = /\bheart[- ]?rate\b|\bpulse\b|\bbpm\b|\bcalories? (?:you(?:['’]ve| have)? )?(?:burn\w*|spent)\b|\bburn\w* (?:\w+ )?calories\b|\b(?:calorie|energy)[- ]burn\b|\b(?:smart ?watch|wearable|gps)\b/i;
@@ -886,6 +886,13 @@ export function freeSaid(message: string, earlier = false): string[] {
 }
 /** Foods they say in this message that they cannot have: "lactose allergy", "allergic to nuts", "gluten free". */
 export const allergySaid = (message: string, earlier = false): string[] => [...new Set([...allergyNamed(message).map((w) => (w === 'lactose' || w === 'milk' ? 'dairy' : w)), ...freeSaid(message, earlier)])];
+
+/** An allergy told in this message that their settings do not hold: the chat keeps to it, their planned meals cannot until it is saved. */
+export function saveAllergyNote(message: string, diet: Json | null): string {
+  if (/\b(?:friend|mother|mom|mum|father|dad|wife|husband|sister|brother|son|daughter|kid|child|roommate|partner|aunty?|uncle)\b/i.test(message)) return '';
+  const saved = new Set(restrictedTerms(diet)), missing = allergyNamed(message).filter((w) => { const group = tagsFromWords([w]).length > 0; return restrictedTerms({ told: [w] } as Json).some((t) => !saved.has(t) && !(group && t === w)); });
+  return missing.length ? `\n\n**Your planned meals do not know this yet.** In the **Food** tab, open **Build my plate** and add ${missing.join(' and ')} under Keep out of every meal.` : '';
+}
 
 const GROUP = '(?:soya?|dairy|lactose|gluten|wheat|(?:tree )?nuts?|peanuts?|eggs?|fish|seafood|shellfish)\\b(?![- ](?:allerg|intoleran|problem|issue|free|yolk|white|oil))';
 const GROUPS_OUT = new RegExp('\\b(?:no|without|avoid(?:ing)?|skip(?:ping)?|minus|(?:can\'?t|cannot|can not|don\'?t|do not|never) (?:eat|have|want|like|digest|tolerate|use|take)) (?:any )?(' + GROUP + '(?:(?:, ?| )(?:(?:or|and|no) )?' + GROUP + ')*)', 'gi');

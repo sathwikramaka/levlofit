@@ -108,3 +108,18 @@ test('every saved question is still answered by the app itself, and is found pas
   // One more word makes it another question.
   for (const no of ['Is honey safe for my baby?', 'Is whey ok with my thyroid tablets?', 'Can I lose belly fat with a hernia?', 'I have an eating disorder, can I eat paneer?', 'Is it ok to eat curd at night?']) assert.ok(!decide(no, who())?.sure, no);
 });
+
+test('creatine side effects: the app answers, and no reply says it causes cramps', async () => {
+  const { withoutUnsourced } = await import('./red-flags.ts'), { newTabNames } = await import('./coach-context.ts');
+  for (const q of ['what are the side effects of creatine', 'creatine side effects', 'does creatine cause cramps', 'can creatine cause muscle cramps?']) assert.equal(nearCards(q)[0]?.card.id, 'creatine-effects', q);
+  assert.equal(nearCards('is creatine safe')[0]?.card.id, 'creatine-how');
+  const q = 'what are the side effects of creatine';
+  for (const bad of ['Creatine may cause muscle cramps. Take 3 to 5 g a day.', '- **Side effects:** bloating and cramps [R1]\n- Take 3 to 5 g a day.', '| Side effect | How often |\n|---|---|\n| Muscle cramps | some |\n| Weight gain | common |\n\nTake 3 to 5 g a day.']) {
+    const out = withoutUnsourced(bad, q);
+    assert.doesNotMatch(out, /cramp/i, bad); assert.match(out, /3 to 5 g a day/, bad);
+  }
+  for (const fine of ['There is no good evidence that creatine causes cramps.', 'Creatine does not cause muscle cramps.', 'It is a myth that creatine gives you cramps.']) assert.match(withoutUnsourced(fine, q), /cramps/, fine);
+  assert.match(withoutUnsourced('Period cramps can make training harder. Go easy.', 'can I train on my period'), /cramps/);
+  assert.equal(newTabNames('Look at your **Workout** and **Diet** tabs, then the diet tab.'), 'Look at your **Train** and **Food** tabs, then the Food tab.');
+  assert.equal(newTabNames('A diet plan and Workout 1'), 'A diet plan and Workout 1');
+});

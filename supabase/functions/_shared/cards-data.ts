@@ -980,6 +980,14 @@ With high blood pressure, or kidney or heart disease, ask your doctor before you
 - **Buy plain monohydrate,** one ingredient, from a proper seller.
 
 It is optional: training, food and sleep do more. With kidney disease, another illness, medicine or pregnancy, ask your doctor first. Do you reach your protein on most days?`, src: ['supplements-guide:b06', 'supplements-guide:b08', 'supplements-guide:b09', 'supplements-guide:b31', 'supplements-guide:b35'], from: `${ISSN}, creatine` },
+  { id: 'creatine-effects', ask: 'creatine side effects|what are the side effects of creatine|does creatine cause cramps|is creatine harmful', not: ['kidney', 'pregnancy', 'hypertension', 'diabetes', 'thyroid'],
+    say: `**A small rise in weight at first is the one side effect that studies report.** It is not fat.
+
+- **Cramps and dehydration:** studies in athletes found no sign that creatine causes them.
+- **How long is it safe?** Healthy people took it for up to 5 years in studies without harm. Several authors of that review work with makers of creatine, so I tell you that too.
+- **Keep to 3 to 5 g a day** of plain creatine monohydrate.
+
+With kidney disease, another illness, medicine or pregnancy, ask your doctor first. If something feels wrong after you start, stop and tell your doctor. Are you thinking of taking it?`, src: ['supplements-guide:b06', 'supplements-guide:b07', 'supplements-guide:b08', 'supplements-guide:b09'], from: `${ISSN}, creatine` },
   { id: 'pre-workout', ask: 'should i take pre workout|is pre workout safe|how much caffeine before gym|best pre workout drink|is pre workout powder bad|how many mg caffeine', not: ['hypertension', 'pregnancy', 'kidney'],
     say: `**You do not need one: coffee or tea about an hour before does the same job.** Caffeine helps endurance most, and strength a little.
 

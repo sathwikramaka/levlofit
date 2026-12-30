@@ -33,7 +33,7 @@ const _experience = {
 
 /// Room below a box while typing, so its hint is not hidden behind Continue (emulator walk 2026-12-30).
 const _hintRoom = EdgeInsets.fromLTRB(20, 20, 20, 120);
-const _restrictions = {
+const allergyNames = {
   'lactose': 'Milk allergy or lactose intolerance',
   'gluten': 'Gluten (coeliac or sensitivity)',
   'peanut': 'Peanuts',
@@ -1071,7 +1071,7 @@ class _OnboardingState extends State<Onboarding> {
           const SizedBox(height: 20),
           Text('Or pick all that apply', style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 12),
-          for (final MapEntry(key: r, value: label) in _restrictions.entries) ...[
+          for (final MapEntry(key: r, value: label) in allergyNames.entries) ...[
             ChoiceTile(
               title: label,
               selected: _avoid.contains(r),
@@ -1085,56 +1085,13 @@ class _OnboardingState extends State<Onboarding> {
           ],
           const SizedBox(height: 10),
           FieldLabel('Something else?', key: _part('other')),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: TextField(
-                  controller: _otherInput,
-                  scrollPadding: _hintRoom,
-                  maxLength: 40,
-                  textCapitalization: TextCapitalization.sentences,
-                  textInputAction: TextInputAction.done,
-                  enabled: _other.length < 10,
-                  onChanged: (_) => setState(() {}),
-                  onSubmitted: (_) => _addOther(),
-                  decoration: InputDecoration(
-                    hintText: 'e.g. sesame, mustard, kiwi',
-                    counterText: '',
-                    helperText: 'Use its English name, so I can find it in every meal.',
-                    helperMaxLines: 2,
-                    errorText: inEnglishLetters(_otherInput.text) ? null : 'Write the food in English, for example sesame.',
-                    errorMaxLines: 2,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 10),
-              SizedBox(
-                height: 48,
-                child: OutlinedButton(onPressed: _addOther, child: const Text('Add')),
-              ),
-            ],
+          OtherFoods(
+            input: _otherInput,
+            other: _other,
+            onTyped: () => setState(() {}),
+            onAdd: _addOther,
+            onRemove: (o) => setState(() => _other.remove(o)),
           ),
-          if (_other.where((o) => !knownFood(o)).firstOrNull case final odd?) ...[
-            const SizedBox(height: 8),
-            Text('I do not know "$odd". If that is not its English name, remove it and write it in English, so I can keep it out of your meals.', style: Theme.of(context).textTheme.bodySmall),
-          ],
-          if (_other.isNotEmpty) ...[
-            const SizedBox(height: 12),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final o in _other)
-                  InputChip(
-                    label: Text(o),
-                    onDeleted: () => setState(() => _other.remove(o)),
-                    deleteButtonTooltipMessage: 'Remove $o',
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                  ),
-              ],
-            ),
-          ],
         ];
 
       case _Step.kitchen:
@@ -1766,8 +1723,60 @@ String? planInWords(Map<String, dynamic> plan) {
   return '$what $week';
 }
 
+/// The box for a food that has no tile: at sign-up and in Build my plate.
+class OtherFoods extends StatelessWidget {
+  const OtherFoods({super.key, required this.input, required this.other, required this.onTyped, required this.onAdd, required this.onRemove});
+  final TextEditingController input;
+  final List<String> other;
+  final VoidCallback onTyped, onAdd;
+  final ValueChanged<String> onRemove;
+
+  @override
+  Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Expanded(
+            child: TextField(
+              controller: input,
+              scrollPadding: _hintRoom,
+              maxLength: 40,
+              textCapitalization: TextCapitalization.sentences,
+              textInputAction: TextInputAction.done,
+              enabled: other.length < 10,
+              onChanged: (_) => onTyped(),
+              onSubmitted: (_) => onAdd(),
+              decoration: InputDecoration(
+                hintText: 'e.g. sesame, mustard, kiwi',
+                counterText: '',
+                helperText: 'Use its English name, so I can find it in every meal.',
+                helperMaxLines: 2,
+                errorText: inEnglishLetters(input.text) ? null : 'Write the food in English, for example sesame.',
+                errorMaxLines: 2,
+              ),
+            ),
+          ),
+          const SizedBox(width: 10),
+          SizedBox(height: 48, child: OutlinedButton(onPressed: onAdd, child: const Text('Add'))),
+        ]),
+        if (other.where((o) => !knownFood(o)).firstOrNull case final odd?) ...[
+          const SizedBox(height: 8),
+          Text('I do not know "$odd". If that is not its English name, remove it and write it in English, so I can keep it out of your meals.', style: Theme.of(context).textTheme.bodySmall),
+        ],
+        if (other.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          Wrap(spacing: 8, runSpacing: 8, children: [
+            for (final o in other)
+              InputChip(
+                label: Text(o),
+                onDeleted: () => onRemove(o),
+                deleteButtonTooltipMessage: 'Remove $o',
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              ),
+          ]),
+        ],
+      ]);
+}
+
 /// Whether an allergy they typed holds an English food name. Not a block: a rare food is kept as they wrote it.
-@visibleForTesting
 bool knownFood(String text) => RegExp(
       r'\b(?:milk|dairy|lactose|whey|casein|paneer|curd|dahi|yog(?:h)?urt|cheese|butter|ghee|cream|eggs?|peanuts?|groundnuts?|nuts?|almonds?|cashews?|walnuts?|pistachios?|hazelnuts?|soya?|tofu|gluten|wheat|barley|rye|oats?|maida|roti|bread|rice|corn|maize|millets?|fish|salmon|tuna|sardines?|prawns?|shrimps?|crabs?|lobster|squid|shellfish|seafood|chicken|mutton|lamb|meat|turkey|duck|sesame|mustard|celery|fenugreek|cumin|coriander|turmeric|ginger|garlic|onions?|chil+i(?:es)?|pepper|cinnamon|kiwis?|mango(?:es)?|bananas?|apples?|oranges?|lemons?|citrus|grapes?|papayas?|pineapples?|strawberr(?:y|ies)|berr(?:y|ies)|watermelon|melon|peach(?:es)?|guavas?|pomegranates?|dates?|figs?|raisins?|avocados?|coconuts?|tomato(?:es)?|potato(?:es)?|brinjal|eggplant|aubergine|okra|spinach|mushrooms?|cabbage|cauliflower|broccoli|carrots?|beetroot|cucumber|peas?|beans?|lentils?|dal|chickpeas?|chana|rajma|legumes?|pulses?|seeds?|sunflower|flax(?:seeds?)?|chia|honey|sugar|chocolate|cocoa|coffee|tea|vinegar|yeast|alcohol|msg|spicy|fruits?|vegetables?)\b',
       caseSensitive: false,

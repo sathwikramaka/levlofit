@@ -137,7 +137,7 @@ class _DietScreenState extends State<_DietScreen> {
 
   Future<void> _openBuilder() async {
     HapticFeedback.selectionClick();
-    final changed = await Navigator.push<bool>(context, MaterialPageRoute(builder: (_) => _BuildMyPlate(data: widget.data, choices: _choices)));
+    final changed = await Navigator.push<bool>(context, MaterialPageRoute(builder: (_) => _BuildMyPlate(data: widget.data, choices: _choices, onSaved: widget.onChanged)));
     if (changed == true) widget.onChanged();
   }
 
@@ -172,7 +172,7 @@ class _DietScreenState extends State<_DietScreen> {
     try {
       final [rows as List, diet as _Json?] = await Future.wait<dynamic>([
         supabase.from('foods').select('code, name, tags, kcal, protein_g, carb_g, fat_g, fiber_g, ${microKeys.join(', ')}').inFilter('code', plannerCodes),
-        supabase.from('dietary_profiles').select('diet_type, diet_pace, budget_tier, budget_min_inr, budget_max_inr, cuisine_region, restrictions, supplements, other_supplements, protein_powder, health_conditions, whey_scoops, kitchen, cook_time, kitchen_equipment, kitchen_other, mess_meals').eq('user_id', supabase.auth.currentUser!.id).maybeSingle(),
+        supabase.from('dietary_profiles').select('diet_type, diet_pace, budget_tier, budget_min_inr, budget_max_inr, cuisine_region, restrictions, other_restrictions, supplements, other_supplements, protein_powder, health_conditions, whey_scoops, kitchen, cook_time, kitchen_equipment, kitchen_other, mess_meals').eq('user_id', supabase.auth.currentUser!.id).maybeSingle(),
       ]);
       fresh = true;
       unawaited(saveOfflineRows(uid, {'foods': rows, 'diet': diet}, key: offlineDiet));
@@ -879,12 +879,8 @@ PlateChoices plateChoices(Map<String, dynamic> account, {List<String>? localCond
       : (conditions: phone, scoops: phoneScoops, fromPhone: true);
 }
 
-/// Health step of Build my plate. Lactose and gluten change the food list (dietary_profiles.restrictions); the
-/// others are not diets Levlofit can plan without a clinician, so the plan shows a see-your-doctor note instead.
-const _foodConditions = [
-  ('lactose', 'Milk allergy or lactose intolerance', 'No milk, paneer, curd, ghee or whey; a protein shake becomes plant protein'),
-  ('gluten', 'Gluten intolerance', 'Wheat is left out: rice, millets, idli and dosa instead'),
-];
+/// Health step of Build my plate: not diets Levlofit can plan without a clinician, so the plan shows a see-your-doctor
+/// note instead.
 const _conditionNames = {
   'heart_condition': 'A heart condition or high blood pressure', // the sign-up screen's own words
   'diabetes': 'Diabetes',
@@ -926,8 +922,9 @@ const _paceOptions = [
 /// Build my plate: three short steps (budget; diet and region; health, protein powder and pace), then the plan is
 /// rebuilt. Pops true when the choices were saved.
 class _BuildMyPlate extends StatefulWidget {
-  const _BuildMyPlate({required this.data, required this.choices});
+  const _BuildMyPlate({required this.data, required this.choices, required this.onSaved});
   final _Data data;
+  final VoidCallback onSaved;
   final _Json choices;
 
   @override
@@ -946,6 +943,8 @@ class _BuildMyPlateState extends State<_BuildMyPlate> {
   late final _chosenSupps = {...((widget.choices['supplements'] as List?) ?? const []).cast<String>()};
   late final _own = [...((widget.choices['other_supplements'] as List?) ?? const []).cast<String>()];
   final _ownInput = TextEditingController();
+  late final _other = [...((widget.choices['other_restrictions'] as List?) ?? const []).cast<String>()];
+  final _otherInput = TextEditingController();
   // Starts where the Diet tab is: protein powder chosen at sign-up shows as its scoop, so saving here cannot lose it.
   late int _scoops = effectiveScoops(
       saved: widget.choices['whey_scoops'] as int? ?? 0,
@@ -965,7 +964,26 @@ class _BuildMyPlateState extends State<_BuildMyPlate> {
   void dispose() {
     _monthly.dispose();
     _ownInput.dispose();
+    _otherInput.dispose();
     super.dispose();
+  }
+
+  void _addOther() {
+    final v = _otherInput.text.trim();
+    if (v.length < 2 || _other.length >= 10 || !inEnglishLetters(v)) return;
+    setState(() {
+      if (!_other.any((o) => o.toLowerCase() == v.toLowerCase())) _other.add(v);
+      _otherInput.clear();
+    });
+  }
+
+  /// An allergy typed without tapping Add still counts; one I do not know stays on this page, with its hint.
+  void _next() {
+    if (_step == 1 && _otherInput.text.trim().length > 1) {
+      _addOther();
+      if (_other.isNotEmpty && !knownFood(_other.last)) return;
+    }
+    setState(() => _step++);
   }
 
   void _addOwn() {
@@ -981,7 +999,7 @@ class _BuildMyPlateState extends State<_BuildMyPlate> {
 
   bool get _ready => switch (_step) {
         0 => _d['budget_tier'] != null && (_d['budget_tier'] != 'custom' || (_ownMonthly ?? 0) >= 900),
-        1 => _d['diet_type'] != null,
+        1 => _d['diet_type'] != null && inEnglishLetters(_otherInput.text),
         _ => true,
       };
 
@@ -999,6 +1017,7 @@ class _BuildMyPlateState extends State<_BuildMyPlate> {
         'budget_min_inr': null,
         'budget_max_inr': _d['budget_tier'] == 'custom' ? dailyFromMonthly(_ownMonthly!) : null,
         'restrictions': _restrictions.toList(),
+        'other_restrictions': _other,
         'supplements': supps.toList(),
         'other_supplements': _own,
         'health_conditions': _conditions.toList(),
@@ -1017,6 +1036,7 @@ class _BuildMyPlateState extends State<_BuildMyPlate> {
             ? 'Your choices are saved, but your plan could not be rebuilt. Try again.'
             : 'Could not save. Check your connection and try again.');
       }
+      if (saved) widget.onSaved(); // an allergy counts from now on, also when the rebuild failed
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -1072,6 +1092,25 @@ class _BuildMyPlateState extends State<_BuildMyPlate> {
           ]),
           const SizedBox(height: 6),
           Text('Pick more than one to mix them.', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
+          const SizedBox(height: 20),
+          Text('Keep out of every meal', style: monoLabel(context)),
+          const SizedBox(height: 8),
+          Wrap(spacing: 8, runSpacing: 8, children: [
+            for (final MapEntry(key: k, value: title) in allergyNames.entries)
+              FilterChip(
+                label: Text(title),
+                selected: _restrictions.contains(k),
+                onSelected: (on) => setState(() => on ? _restrictions.add(k) : _restrictions.remove(k)),
+              ),
+          ]),
+          const SizedBox(height: 14),
+          OtherFoods(
+            input: _otherInput,
+            other: _other,
+            onTyped: () => setState(() {}),
+            onAdd: _addOther,
+            onRemove: (o) => setState(() => _other.remove(o)),
+          ),
         ],
       _ => [
           Text('All optional.', style: t.bodyMedium?.copyWith(color: c.onSurfaceVariant)),
@@ -1079,12 +1118,6 @@ class _BuildMyPlateState extends State<_BuildMyPlate> {
           Text('Health', style: monoLabel(context)),
           const SizedBox(height: 8),
           Wrap(spacing: 8, runSpacing: 8, children: [
-            for (final (k, title, _) in _foodConditions)
-              FilterChip(
-                label: Text(title),
-                selected: _restrictions.contains(k),
-                onSelected: (on) => setState(() => on ? _restrictions.add(k) : _restrictions.remove(k)),
-              ),
             for (final MapEntry(key: k, value: title) in _conditionNames.entries)
               FilterChip(
                 label: Text(title),
@@ -1093,7 +1126,7 @@ class _BuildMyPlateState extends State<_BuildMyPlate> {
               ),
           ]),
           const SizedBox(height: 6),
-          Text('Milk and gluten change your food. The others add a note to check the plan with your doctor.',
+          Text('Your meals then come with a note to show them to your doctor.',
               style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
           const SizedBox(height: 20),
           Text('Protein powder a day', style: monoLabel(context)),
@@ -1177,7 +1210,7 @@ class _BuildMyPlateState extends State<_BuildMyPlate> {
             ],
             Expanded(
               child: FilledButton(
-                onPressed: !_ready || _saving ? null : (last ? _build : () => setState(() => _step++)),
+                onPressed: !_ready || _saving ? null : (last ? _build : _next),
                 child: Text(_saving ? 'Building your plate...' : (last ? 'Build my 7-day plate' : 'Next')),
               ),
             ),

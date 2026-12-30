@@ -7,7 +7,7 @@
 import 'dart:math' as math;
 import 'dart:typed_data';
 
-import 'package:flutter/foundation.dart' show compute;
+import 'package:flutter/foundation.dart' show compute, visibleForTesting;
 
 /// [fatKnown] is false when the food table has no usable fat value: [fat] then reads 0 for the planner's sums,
 /// but no fat percentage is ever shown for a day that includes the food.
@@ -2181,12 +2181,60 @@ const _powderTags = {'whey': ['dairy'], 'pea': <String>[], 'soy': ['soy'], 'yeas
 const powderShort = {'whey': 'Whey', 'pea': 'Pea', 'soy': 'Soy', 'yeast': 'Yeast', 'plant': 'Other plant', 'egg': 'Egg white'};
 List<String> powderChoices(Set<String> excluded) => [for (final MapEntry(key: k, value: tags) in _powderTags.entries) if (!tags.any(excluded.contains)) k];
 
-/// The powder food tags a diet and its allergies keep out, before the plan engine has built its own list.
+const _glutenTags = ['wheat', 'barley', 'rye', 'oats'];
+
+/// The food tags a diet and its allergies keep out, before the plan engine has built its own list.
 Set<String> foodTagsOut(String? diet, Iterable<String> restrictions) => {
       if (diet == 'vegan') ...['dairy', 'egg'],
       if (diet == 'vegetarian') 'egg',
-      for (final r in restrictions) r == 'lactose' ? 'dairy' : r,
+      for (final r in restrictions) ...switch (r) { 'lactose' => const ['dairy'], 'gluten' => _glutenTags, _ => [r] },
     };
+
+/// Words typed as an allergy that name a whole food group: the plan engine's OTHER_WORD_TAGS, kept the same by a test.
+@visibleForTesting
+const otherWordTags = <String, List<String>>{
+  'milk': ['dairy'], 'dairy': ['dairy'], 'lactose': ['dairy'], 'whey': ['dairy'], 'paneer': ['dairy'], 'curd': ['dairy'], 'dahi': ['dairy'],
+  'cheese': ['dairy'], 'ghee': ['dairy'], 'casein': ['dairy'],
+  'egg': ['egg'], 'eggs': ['egg'],
+  'peanut': ['peanut'], 'peanuts': ['peanut'], 'groundnut': ['peanut'], 'groundnuts': ['peanut'],
+  'nut': ['tree_nut', 'peanut'], 'nuts': ['tree_nut', 'peanut'], 'tree nut': ['tree_nut'], 'tree nuts': ['tree_nut'],
+  'soy': ['soy'], 'soya': ['soy'], 'tofu': ['soy'],
+  'gluten': _glutenTags, 'coeliac': _glutenTags, 'celiac': _glutenTags, 'wheat': ['wheat'], 'oats': ['oats'], 'oat': ['oats'],
+  'fish': ['fish'], 'prawn': ['shellfish'], 'prawns': ['shellfish'], 'shrimp': ['shellfish'], 'shellfish': ['shellfish'], 'crab': ['shellfish'],
+  'chicken': ['poultry'], 'mutton': ['meat'], 'meat': ['meat'],
+  'mungfali': ['peanut'], 'mungphali': ['peanut'], 'moongfali': ['peanut'], 'moongphali': ['peanut'], 'singdana': ['peanut'], 'shengdana': ['peanut'],
+  'badam': ['tree_nut'], 'kaju': ['tree_nut'], 'akhrot': ['tree_nut'], 'pista': ['tree_nut'], 'doodh': ['dairy'], 'anda': ['egg'], 'ande': ['egg'],
+  'gehun': ['wheat'], 'gehu': ['wheat'], 'maida': ['wheat'], 'machli': ['fish'], 'machhli': ['fish'], 'jhinga': ['shellfish'],
+};
+
+/// The food tags in words typed as an allergy: tagsFromWords in the plan engine, rule for rule.
+Set<String> tagsFromWords(Iterable<String> words) {
+  final out = <String>{};
+  for (final w in words) {
+    final text = ' ${w.toLowerCase().replaceAll(RegExp('[^a-z ]+'), ' ').replaceAll(RegExp(r'\b(coconut|soy|soya|almond|oat|rice|cashew|peanut) milk\b'), ' ')} ';
+    final noTree = text.replaceAll(RegExp(' tree nuts? '), ' ');
+    for (final MapEntry(key: word, value: tags) in otherWordTags.entries) {
+      if ((word == 'nut' || word == 'nuts' ? noTree : text).contains(' $word ')) out.addAll(tags);
+    }
+  }
+  return out;
+}
+
+/// A stored plan with the allergies saved now. A plan keeps the exclusions of the day it was built, so one built before
+/// "coeliac" or "mungfali" was known, or before an allergy was added, would still plan that food. It only ever adds: a food
+/// allowed again comes back when the plan is built again.
+Map<String, dynamic> withAllergies(Map<String, dynamic> plan, {required Iterable<String> restrictions, required Iterable<String> other}) {
+  final food = (plan['nutrition'] as Map).cast<String, dynamic>();
+  List<String> all(String key, Iterable<String> more) => {...((food[key] as List?) ?? const []).cast<String>(), ...more}.toList();
+  return {
+    ...plan,
+    'nutrition': {
+      ...food,
+      'excludedFoodTags': all('excludedFoodTags', {...foodTagsOut(null, restrictions), ...tagsFromWords(other)}),
+      'customExclusions': all('customExclusions', [for (final o in other) o.trim().toLowerCase()]),
+    },
+  };
+}
 
 DayPlan addShake(DayPlan d, int scoops, {required double kcal, required double protein, required bool plant, String? powder}) {
   if (scoops <= 0) return d;

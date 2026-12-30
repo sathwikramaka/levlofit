@@ -312,7 +312,7 @@ export function simpleQuestion(message: string, before: string[] = []): Simple |
 }
 
 export type Them = {
-  firstName: string | null; newChat: boolean;
+  firstName: string | null; newChat: boolean; age?: number | null;
   session: boolean | null; // today has a session; null when the app sent none and it is not known
   logged: boolean | null; waterMl: number | null;
   health: boolean; // a saved condition, pregnancy or a medical hold

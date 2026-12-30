@@ -1547,7 +1547,7 @@ If you feel like this on most days, or it changes how you eat, please talk to a 
     source: 'Levlofit coaching guidance',
   },
   {
-    id: 'bad-air', need: [/\b(?:aqi|air quality|bad air|air (?:is |feels |looks )?(?:so |very |really |too )?(?:bad|dirty|poor|polluted)|pollut\w*|smog)\b/, /\b(?:run\w*|jog\w*|walk\w*|train\w*|work-?outs?|exercis\w*|cycl\w*|outside|outdoors?|session)\b/], words: 'yesterday tomorrow was were will be indian india us american scale min mins minutes minute am pm km morning evening skip should poor dirty really too today\'s aqi air quality is it bad pollution polluted smog very high so today now outside outdoors outdoor run running jog jogging walk walking train training workout exercise cycle cycling session can should i do my in the when how to safe ok go for a with mask or indoors inside delhi mumbai city what about over above',
+    id: 'bad-air', need: [/\b(?:aqi|air quality|bad air|air (?:is |feels |looks )?(?:so |very |really |too )?(?:bad|dirty|poor|polluted)|pollut\w*|smog)\b/, /\b(?:run\w*|jog\w*|walk\w*|train\w*|work-?outs?|exercis\w*|cycl\w*|outside|outdoors?|session)\b/], words: 'i\'m im years yrs old age aged yesterday tomorrow was were will be indian india us american scale min mins minutes minute am pm km morning evening skip should poor dirty really too today\'s aqi air quality is it bad pollution polluted smog very high so today now outside outdoors outdoor run running jog jogging walk walking train training workout exercise cycle cycling session can should i do my in the when how to safe ok go for a with mask or indoors inside delhi mumbai city what about over above',
     not: /\b(?:asthma|wheez\w*|cough\w*|breathless|chest|pregnan\w*)\b/, anyone: true,
     // The two scales differ: fine dust of 60 is 100 in India and over 150 in the US, so both columns, from both governments' limits.
     fact: 'AQI: everyone shorter and easier from 151 on the US scale or 101 on the Indian one; indoors above 200 (US) or 300 (India) (AirNow; Government of India).',
@@ -2009,7 +2009,7 @@ Until then, eat your planned meals and do not cut anything.`;
 *Source: Helms, Journal of the International Society of Sports Nutrition, 2014.*`;
 }
 
-export function commonAnswer(message: string, p: { health: boolean; conditions: string[]; badBack?: boolean; injured?: boolean; names: (text: string) => boolean }, before = ''): string | null {
+export function commonAnswer(message: string, p: { health: boolean; conditions: string[]; badBack?: boolean; injured?: boolean; age?: number | null; names: (text: string) => boolean }, before = ''): string | null {
   // "How many eggs did I eat this week?" is about their log.
   if (message.length > 160 || /\n/.test(message.trim()) || /\b(?:did|have) i (?:eat|eaten|have|had|drink|drunk|log\w*|sleep|slept|walk\w*|burn\w*|train\w*|do|done|lift\w*|take|taken|reach\w*|hit|lose|lost|gain\w*)\b|\bam i (?:on|short|over|under|eating|getting|at|walking|training|sleeping|drinking|doing enough)\b/i.test(message)) return null;
   // "Is whey safe for my kidneys?", then "When should I drink it?"
@@ -2039,11 +2039,13 @@ export function commonAnswer(message: string, p: { health: boolean; conditions: 
   // Two possible numbers ("80 yesterday, 320 today"): the table alone. The scale is not known, so the stricter one counts.
   const others = (t.match(/(?<!\bi(?:'m| am) )\b\d{2,3}\b(?! ?(?:am|pm|min\w*|km|k|years?|days?)\b)/g) ?? []).length;
   if (aqi >= 10 && others === 1) {
+    // Both governments name older adults beside heart and lung disease, without an age: from 60 is our own line. An age in the message goes first.
+    const said = /\bi(?:'m| am) (\d{2})\b(?! ?(?:kg|kgs|kilos?|weeks?|days?|months?|min\w*|km|%))/.exec(t)?.[1], older = Number(said ?? p.age ?? 0) >= 60, careful = p.health || older;
     const level = aqi > 300 ? 4 : aqi > 200 ? 3 : aqi > 100 ? 2 : aqi > 50 ? 1 : 0;
-    const say = p.health
+    const say = careful
       ? level === 4 ? 'stay indoors and keep today light.' : level >= 2 ? 'train indoors today.' : level ? 'only a shorter and easier session outside.' : 'yes, if you feel well.'
       : level >= 3 ? 'train indoors today.' : level === 2 ? 'only a shorter and easier session outside, or train indoors.' : level ? 'yes for most people.' : 'yes.';
-    return `**At ${aqi}, ${say}**${p.health ? ' With a health condition, the limits are lower for you.' : ''} I take the stricter of the two scales, because I do not know which one your app uses.\n\n${answer.slice(answer.indexOf('|'))}\n\n*Source: ${c.source}.*`;
+    return `**At ${aqi}, ${say}**${p.health ? ' With a health condition, the limits are lower for you.' : older ? ' From about 60, the limits are lower for you.' : ''} I take the stricter of the two scales, because I do not know which one your app uses.\n\n${answer.slice(answer.indexOf('|'))}\n\n*Source: ${c.source}.*`;
   }
   // "Which fruit has the least sugar?" is not answered by "fruit is good for you" alone.
   if (c.id === 'fruit' && /\b(?:least|lowest|less|low|most|highest)\b/.test(t) && /\bsugar\b/.test(t)) return `I have no checked sugar figures fruit by fruit, and you do not need them to choose. Take the whole fruit you like and can get.\n\n${answer}\n\n*Source: ${c.source}.*`;

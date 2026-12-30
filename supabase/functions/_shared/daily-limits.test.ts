@@ -75,3 +75,14 @@ test('what the whole papers add to the short answers', () => {
     ['Can I start weight training at 65?', /Strength work alone was not shown/],
   ] as [string, RegExp][]) assert.match(commonAnswer(q, well) ?? 'none', says, q);
 });
+
+test('bad air: the headline follows the age, from the profile or the message, and matches the table', () => {
+  const at = (q: string, age: number | null, health = false) => commonAnswer(q, { ...well, health, age }) ?? 'none';
+  const q = 'AQI is 180 today, should I run outside?';
+  assert.match(at(q, 62), /\*\*At 180, train indoors today\.\*\* From about 60/);
+  assert.match(at(q, 30), /\*\*At 180, only a shorter and easier session outside/);
+  assert.match(at(q, null), /only a shorter and easier session outside/);
+  assert.match(at("I'm 62, AQI is 180 today, should I run outside?", null), /train indoors today/);
+  assert.match(at(q, 62, true), /With a health condition/);
+  assert.doesNotMatch(at(q, 62, true), /From about 60/);
+});
