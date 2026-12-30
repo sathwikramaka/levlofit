@@ -296,20 +296,22 @@ Wrists, elbows and shoulders take a lot here, so build up slowly and stop if som
 What do you have at home: a bar, a band, a heavy bag?`, src: ['home-training-guide:b04', 'home-training-guide:b12', 'home-training-guide:b08', 'calisthenics-ladders:b06', 'calisthenics-ladders:b10'], from: 'a trial of push-ups and bench press in 18 men' },
   // ---- running and cardio ----
   { id: 'race-plan', ask: 'how do i train for a race: 5k, 10k or marathon|how to train for 10k|how to train for a 5k|preparing for a half marathon|i want to run a marathon how to start|how many weeks to train for 10 km|half marathon training plan|running plan for first race', hard: true, loads: ['knee', 'ankle'],
-    say: `**Give yourself the weeks, and keep most of the running easy.** From our coaching practice:
+    say: `**Give yourself the weeks, and keep most of the running easy.** The weeks count from a longest run of 5 km that grows by 10% a week; this is a sum, not a study:
 
 | Goal | Weeks | What matters |
 |---|---|---|
-| First 5 km, from walking | 8 to 10 | 1 minute run, 2 minutes walk, on 3 days |
-| 10 km | 10 to 12 | easy runs, a long run up to about 15 km |
-| Half marathon | 12 to 16 | easy runs, a long run up to 18 to 20 km |
-| Marathon | 16 to 20 | a long run up to 30 to 35 km |
+| First 5 km, from walking | 9 or more | 1 minute run, 2 minutes walk, on 3 days |
+| 10 km | about 8 | easy runs, and a long run you build up slowly |
+| Half marathon | about 16 | runners with more than 32 km a week, and a longest run over 21 km, finished faster |
+| Marathon | about 17 or more | under 40 km a week, or a longest run under 25 km, went with slower times |
+
+Add two easier weeks before a half marathon or marathon.
 
 - **At most one hard run a week;** on the others you can talk.
 - **Longest run:** at most about 10% longer than your longest of the past month.
 - **Keep two strength sessions a week.** They made runners more economical.
 
-When is the race, and how far did you run last week?`, src: ['endurance-training:b23', 'endurance-training:b17', 'endurance-training:b05', 'endurance-training:b19', 'running-guide:b17'], from: 'studies in runners, and Levlofit\'s own coaching guidance' },
+When is the race, and how far did you run last week?`, src: ['endurance-training:b23', 'endurance-training:b17', 'endurance-training:b05', 'endurance-training:b19', 'running-guide:b17'], from: 'studies in runners, one of them with 997 people training for a half marathon or marathon, and the NHS Couch to 5K plan' },
   { id: 'taper', ask: 'my race is next week, how should i train|race is next week how should i train|last week before marathon what to do|how to taper before a race|should i run the day before the race|two weeks to my half marathon', hard: true,
     say: `**Run less, but keep a little of your faster running.** The best taper in studies lasted about two weeks, with 41 to 60% less distance and the same pace.
 

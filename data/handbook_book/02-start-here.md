@@ -40,12 +40,12 @@ Week 4 | Hit your protein target on most days. Weigh in once a week, same time o
 Going to the gym once a week, every week, beats a perfect plan you drop. Habits grow from repetition, not motivation. See [[sustainable-habits|Building habits that last]].
 
 ## How fast change really comes
-:: bars Realistic first-year changes | per month | -
-Muscle, men new to training | 0.9 | about 0.5 to 1 kg a month in the first year, then slower
-Muscle, women new to training | 0.45 | about half of that in kilos, but the same as a share of the muscle you start with
+:: bars Average changes in the first months | per month | {westcott2012}
+Muscle, men | 0.6 | about 1.5 kg in roughly ten weeks of lifting, over 111 studies
+Muscle, adults in general | 0.6 | about 1.4 kg in ten weeks; women gain the same share of the muscle they start with
 Fat loss, sustainable pace | 2.5 | 0.5 to 1% of body weight a week (about 2 to 3 kg a month for a 70 kg person)
 ::
-These are rough planning figures from coaching experience, at the hopeful end, not promises; genetics, age, sleep and how well you eat all move them. In trials, men of 18 to 40 gained about 1.5 kg of lean mass, muscle with its water, in roughly ten weeks of lifting. {benito2020} Measured against their own starting size, men and women grow the same. {refalo2025} Visible change usually needs 2 to 3 months. Muscle comes slower than most people expect; fat loss comes faster than muscle gain. Losing fat and gaining muscle at the same time is possible for beginners and people returning after a break, but slower than doing one at a time. See [[weight-change-answers|Losing and gaining weight: your questions]].
+These are averages from studies of the first months, not promises, and it gets slower later; genetics, age, sleep and how well you eat all move them. In trials, men of 18 to 40 gained about 1.5 kg of lean mass, muscle with its water, in roughly ten weeks of lifting. {benito2020} Measured against their own starting size, men and women grow the same. {refalo2025} Muscle comes slower than most people expect; fat loss comes faster than muscle gain. Losing fat and gaining muscle at the same time is possible for beginners and people returning after a break, but slower than doing one at a time. See [[weight-change-answers|Losing and gaining weight: your questions]].
 
 ## Every goal is made of the same parts
 Whatever you want, it breaks down into some mix of these:

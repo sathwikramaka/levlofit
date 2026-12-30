@@ -268,6 +268,7 @@
   "minutes": 5,
   "sources": {
    "who2020": "Bull FC et al. World Health Organization 2020 guidelines on physical activity and sedentary behaviour. Br J Sports Med 2020;54:1451-1462.",
+   "westcott2012": "Westcott WL. Resistance training is medicine: effects of strength training on health. Curr Sports Med Rep 2012;11(4):209-216. doi:10.1249/JSR.0b013e31825dabb8",
    "benito2020": "Benito PJ et al. A Systematic Review with Meta-Analysis of the Effect of Resistance Training on Whole-Body Muscle Growth in Healthy Adult Males. IJERPH 2020;17(4):1285. doi:10.3390/ijerph17041285",
    "refalo2025": "Refalo MC et al. Sex differences in absolute and relative changes in muscle size following resistance training in healthy adults: a systematic review with Bayesian meta-analysis. PeerJ 2025;13:e19042.",
    "shojaa2020": "Shojaa M, von Stengel S, Schoene D, et al. Effect of exercise training on bone mineral density in post-menopausal women: a systematic review and meta-analysis of intervention studies. Front Physiol 2020;11:652. doi:10.3389/fphys.2020.00652",
@@ -439,18 +440,18 @@
    },
    {
     "t": "bars",
-    "title": "Realistic first-year changes",
+    "title": "Average changes in the first months",
     "unit": "per month",
     "items": [
      {
-      "label": "Muscle, men new to training",
-      "value": 0.9,
-      "note": "about 0.5 to 1 kg a month in the first year, then slower"
+      "label": "Muscle, men",
+      "value": 0.6,
+      "note": "about 1.5 kg in roughly ten weeks of lifting, over 111 studies"
      },
      {
-      "label": "Muscle, women new to training",
-      "value": 0.45,
-      "note": "about half of that in kilos, but the same as a share of the muscle you start with"
+      "label": "Muscle, adults in general",
+      "value": 0.6,
+      "note": "about 1.4 kg in ten weeks; women gain the same share of the muscle they start with"
      },
      {
       "label": "Fat loss, sustainable pace",
@@ -458,11 +459,11 @@
       "note": "0.5 to 1% of body weight a week (about 2 to 3 kg a month for a 70 kg person)"
      }
     ],
-    "source": null
+    "source": "westcott2012"
    },
    {
     "t": "p",
-    "text": "These are rough planning figures from coaching experience, at the hopeful end, not promises; genetics, age, sleep and how well you eat all move them. In trials, men of 18 to 40 gained about 1.5 kg of lean mass, muscle with its water, in roughly ten weeks of lifting. {benito2020} Measured against their own starting size, men and women grow the same. {refalo2025} Visible change usually needs 2 to 3 months. Muscle comes slower than most people expect; fat loss comes faster than muscle gain. Losing fat and gaining muscle at the same time is possible for beginners and people returning after a break, but slower than doing one at a time. See [[weight-change-answers|Losing and gaining weight: your questions]]."
+    "text": "These are averages from studies of the first months, not promises, and it gets slower later; genetics, age, sleep and how well you eat all move them. In trials, men of 18 to 40 gained about 1.5 kg of lean mass, muscle with its water, in roughly ten weeks of lifting. {benito2020} Measured against their own starting size, men and women grow the same. {refalo2025} Muscle comes slower than most people expect; fat loss comes faster than muscle gain. Losing fat and gaining muscle at the same time is possible for beginners and people returning after a break, but slower than doing one at a time. See [[weight-change-answers|Losing and gaining weight: your questions]]."
    },
    {
     "t": "h2",
@@ -8227,6 +8228,7 @@
   "sources": {
    "hall2017": "Hall KD, Guo J. Obesity energetics: body weight regulation and the effects of diet composition. Gastroenterology 2017;152(7):1718-1727.",
    "lichtman1992": "Lichtman SW et al. Discrepancy between self-reported and actual caloric intake and exercise in obese subjects. N Engl J Med 1992;327(27):1893-1898.",
+   "iraki2019": "Iraki J, Fitschen P, Espinar S, Helms E. Nutrition recommendations for bodybuilders in the off-season: a narrative review. Sports 2019;7(7):154.",
    "polidori2016": "Polidori D et al. How Strongly Does Appetite Counter Weight Loss? Quantification of the Feedback Control of Human Energy Intake. Obesity 2016;24(11):2289-2295. doi:10.1002/oby.21653",
    "barakat2020": "Barakat C, Pearson J, Escalante G, Campbell B, De Souza EO. Body recomposition: can trained individuals build muscle and lose fat at the same time? Strength Cond J 2020;42(5):7-21.",
    "garthe2011": "Garthe I, Raastad T, Refsnes PE, Koivisto A, Sundgot-Borgen J. Effect of two different weight-loss rates on body composition and strength and power-related performance in elite athletes. Int J Sport Nutr Exerc Metab 2011;21(2):97-104.",
@@ -8334,7 +8336,7 @@
      },
      {
       "title": "Adjust by goal",
-      "text": "About 10 to 20% below maintenance to lose, about 5 to 15% above to gain. Very thin people need more: 300 to 500 kcal a day."
+      "text": "To lose, Levlofit sets 10 to 20% below maintenance. To gain, a review for bodybuilders advises 10 to 20% above {iraki2019}; Levlofit uses 5 to 15%, to keep fat gain small. Very thin people need more: 300 to 500 kcal a day."
      },
      {
       "title": "Weigh in regularly",
@@ -19060,6 +19062,7 @@
    "blagrove2018": "Blagrove RC, Howatson G, Hayes PR. Effects of strength training on the physiological determinants of middle- and long-distance running performance: a systematic review. Sports Med 2018;48(5):1117-1149. doi:10.1007/s40279-017-0835-7",
    "llanos2024": "Llanos-Lagos C et al. The Effect of Strength Training Methods on Middle-Distance and Long-Distance Runners' Athletic Performance: A Systematic Review with Meta-analysis. Sports Med 2024;54(7):1801-1833. doi:10.1007/s40279-024-02018-z",
    "nhsc25k": "NHS. Get running with Couch to 5K. Better Health.",
+   "fokkema2020": "Fokkema T et al. Training for a (half-)marathon: Training volume and longest endurance run related to performance and running injuries. Scand J Med Sci Sports 2020;30(9):1692-1704. doi:10.1111/sms.13725",
    "bosquet2007": "Bosquet L, Montpetit J, Arvisais D, Mujika I. Effects of tapering on performance: a meta-analysis. Med Sci Sports Exerc 2007;39(8):1358-1365. doi:10.1249/mss.0b013e31806010e0",
    "jeukendrup2014": "Jeukendrup A. A step towards personalized sports nutrition: carbohydrate intake during exercise. Sports Med 2014;44(Suppl 1):S25-S33. doi:10.1007/s40279-014-0148-z",
    "kerksick2017": "Kerksick CM et al. International Society of Sports Nutrition position stand: nutrient timing. J Int Soc Sports Nutr 2017;14:33."
@@ -19104,6 +19107,10 @@
      [
       "Failure",
       "The point in a set where you cannot do one more rep with good form, even if you try"
+     ],
+     [
+      "Taper",
+      "Training less in the last days or weeks before a race or test, so that you start fresh"
      ]
     ],
     "auto": true
@@ -19251,7 +19258,7 @@
    },
    {
     "t": "p",
-    "text": "These ranges are common coaching practice, not research findings. Beginners should stay at the low end, and your Levlofit plan sets your own sessions."
+    "text": "The figures come from the studies named in the table. Those runners were watched, not put on a plan. Where it says so, we found no proven amount. The weeks are a sum, not a study: a longest run of 5 km that grows by 10% a week. Your Levlofit plan sets your own sessions."
    },
    {
     "t": "rows",
@@ -19270,27 +19277,27 @@
      ],
      [
       "Faster 5 km",
-      "20 to 40 km",
+      "No proven distance; build on what you run now",
       "One interval session, one tempo run, one long run",
-      "8 to 12 weeks"
+      "No proven length"
      ],
      [
       "10 km",
-      "30 to 50 km",
-      "Threshold intervals, a long run of up to about 15 km",
-      "10 to 12 weeks"
+      "No proven distance; build on what you run now",
+      "Threshold intervals and a long run you build up slowly",
+      "About 8 weeks"
      ],
      [
       "Half marathon",
-      "35 to 60 km",
-      "Tempo runs, a long run of up to 18 to 20 km",
-      "12 to 16 weeks"
+      "Runners with more than 32 km a week finished faster {fokkema2020}",
+      "Tempo runs, and a longest run of over 21 km went with faster times {fokkema2020}",
+      "About 16 weeks, then taper for two weeks before the half marathon"
      ],
      [
       "Marathon",
-      "50 to 90 km",
-      "A long run of up to 30 to 35 km, race-pace segments",
-      "16 to 20 weeks"
+      "Under 40 km a week went with slower times, over 65 km with faster ones {fokkema2020}",
+      "Race-pace parts, and a longest run of 25 km or more: shorter went with slower times {fokkema2020}",
+      "About 17 weeks to reach 25 km, then taper for two weeks"
      ]
     ]
    },
@@ -20209,30 +20216,30 @@
    },
    {
     "t": "p",
-    "text": "These are common coaching amounts for a session, counted in foot contacts. Start at the low end."
+    "text": "The jump counts follow the pooled studies above, where the best programmes used more than 50 jumps a session. No study we found sets an amount for each level, so start low and build up."
    },
    {
     "t": "rows",
     "head": [
      "Level",
      "Examples",
-     "Foot contacts a session"
+     "Jumps a session"
     ],
     "rows": [
      [
       "Beginner",
       "Squat jumps, box jumps landing softly, skipping, pogo hops",
-      "60 to 100"
+      "Fewer than 50, landing softly"
      ],
      [
       "Intermediate",
       "Repeated broad jumps, lateral bounds, single-leg hops",
-      "100 to 120"
+      "About 50"
      ],
      [
       "Advanced",
       "Depth jumps, bounding, single-leg depth work",
-      "120 to 140, fewer for depth jumps"
+      "More than 50, fewer for depth jumps {saez2009}"
      ]
     ]
    },
@@ -20337,6 +20344,7 @@
   "minutes": 3,
   "sources": {
    "pelland2025": "Pelland JC et al. The resistance training dose response: meta-regressions exploring the effects of weekly volume and frequency on muscle hypertrophy and strength gains. Sports Med 2025;56(2):481-505. doi:10.1007/s40279-025-02344-w",
+   "bazvalle2022": "Baz-Valle E et al. A Systematic Review of The Effects of Different Resistance Training Volumes on Muscle Hypertrophy. J Hum Kinet 2022;81:199-210. doi:10.2478/hukin-2022-0017",
    "sodal2023": "Sødal LK, Kristiansen E, Larsen S, van den Tillaar R. Effects of drop sets on skeletal muscle hypertrophy: a systematic review and meta-analysis. Sports Med Open 2023;9:66. doi:10.1186/s40798-023-00620-5",
    "zhang2025": "Zhang X et al. Superset Versus Traditional Resistance Training Prescriptions: A Systematic Review and Meta-analysis Exploring Acute and Chronic Effects on Mechanical, Metabolic, and Perceptual Variables. Sports Med 2025;55(4):953-975. doi:10.1007/s40279-025-02176-8",
    "openstax2022": "Betts JG et al. Anatomy and Physiology, 2nd edition. Houston: OpenStax, Rice University, 2022."
@@ -20435,7 +20443,7 @@
     "rows": [
      [
       "Beginner, under a year",
-      "4 to 10",
+      "4 to 10 {pelland2025}",
       "2 to 3"
      ],
      [
@@ -20445,7 +20453,7 @@
      ],
      [
       "Advanced, over 3 years",
-      "12 to 20, in planned blocks",
+      "12 to 20, in planned blocks {bazvalle2022}",
       "4 to 6"
      ]
     ]
@@ -23906,7 +23914,7 @@
    },
    {
     "t": "p",
-    "text": "Each chapter cites its sources by number where they are used, and lists them at its end. This chapter gathers all 301 of them in alphabetical order, so you can see the whole evidence base in one place."
+    "text": "Each chapter cites its sources by number where they are used, and lists them at its end. This chapter gathers all 304 of them in alphabetical order, so you can see the whole evidence base in one place."
    },
    {
     "t": "p",
@@ -23934,6 +23942,7 @@
      "Bass LS et al. Insights Into the Pathophysiology of Cellulite: A Review. Dermatol Surg 2020;46 Suppl 1:S77-S85. doi:10.1097/dss.0000000000002388",
      "Batsis JA et al. A Systematic Review of Dietary Supplements and Alternative Therapies for Weight Loss. Obesity 2021;29(7):1102-1113. doi:10.1002/oby.23110",
      "Bauer J et al. Evidence-based recommendations for optimal dietary protein intake in older people: a position paper from the PROT-AGE Study Group. J Am Med Dir Assoc 2013;14(8):542-559. doi:10.1016/j.jamda.2013.05.021",
+     "Baz-Valle E et al. A Systematic Review of The Effects of Different Resistance Training Volumes on Muscle Hypertrophy. J Hum Kinet 2022;81:199-210. doi:10.2478/hukin-2022-0017",
      "Behm DG et al. Acute effects of muscle stretching on physical performance, range of motion, and injury incidence in healthy active individuals: a systematic review. Appl Physiol Nutr Metab 2016;41(1):1-11.",
      "Bell L et al. Integrating deloading into strength and physique sports training programmes: an international Delphi consensus approach. Sports Med Open 2023;9:87. doi:10.1186/s40798-023-00633-0",
      "Bellini A et al. The Effects of Postprandial Walking on the Glucose Response after Meals with Different Characteristics. Nutrients 2022;14(5):1080. doi:10.3390/nu14051080",
@@ -23981,6 +23990,7 @@
      "Faigenbaum AD et al. Youth resistance training: updated position statement paper from the National Strength and Conditioning Association. J Strength Cond Res 2009;23(5 Suppl):S60-S79.",
      "Feito Y, Burrows EK, Tabb LP. A 4-year analysis of the incidence of injuries among CrossFit-trained participants. Orthop J Sports Med 2018;6(10):2325967118803100. doi:10.1177/2325967118803100",
      "Ferreira RM et al. The Effects of Massage Guns on Performance and Recovery: A Systematic Review. J Funct Morphol Kinesiol 2023;8(3):138. doi:10.3390/jfmk8030138",
+     "Fokkema T et al. Training for a (half-)marathon: Training volume and longest endurance run related to performance and running injuries. Scand J Med Sci Sports 2020;30(9):1692-1704. doi:10.1111/sms.13725",
      "Food and Agriculture Organization. Food energy: methods of analysis and conversion factors. FAO Food and Nutrition Paper 77. Rome: FAO, 2003.",
      "Fragala MS, Cadore EL, Dorgo S, Izquierdo M, Kraemer WJ, Peterson MD, Ryan ED. Resistance training for older adults: position statement from the National Strength and Conditioning Association. J Strength Cond Res 2019;33(8):2019-2052. doi:10.1519/JSC.0000000000003230",
      "Frandsen JSB et al. How much running is too much? Identifying high-risk running sessions in a 5200-person cohort study. Br J Sports Med 2025;59(17):e109380. doi:10.1136/bjsports-2024-109380",
@@ -24204,6 +24214,7 @@
      "Watson NF et al. Recommended amount of sleep for a healthy adult: a joint consensus statement of the AASM and SRS. J Clin Sleep Med 2015;11(6):591-592.",
      "Wattanapisit A et al. Summary and application of the WHO 2020 physical activity guidelines for patients with essential hypertension in primary care. Heliyon 2022;8(10):e11259. doi:10.1016/j.heliyon.2022.e11259",
      "Werneck FZ et al. Exercise training improves quality of life in women with subclinical hypothyroidism: a randomized clinical trial. Arch Endocrinol Metab 2018;62(5):530-536. doi:10.20945/2359-3997000000073",
+     "Westcott WL. Resistance training is medicine: effects of strength training on health. Curr Sports Med Rep 2012;11(4):209-216. doi:10.1249/JSR.0b013e31825dabb8",
      "Wiecha S et al. Physical therapies for delayed-onset muscle soreness: an umbrella and mapping systematic review with meta-meta-analysis. Sports Med 2025;55:1183-1212. doi:10.1007/s40279-025-02187-5",
      "Wiewelhove T, Döweling A, Schneider C, et al. A meta-analysis of the effects of foam rolling on performance and recovery. Front Physiol 2019;10:376. doi:10.3389/fphys.2019.00376",
      "Williams TD, Tolusso DV, Fedewa MV, Esco MR. Comparison of periodized and non-periodized resistance training on maximal strength: a meta-analysis. Sports Med 2017;47(10):2083-2100. doi:10.1007/s40279-017-0734-y",

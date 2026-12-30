@@ -8,9 +8,9 @@ Muscle grows from enough hard sets, taken close to failure, repeated for months.
 ## Weekly sets by level
 These are coaching ranges built on the research in [[exercise-science|Exercise science]], not research findings in themselves. Raise sets only when progress stalls and you recover well.
 | Level | Hard sets per muscle a week | Sessions a week |
-| Beginner, under a year | 4 to 10 | 2 to 3 |
+| Beginner, under a year | 4 to 10 {pelland2025} | 2 to 3 |
 | Intermediate, 1 to 3 years | 10 to 15 | 3 to 5 |
-| Advanced, over 3 years | 12 to 20, in planned blocks | 4 to 6 |
+| Advanced, over 3 years | 12 to 20, in planned blocks {bazvalle2022} | 4 to 6 |
 
 ## How to count sets
 - **Hard sets only.** A set counts when it ends within about 0 to 4 reps of failure. Warm-up sets do not count.

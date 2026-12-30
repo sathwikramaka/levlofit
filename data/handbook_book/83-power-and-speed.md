@@ -19,11 +19,11 @@ This is a Levlofit tip. Put jumps, sprints and fast lifts early in a session. Ke
 > evidence: Evidence: moderate, read in its published summary
 > In 56 studies pooled together, people gained the most jump height from programmes longer than 10 weeks. The best ones had more than 20 sessions in all, more than 50 jumps a session, and different kinds of jumps. {saez2009}
 > For runners, jumps alone gave no sure gain; heavy lifting did. {llanos2024}
-These are common coaching amounts for a session, counted in foot contacts. Start at the low end.
-| Level | Examples | Foot contacts a session |
-| Beginner | Squat jumps, box jumps landing softly, skipping, pogo hops | 60 to 100 |
-| Intermediate | Repeated broad jumps, lateral bounds, single-leg hops | 100 to 120 |
-| Advanced | Depth jumps, bounding, single-leg depth work | 120 to 140, fewer for depth jumps |
+The jump counts follow the pooled studies above, where the best programmes used more than 50 jumps a session. No study we found sets an amount for each level, so start low and build up.
+| Level | Examples | Jumps a session |
+| Beginner | Squat jumps, box jumps landing softly, skipping, pogo hops | Fewer than 50, landing softly |
+| Intermediate | Repeated broad jumps, lateral bounds, single-leg hops | About 50 |
+| Advanced | Depth jumps, bounding, single-leg depth work | More than 50, fewer for depth jumps {saez2009} |
 
 ## Sprinting
 This is common coaching practice. Sprint 10 to 40 metres at full speed, rest about a minute for every 10 metres, and stop when your times slow. Hill sprints and sled pushes train speeding up with less strain at top speed.

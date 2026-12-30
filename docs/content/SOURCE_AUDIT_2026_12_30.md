@@ -23,12 +23,19 @@ Owner decision: everything in the app and its engine rests on a proven source, n
 | Before a test of your best lift (coach, Handbook 79) | Last heavy single 7 to 10 days before; 60 to 70% in the last week | Fewer sets, weights stay heavy, rest before the test | Travis 2020 |
 | A week off (coach) | Old weights back in a session or two | Strength held for up to three weeks in trained players | McMaster 2013 |
 | Stuck on fat loss (coach) | "That is where the missing calories usually are" | People who could not lose weight ate about twice what they wrote down | Lichtman 1992 |
+| Muscle gained a month (Handbook 2) | 0.9 kg men, 0.45 kg women, our estimate | About 0.6 kg in the first months | Benito 2020 (111 studies); Westcott 2012 |
+| Jumps a session (Handbook, power and speed) | 60 to 140 by level | Build up to about 50 | Saez 2009 |
+| Training for a half marathon and marathon (coach, Handbook 78) | Weekly distances, longest runs and plan weeks from coaching practice | What went with faster and slower times in 997 runners; the weeks are a sum from the 10% rule and say so | Fokkema 2020, 10.1111/sms.13725 |
+| Faster 5 km and 10 km (Handbook 78) | 20 to 40 and 30 to 50 km a week | "No proven distance" | None found |
+| Sets by level (Handbook, muscle toolkit) | Our ranges | Same ranges; first and last row name a study, the middle row is ours | Pelland 2025; Baz-Valle 2022 |
+| Calories for muscle gain (Handbook, weight change) | 5 to 15% above | Names the 10 to 20% of the review and says why ours is lower | Iraki 2019 |
 | Where to measure the waist | At the navel | Halfway between lowest rib and hip bone | British Heart Foundation |
 
 ## Removed, no source found
 
 - Gym quiet hours "6 to 8 pm" and "almost nobody is watching you".
 - The body-fat figures beside each look (Handbook 50).
+- "Visible change usually needs 2 to 3 months".
 - "Many people pass their old best that way", "that is when the training pays off", "it often starts earlier in the day".
 - The waist note's "in the last year" for blood tests.
 
@@ -36,6 +43,8 @@ Owner decision: everything in the app and its engine rests on a proven source, n
 
 - Tofu on 6 or 7 days without meat, fish and milk: it brings the calcium. A vegan week at 1,550 kcal falls from 109% to 58% of the average need without it.
 - Meal planner needs: ICMR-NIN 2020. Fibre from 25 g: WHO 2023. Cooking oil: ICMR-NIN 2024.
+
+- Ready answers and everyday answers of the coach: every figure was paired with the source it names. 35 of those papers were opened again (abstract, one full text). None contradicts the answer. Not confirmed: Shojaa 2020 and Wiecha 2025 (the search did not bring them up).
 
 ## Our own settings, labelled as ours
 
@@ -45,7 +54,8 @@ Owner decision: everything in the app and its engine rests on a proven source, n
 
 ## Still open
 
-- Handbook: most lines are guidance or examples in our own words. All of those with a figure or an effect word were read; these still need a source or new words: size of the calorie cut and surplus (weight-change, calories), muscle gain a month (start-here), foot contacts a session (power-and-speed), weekly amounts for races (endurance), set ranges by muscle (muscle-toolkit).
-- Coach: the figures in `real-life.ts`, `checkins.ts`, `moments.ts`, `health.ts` and `no-ai.ts` were listed and read, but not each matched to the text of its named source. The same goes for the ready answers in `common-answers.ts` that were not changed.
-- App screens: figures were listed and read; `training_evidence.dart` and `hybrid_rules.dart` name their studies, not re-read in this check.
-- Red-flag texts and `supplements.json`.
+- Handbook: lines in our own words that carry a figure or an effect word were all read. The interval formats (endurance), the middle row of the set ranges (muscle toolkit) and the size of the calorie cut (10 to 20%) are our own choice and say so.
+- Coach: the figures in `checkins.ts`, `moments.ts`, `health.ts` and `no-ai.ts` were listed and read, not each matched to a paper.
+- Ready answers: papers other than the 35 above were not opened again in this check.
+- App screens: `training_evidence.dart` and `hybrid_rules.dart` name their studies, not opened again in this check.
+- Red-flag texts and `supplements.json`: not checked.

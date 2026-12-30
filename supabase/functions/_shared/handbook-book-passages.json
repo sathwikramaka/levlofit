@@ -18,6 +18,7 @@
   "bass2020": "Bass LS et al. Insights Into the Pathophysiology of Cellulite: A Review. Dermatol Surg 2020;46 Suppl 1:S77-S85. doi:10.1097/dss.0000000000002388",
   "batsis2021": "Batsis JA et al. A Systematic Review of Dietary Supplements and Alternative Therapies for Weight Loss. Obesity 2021;29(7):1102-1113. doi:10.1002/oby.23110",
   "bauer2013": "Bauer J et al. Evidence-based recommendations for optimal dietary protein intake in older people: a position paper from the PROT-AGE Study Group. J Am Med Dir Assoc 2013;14(8):542-559. doi:10.1016/j.jamda.2013.05.021",
+  "bazvalle2022": "Baz-Valle E et al. A Systematic Review of The Effects of Different Resistance Training Volumes on Muscle Hypertrophy. J Hum Kinet 2022;81:199-210. doi:10.2478/hukin-2022-0017",
   "behm2016": "Behm DG et al. Acute effects of muscle stretching on physical performance, range of motion, and injury incidence in healthy active individuals: a systematic review. Appl Physiol Nutr Metab 2016;41(1):1-11.",
   "bell2023": "Bell L et al. Integrating deloading into strength and physique sports training programmes: an international Delphi consensus approach. Sports Med Open 2023;9:87. doi:10.1186/s40798-023-00633-0",
   "bellini2022": "Bellini A et al. The Effects of Postprandial Walking on the Glucose Response after Meals with Different Characteristics. Nutrients 2022;14(5):1080. doi:10.3390/nu14051080",
@@ -63,6 +64,7 @@
   "fao2003": "Food and Agriculture Organization. Food energy: methods of analysis and conversion factors. FAO Food and Nutrition Paper 77. Rome: FAO, 2003.",
   "feito2018": "Feito Y, Burrows EK, Tabb LP. A 4-year analysis of the incidence of injuries among CrossFit-trained participants. Orthop J Sports Med 2018;6(10):2325967118803100. doi:10.1177/2325967118803100",
   "ferreira2023": "Ferreira RM et al. The Effects of Massage Guns on Performance and Recovery: A Systematic Review. J Funct Morphol Kinesiol 2023;8(3):138. doi:10.3390/jfmk8030138",
+  "fokkema2020": "Fokkema T et al. Training for a (half-)marathon: Training volume and longest endurance run related to performance and running injuries. Scand J Med Sci Sports 2020;30(9):1692-1704. doi:10.1111/sms.13725",
   "fragala2019": "Fragala MS, Cadore EL, Dorgo S, Izquierdo M, Kraemer WJ, Peterson MD, Ryan ED. Resistance training for older adults: position statement from the National Strength and Conditioning Association. J Strength Cond Res 2019;33(8):2019-2052. doi:10.1519/JSC.0000000000003230",
   "frandsen2025": "Frandsen JSB et al. How much running is too much? Identifying high-risk running sessions in a 5200-person cohort study. Br J Sports Med 2025;59(17):e109380. doi:10.1136/bjsports-2024-109380",
   "fuller2020": "Fuller D et al. Reliability and Validity of Commercially Available Wearable Devices for Measuring Steps, Energy Expenditure, and Heart Rate: Systematic Review. JMIR Mhealth Uhealth 2020;8(9):e18694. doi:10.2196/18694",
@@ -286,6 +288,7 @@
   "ward2019": "Ward LC. Bioelectrical impedance analysis for body composition assessment: reflections on accuracy, clinical utility, and standardisation. Eur J Clin Nutr 2019;73(2):194-199.",
   "wattanapisit2022": "Wattanapisit A et al. Summary and application of the WHO 2020 physical activity guidelines for patients with essential hypertension in primary care. Heliyon 2022;8(10):e11259. doi:10.1016/j.heliyon.2022.e11259",
   "werneck2018": "Werneck FZ et al. Exercise training improves quality of life in women with subclinical hypothyroidism: a randomized clinical trial. Arch Endocrinol Metab 2018;62(5):530-536. doi:10.20945/2359-3997000000073",
+  "westcott2012": "Westcott WL. Resistance training is medicine: effects of strength training on health. Curr Sports Med Rep 2012;11(4):209-216. doi:10.1249/JSR.0b013e31825dabb8",
   "who2020": "Bull FC et al. World Health Organization 2020 guidelines on physical activity and sedentary behaviour. Br J Sports Med 2020;54:1451-1462.",
   "whoalcohol2023": "World Health Organization, Regional Office for Europe. No level of alcohol consumption is safe for our health. News release, 4 January 2023.",
   "whodiet": "World Health Organization. Healthy diet. Fact sheet.",
@@ -671,6 +674,7 @@
    "unknownSources": [],
    "chapterSources": [
     "who2020",
+    "westcott2012",
     "benito2020",
     "refalo2025",
     "shojaa2020",
@@ -699,6 +703,7 @@
    "unknownSources": [],
    "chapterSources": [
     "who2020",
+    "westcott2012",
     "benito2020",
     "refalo2025",
     "shojaa2020",
@@ -727,6 +732,7 @@
    "unknownSources": [],
    "chapterSources": [
     "who2020",
+    "westcott2012",
     "benito2020",
     "refalo2025",
     "shojaa2020",
@@ -758,6 +764,7 @@
    "unknownSources": [],
    "chapterSources": [
     "who2020",
+    "westcott2012",
     "benito2020",
     "refalo2025",
     "shojaa2020",
@@ -784,6 +791,7 @@
    "unknownSources": [],
    "chapterSources": [
     "who2020",
+    "westcott2012",
     "benito2020",
     "refalo2025",
     "shojaa2020",
@@ -819,6 +827,7 @@
    "unknownSources": [],
    "chapterSources": [
     "who2020",
+    "westcott2012",
     "benito2020",
     "refalo2025",
     "shojaa2020",
@@ -845,6 +854,7 @@
    "unknownSources": [],
    "chapterSources": [
     "who2020",
+    "westcott2012",
     "benito2020",
     "refalo2025",
     "shojaa2020",
@@ -871,6 +881,7 @@
    "unknownSources": [],
    "chapterSources": [
     "who2020",
+    "westcott2012",
     "benito2020",
     "refalo2025",
     "shojaa2020",
@@ -901,6 +912,7 @@
    "unknownSources": [],
    "chapterSources": [
     "who2020",
+    "westcott2012",
     "benito2020",
     "refalo2025",
     "shojaa2020",
@@ -922,11 +934,14 @@
    "chapter": "start-here",
    "chapterTitle": "Start here: what actually matters",
    "blockType": "bars",
-   "text": "Realistic first-year changes. Muscle, men new to training · 0.9 · about 0.5 to 1 kg a month in the first year, then slower [per month]. Muscle, women new to training · 0.45 · about half of that in kilos, but the same as a share of the muscle you start with [per month]. Fat loss, sustainable pace · 2.5 · 0.5 to 1% of body weight a week (about 2 to 3 kg a month for a 70 kg person) [per month]",
-   "sources": [],
+   "text": "Average changes in the first months. Muscle, men · 0.6 · about 1.5 kg in roughly ten weeks of lifting, over 111 studies [per month]. Muscle, adults in general · 0.6 · about 1.4 kg in ten weeks; women gain the same share of the muscle they start with [per month]. Fat loss, sustainable pace · 2.5 · 0.5 to 1% of body weight a week (about 2 to 3 kg a month for a 70 kg person) [per month]",
+   "sources": [
+    "westcott2012"
+   ],
    "unknownSources": [],
    "chapterSources": [
     "who2020",
+    "westcott2012",
     "benito2020",
     "refalo2025",
     "shojaa2020",
@@ -951,7 +966,7 @@
    "chapter": "start-here",
    "chapterTitle": "Start here: what actually matters",
    "blockType": "p",
-   "text": "These are rough planning figures from coaching experience, at the hopeful end, not promises; genetics, age, sleep and how well you eat all move them. In trials, men of 18 to 40 gained about 1.5 kg of lean mass, muscle with its water, in roughly ten weeks of lifting. Measured against their own starting size, men and women grow the same. Visible change usually needs 2 to 3 months. Muscle comes slower than most people expect; fat loss comes faster than muscle gain. Losing fat and gaining muscle at the same time is possible for beginners and people returning after a break, but slower than doing one at a time. See Losing and gaining weight: your questions.",
+   "text": "These are averages from studies of the first months, not promises, and it gets slower later; genetics, age, sleep and how well you eat all move them. In trials, men of 18 to 40 gained about 1.5 kg of lean mass, muscle with its water, in roughly ten weeks of lifting. Measured against their own starting size, men and women grow the same. Muscle comes slower than most people expect; fat loss comes faster than muscle gain. Losing fat and gaining muscle at the same time is possible for beginners and people returning after a break, but slower than doing one at a time. See Losing and gaining weight: your questions.",
    "sources": [
     "benito2020",
     "refalo2025"
@@ -959,6 +974,7 @@
    "unknownSources": [],
    "chapterSources": [
     "who2020",
+    "westcott2012",
     "benito2020",
     "refalo2025",
     "shojaa2020",
@@ -985,6 +1001,7 @@
    "unknownSources": [],
    "chapterSources": [
     "who2020",
+    "westcott2012",
     "benito2020",
     "refalo2025",
     "shojaa2020",
@@ -1011,6 +1028,7 @@
    "unknownSources": [],
    "chapterSources": [
     "who2020",
+    "westcott2012",
     "benito2020",
     "refalo2025",
     "shojaa2020",
@@ -1042,6 +1060,7 @@
    "unknownSources": [],
    "chapterSources": [
     "who2020",
+    "westcott2012",
     "benito2020",
     "refalo2025",
     "shojaa2020",
@@ -1074,6 +1093,7 @@
    "unknownSources": [],
    "chapterSources": [
     "who2020",
+    "westcott2012",
     "benito2020",
     "refalo2025",
     "shojaa2020",
@@ -1113,6 +1133,7 @@
    "unknownSources": [],
    "chapterSources": [
     "who2020",
+    "westcott2012",
     "benito2020",
     "refalo2025",
     "shojaa2020",
@@ -1139,6 +1160,7 @@
    "unknownSources": [],
    "chapterSources": [
     "who2020",
+    "westcott2012",
     "benito2020",
     "refalo2025",
     "shojaa2020",
@@ -1167,6 +1189,7 @@
    "unknownSources": [],
    "chapterSources": [
     "who2020",
+    "westcott2012",
     "benito2020",
     "refalo2025",
     "shojaa2020",
@@ -1199,6 +1222,7 @@
    "unknownSources": [],
    "chapterSources": [
     "who2020",
+    "westcott2012",
     "benito2020",
     "refalo2025",
     "shojaa2020",
@@ -13601,6 +13625,7 @@
    "chapterSources": [
     "hall2017",
     "lichtman1992",
+    "iraki2019",
     "polidori2016",
     "barakat2020",
     "garthe2011",
@@ -13627,6 +13652,7 @@
    "chapterSources": [
     "hall2017",
     "lichtman1992",
+    "iraki2019",
     "polidori2016",
     "barakat2020",
     "garthe2011",
@@ -13662,6 +13688,7 @@
    "chapterSources": [
     "hall2017",
     "lichtman1992",
+    "iraki2019",
     "polidori2016",
     "barakat2020",
     "garthe2011",
@@ -13682,14 +13709,16 @@
    "chapter": "weight-change-answers",
    "chapterTitle": "Losing and gaining weight: your questions",
    "blockType": "steps",
-   "text": "Finding the number that works for you. Start with an estimate · Your Levlofit plan already gives one; any calculator is only a starting point.. Adjust by goal · About 10 to 20% below maintenance to lose, about 5 to 15% above to gain. Very thin people need more: 300 to 500 kcal a day.. Weigh in regularly · Same time, same conditions: morning, after the toilet, before food.. Read the trend · Compare weekly averages, not single days. Weight can swing by 1 to 2 kg within days, from water, salt, food and glycogen.. Adjust after 3 weeks · No change in the trend: move calories by 100 to 200 a day in the direction you need, then wait 2 weeks or more.. Repeat as you change · Your energy use falls as you lose weight and rises as you gain, so targets need updating.",
+   "text": "Finding the number that works for you. Start with an estimate · Your Levlofit plan already gives one; any calculator is only a starting point.. Adjust by goal · To lose, Levlofit sets 10 to 20% below maintenance. To gain, a review for bodybuilders advises 10 to 20% above; Levlofit uses 5 to 15%, to keep fat gain small. Very thin people need more: 300 to 500 kcal a day.. Weigh in regularly · Same time, same conditions: morning, after the toilet, before food.. Read the trend · Compare weekly averages, not single days. Weight can swing by 1 to 2 kg within days, from water, salt, food and glycogen.. Adjust after 3 weeks · No change in the trend: move calories by 100 to 200 a day in the direction you need, then wait 2 weeks or more.. Repeat as you change · Your energy use falls as you lose weight and rises as you gain, so targets need updating.",
    "sources": [
+    "iraki2019",
     "polidori2016"
    ],
    "unknownSources": [],
    "chapterSources": [
     "hall2017",
     "lichtman1992",
+    "iraki2019",
     "polidori2016",
     "barakat2020",
     "garthe2011",
@@ -13722,6 +13751,7 @@
    "chapterSources": [
     "hall2017",
     "lichtman1992",
+    "iraki2019",
     "polidori2016",
     "barakat2020",
     "garthe2011",
@@ -13748,6 +13778,7 @@
    "chapterSources": [
     "hall2017",
     "lichtman1992",
+    "iraki2019",
     "polidori2016",
     "barakat2020",
     "garthe2011",
@@ -13777,6 +13808,7 @@
    "chapterSources": [
     "hall2017",
     "lichtman1992",
+    "iraki2019",
     "polidori2016",
     "barakat2020",
     "garthe2011",
@@ -13806,6 +13838,7 @@
    "chapterSources": [
     "hall2017",
     "lichtman1992",
+    "iraki2019",
     "polidori2016",
     "barakat2020",
     "garthe2011",
@@ -13834,6 +13867,7 @@
    "chapterSources": [
     "hall2017",
     "lichtman1992",
+    "iraki2019",
     "polidori2016",
     "barakat2020",
     "garthe2011",
@@ -13864,6 +13898,7 @@
    "chapterSources": [
     "hall2017",
     "lichtman1992",
+    "iraki2019",
     "polidori2016",
     "barakat2020",
     "garthe2011",
@@ -13890,6 +13925,7 @@
    "chapterSources": [
     "hall2017",
     "lichtman1992",
+    "iraki2019",
     "polidori2016",
     "barakat2020",
     "garthe2011",
@@ -13919,6 +13955,7 @@
    "chapterSources": [
     "hall2017",
     "lichtman1992",
+    "iraki2019",
     "polidori2016",
     "barakat2020",
     "garthe2011",
@@ -13954,6 +13991,7 @@
    "chapterSources": [
     "hall2017",
     "lichtman1992",
+    "iraki2019",
     "polidori2016",
     "barakat2020",
     "garthe2011",
@@ -13983,6 +14021,7 @@
    "chapterSources": [
     "hall2017",
     "lichtman1992",
+    "iraki2019",
     "polidori2016",
     "barakat2020",
     "garthe2011",
@@ -14011,6 +14050,7 @@
    "chapterSources": [
     "hall2017",
     "lichtman1992",
+    "iraki2019",
     "polidori2016",
     "barakat2020",
     "garthe2011",
@@ -14037,6 +14077,7 @@
    "chapterSources": [
     "hall2017",
     "lichtman1992",
+    "iraki2019",
     "polidori2016",
     "barakat2020",
     "garthe2011",
@@ -14065,6 +14106,7 @@
    "chapterSources": [
     "hall2017",
     "lichtman1992",
+    "iraki2019",
     "polidori2016",
     "barakat2020",
     "garthe2011",
@@ -14093,6 +14135,7 @@
    "chapterSources": [
     "hall2017",
     "lichtman1992",
+    "iraki2019",
     "polidori2016",
     "barakat2020",
     "garthe2011",
@@ -30853,6 +30896,7 @@
     "blagrove2018",
     "llanos2024",
     "nhsc25k",
+    "fokkema2020",
     "bosquet2007",
     "jeukendrup2014",
     "kerksick2017"
@@ -30883,6 +30927,7 @@
     "blagrove2018",
     "llanos2024",
     "nhsc25k",
+    "fokkema2020",
     "bosquet2007",
     "jeukendrup2014",
     "kerksick2017"
@@ -30915,6 +30960,7 @@
     "blagrove2018",
     "llanos2024",
     "nhsc25k",
+    "fokkema2020",
     "bosquet2007",
     "jeukendrup2014",
     "kerksick2017"
@@ -30944,6 +30990,7 @@
     "blagrove2018",
     "llanos2024",
     "nhsc25k",
+    "fokkema2020",
     "bosquet2007",
     "jeukendrup2014",
     "kerksick2017"
@@ -30974,6 +31021,7 @@
     "blagrove2018",
     "llanos2024",
     "nhsc25k",
+    "fokkema2020",
     "bosquet2007",
     "jeukendrup2014",
     "kerksick2017"
@@ -31004,6 +31052,7 @@
     "blagrove2018",
     "llanos2024",
     "nhsc25k",
+    "fokkema2020",
     "bosquet2007",
     "jeukendrup2014",
     "kerksick2017"
@@ -31035,6 +31084,7 @@
     "blagrove2018",
     "llanos2024",
     "nhsc25k",
+    "fokkema2020",
     "bosquet2007",
     "jeukendrup2014",
     "kerksick2017"
@@ -31064,6 +31114,7 @@
     "blagrove2018",
     "llanos2024",
     "nhsc25k",
+    "fokkema2020",
     "bosquet2007",
     "jeukendrup2014",
     "kerksick2017"
@@ -31092,6 +31143,7 @@
     "blagrove2018",
     "llanos2024",
     "nhsc25k",
+    "fokkema2020",
     "bosquet2007",
     "jeukendrup2014",
     "kerksick2017"
@@ -31125,6 +31177,7 @@
     "blagrove2018",
     "llanos2024",
     "nhsc25k",
+    "fokkema2020",
     "bosquet2007",
     "jeukendrup2014",
     "kerksick2017"
@@ -31156,6 +31209,7 @@
     "blagrove2018",
     "llanos2024",
     "nhsc25k",
+    "fokkema2020",
     "bosquet2007",
     "jeukendrup2014",
     "kerksick2017"
@@ -31187,6 +31241,7 @@
     "blagrove2018",
     "llanos2024",
     "nhsc25k",
+    "fokkema2020",
     "bosquet2007",
     "jeukendrup2014",
     "kerksick2017"
@@ -31215,6 +31270,7 @@
     "blagrove2018",
     "llanos2024",
     "nhsc25k",
+    "fokkema2020",
     "bosquet2007",
     "jeukendrup2014",
     "kerksick2017"
@@ -31246,6 +31302,7 @@
     "blagrove2018",
     "llanos2024",
     "nhsc25k",
+    "fokkema2020",
     "bosquet2007",
     "jeukendrup2014",
     "kerksick2017"
@@ -31276,6 +31333,7 @@
     "blagrove2018",
     "llanos2024",
     "nhsc25k",
+    "fokkema2020",
     "bosquet2007",
     "jeukendrup2014",
     "kerksick2017"
@@ -31291,7 +31349,7 @@
    "chapter": "endurance-training",
    "chapterTitle": "Endurance training in depth",
    "blockType": "p",
-   "text": "These ranges are common coaching practice, not research findings. Beginners should stay at the low end, and your Levlofit plan sets your own sessions.",
+   "text": "The figures come from the studies named in the table. Those runners were watched, not put on a plan. Where it says so, we found no proven amount. The weeks are a sum, not a study: a longest run of 5 km that grows by 10% a week. Your Levlofit plan sets your own sessions.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -31304,6 +31362,7 @@
     "blagrove2018",
     "llanos2024",
     "nhsc25k",
+    "fokkema2020",
     "bosquet2007",
     "jeukendrup2014",
     "kerksick2017"
@@ -31319,8 +31378,9 @@
    "chapter": "endurance-training",
    "chapterTitle": "Endurance training in depth",
    "blockType": "rows",
-   "text": "Goal | Typical week | Key sessions | Plan length. Goal: First 5 km, from walking; Typical week: 3 walk-run sessions; Key sessions: 1 minute run, 2 minutes walk, building to 30 minutes of running; Plan length: 9 weeks or more, like the Couch to 5K running plan. Goal: Faster 5 km; Typical week: 20 to 40 km; Key sessions: One interval session, one tempo run, one long run; Plan length: 8 to 12 weeks. Goal: 10 km; Typical week: 30 to 50 km; Key sessions: Threshold intervals, a long run of up to about 15 km; Plan length: 10 to 12 weeks. Goal: Half marathon; Typical week: 35 to 60 km; Key sessions: Tempo runs, a long run of up to 18 to 20 km; Plan length: 12 to 16 weeks. Goal: Marathon; Typical week: 50 to 90 km; Key sessions: A long run of up to 30 to 35 km, race-pace segments; Plan length: 16 to 20 weeks",
+   "text": "Goal | Typical week | Key sessions | Plan length. Goal: First 5 km, from walking; Typical week: 3 walk-run sessions; Key sessions: 1 minute run, 2 minutes walk, building to 30 minutes of running; Plan length: 9 weeks or more, like the Couch to 5K running plan. Goal: Faster 5 km; Typical week: No proven distance; build on what you run now; Key sessions: One interval session, one tempo run, one long run; Plan length: No proven length. Goal: 10 km; Typical week: No proven distance; build on what you run now; Key sessions: Threshold intervals and a long run you build up slowly; Plan length: About 8 weeks. Goal: Half marathon; Typical week: Runners with more than 32 km a week finished faster; Key sessions: Tempo runs, and a longest run of over 21 km went with faster times; Plan length: About 16 weeks, then taper for two weeks before the half marathon. Goal: Marathon; Typical week: Under 40 km a week went with slower times, over 65 km with faster ones; Key sessions: Race-pace parts, and a longest run of 25 km or more: shorter went with slower times; Plan length: About 17 weeks to reach 25 km, then taper for two weeks",
    "sources": [
+    "fokkema2020",
     "nhsc25k"
    ],
    "unknownSources": [],
@@ -31334,6 +31394,7 @@
     "blagrove2018",
     "llanos2024",
     "nhsc25k",
+    "fokkema2020",
     "bosquet2007",
     "jeukendrup2014",
     "kerksick2017"
@@ -31369,6 +31430,7 @@
     "blagrove2018",
     "llanos2024",
     "nhsc25k",
+    "fokkema2020",
     "bosquet2007",
     "jeukendrup2014",
     "kerksick2017"
@@ -31398,6 +31460,7 @@
     "blagrove2018",
     "llanos2024",
     "nhsc25k",
+    "fokkema2020",
     "bosquet2007",
     "jeukendrup2014",
     "kerksick2017"
@@ -31428,6 +31491,7 @@
     "blagrove2018",
     "llanos2024",
     "nhsc25k",
+    "fokkema2020",
     "bosquet2007",
     "jeukendrup2014",
     "kerksick2017"
@@ -31460,6 +31524,7 @@
     "blagrove2018",
     "llanos2024",
     "nhsc25k",
+    "fokkema2020",
     "bosquet2007",
     "jeukendrup2014",
     "kerksick2017"
@@ -31488,6 +31553,7 @@
     "blagrove2018",
     "llanos2024",
     "nhsc25k",
+    "fokkema2020",
     "bosquet2007",
     "jeukendrup2014",
     "kerksick2017"
@@ -31516,6 +31582,7 @@
     "blagrove2018",
     "llanos2024",
     "nhsc25k",
+    "fokkema2020",
     "bosquet2007",
     "jeukendrup2014",
     "kerksick2017"
@@ -32775,7 +32842,7 @@
    "chapter": "power-and-speed",
    "chapterTitle": "Power, speed and Olympic lifting",
    "blockType": "p",
-   "text": "These are common coaching amounts for a session, counted in foot contacts. Start at the low end.",
+   "text": "The jump counts follow the pooled studies above, where the best programmes used more than 50 jumps a session. No study we found sets an amount for each level, so start low and build up.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -32796,8 +32863,10 @@
    "chapter": "power-and-speed",
    "chapterTitle": "Power, speed and Olympic lifting",
    "blockType": "rows",
-   "text": "Level | Examples | Foot contacts a session. Level: Beginner; Examples: Squat jumps, box jumps landing softly, skipping, pogo hops; Foot contacts a session: 60 to 100. Level: Intermediate; Examples: Repeated broad jumps, lateral bounds, single-leg hops; Foot contacts a session: 100 to 120. Level: Advanced; Examples: Depth jumps, bounding, single-leg depth work; Foot contacts a session: 120 to 140, fewer for depth jumps",
-   "sources": [],
+   "text": "Level | Examples | Jumps a session. Level: Beginner; Examples: Squat jumps, box jumps landing softly, skipping, pogo hops; Jumps a session: Fewer than 50, landing softly. Level: Intermediate; Examples: Repeated broad jumps, lateral bounds, single-leg hops; Jumps a session: About 50. Level: Advanced; Examples: Depth jumps, bounding, single-leg depth work; Jumps a session: More than 50, fewer for depth jumps",
+   "sources": [
+    "saez2009"
+   ],
    "unknownSources": [],
    "chapterSources": [
     "suchomel2016",
@@ -32806,7 +32875,7 @@
     "llanos2024",
     "vandyk2019"
    ],
-   "evidence": "editorial",
+   "evidence": "partly_checked",
    "clinicalReview": false,
    "claimIds": [
     "power-and-speed:b11:head",
@@ -33006,6 +33075,7 @@
    "unknownSources": [],
    "chapterSources": [
     "pelland2025",
+    "bazvalle2022",
     "sodal2023",
     "zhang2025",
     "openstax2022"
@@ -33026,6 +33096,7 @@
    "unknownSources": [],
    "chapterSources": [
     "pelland2025",
+    "bazvalle2022",
     "sodal2023",
     "zhang2025",
     "openstax2022"
@@ -33042,10 +33113,14 @@
    "chapterTitle": "The muscle-building toolkit",
    "blockType": "rows",
    "text": "Level | Hard sets per muscle a week | Sessions a week. Level: Beginner, under a year; Hard sets per muscle a week: 4 to 10; Sessions a week: 2 to 3. Level: Intermediate, 1 to 3 years; Hard sets per muscle a week: 10 to 15; Sessions a week: 3 to 5. Level: Advanced, over 3 years; Hard sets per muscle a week: 12 to 20, in planned blocks; Sessions a week: 4 to 6",
-   "sources": [],
+   "sources": [
+    "bazvalle2022",
+    "pelland2025"
+   ],
    "unknownSources": [],
    "chapterSources": [
     "pelland2025",
+    "bazvalle2022",
     "sodal2023",
     "zhang2025",
     "openstax2022"
@@ -33069,6 +33144,7 @@
    "unknownSources": [],
    "chapterSources": [
     "pelland2025",
+    "bazvalle2022",
     "sodal2023",
     "zhang2025",
     "openstax2022"
@@ -33092,6 +33168,7 @@
    "unknownSources": [],
    "chapterSources": [
     "pelland2025",
+    "bazvalle2022",
     "sodal2023",
     "zhang2025",
     "openstax2022"
@@ -33116,6 +33193,7 @@
    "unknownSources": [],
    "chapterSources": [
     "pelland2025",
+    "bazvalle2022",
     "sodal2023",
     "zhang2025",
     "openstax2022"
@@ -33138,6 +33216,7 @@
    "unknownSources": [],
    "chapterSources": [
     "pelland2025",
+    "bazvalle2022",
     "sodal2023",
     "zhang2025",
     "openstax2022"
@@ -33158,6 +33237,7 @@
    "unknownSources": [],
    "chapterSources": [
     "pelland2025",
+    "bazvalle2022",
     "sodal2023",
     "zhang2025",
     "openstax2022"
@@ -33178,6 +33258,7 @@
    "unknownSources": [],
    "chapterSources": [
     "pelland2025",
+    "bazvalle2022",
     "sodal2023",
     "zhang2025",
     "openstax2022"
@@ -33210,6 +33291,7 @@
    "unknownSources": [],
    "chapterSources": [
     "pelland2025",
+    "bazvalle2022",
     "sodal2023",
     "zhang2025",
     "openstax2022"
@@ -33234,6 +33316,7 @@
    "unknownSources": [],
    "chapterSources": [
     "pelland2025",
+    "bazvalle2022",
     "sodal2023",
     "zhang2025",
     "openstax2022"
@@ -33257,6 +33340,7 @@
    "unknownSources": [],
    "chapterSources": [
     "pelland2025",
+    "bazvalle2022",
     "sodal2023",
     "zhang2025",
     "openstax2022"

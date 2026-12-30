@@ -16,7 +16,7 @@ In a classic study, ten people said they could not lose weight on very little fo
 ## Setting your calories
 :: steps Finding the number that works for you
 Start with an estimate | Your Levlofit plan already gives one; any calculator is only a starting point.
-Adjust by goal | About 10 to 20% below maintenance to lose, about 5 to 15% above to gain. Very thin people need more: 300 to 500 kcal a day.
+Adjust by goal | To lose, Levlofit sets 10 to 20% below maintenance. To gain, a review for bodybuilders advises 10 to 20% above {iraki2019}; Levlofit uses 5 to 15%, to keep fat gain small. Very thin people need more: 300 to 500 kcal a day.
 Weigh in regularly | Same time, same conditions: morning, after the toilet, before food.
 Read the trend | Compare weekly averages, not single days. Weight can swing by 1 to 2 kg within days, from water, salt, food and glycogen.
 Adjust after 3 weeks | No change in the trend: move calories by 100 to 200 a day in the direction you need, then wait 2 weeks or more.
