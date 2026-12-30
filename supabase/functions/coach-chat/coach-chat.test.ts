@@ -5021,6 +5021,8 @@ test('guesses, prices, windows and loose ends are cut from an answer', async () 
   assert.equal(withoutGuesses('You will see results in 3–6 weeks. Log each set.', ''), 'Log each set.');
   assert.equal(withoutPrices('Soya is cheap. 100 g costs ₹15.', 'cheapest protein?'), 'Soya is cheap.');
   assert.equal(withoutPrices('That fits in ₹50.', 'What can I eat for ₹50?'), 'That fits in ₹50.');
+  assert.equal(withoutPrices('That fits in ₹50. Chana costs ₹15.', 'What can I eat for ₹50?'), 'That fits in ₹50.'); // their own number, no made-up one
+  assert.equal(withoutPrices('| Food | Cost (₹) |\n| --- | --- |\n| Tofu | 25–30 |', 'budget of 200 rupees'), '| Food |\n| --- |\n| Tofu |'.replace(/\| (\w+|---) \|/g, '| $1 |'));
   assert.equal(withoutDangling('Your body absorbs 25 g. Beyond that amount it burns the rest. Spread it.', 'Beyond that amount it burns the rest. Spread it.'), 'Spread it.');
   assert.equal(withoutDangling('Aim for 25 g. Beyond that amount little changes.', 'Aim for 25 g. Beyond that amount little changes.'), 'Aim for 25 g. Beyond that amount little changes.');
   assert.equal(withoutDangling('Eat well.\nAdd them together.', 'Eat well.\nAdd them together.'), 'Eat well.');

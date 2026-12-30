@@ -77,9 +77,24 @@ test('a food group turned down in the message is left out whole: tofu is soy, ro
 
 test('a swap they name themselves is judged first', async () => {
   const says = async (who: string, q: string) => (await ask(who, q)).text;
-  assert.match(await says('farah', 'i love dosa, can i swap it for idli to cut carbs?'), /Yes, that works:\*\* 100 g idli/);
+  assert.match(await says('farah', 'i love dosa, can i swap it for idli to cut carbs?'), /150 g idli/); // a plate of idli against a plate of dosa, never 100 g of each
   assert.match(await says('rohan', 'i want to replace rice with quinoa, is it cheaper?'), /^\*\*Yes, you can[^]*no shop prices/);
   assert.match(await says('rohan', 'swap paneer for tofu, cheaper?'), /less protein/);
   assert.match(await says('priya', 'can i replace rajma with mung bean curry for less calories?'), /moong dal/);
   assert.doesNotMatch(await says('lata', 'can i replace chicken biryani with a low calorie option'), /curd|coming back/);
+});
+
+// The causes behind the weak answers of the practice set (2026-12-30): one check each.
+test('swaps: wishes are no food, a dish is no single food, and a third wish does not hand the answer to the AI', async () => {
+  const says = async (who: string, q: string) => (await ask(who, q)).text;
+  assert.match(await says('farah', "i love dosa but it's high carbs. any easy swap for a low-calorie, protein-boosting alternative? i'm allergic to dairy"), /In place of the dosa[^]*besan|In place of the dosa[^]*gram flour/);
+  assert.match(await says('lata', "can't eat soy, i need to replace a classic chicken biryani with a healthier, low\u2011calorie option"), /cooked rice[^]*biryani spices/);
+  const paneer = await says('lata', "can't find paneer, can i swap it with something lower carbs and cheaper but still protein rich?");
+  assert.match(paneer, /cheaper and still high in protein/); assert.doesNotMatch(paneer, /₹|\| Food/);
+  assert.match(await says('rohan', "can't find low carb rice, maybe use cauliflower rice instead? looking to swap paneer in biryani for tofu, cheaper?"), /firm tofu/);
+});
+test('menus: no corn flakes without gluten, no tree nuts drafted with a peanut allergy, and cooked meals when a room is not enough', async () => {
+  const day = (await ask('priya', 'i live in a hostel, gluten free, give me a full day menu for 2000 kcal')).text;
+  assert.doesNotMatch(day, /corn flakes|muesli|oats|almonds|walnuts|calories leave no room/i);
+  assert.match(day, /come from the mess, a tiffin or a canteen[^]*Lunch \(mess\)/);
 });

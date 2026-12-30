@@ -826,10 +826,16 @@ export default {
     const dayFor = (turn: number): string | null => {
       const { limits, own } = foodSheet(), sex = (plan.data!.input as { sex?: unknown } | null)?.sex, e = limits.energy;
       const wanted = !dayAsk(message) || Object.values(menuWant(message)).some(Boolean) ? menuLimits(message, limits, { keep: careful, least: e ? Math.max(e.bmrKcal, sex === 'male' ? CUT_FLOOR_KCAL.male : CUT_FLOOR_KCAL.female) : null }) : null;
-      const draft = dayDraft(message, figures, wanted?.limits ?? limits, turn);
-      if (!draft) return null;
-      const built = buildFood(draft, figures, wanted?.limits ?? limits, own, sheet.meals);
-      return wanted ? menuText(DAY_LEAD, built, wanted) : `${DAY_LEAD}\n\n${built}`;
+      const make = (l: typeof limits) => { const draft = dayDraft(message, figures, l, turn); return draft && buildFood(draft, figures, l, own, sheet.meals); };
+      const use = wanted?.limits ?? limits, room = use.person?.kitchen ?? null, sum = (b: string | null) => Number(/This day has about ([\d,]+) kcal/.exec(b ?? '')?.[1].replace(/,/g, '') ?? 0);
+      let built = make(use), lead = DAY_LEAD;
+      // A room without a stove, for someone who eats no gluten, soy or milk, gave a day of 1,006 kcal: then lunch and dinner come cooked (practice set 2026-12-30).
+      if (room && !room.mess.length && use.kcal && sum(built) < use.kcal * 0.85) {
+        const cooked = make({ ...use, person: { ...use.person!, kitchen: { ...room, mess: ['lunch', 'dinner'] } } });
+        if (sum(cooked) > sum(built)) built = cooked, lead += '\n\n**Lunch and dinner here come from the mess, a tiffin or a canteen.** Without a stove, the foods that fit you are not enough for a whole day.';
+      }
+      if (!built) return null;
+      return wanted ? menuText(lead, built, wanted) : `${lead}\n\n${built}`;
     };
     const wantKcal = askedKcal(message, inputs.recentUserMessages ?? []), kcalNow = Number(nutrition.energyKcal) || 0;
     const byPace = wantKcal && kcalNow ? kcalAnswer(plan.data.input, kcalNow, wantKcal) : null;

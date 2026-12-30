@@ -907,16 +907,18 @@ export function withoutGuesses(reply: string, known: string): string {
 /** Rupee prices are the AI's guess ("100 g paneer about Rs 4"): the app has none. Prices the person named may stay. */
 export function withoutPrices(reply: string, message: string): string {
   const PRICE = /(?:₹|\brs\.?|\binr)\s*\d|\b\d+\s*(?:rupees?|rs\b|inr\b)/i;
-  if (PRICE.test(message) || !/₹|\brs\b|\binr\b|rupee|\bcost|\bprice/i.test(reply)) return reply;
+  // A price they named may be said back; naming a budget is no licence for made-up prices beside every food (practice set 2026-12-30).
+  const ANY = /(?:₹|\brs\.?|\binr)\s*\d[\d,]*(?:\s*(?:-|–|to)\s*\d+)?|\b\d[\d,]*\s*(?:rupees?|rs\b|inr\b)/gi, sums = (t: string) => [...t.matchAll(ANY)].map((m) => m[0].replace(/\D/g, '')), theirs = sums(message), made = (t: string) => sums(t).some((x) => !theirs.includes(x));
+  if (!/₹|\brs\b|\binr\b|rupee|\bcost|\bprice/i.test(reply)) return reply;
   const rows = reply.split('\n'), out: string[] = [];
   for (let i = 0; i < rows.length;) {
     if (!/^\s*\|/.test(rows[i])) { out.push(rows[i++]); continue; }
     let end = i; while (end < rows.length && /^\s*\|/.test(rows[end])) end++;
-    const cells = rows.slice(i, end).map((r) => r.trim().replace(/^\||\|$/g, '').split('|')), drop = new Set(cells[0].map((h, c) => (/\b(?:cost|price)\b|₹|\brs\b/i.test(h) || cells.slice(2).some((r) => PRICE.test(r[c] ?? '')) ? c : -1)).filter((c) => c > 0));
+    const cells = rows.slice(i, end).map((r) => r.trim().replace(/^\||\|$/g, '').split('|')), drop = new Set(cells[0].map((h, c) => (/\b(?:cost|price)\b|₹|\brs\b/i.test(h) || cells.slice(2).some((r) => made(r[c] ?? '')) ? c : -1)).filter((c) => c > 0));
     out.push(...(drop.size ? cells.map((r) => `|${r.filter((_x, c) => !drop.has(c)).join('|')}|`) : rows.slice(i, end)));
     i = end;
   }
-  return eachSentence(out.join('\n'), (s) => { const t = s.replace(/\s*\([^()]*\)/g, (m) => (PRICE.test(m) ? '' : m)); return PRICE.test(t) ? '' : t; });
+  return eachSentence(out.join('\n'), (s) => { const t = s.replace(/\s*\([^()]*\)/g, (m) => (made(m) ? '' : m)); return made(t) ? '' : t; });
 }
 /**
  * What our own cuts leave hanging. "Beyond that amount, ..." when the amount before it went, "Add them together." with no sum,

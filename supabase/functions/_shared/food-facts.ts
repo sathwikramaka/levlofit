@@ -531,7 +531,7 @@ function coachGap(day: Item[][], names: string[], facts: FoodFacts, l: Limits, f
   const left = l.proteinG! - end.protein, more: string[] = [];
   if (left > 0) {
     if (unknown) more.push(`${changes.length ? `About ${left} g is still missing. ` : ''}Some foods in this day have no checked figures, so I kept room for their calories, and the real gap may be smaller.`);
-    else more.push(changes.length ? `About ${left} g is still missing, and your calories leave little room for more.` : day.flat().reduce((n, i) => n + value(facts, i, 'kcal'), 0) < l.kcal! * 0.9 ? 'The foods that fit you and your kitchen bring no more protein than this in normal portions.' : 'Your calories leave no room for more protein from the foods that fit you.');
+    else more.push(changes.length ? `About ${left} g is still missing, and your calories leave little room for more.` : day.flat().reduce((n, i) => n + value(facts, i, 'kcal'), 0) < l.kcal! - 60 || p.kitchen && left > 20 ? `The foods that fit you and your kitchen bring no more protein than this in normal portions.${p.kitchen && !p.kitchen.mess.length ? cookedFor(facts, l) : ''}` : 'Your calories leave no room for more protein from the foods that fit you.');
   }
   // A target food cannot reach is said plainly, with the first step the plan itself names (owner request 2026-12-23).
   const step = /Take (\d+) g as your target/.exec(l.reachNote ?? '')?.[1];
@@ -543,7 +543,7 @@ function coachGap(day: Item[][], names: string[], facts: FoodFacts, l: Limits, f
   if (more.length) lines.push('', more.join(' '));
   // Spreading is a habit of its own and adds nothing to the total.
   const main = labels.flatMap((x, n) => (/breakfast|lunch|dinner|supper/i.test(x) && n < day.length && protein[n] > 0 ? [{ x: at(n).replace(/^at /, ''), g: protein[n] }] : [])).sort((a, b) => a.g - b.g), top = main[main.length - 1];
-  if (main.length > 1 && main[0].g < 20 && top.g >= 2 * main[0].g && !changes.some((c) => at(c.meal) === `at ${main[0].x}`)) lines.push('', `Spread it out too: ${main[0].x} has ${main[0].g} g and ${top.x} ${top.g} g. Move a protein food from ${top.x} to ${main[0].x}; the total stays the same, but every meal then has its share.`);
+  if (!l.fill && main.length > 1 && main[0].g < 20 && top.g >= 2 * main[0].g && !changes.some((c) => at(c.meal) === `at ${main[0].x}`)) lines.push('', `Spread it out too: ${main[0].x} has ${main[0].g} g and ${top.x} ${top.g} g. Move a protein food from ${top.x} to ${main[0].x}; the total stays the same, but every meal then has its share.`);
   if (p.shakes && p.powder !== 'no') lines.push('', `The ${p.shakes > 1 ? `${p.shakes} protein shakes` : 'protein shake'} a day in your plan ${p.shakes > 1 ? 'are' : 'is'} not in this table.`);
   else lines.push(...powderLine(p).flatMap((x) => ['', x]));
   return { lines, used: [...changes.map((c) => c.item.food), ...(over ? [over.item.food] : [])] };
@@ -697,6 +697,12 @@ function asFor(message: string, items: Item[], protein: number, facts: FoodFacts
 
 /** "How do I get calcium without milk?" asks for foods, not for a day that must reach the protein target. */
 const aboutOther = (message: string) => MICRO.test(message) && !/\b(?:protein|calories|kcal|plan (?:my|a|the)|full day|whole day|day of eating|menu)\b/i.test(message);
+
+/** What a mess, a tiffin or a shop can cook for someone without a stove: the protein their room cannot make. */
+function cookedFor(facts: FoodFacts, l: Limits): string {
+  const p = l.person!, best = addable([], facts, { ...p, kitchen: null }).filter((f) => f !== SPROUTS && !turnedDown(l.message, f) && !makeable(f.name, p.kitchen!.have) && (f.code !== SOYA || (l.soyaCap ?? 0) > 0)).map((food): Item => ({ food, prep: '', amount: food.code === SOYA ? Math.min(food.portion, l.soyaCap!) : food.portion })).sort((a, b) => value(facts, b, 'protein_g') - value(facts, a, 'protein_g')).slice(0, 3);
+  return best.length ? ` The way out is one cooked portion a day from the mess, a tiffin or a shop: ${best.map((i) => `${label(i)} (${Math.round(value(facts, i, 'protein_g'))} g of protein)`).join(', or ')}.` : '';
+}
 
 /** The energy food of a meal made without a stove, the first that fits them; one the day does not have yet goes first. */
 function noStoveBase(label: string, day: Item[], facts: FoodFacts, l: Limits): Food | undefined {
@@ -873,7 +879,7 @@ export function dayDraft(message: string, facts: FoodFacts, l: Limits, turn = 0)
     return f ? [f] : [];
   };
   const asked = itemsOf(foodAsked(message)).flatMap((x) => x.split(/\b(?:and|with)\b/)).map((x) => readItem(x, facts)?.food).filter((f): f is Food => !!f && f.fit === 'protein' && f.state !== 'dry' && eats(f)).map((f) => f.name);
-  const FRUIT = ['banana', 'apple', 'guava', 'orange'], VEGS = ['spinach', 'cauliflower', 'cabbage', 'okra', 'carrot'], SALAD = ['cucumber', 'tomato', 'carrot'], NUTS = ['peanuts', 'almonds', 'walnuts'], MILK = ['milk', SOYA_MILK];
+  const FRUIT = ['banana', 'apple', 'guava', 'orange'], VEGS = ['spinach', 'cauliflower', 'cabbage', 'okra', 'carrot'], SALAD = ['cucumber', 'tomato', 'carrot'], NUTS = restrictedMentions('peanuts', p.terms).length ? [] : ['peanuts', 'almonds', 'walnuts'], MILK = ['milk', SOYA_MILK];
   const MAIN = ['cooked chicken breast', 'paneer', 'firm tofu', 'boiled rajma', 'dry soya chunks', 'boiled chickpeas'];
   const main = [...asked.filter((n) => !/egg|milk|curd/.test(n)), ...MAIN.slice(turn % MAIN.length), ...MAIN.slice(0, turn % MAIN.length)];
   const PLANT = l.fill && eats(FOODS.find((f) => f.name === 'milk')!) ? [] : [SOYA_MILK]; // soya milk is for those who drink no milk
@@ -967,10 +973,10 @@ export function insteadAnswer(food: string, message: string, facts: FoodFacts, l
 type Need = 'carbs' | 'kcal' | 'fat' | 'protein' | 'cheap';
 const LESS = '(?:less(?:er)?|fewer|low(?:er)?|cut(?:ting)?(?: down)?(?: on)?|reduc\\w+|minus|kam|no|without|avoid\\w*|high on|too (?:much|many))';
 const NEEDS: [Need, RegExp][] = [
-  ['carbs', new RegExp(`\\b${LESS}[- ](?:in |the |my |of )?(?:carb\\w*|starch\\w*)|\\bcarb\\w* (?:kam|less|ko kam)|\\b(?:bahut|bohot|zyada|jyada|lots? of|full of|too) carb\\w*(?! kha)|\\bcarbs? (?:bahut|bohot|zyada|jyada)\\b`, 'i')],
+  ['carbs', new RegExp(`\\b(?:it'?s|is|are|too|so|very) (?:too |so |very )?high (?:in |on )?carb\\w*|\\b${LESS}[- ](?:in |the |my |of )?(?:carb\\w*|starch\\w*)|\\bcarb\\w* (?:kam|less|ko kam)|\\b(?:bahut|bohot|zyada|jyada|lots? of|full of|too) carb\\w*(?! kha)|\\bcarbs? (?:bahut|bohot|zyada|jyada)\\b`, 'i')],
   ['kcal', new RegExp(`\\b${LESS}[- ](?:in |the |my |of )?(?:k?cal\\w*)|\\bcalories? (?:kam|ko kam)|\\bsomething (?:lighter|light)\\b|\\b(?:lighter|light)\\b[^.?!]{0,12}\\b(?:breakfast|lunch|dinner|snack|option|meal|food|swap|alternative)`, 'i')],
   ['fat', /\b(?:less|low(?:er)?|kam)[- ](?:fat|oil\w*|fried)\b(?! loss)|\b(?:less|not so) oily\b/i],
-  ['protein', /\b(?:more|high(?:er)?|extra|zyada|jyada)[- ](?:in )?protein\b|\bprotein[- ]?(?:rich|righ?|packed|wala|heavy)\b/i],
+  ['protein', /\b(?:more|high(?:er)?|extra|zyada|jyada)[- ](?:in )?protein\b|\bprotein[- ]?(?:boost\w*|rich|righ?|packed|wala|heavy)\b/i],
   ['cheap', CHEAPER],
 ];
 const SWAPS = /\b(?:instead|replac\w*|swap\w*|alternativ\w*|substitut\w*|switch\w*|change|in (?:its |the )?place|(?:ki|uski) jagah|badl\w*|badal\w*)\b/i;
@@ -989,6 +995,9 @@ const TARGET = /\b(?:replac\w*|swap\w*|switch\w*|chang\w*|substitut\w*)\b[^.?!]*
 // can i replace chickpeas" got a swap for the rice (new questions 2026-12-29).
 const ITS = "(?:(?:my|the|this|that|a|an|some|out|of|white|daily|usual) )*", NOT_IT = '(?!(?:it|this|that|them|these|those|something|what|which|one|for|to|with|by|se|a|an|my|the)\\b(?! [a-z]))', NAME = "((?:(?:one|1|ek|half) )?[a-z][a-z -]{1,28}?)";
 const GOES = new RegExp(`\\b(?:replac\\w*|swap\\w*|switch\\w*|substitut\\w*|change)\\s+(?!for\\b|to\\b|with\\b|by\\b)${ITS}${NOT_IT}${NAME}(?=\\s+(?:with|for|to|by|in|at|and|but|as|kar\\w*|se)\\b|\\s*[,.?!]|\\s*$)|\\b(?:instead of|in place of|(?:alternatives?|substitutes?|replacements?|swaps?) (?:to|for))\\s+${ITS}${NOT_IT}${NAME}(?=\\s+(?:with|for|to|that|which|in|at|and|but|if|as|because)\\b|\\s*[,.?!]|\\s*$)|\\b([a-z]+) (?:ko\\b[^.?!]{2,30}\\bse (?:replace|badal|change|swap)|(?:ki|ke) (?:jagah|badle))\\b`, 'i');
+/** "low-calorie" or "easy" in the place of the food is a wish, not a food: "easy swap for a low-calorie alternative" had no dish to compare (practice set 2026-12-30). */
+const LOOKS = /\b(?:(?:low|high|less|lower|fewer|more|protein)[- ](?:calorie|cal|carb|fat|protein|oil|boosting|rich|packed)s?|classic|spicy|healthy|healthier|usual|regular|normal|favou?rite|quick|easy|cheap|cheaper|lighter|light|tasty|homemade|options?|alternatives?)\b/gi;
+const foodIn = (name: string | undefined) => (name ?? '').replace(LOOKS, ' ').replace(/\s+/g, ' ').trim();
 const WHEY = /\b(?:whey|(?:protein|plant) (?:powders?|shakes?)|isolates?|mass gainers?)\b/i, SCOOP_G = 24; // what most labels give for one scoop
 const MEAL_WORD = /^(?:breakfast|nashta|lunch|dinner|snacks?|meals?|foods?|plate|thali|it|this|that|them|these|those|uski|iski|us|is|un|something|carbs?|calories|protein)\b/i;
 /** What they want of a swap, the food it is for and the food they think of; null when the message asks for no such swap. */
@@ -997,16 +1006,17 @@ export function swapNeed(message: string): { needs: Need[]; from: string | null;
   // "Can I replace rice with cauliflower rice?" says no reason: both foods are compared (new questions 2026-12-29).
   const plain = !needs.length && /\b(?:can|could|should|may|shall) (?:i|we)\b|\bkya\b/i.test(t) && GOES.test(t) && TARGET.test(t);
   if (!needs.length && !plain || t.length > 300 || !SWAPS.test(t) && !WHAT_ELSE.test(t) || /\b(?:recipe|how (?:much|many)|full day|whole day|diet (?:plan|chart)|meal plan|week)\b/i.test(t.replace(/\bno (?:diet|meal) plan\b/i, ' '))) return null;
-  const at = [...FOODS.filter((f) => f.state !== 'dry' && f.fit !== undefined || /oats|poha|muesli|flakes|flatbread|potato|daliya|rava|soya milk/.test(f.name)), ...COOKED_DISHES.map(dishFood)], aim = TARGET.exec(t), wish = aim?.[1] ?? aim?.[2] ?? aim?.[3] ?? '';
-  const seen = (s: string) => at.flatMap((f) => { const m = !f.not?.test(s) && f.re.exec(s.toLowerCase()); return m ? [{ f, i: m.index }] : []; }).sort((a, b) => a.i - b.i);
+  const at = [...FOODS.filter((f) => f.state !== 'dry' && f.fit !== undefined || /oats|poha|muesli|flakes|flatbread|potato|daliya|rava|soya milk/.test(f.name)), ...COOKED_DISHES.map(dishFood)], m = GOES.exec(t), near = m ? t.slice(0, m.index).split(/[.?!]/).at(-1)! + t.slice(m.index).split(/[.?!]/)[0] : t, // the food that comes stands in the sentence of the one that goes
+    aim = TARGET.exec(near) ?? TARGET.exec(t), wish = aim?.[1] ?? aim?.[2] ?? aim?.[3] ?? '';
+  const seen = (s: string) => at.flatMap((f) => { const m = !f.not?.test(s) && f.re.exec(s.toLowerCase()); return m ? [{ f, i: m.index, n: m[0].length }] : []; }).sort((a, b) => a.i - b.i || b.n - a.n); // "chicken biryani" is the dish, not the chicken
   // "A cheap swap for almonds" names what goes.
   const others = seen(wish ? t.replace(wish, ' ') : t).map((x) => x.f), had = others.length ? others : seen(t).map((x) => x.f), light = /\b(cauliflower|cabbage|gobh?i|millets?|ragi|jowar|bajra)\b/i.exec(wish)?.[1].replace(/millets?/i, 'jowar'), to = light ? FOODS.find((f) => f.re.test(light)) ?? null : others.length ? seen(wish.replace(/\b(?:in|at|for|along with) (?:my|the|our)\b.*$/i, ''))[0]?.f ?? null : null; // "something protein-rich in my roti meals" wants no roti
   // The food with most of what they want less of; "paneer is too costly" names its own.
-  const m = GOES.exec(t), named = (m?.[1] ?? m?.[2] ?? m?.[3])?.trim() ?? '', part = named && !MEAL_WORD.test(named) ? named : null, goes = part ? /^(?:one )?soya?(?: ?beans?)?$/i.test(part) ? FOODS.find((f) => f.code === SOYA) : /\b(?:banana|garlic|fruit) bread\b/i.test(part) ? undefined : seen(part)[0]?.f : undefined;
+  const named = foodIn(m?.[1] ?? m?.[2] ?? m?.[3]), part = named && !MEAL_WORD.test(named) ? named : null, goes = part ? /^(?:one )?soya?(?: ?beans?)?$/i.test(part) ? FOODS.find((f) => f.code === SOYA) : /\b(?:banana|garlic|fruit) bread\b/i.test(part) ? undefined : seen(part)[0]?.f : undefined;
   if (part && WHEY.test(part)) return { needs, from: null, to: null, part: 'whey', slot: 'lunch' };
   if (!part && needs.includes('cheap') && /\b(?:whey|protein (?:shake|powder))\b/i.test(t) && SWAPS.test(t)) return { needs, from: null, to: null, part: 'whey', slot: 'lunch' }; // "can't afford whey, a cheaper alternative?"
   // A food without figures (mac and cheese): what has few carbs or calories by itself. Butter is another answer.
-  if (part && !goes) return (needs.includes('carbs') || needs.includes('kcal')) && !swapsFat(message) ? { needs, from: null, to: null, part, slot: /\b(breakfast|lunch|dinner|snack)s?\b/i.exec(t)?.[1].toLowerCase() ?? 'lunch' } : null;
+  if (part && !goes) return needs.length && !swapsFat(message) ? { needs, from: null, to: null, part, slot: /\b(breakfast|lunch|dinner|snack)s?\b/i.exec(t)?.[1].toLowerCase() ?? 'lunch' } : null;
   if (plain && (!goes || !to || to === goes)) return null;
   const from = goes ?? had.find((f) => turnedDown(t, f)) ?? (needs.includes('cheap') && needs.length === 1 ? had.find((f) => DEAR.test(f.name)) : had.find((f) => f.fit !== 'protein')) ?? had[0] ?? null;
   const said = /\b(breakfast|nashta|lunch|dinner|supper|snack)s?\b/i.exec(t)?.[1].toLowerCase(), slot = said === 'nashta' ? 'breakfast' : said === 'supper' ? 'dinner' : said ?? (/\b(?:morning|subah|[6-9] ?a\.?m)\b/i.test(t) || /idli|dosa|upma|poha|paratha|oats|muesli|flakes|bread/.test(from?.name ?? '') ? 'breakfast' : /samosa|pakora/.test(from?.name ?? '') || /\bevening\b/i.test(t) ? 'snack' : '');
@@ -1015,6 +1025,8 @@ export function swapNeed(message: string): { needs: Need[]; from: string | null;
   return { needs, from: from?.name ?? null, to: to && to !== from ? to.name : null, part, slot: NUTS.test(from?.name ?? '') ? 'nuts' : slot || 'lunch' };
 }
 const BESIDE = 'Vegetables beside any of them fill you up for few calories.';
+/** "More protein" than a food that is rich in it; "still protein rich" asks for about as much. */
+const MORE_PROTEIN = /\b(?:more|higher|extra|zyada|jyada)[- ](?:in )?protein\b/i;
 const MACRO: Record<Exclude<Need, 'cheap'>, Macro> = { carbs: 'carb_g', kcal: 'kcal', fat: 'fat_g', protein: 'protein_g' };
 const NUTS = /^(?:almonds|cashews|walnuts|pistachios)$/;
 const FOR_SLOT: Record<string, RegExp> = {
@@ -1028,6 +1040,7 @@ export const NOT_IN_PREGNANCY = '**In pregnancy, do not cut carbs or calories on
 const FLOUR = /\((\d+) g flour\)/;
 function sameAmount(was: Item, to: Food): Item {
   const a = Number(FLOUR.exec(was.food.name)?.[1]), b = Number(FLOUR.exec(to.name)?.[1]);
+  if (DISH_G[was.food.name] && DISH_G[to.name]) return { food: to, prep: '', amount: to.portion }; // a plate of idli against a plate of dosa
   return { food: to, prep: '', amount: a && b ? (was.amount * a) / b : to.unit === 'g' && was.food.unit === 'g' && (to.state === 'dry') === (was.food.state === 'dry') ? Math.min(was.amount, to.max) : to.portion };
 }
 const amountOf = (i: Item) => (FLOUR.test(i.food.name) && i.amount % 1 ? `${i.food.name.replace(/ \(.*/, '')} from ${Math.round(i.amount * Number(FLOUR.exec(i.food.name)![1]))} g of flour` : label(i));
@@ -1077,10 +1090,10 @@ const CLOSE: { re: RegExp; heavy: string; plates: Plate[]; same?: Plate }[] = [
   { re: /\b(?:butter chicken|chicken (?:tikka masala|korma|butter masala|makhani|malai|changezi)|malai chicken|murgh makhani)\b/, heavy: 'the butter, cream and oil in the gravy, not the chicken', plates: [[['cooked chicken breast', 150, ROASTED]], [['cooked chicken breast', 100, GRAVY], ['tomato', 100], ['cooking oil', 5]], [['paneer', 100, GRAVY], ['tomato', 100], ['cooking oil', 5]], [['firm tofu', 150, GRAVY], ['tomato', 100], ['cooking oil', 5]], [['dry soya chunks', 40, GRAVY], ['tomato', 100], ['cooking oil', 5]]] },
   { re: /\b(?:paneer (?:butter masala|makhani|tikka masala|lababdar|do pyaza|pakoras?)|shahi paneer|kadh?ai paneer|matar paneer|malai kofta)\b/, heavy: 'the butter, cream and oil in the gravy', plates: [[['firm tofu', 150, GRAVY], ['tomato', 100], ['cooking oil', 5]], [['paneer', 100, GRAVY], ['tomato', 100], ['cooking oil', 5]], [['dry soya chunks', 40, GRAVY], ['tomato', 100], ['cooking oil', 5]], [['boiled chickpeas (chana)', 150, GRAVY], ['tomato', 100], ['cooking oil', 5]]] },
   { re: /\bdal makhani\b/, heavy: 'the butter and cream', plates: [[['cooked dal', 300]], [['boiled rajma (kidney beans)', 150, GRAVY], ['tomato', 100], ['cooking oil', 5]]] },
-  { re: /\b(?:masala dosas?|dosas?)\b/, heavy: 'the potato filling and the oil', plates: [[['plain dosa', 100], ['cooked dal', 100, 'as sambar']], [['idli', 150], ['cooked dal', 100, 'as sambar']], [['besan (gram flour)', 40, 'as a thin chilla'], ['curd', 100]]] },
+  { re: /\b(?:masala dosas?|dosas?)\b/, heavy: 'the potato filling and the oil', plates: [[['plain dosa', 100], ['cooked dal', 100, 'as sambar']], [['idli', 150], ['cooked dal', 100, 'as sambar']], [['besan (gram flour)', 40, 'as a thin chilla'], ['curd', 100]], [['besan (gram flour)', 35, 'as a thin chilla'], ['tomato', 100]]] },
   { re: /\b(?:(?:aloo|gobi|gobhi|paneer|stuffed|plain) )?par(?:a|an)th?as?\b/, heavy: 'the oil or ghee it is fried in', plates: [[['roti (30 g flour)', 2], ['curd', 100]], [['besan (gram flour)', 40, 'as a thin chilla'], ['curd', 100]], [['roti (30 g flour)', 2], ['boiled egg', 2]]] },
   { re: /\b(?:butter |garlic |cheese )?naans?\b/, heavy: 'the white flour and butter', plates: [[['roti (30 g flour)', 2]], [['jowar flatbread (40 g flour)', 1]], [['roti (30 g flour)', 1], ['cooked dal', 150]]] },
-  { re: /\b(?:(?:chicken|veg|vegetable|egg|mutton|dum|hyderabadi) )?biryanis?\b/, heavy: 'the large share of rice and the oil', plates: [[['cooked rice', 100], ['cooked chicken breast', 100, ROASTED], ['cucumber', 100]], [['cooked rice', 100], ['paneer', 50, ROASTED], ['cauliflower', 150]], [['cooked rice', 100], ['firm tofu', 100, ROASTED], ['cauliflower', 150]], [['cooked rice', 100], ['dry soya chunks', 25, 'soaked, in biryani spices'], ['cauliflower', 150]], [['cooked rice', 100], ['boiled chickpeas (chana)', 75, 'in biryani spices'], ['cauliflower', 150]], [['cooked rice', 100], ['boiled egg', 2], ['cucumber', 100]]] },
+  { re: /\b(?:(?:chicken|veg|vegetable|egg|mutton|dum|hyderabadi) )?biryanis?\b/, heavy: 'the large share of rice and the oil', plates: [[['cooked rice', 100], ['cooked chicken breast', 100, ROASTED], ['cucumber', 100]], [['cooked rice', 100], ['paneer', 50, ROASTED], ['cauliflower', 150]], [['cooked rice', 100], ['firm tofu', 100, ROASTED], ['cauliflower', 150]], [['cooked rice', 100], ['dry soya chunks', 25, 'soaked, in biryani spices'], ['cauliflower', 150]], [['cooked rice', 100], ['boiled chickpeas (chana)', 75, 'in biryani spices'], ['cauliflower', 150]], [['cooked rice', 100], ['boiled egg', 2], ['cucumber', 100]], [['cooked rice', 50], ['boiled chickpeas (chana)', 75, 'in biryani spices'], ['cauliflower', 200, 'grated, as half of the rice']]] },
   { re: /\b(?:(?:egg|veg|chicken|schezwan) )?fried rice\b|\b(?:veg )?pulao\b|\b(?:jeera|lemon) rice\b/, heavy: 'the oil and the large share of rice', plates: [[['cooked rice', 100], ['boiled egg', 2], ['cabbage', 150]], [['cooked rice', 100], ['firm tofu', 100], ['cabbage', 150]], [['cooked rice', 100], ['paneer', 50], ['cabbage', 150]], [['cooked rice', 100], ['cooked chicken breast', 100], ['cabbage', 150]], [['cooked rice', 100], ['dry soya chunks', 25], ['cabbage', 150]]] },
   { re: /\b(?:(?:hakka |schezwan |instant )?noodles|chow ?mein|maggi|pasta|macaroni|spaghetti)\b/, heavy: 'the white flour and oil, with little protein', plates: [[['cabbage', 150, 'in thin strips, stir-fried'], ['boiled egg', 2], ['cooking oil', 5]], [['cabbage', 150, 'in thin strips, stir-fried'], ['paneer', 75], ['cooking oil', 5]], [['cabbage', 150, 'in thin strips, stir-fried'], ['firm tofu', 150], ['cooking oil', 5]], [['cabbage', 150, 'in thin strips, stir-fried'], ['dry soya chunks', 40], ['cooking oil', 5]], [['cabbage', 150, 'in thin strips, stir-fried'], ['cooked chicken breast', 100], ['cooking oil', 5]]] },
   { re: /\b(?:chol[ae] (?:bhat\w+|puri|poori)|bhatur[ae]s?|(?:aloo )?p(?:u|oo)ris?)\b/, heavy: 'the deep-fried bread', plates: [[['boiled chickpeas (chana)', 150], ['roti (30 g flour)', 2]], [['boiled chickpeas (chana)', 150], ['curd', 100], ['cucumber', 100]]] },
@@ -1093,14 +1106,16 @@ const fits = (f: Food, message: string, facts: FoodFacts, l: Limits, low: boolea
 export function closeSwap(message: string, facts: FoodFacts, l: Limits): string | null {
   const t = plainText(message).toLowerCase(), p = l.person, needs = NEEDS.filter(([, re]) => re.test(t)).map(([x]) => x);
   if (!p || p.kidney || t.length > 300 || !SWAPS.test(t) || !needs.length && !/\binstead of\b/.test(t)) return null;
-  const m = GOES.exec(t), named = (m?.[1] ?? m?.[2] ?? m?.[3])?.trim(), thrifty = needs.length === 2 && needs.includes('cheap') && needs.includes('protein'), hit = CLOSE.filter((c) => !c.same || thrifty).map((c) => ({ c, dish: c.re.exec(t)?.[0] })).find((x) => x.dish && (!named || MEAL_WORD.test(named) || named.includes(x.dish) || x.dish.includes(named)));
+  const m = GOES.exec(t), named = foodIn(m?.[1] ?? m?.[2] ?? m?.[3]), thrifty = needs.includes('cheap') && needs.includes('protein'), hit = CLOSE.filter((c) => !c.same || thrifty).map((c) => ({ c, dish: c.re.exec(t)?.[0] })).find((x) => x.dish && (!named || MEAL_WORD.test(named) || named.includes(x.dish) || x.dish.includes(named)));
   if (!hit) return null;
   const { c, dish } = hit, low = p.lowBudget || needs.includes('cheap'), all = [...FOODS, ...COOKED_DISHES.map(dishFood)], v = (o: Item[], k: Macro) => o.reduce((n, i) => n + value(facts, i, k), 0);
   const was = COOKED_DISHES.filter((d) => d.re.test(dish!) || dish === 'biryani' && d.name === (p.diet === 'non_vegetarian' ? 'chicken biryani' : 'vegetable biryani')).map(dishFood).find((f) => known(facts, f)), meat = /chicken|fish/.test(dish!), usual = c.same && !meat ? all.find((f) => f.name === c.same![0][0]) : null, base = was ? [{ food: was, amount: was.portion, prep: '' }] : usual && known(facts, usual) ? [{ food: usual, amount: c.same![0][1], prep: '' }] : null;
   const plates = c.plates.map((o) => o.map(([name, amount, prep]) => { const food = all.find((f) => f.name === name); return food && fits(food, message, facts, l, low) ? { food, prep: prep && restrictedMentions(prep, p.terms).length ? 'roasted with spices' : prep ?? '', amount: food.code === SOYA ? Math.min(amount, l.soyaCap ?? 0) : amount } : null; })).filter((o): o is Item[] => o.every(Boolean) && !(was && o.some((i) => i!.food.name === was.name)));
   const by: Exclude<Need, 'cheap'> = (needs.find((x) => x !== 'cheap') as Exclude<Need, 'cheap'>) ?? 'protein', sign = by === 'protein' ? -1 : 1;
   // Less has to be less: compared with the dish itself where it has figures.
-  const good = plates.filter((o) => !base || needs.every((n) => n === 'cheap' || (n === 'protein' ? v(o, 'protein_g') >= v(base, 'protein_g') * (c.same ? 0.85 : 1.2) : v(o, MACRO[n]) <= v(base, MACRO[n]) * 0.8))).sort((a, b) => sign * (v(a, MACRO[by]) - v(b, MACRO[by])));
+  const misses = (o: Item[]) => (!base ? [] : needs.filter((n): n is Exclude<Need, 'cheap'> => n !== 'cheap' && !(n === 'protein' ? v(o, 'protein_g') >= v(base, 'protein_g') * (c.same ? 0.85 : 1.2) : v(o, MACRO[n]) <= v(base, MACRO[n]) * 0.8)));
+  // Nothing meets every wish: the plates that meet the most, and which wish they miss is said.
+  const least = Math.min(...plates.map((o) => misses(o).length)), good = plates.filter((o) => misses(o).length === least && (!least || c.same && least < needs.length - 1)).sort((a, b) => sign * (v(a, MACRO[by]) - v(b, MACRO[by])));
   const aim = TARGET.exec(t), wish = aim?.[1] ?? aim?.[2] ?? aim?.[3] ?? '', theirs = good.findIndex((o) => o.some((i) => i.food.re.test(wish)));
   if (theirs < 0 && swapNeed(message)?.to) return null; // they named their own swap: needSwap says whether it works
   if (theirs > 0) good.unshift(...good.splice(theirs, 1));
@@ -1109,9 +1124,11 @@ export function closeSwap(message: string, facts: FoodFacts, l: Limits): string 
   const fig = (o: Item[]) => `about ${Math.round(v(o, 'kcal'))} kcal, ${tidy(v(o, 'carb_g'))} g of carbs, ${tidy(v(o, 'protein_g'))} g of protein, ${tidy(v(o, 'fat_g'))} g of fat`, say = (i: Item) => `${label({ ...i, prep: '' })}${i.prep ? ` ${i.prep}` : ''}`;
   // A dish or a part of it that they leave out is not named back to them: the check on their settings would drop the answer.
   const told = !restrictedMentions(`${dish} ${c.heavy}`, p.terms).length;
+  const missed = [...new Set(picks.flatMap(misses))].map((n) => ({ carbs: 'far fewer carbs', kcal: 'far fewer calories', fat: 'far less fat', protein: 'more protein' })[n]);
   const wanted = needs.filter((n) => n !== 'cheap').map((n) => ({ carbs: 'fewer carbs', kcal: 'fewer calories', fat: 'less fat', protein: 'more protein' })[n as Exclude<Need, 'cheap'>]).concat(low && needs.includes('cheap') ? ['a smaller bill'] : []);
   return [...(l.conditions && needs.includes('carbs') ? ['**Ask your doctor before you cut carbs,** because with diabetes medicine the same dose and fewer carbs can drop your sugar too low.', ''] : []),
     `**${theirs >= 0 ? 'Yes, that works. ' : ''}In place of ${told ? `the ${dish}` : 'that dish'}${c.same ? ', cheaper and still high in protein' : wanted.length ? `, for ${list(wanted)}` : ''}:** ${picks.length > 1 ? 'these plates come closest' : 'this plate comes closest'}.`, '', ...picks.map((o) => `- **${o.map(say).join(' + ')}**: ${fig(o)}`), '',
+    ...(missed.length ? [`**Not every wish fits in one plate:** not all of these have ${list(missed)}. Compare the figures and take what matters most to you.`, ''] : []),
     !told ? 'I have no checked figures for the dish itself, because every kitchen makes it differently.' : base ? `Before: ${label(base[0])}, ${fig(base)}.${c.heavy ? ` What makes it heavy is ${c.heavy}.` : ' All of these usually cost less, but shops differ.'}` : !c.heavy ? 'These usually cost less, but shops differ.' : `What makes ${dish} heavy is ${c.heavy}. I have no checked figures for the dish itself, because every kitchen makes it differently.`, '',
     ...(c.heavy ? ['You can also keep it and eat half, with a large salad or a bowl of vegetables beside it.', ''] : []),
     ...(l.weightGoal === 'bulk' && needs.some((n) => n === 'carbs' || n === 'kcal') ? ['You want to gain weight, so eat the calories that go missing here at another meal.', ''] : []),
@@ -1175,7 +1192,7 @@ export function needSwap(message: string, facts: FoodFacts, l: Limits, plate?: '
   if (richOne && !want.length) return alike();
   if (!from && !want.some((n) => n !== 'protein')) return mealAnswer(message, ask.slot, facts, { ...l, person: { ...p, lowBudget: low } });
   const base = whole ? [whole] : null, CAP: Record<Exclude<Need, 'cheap'>, number> = { carbs: 25, kcal: 300, fat: 10, protein: 15 };
-  const good = (o: Item[]) => want.every((n) => { const x = v(o, MACRO[n]); return n === 'protein' ? x >= (base ? Math.max(v(base, 'protein_g') * 1.4, 8) : CAP.protein) : x <= (base ? v(base, MACRO[n]) * (n === 'kcal' ? 0.8 : 0.6) : CAP[n]); })
+  const good = (o: Item[]) => want.every((n) => { const x = v(o, MACRO[n]); return n === 'protein' ? x >= (base ? richOne && !MORE_PROTEIN.test(message) ? v(base, 'protein_g') * 0.85 : Math.max(v(base, 'protein_g') * 1.4, 8) : CAP.protein) : x <= (base ? v(base, MACRO[n]) * (n === 'kcal' ? 0.8 : 0.6) : CAP[n]); })
     // Never a hidden price: less of one thing is no reason for many more calories.
     && (!base || v(o, 'kcal') <= v(base, 'kcal') * 1.1) && (want.includes('carbs') || ask.slot === 'nuts' || v(o, 'carb_g') <= (base ? v(base, 'carb_g') * 1.2 : 60));
   const refused = refusals(p.said.filter((x) => x !== message)), pool = FOODS.filter((f) => known(facts, f) && f !== from && (FOR_SLOT[ask.slot] ?? FOR_SLOT.lunch).test(f.name) && !restrictedMentions(f.name, p.terms).length && !p.terms.some((t) => f.re.test(t)) && !turnedDown(message, f) && !refused.some((r) => f.re.test(r))
@@ -1194,7 +1211,10 @@ export function needSwap(message: string, facts: FoodFacts, l: Limits, plate?: '
   const keep = half && half.amount > 0 ? [...pool].filter((f) => !VEG.test(f.name)).map((f) => [half, usual(f)]).filter((o) => v(o, 'kcal') <= v(base!, 'kcal') * 1.1 && want.every((n) => (n === 'protein' ? v(o, 'protein_g') > v(base!, 'protein_g') * 1.2 : v(o, MACRO[n]) <= v(base!, MACRO[n]) * 0.8))).sort((a, b) => v(b, 'protein_g') - v(a, 'protein_g'))[0] ?? (want.includes('protein') ? null : [half]) : null;
   if (!picks.length && slotNow !== 'lunch' && slotNow !== 'nuts') return needSwap(message, facts, l, 'lunch'); // nothing small fits: a proper plate does
   if (!picks.length && !keep) {
-    if (richOne && !want.some((n) => n !== 'protein')) return alike();
+    if (richOne) { // the foods with its protein, and that they do not bring the rest
+      const same = alike(), rest = want.filter((n) => n !== 'protein' || MORE_PROTEIN.test(message)).map((n) => ({ carbs: 'far fewer carbs', kcal: 'far fewer calories', fat: 'far less fat', protein: 'much more protein' })[n]);
+      return same && rest.length ? `**No food that fits your settings does all of that at once.** I found none in place of it with ${list(rest)} as well.\n\n${same}` : same;
+    }
     // Said as it is: nothing on their list does it, so what to put beside it.
     const add = whole && !avoided(from) && want.includes('protein') ? pool.filter((f) => !VEG.test(f.name)).map(usual).sort((a, b) => v([b], 'protein_g') - v([a], 'protein_g')).slice(0, 3) : [];
     return add.length ? [`**Nothing that fits your settings has much more protein for the same calories, so keep the ${short(from!)} and add one of these:**`, '', ...add.map((i) => `- **${name([i])}**: ${fig([i])} on top`), '', `*Food figures are from the app's food data: ${sourcesOf(add.map((i) => i.food), facts).join('; ')}.*`].join('\n') : null;
