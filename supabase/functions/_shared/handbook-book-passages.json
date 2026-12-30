@@ -3271,7 +3271,7 @@
    "chapter": "muscle-map",
    "chapterTitle": "Your muscles, mapped",
    "blockType": "steps",
-   "text": "Bringing up one muscle. Check the basics first · Are you eating enough and progressing on your main lifts? A muscle cannot grow without both.. Train it more often · Add 2 to 4 hard sets for it on one more day a week.. Add a direct move · If it only gets compound work, add an isolation move for it near the end of a session.. Try other rep ranges · Lighter sets of 15 to 30 reps or heavier sets of 6 to 8, taken close to failure.. Be patient · Muscle changes slowly, small ones like calves, forearms and side shoulders too. Judge over 8 to 12 weeks.",
+   "text": "Bringing up one muscle. Check the basics first · Are you eating enough and progressing on your main lifts? Both make growth easier.. Train it more often · Add 2 to 4 hard sets for it on one more day a week.. Add a direct move · If it only gets compound work, add an isolation move for it near the end of a session.. Try other rep ranges · Lighter sets of 15 to 30 reps or heavier sets of 6 to 8, taken close to failure.. Be patient · Muscle changes slowly, small ones like calves, forearms and side shoulders too. Judge over 8 to 12 weeks.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -6622,7 +6622,7 @@
    "chapter": "recovery",
    "chapterTitle": "Recovery",
    "blockType": "p",
-   "text": "Rest is one input to recovery. Recovery is the outcome: fatigue clears, and the signal from training turns into adaptation.",
+   "text": "Rest is one input to recovery. Recovery is the outcome: you are fresh enough to train well again.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -6690,7 +6690,7 @@
    "chapter": "recovery",
    "chapterTitle": "Recovery",
    "blockType": "p",
-   "text": "Without a real training signal, sleep and protein have nothing to act on. Recovery decides how much of the signal is carried out.",
+   "text": "Sleep and food support your training. They do not replace it.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -7122,7 +7122,7 @@
    "chapter": "recovery",
    "chapterTitle": "Recovery",
    "blockType": "list",
-   "text": "Recovery turns a training signal into adaptation.. Sleep loss lowers performance, more so for afternoon and evening sessions.. It is not established that poor sleep alone raises injury risk.. Your biggest recovery lever is how much you asked for in training.. How sore or ready you feel is a weak sign. What you lift in several exercises, written down, is a stronger one.. Lasting pain, nerve symptoms or fatigue that survives real rest are medical questions.",
+   "text": "Recovery means that you are fresh enough to train well again.. Sleep loss lowers performance, more so for afternoon and evening sessions.. It is not established that poor sleep alone raises injury risk.. Your biggest recovery lever is how much you asked for in training.. How sore or ready you feel is a weak sign. What you lift in several exercises, written down, is a stronger one.. Lasting pain, nerve symptoms or fatigue that survives real rest are medical questions.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -10638,6 +10638,7 @@
     "lauersen2018",
     "bohm2015",
     "nhsjointpain",
+    "nhsknee",
     "nhssprains"
    ],
    "evidence": "editorial",
@@ -10660,6 +10661,7 @@
     "lauersen2018",
     "bohm2015",
     "nhsjointpain",
+    "nhsknee",
     "nhssprains"
    ],
    "evidence": "partly_checked",
@@ -10682,6 +10684,7 @@
     "lauersen2018",
     "bohm2015",
     "nhsjointpain",
+    "nhsknee",
     "nhssprains"
    ],
    "evidence": "editorial",
@@ -10704,6 +10707,7 @@
     "lauersen2018",
     "bohm2015",
     "nhsjointpain",
+    "nhsknee",
     "nhssprains"
    ],
    "evidence": "partly_checked",
@@ -10730,6 +10734,7 @@
     "lauersen2018",
     "bohm2015",
     "nhsjointpain",
+    "nhsknee",
     "nhssprains"
    ],
    "evidence": "editorial",
@@ -10752,6 +10757,7 @@
     "lauersen2018",
     "bohm2015",
     "nhsjointpain",
+    "nhsknee",
     "nhssprains"
    ],
    "evidence": "partly_checked",
@@ -10776,6 +10782,7 @@
     "lauersen2018",
     "bohm2015",
     "nhsjointpain",
+    "nhsknee",
     "nhssprains"
    ],
    "evidence": "editorial",
@@ -10796,6 +10803,7 @@
     "lauersen2018",
     "bohm2015",
     "nhsjointpain",
+    "nhsknee",
     "nhssprains"
    ],
    "evidence": "editorial",
@@ -10817,6 +10825,7 @@
     "lauersen2018",
     "bohm2015",
     "nhsjointpain",
+    "nhsknee",
     "nhssprains"
    ],
    "evidence": "editorial",
@@ -10833,6 +10842,7 @@
    "text": "Expected | Stop and get it checked. Expected: Muscle fatigue and burning; Stop and get it checked: Sharp or stabbing pain, or pain in one joint. Expected: Breathing hard; Stop and get it checked: Pain that worsens with each repetition. Expected: Soreness in the next days, especially after new work; Stop and get it checked: Pain at rest, or pain that wakes you at night. Expected: A movement feeling heavy; Stop and get it checked: Swelling, a joint giving way, or lost movement. Expected: Mild stiffness that eases as you warm up; Stop and get it checked: Numbness, tingling or weakness in a specific pattern",
    "sources": [
     "nhsjointpain",
+    "nhsknee",
     "nhssprains"
    ],
    "unknownSources": [],
@@ -10840,6 +10850,7 @@
     "lauersen2018",
     "bohm2015",
     "nhsjointpain",
+    "nhsknee",
     "nhssprains"
    ],
    "evidence": "partly_checked",
@@ -10865,6 +10876,7 @@
     "lauersen2018",
     "bohm2015",
     "nhsjointpain",
+    "nhsknee",
     "nhssprains"
    ],
    "evidence": "editorial",
@@ -10885,6 +10897,7 @@
     "lauersen2018",
     "bohm2015",
     "nhsjointpain",
+    "nhsknee",
     "nhssprains"
    ],
    "evidence": "editorial",
@@ -10914,6 +10927,7 @@
     "lauersen2018",
     "bohm2015",
     "nhsjointpain",
+    "nhsknee",
     "nhssprains"
    ],
    "evidence": "editorial",
@@ -10939,6 +10953,7 @@
     "lauersen2018",
     "bohm2015",
     "nhsjointpain",
+    "nhsknee",
     "nhssprains"
    ],
    "evidence": "partly_checked",
@@ -11338,7 +11353,7 @@
    "chapter": "nutrition-fundamentals",
    "chapterTitle": "Nutrition fundamentals",
    "blockType": "p",
-   "text": "The top three rows decide body composition. Row four decides how you feel on the way, and your health over decades. That is a different consideration, not a smaller one.",
+   "text": "The top three rows matter most for your weight and muscle. Row four matters for your health. That is a different consideration, not a smaller one.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -14012,7 +14027,7 @@
    "chapter": "weight-change-answers",
    "chapterTitle": "Losing and gaining weight: your questions",
    "blockType": "p",
-   "text": "If the scale is not going up, you are not eating enough yet, whatever the plan says. If it has not moved for 3 weeks, add 100 to 200 kcal a day and check again after two weeks or more. Easy extras: milk, curd, peanuts and peanut butter, bananas, an extra roti, ghee on dal, a shake. See Gaining muscle and weight.",
+   "text": "If your average weight is not going up over weeks, you are not yet eating more than you use. If it has not moved for 3 weeks, add 100 to 200 kcal a day and check again after two weeks or more. Easy extras: milk, curd, peanuts and peanut butter, bananas, an extra roti, ghee on dal, a shake. See Gaining muscle and weight.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -17739,7 +17754,7 @@
    "chapter": "eating-out",
    "chapterTitle": "Eating out, travel and occasions",
    "blockType": "list",
-   "text": "Believing one meal matters. Over a month, it matters little.. Skipping meals beforehand. Eat as usual, so that you do not arrive starving.. Declaring a \"cheat day\". One flexible meal is enough.. Giving up on the week after one meal. This costs far more than the meal.. Punishing yourself with exercise. Training is not a payment for food.. Forgetting drinks. They can add up quickly.. Reacting to the scale after travel. Wait for your average.",
+   "text": "Believing one meal matters. Over a month, it matters little.. Skipping meals beforehand. Eat as usual, so that you do not arrive starving.. Declaring a \"cheat day\". One flexible meal is enough.. Giving up on the week after one meal. Go on with your next meal.. Punishing yourself with exercise. Training is not a payment for food.. Forgetting drinks. They can add up quickly.. Reacting to the scale after travel. Wait for your average.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -24058,8 +24073,8 @@
     "madigan2015",
     "teixeira2012",
     "merrigan2022",
-    "nhseating",
-    "cinaroglu2025"
+    "cinaroglu2025",
+    "nhseating"
    ],
    "evidence": "editorial",
    "clinicalReview": false,
@@ -24079,8 +24094,8 @@
     "madigan2015",
     "teixeira2012",
     "merrigan2022",
-    "nhseating",
-    "cinaroglu2025"
+    "cinaroglu2025",
+    "nhseating"
    ],
    "evidence": "editorial",
    "clinicalReview": false,
@@ -24102,8 +24117,8 @@
     "madigan2015",
     "teixeira2012",
     "merrigan2022",
-    "nhseating",
-    "cinaroglu2025"
+    "cinaroglu2025",
+    "nhseating"
    ],
    "evidence": "partly_checked",
    "clinicalReview": false,
@@ -24125,8 +24140,8 @@
     "madigan2015",
     "teixeira2012",
     "merrigan2022",
-    "nhseating",
-    "cinaroglu2025"
+    "cinaroglu2025",
+    "nhseating"
    ],
    "evidence": "editorial",
    "clinicalReview": false,
@@ -24149,8 +24164,8 @@
     "madigan2015",
     "teixeira2012",
     "merrigan2022",
-    "nhseating",
-    "cinaroglu2025"
+    "cinaroglu2025",
+    "nhseating"
    ],
    "evidence": "partly_checked",
    "clinicalReview": false,
@@ -24175,8 +24190,8 @@
     "madigan2015",
     "teixeira2012",
     "merrigan2022",
-    "nhseating",
-    "cinaroglu2025"
+    "cinaroglu2025",
+    "nhseating"
    ],
    "evidence": "editorial",
    "clinicalReview": false,
@@ -24198,8 +24213,8 @@
     "madigan2015",
     "teixeira2012",
     "merrigan2022",
-    "nhseating",
-    "cinaroglu2025"
+    "cinaroglu2025",
+    "nhseating"
    ],
    "evidence": "partly_checked",
    "clinicalReview": true,
@@ -24222,8 +24237,8 @@
     "madigan2015",
     "teixeira2012",
     "merrigan2022",
-    "nhseating",
-    "cinaroglu2025"
+    "cinaroglu2025",
+    "nhseating"
    ],
    "evidence": "editorial",
    "clinicalReview": false,
@@ -24245,8 +24260,8 @@
     "madigan2015",
     "teixeira2012",
     "merrigan2022",
-    "nhseating",
-    "cinaroglu2025"
+    "cinaroglu2025",
+    "nhseating"
    ],
    "evidence": "partly_checked",
    "clinicalReview": false,
@@ -24271,8 +24286,8 @@
     "madigan2015",
     "teixeira2012",
     "merrigan2022",
-    "nhseating",
-    "cinaroglu2025"
+    "cinaroglu2025",
+    "nhseating"
    ],
    "evidence": "editorial",
    "clinicalReview": false,
@@ -24293,8 +24308,8 @@
     "madigan2015",
     "teixeira2012",
     "merrigan2022",
-    "nhseating",
-    "cinaroglu2025"
+    "cinaroglu2025",
+    "nhseating"
    ],
    "evidence": "editorial",
    "clinicalReview": false,
@@ -24314,8 +24329,8 @@
     "madigan2015",
     "teixeira2012",
     "merrigan2022",
-    "nhseating",
-    "cinaroglu2025"
+    "cinaroglu2025",
+    "nhseating"
    ],
    "evidence": "editorial",
    "clinicalReview": true,
@@ -24339,8 +24354,8 @@
     "madigan2015",
     "teixeira2012",
     "merrigan2022",
-    "nhseating",
-    "cinaroglu2025"
+    "cinaroglu2025",
+    "nhseating"
    ],
    "evidence": "editorial",
    "clinicalReview": false,
@@ -24362,8 +24377,8 @@
     "madigan2015",
     "teixeira2012",
     "merrigan2022",
-    "nhseating",
-    "cinaroglu2025"
+    "cinaroglu2025",
+    "nhseating"
    ],
    "evidence": "partly_checked",
    "clinicalReview": false,
@@ -24386,8 +24401,8 @@
     "madigan2015",
     "teixeira2012",
     "merrigan2022",
-    "nhseating",
-    "cinaroglu2025"
+    "cinaroglu2025",
+    "nhseating"
    ],
    "evidence": "partly_checked",
    "clinicalReview": false,
@@ -24413,8 +24428,8 @@
     "madigan2015",
     "teixeira2012",
     "merrigan2022",
-    "nhseating",
-    "cinaroglu2025"
+    "cinaroglu2025",
+    "nhseating"
    ],
    "evidence": "partly_checked",
    "clinicalReview": false,
@@ -24439,8 +24454,8 @@
     "madigan2015",
     "teixeira2012",
     "merrigan2022",
-    "nhseating",
-    "cinaroglu2025"
+    "cinaroglu2025",
+    "nhseating"
    ],
    "evidence": "editorial",
    "clinicalReview": false,
@@ -24464,7 +24479,6 @@
     "merrigan2022",
     "teixeira2012",
     "nhsbdd",
-    "nhseating",
     "cinaroglu2025"
    ],
    "evidence": "editorial",
@@ -24485,7 +24499,6 @@
     "merrigan2022",
     "teixeira2012",
     "nhsbdd",
-    "nhseating",
     "cinaroglu2025"
    ],
    "evidence": "editorial",
@@ -24506,7 +24519,6 @@
     "merrigan2022",
     "teixeira2012",
     "nhsbdd",
-    "nhseating",
     "cinaroglu2025"
    ],
    "evidence": "editorial",
@@ -24532,7 +24544,6 @@
     "merrigan2022",
     "teixeira2012",
     "nhsbdd",
-    "nhseating",
     "cinaroglu2025"
    ],
    "evidence": "editorial",
@@ -24554,7 +24565,6 @@
     "merrigan2022",
     "teixeira2012",
     "nhsbdd",
-    "nhseating",
     "cinaroglu2025"
    ],
    "evidence": "editorial",
@@ -24582,7 +24592,6 @@
     "merrigan2022",
     "teixeira2012",
     "nhsbdd",
-    "nhseating",
     "cinaroglu2025"
    ],
    "evidence": "editorial",
@@ -24603,7 +24612,6 @@
     "merrigan2022",
     "teixeira2012",
     "nhsbdd",
-    "nhseating",
     "cinaroglu2025"
    ],
    "evidence": "editorial",
@@ -24626,7 +24634,6 @@
     "merrigan2022",
     "teixeira2012",
     "nhsbdd",
-    "nhseating",
     "cinaroglu2025"
    ],
    "evidence": "editorial",
@@ -24651,7 +24658,6 @@
     "merrigan2022",
     "teixeira2012",
     "nhsbdd",
-    "nhseating",
     "cinaroglu2025"
    ],
    "evidence": "partly_checked",
@@ -24673,15 +24679,13 @@
    "text": "Stop and see a clinician if. You take or check photos far more often than this chapter suggests, and cannot comfortably stop.. A photo decides your mood, or whether you eat or train.. You avoid photos, mirrors or changing rooms because of how you think you look.. You stay unhappy with images others describe as unchanged or improved.. Photos are optional. Your training log is enough by itself.",
    "sources": [
     "cinaroglu2025",
-    "nhsbdd",
-    "nhseating"
+    "nhsbdd"
    ],
    "unknownSources": [],
    "chapterSources": [
     "merrigan2022",
     "teixeira2012",
     "nhsbdd",
-    "nhseating",
     "cinaroglu2025"
    ],
    "evidence": "partly_checked",
@@ -24707,7 +24711,6 @@
     "merrigan2022",
     "teixeira2012",
     "nhsbdd",
-    "nhseating",
     "cinaroglu2025"
    ],
    "evidence": "editorial",
@@ -24734,7 +24737,6 @@
     "merrigan2022",
     "teixeira2012",
     "nhsbdd",
-    "nhseating",
     "cinaroglu2025"
    ],
    "evidence": "editorial",
@@ -36565,7 +36567,9 @@
    "text": "A gym looks confusing on day one because nobody explains it. This chapter does. It tells you what each thing is, what it trains, how to set it up and how to read the plan on your phone. Everything here is practical gym knowledge, not research.",
    "sources": [],
    "unknownSources": [],
-   "chapterSources": [],
+   "chapterSources": [
+    "hackett2013"
+   ],
    "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
@@ -36580,7 +36584,9 @@
    "text": "Your plan writes each exercise in a short form. Take Goblet squat, 3 x 10, 12 kg, rest 90 sec.",
    "sources": [],
    "unknownSources": [],
-   "chapterSources": [],
+   "chapterSources": [
+    "hackett2013"
+   ],
    "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
@@ -36595,7 +36601,9 @@
    "text": "What each part means. Goblet squat · The exercise. Tap it in the app to see the move.. 3 · The number of sets. You do the exercise in 3 rounds.. 10 · The number of reps. In each round you squat down and stand up 10 times.. 12 kg · The weight you hold. With dumbbells, it is usually the weight of one dumbbell.. Rest 90 sec · Sit or walk for a minute and a half, then start the next round.",
    "sources": [],
    "unknownSources": [],
-   "chapterSources": [],
+   "chapterSources": [
+    "hackett2013"
+   ],
    "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
@@ -36615,7 +36623,9 @@
    "text": "\"8 to 12\" means any number from 8 to 12 is right. Start with a weight you can lift 8 times. When you reach 12 in every set, take a little more weight. See Progressive overload.",
    "sources": [],
    "unknownSources": [],
-   "chapterSources": [],
+   "chapterSources": [
+    "hackett2013"
+   ],
    "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
@@ -36630,7 +36640,9 @@
    "text": "\"Each side\" means you do all the reps with one arm or leg, then the same with the other.",
    "sources": [],
    "unknownSources": [],
-   "chapterSources": [],
+   "chapterSources": [
+    "hackett2013"
+   ],
    "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
@@ -36645,7 +36657,9 @@
    "text": "Name | What it is | Good to know. Name: Barbell; What it is: A long bar for both hands, with plates on the ends; Good to know: The common long bar weighs 20 kg. Many gyms also have one of 15 kg. Ask, because some bars differ.. Name: Plates; What it is: Round weights that slide onto the bar; Good to know: The number is the weight of one plate. Put the same on both sides.. Name: Collars or clips; What it is: Clamps that stop the plates from sliding off; Good to know: Use them on every set.. Name: Dumbbells; What it is: Short weights, one for each hand; Good to know: The number on it is the weight of one.. Name: Kettlebell; What it is: A ball of iron with a handle; Good to know: See Kettlebell training.. Name: EZ bar; What it is: A short bar with bends; Good to know: Easier on the wrists for curls. It is lighter than the long bar.",
    "sources": [],
    "unknownSources": [],
-   "chapterSources": [],
+   "chapterSources": [
+    "hackett2013"
+   ],
    "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
@@ -36666,7 +36680,9 @@
    "text": "The weight on the bar includes the bar. A 20 kg bar with a 10 kg plate on each side is 40 kg. That is the number to write in your log.",
    "sources": [],
    "unknownSources": [],
-   "chapterSources": [],
+   "chapterSources": [
+    "hackett2013"
+   ],
    "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
@@ -36681,7 +36697,9 @@
    "text": "Rack. A frame that holds the bar at the height you need for squats and presses. Set the hooks a little below your shoulders, so that you lift the bar up and out, not on your toes.. Safety bars. Two strong bars on the rack that catch the weight if you cannot stand up. Set them just below your lowest position, and try them with an empty bar.. Bench. Flat for a bench press. Raised at the head end, it is an incline bench, which people use for the upper chest and shoulders.. Smith machine. A bar that runs on rails, so it cannot tip. It is steady and easy to learn. The rails carry part of the balance, so your numbers there differ from a free bar.",
    "sources": [],
    "unknownSources": [],
-   "chapterSources": [],
+   "chapterSources": [
+    "hackett2013"
+   ],
    "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
@@ -36699,7 +36717,9 @@
    "text": "Bench press alone. Do not press a heavy bar alone without safety bars or a helper. If you must, use dumbbells or a machine, which you can put down.",
    "sources": [],
    "unknownSources": [],
-   "chapterSources": [],
+   "chapterSources": [
+    "hackett2013"
+   ],
    "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
@@ -36715,7 +36735,9 @@
    "text": "Machine | What you do | Trains. Machine: Leg press; What you do: Push a plate away with your feet; Trains: Thighs and glutes. Machine: Leg extension; What you do: Straighten the knees while you sit; Trains: Front of the thigh. Machine: Leg curl; What you do: Bend the knees against a pad; Trains: Back of the thigh. Machine: Chest press; What you do: Push handles away from the chest; Trains: Chest, shoulders, triceps. Machine: Shoulder press; What you do: Push handles up; Trains: Shoulders, triceps. Machine: Lat pulldown; What you do: Pull a bar down to the upper chest; Trains: Back, biceps. Machine: Seated row; What you do: Pull a handle to the belly; Trains: Middle of the back, biceps. Machine: Cable station; What you do: Pull a handle on a rope or cable, from any height; Trains: Many muscles, such as triceps and the back of the shoulders. Machine: Pec deck; What you do: Bring two arms together in front of you; Trains: Chest. Machine: Assisted pull-up; What you do: Kneel on a pad that pushes you up; Trains: Back, biceps. More weight on the stack makes it easier.",
    "sources": [],
    "unknownSources": [],
-   "chapterSources": [],
+   "chapterSources": [
+    "hackett2013"
+   ],
    "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
@@ -36740,7 +36762,9 @@
    "text": "The same five steps every time. Read the picture · Most machines show the move and the muscles on a sticker.. Set the seat · The joint that moves should be in line with the round hinge of the machine.. Move the pin · The pin goes into the stack of weights. Everything above it gets lifted.. Try one light set · Ten easy reps. Nothing should pinch or rub.. Write it down · Note the seat number and the weight, so next time takes no thinking.",
    "sources": [],
    "unknownSources": [],
-   "chapterSources": [],
+   "chapterSources": [
+    "hackett2013"
+   ],
    "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
@@ -36760,7 +36784,9 @@
    "text": "The same number feels different on two machines, because they are built differently. Compare only with yourself on the same machine.",
    "sources": [],
    "unknownSources": [],
-   "chapterSources": [],
+   "chapterSources": [
+    "hackett2013"
+   ],
    "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
@@ -36775,7 +36801,9 @@
    "text": "Machine | Feels like | Start with. Machine: Treadmill; Feels like: Walking or running; Start with: A walk at 4 to 5 km/h. Clip the red safety cord to your shirt.. Machine: Exercise bike; Feels like: Cycling, easy on the knees; Start with: Seat as high as your hip when you stand next to it, light resistance. Machine: Cross trainer; Feels like: Walking with skis; Start with: Low resistance, and do not lean on the handles. Machine: Rowing machine; Feels like: Pulling a boat; Start with: Push with the legs first, then pull with the arms. Machine: Stair climber; Feels like: Endless stairs; Start with: The slowest speed",
    "sources": [],
    "unknownSources": [],
-   "chapterSources": [],
+   "chapterSources": [
+    "hackett2013"
+   ],
    "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
@@ -36795,7 +36823,9 @@
    "text": "Step on when the belt is still or very slow. Stand on the sides before you stop it.",
    "sources": [],
    "unknownSources": [],
-   "chapterSources": [],
+   "chapterSources": [
+    "hackett2013"
+   ],
    "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
@@ -36807,11 +36837,15 @@
    "chapter": "gym-equipment",
    "chapterTitle": "The gym floor, explained",
    "blockType": "p",
-   "text": "Breathe out as you push or pull the weight, and breathe in as you let it back. If you lose track, just do not hold your breath. Holding the breath for a moment helps strong lifters with heavy weights, but it raises blood pressure for that moment. Leave it out as a beginner, and always with high blood pressure or a heart problem. See Learning a lift.",
-   "sources": [],
+   "text": "Breathe out as you push or pull the weight, and breathe in as you let it back. If you lose track, just do not hold your breath. Holding the breath for a moment may help strong lifters to keep the trunk stiff, but it raises blood pressure. Leave it out as a beginner, and always with high blood pressure or a heart problem. See Learning a lift.",
+   "sources": [
+    "hackett2013"
+   ],
    "unknownSources": [],
-   "chapterSources": [],
-   "evidence": "editorial",
+   "chapterSources": [
+    "hackett2013"
+   ],
+   "evidence": "partly_checked",
    "clinicalReview": true,
    "claimIds": [
     "gym-equipment:b22:text"
@@ -36825,7 +36859,9 @@
    "text": "Clothes you can squat in and do not mind sweating in. Nothing special is needed.. Shoes with a firm, flat sole for lifting. Soft running shoes are for running.. Water, a small towel, and your phone with the plan.. A lock, if the gym has lockers.. Not needed at first: gloves, a belt, straps, knee sleeves or supplements.",
    "sources": [],
    "unknownSources": [],
-   "chapterSources": [],
+   "chapterSources": [
+    "hackett2013"
+   ],
    "evidence": "editorial",
    "clinicalReview": true,
    "claimIds": [
@@ -36844,7 +36880,9 @@
    "text": "You can start with your own body weight. If you want to buy one thing, take resistance bands: long rubber bands that get harder the more you stretch them. Next comes a pair of dumbbells you can change the weight of. Check a band for cracks before each use, and fix it to something that cannot move. See Home and bodyweight training.",
    "sources": [],
    "unknownSources": [],
-   "chapterSources": [],
+   "chapterSources": [
+    "hackett2013"
+   ],
    "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
@@ -36859,7 +36897,9 @@
    "text": "\"3 x 10\" means 3 rounds of 10 repetitions.. The bar counts too: the common long bar is 20 kg.. Machines are easy to learn. Set the seat, move the pin, try one light set.. Use clips and safety bars, and breathe out as you push or pull.",
    "sources": [],
    "unknownSources": [],
-   "chapterSources": [],
+   "chapterSources": [
+    "hackett2013"
+   ],
    "evidence": "editorial",
    "clinicalReview": false,
    "claimIds": [
@@ -37539,7 +37579,7 @@
    "chapter": "weight-loss-medicines",
    "chapterTitle": "Weight-loss medicines and training",
    "blockType": "list",
-   "text": "These are real medicines for obesity, given by a doctor, not a shortcut for a few kilos.. Some of the lost weight is lean mass, as with every diet.. Strength training kept the most lean mass in the trials.. Never start, change or stop them without your doctor.",
+   "text": "These are real medicines for obesity, given by a doctor, not a shortcut for a few kilos.. Part of the lost weight is lean mass.. Strength training kept the most lean mass in the trials.. Never start, change or stop them without your doctor.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -37548,7 +37588,7 @@
     "eisa2026",
     "nhsobesity"
    ],
-   "evidence": "editorial",
+   "evidence": "partly_checked",
    "clinicalReview": true,
    "claimIds": [
     "weight-loss-medicines:b20:items[0]",

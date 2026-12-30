@@ -46,7 +46,7 @@ Pick another move from the same row: same muscle, same job, different tool. For 
 
 ## A muscle that lags behind
 :: steps Bringing up one muscle
-Check the basics first | Are you eating enough and progressing on your main lifts? A muscle cannot grow without both.
+Check the basics first | Are you eating enough and progressing on your main lifts? Both make growth easier.
 Train it more often | Add 2 to 4 hard sets for it on one more day a week.
 Add a direct move | If it only gets compound work, add an isolation move for it near the end of a session.
 Try other rep ranges | Lighter sets of 15 to 30 reps or heavier sets of 6 to 8, taken close to failure.

@@ -3,12 +3,12 @@ title: Recovery
 summary: Training creates the signal. Recovery decides what happens to it.
 
 ## Chapter overview
-Rest is one input to recovery. Recovery is the outcome: fatigue clears, and the signal from training turns into adaptation.
+Rest is one input to recovery. Recovery is the outcome: you are fresh enough to train well again.
 This chapter covers what is well proven. It says where the proof is thinner than the fitness industry makes you believe, and it gives you signs that you can watch yourself.
 
 ## What recovery is
 A hard session creates a signal to adapt, and it creates fatigue. That fatigue can last from hours to days. {pareja2019} Recovery depends on sleep, on eating enough, and on not stacking another big demand too soon.
-Without a real training signal, sleep and protein have nothing to act on. Recovery decides how much of the signal is carried out.
+Sleep and food support your training. They do not replace it.
 
 ## Sleep
 Sleep has clear evidence behind it for training performance, and it is often the first thing people trade away.
@@ -67,7 +67,7 @@ One bad session is noise. A week of them across several exercises, plus two or m
 > This Handbook does not diagnose and does not replace individual care.
 
 ## Key takeaways
-- Recovery turns a training signal into adaptation.
+- Recovery means that you are fresh enough to train well again.
 - Sleep loss lowers performance, more so for afternoon and evening sessions.
 - It is not established that poor sleep alone raises injury risk.
 - Your biggest recovery lever is how much you asked for in training.

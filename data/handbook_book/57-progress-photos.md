@@ -45,7 +45,7 @@ If you like to flex in photos, keep those apart, and always compare relaxed phot
 ## When to stop taking them
 > warn: Stop and see a clinician if
 > You take or check photos far more often than this chapter suggests, and cannot comfortably stop. {nhsbdd}
-> A photo decides your mood, or whether you eat or train. {nhseating}
+> A photo decides your mood, or whether you eat or train.
 > You avoid photos, mirrors or changing rooms because of how you think you look. {cinaroglu2025}
 > You stay unhappy with images others describe as unchanged or improved.
 > Photos are optional. Your training log is enough by itself.

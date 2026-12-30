@@ -402,11 +402,11 @@ Your session in the app shows the rest for each exercise.`,
   },
   {
     id: 'rest-why', need: [/\brest\b/, /\bwhy\b/, /\b(?:so much|this much|that much|so long|too much|so many|long)\b/], words: 'why rest resting there so much this that long too many days day between sets set in my plan week workout session',
-    fact: 'Rest between sets: resting more than 60 seconds is slightly better for muscle than less, with no clear gain beyond 90 seconds. Rest days: the body adapts between sessions, not during them.',
+    fact: 'Rest between sets: resting more than 60 seconds is slightly better for muscle than less, with no clear gain beyond 90 seconds. Rest days: they leave you fresh enough to train well next time.',
     answer: `Both kinds of rest are part of the training.
 
 - **Between sets:** resting longer than a minute was slightly better for muscle in a review of studies, and beyond 90 seconds it made no clear difference. You lift better in the next set.
-- **Rest days:** your body adapts between sessions, not during them. A walk or light stretching on those days is fine.
+- **Rest days:** they leave you fresh enough to train well next time. A walk or light stretching on those days is fine.
 
 If your sessions take too long, tell me how many minutes you have and I will shorten one.`,
     source: 'Singer, Frontiers in Sports and Active Living, 2024; Levlofit Handbook',

@@ -47,7 +47,7 @@ This table is a rough habit of speaking about men, not a measurement. Women carr
 > You get ill more often, or small injuries stop healing as usual.
 > Your strength keeps falling even though you are training as planned.
 > You make more and more food rules, eating brings guilt or "making up" for it, or the scale decides how your day goes. {nhseating}
-> You cannot stop cutting, even after reaching your target. {nhseating}
+> You cannot stop cutting, even after reaching your target.
 > None of this is a failure of discipline. See a doctor, and where eating is involved, someone who works with disordered eating.
 **A physique goal is not a good enough reason to keep up a deficit that is causing these signs.**
 

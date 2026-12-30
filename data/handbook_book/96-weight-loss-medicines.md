@@ -42,6 +42,6 @@ Things sold without a prescription are not the same as these medicines. See [[su
 
 ## Key takeaways
 - These are real medicines for obesity, given by a doctor, not a shortcut for a few kilos.
-- Some of the lost weight is lean mass, as with every diet.
+- Part of the lost weight is lean mass.
 - Strength training kept the most lean mass in the trials.
 - Never start, change or stop them without your doctor.

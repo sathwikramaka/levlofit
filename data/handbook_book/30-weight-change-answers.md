@@ -59,7 +59,7 @@ Home body-fat scales and handheld devices send a tiny current through the body, 
 Lifting while you lose weight protects your muscle, so more of what you lose is fat. In trials of people with extra weight, lifting with less food took off about 5 kg of fat with no sure loss of lean mass. {lopez2022} Hunger is normal in a deficit; protein, vegetables, fibre and enough sleep help. A few weeks at maintenance after 8 to 12 weeks of losing can be a rest from dieting; that is a coaching habit, not a research finding. See [[body-fat-lean|Body fat and getting lean]].
 
 ## Gaining weight: eat more than you think
-If the scale is not going up, you are not eating enough yet, whatever the plan says. If it has not moved for 3 weeks, add 100 to 200 kcal a day and check again after two weeks or more. Easy extras: milk, curd, peanuts and peanut butter, bananas, an extra roti, ghee on dal, a shake. See [[muscle-gain|Gaining muscle and weight]].
+If your average weight is not going up over weeks, you are not yet eating more than you use. If it has not moved for 3 weeks, add 100 to 200 kcal a day and check again after two weeks or more. Easy extras: milk, curd, peanuts and peanut butter, bananas, an extra roti, ghee on dal, a shake. See [[muscle-gain|Gaining muscle and weight]].
 
 ## Macros or calories?
 For weight, calories come first; diets with very different carbs and fat lose about the same weight when calories and protein are matched. {hall2017} For body composition, protein comes next; carbs and fat then fill the rest of your calories in whatever mix you enjoy. Keep at least some fat (about 0.6 g per kg body weight is a common floor) for health.

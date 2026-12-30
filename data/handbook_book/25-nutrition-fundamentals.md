@@ -46,7 +46,7 @@ A practical way to set your food: set protein first, because it has a clear targ
 [[protein|Protein]] covers this properly. In brief: 1.4 to 2.0 g per kg of body weight a day is enough for most people who train, and your daily total comes first. {issnprotein} Common Indian sources include milk, curd, paneer, soya chunks, tofu, dals, rajma, chana, eggs where eaten, and whey where affordable.
 
 ## Fibre and food quality
-The top three rows decide body composition. Row four decides how you feel on the way, and your health over decades. That is a different consideration, not a smaller one.
+The top three rows matter most for your weight and muscle. Row four matters for your health. That is a different consideration, not a smaller one.
 - **Fibre.** WHO recommends adults get at least 25 g a day of naturally occurring fibre from food. Vegetables, fruit, pulses and whole grains supply it. {whodiet}
 - **Salt and added sugar.** India's food guidelines set up to 5 g of salt and about 25 g of added sugar a day. Most people in India eat 8 to 11 g of salt. {shah2025}
 - **Fruit and vegetables.** Eat a good range.

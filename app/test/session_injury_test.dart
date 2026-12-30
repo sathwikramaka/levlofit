@@ -46,6 +46,23 @@ void main() {
     }
   });
 
+  test('pregnant with a painful knee: no painful move, and nothing lying flat stands in for it', () {
+    final flat = RegExp('Jump|Burpee|Pistol|Dead bug|bridge\$|floor press|^Bench press|^Dumbbell bench press|Close-grip bench|Sphinx|Upward|Reclining');
+    for (final note in ['left knee hurts on stairs', 'knee pain', 'lower back pain', 'shoulder hurts when pressing']) {
+      for (final kind in _kinds) {
+        for (final tier in Tier.values) {
+          for (var i = 0; i < 2; i++) {
+            final before = sessionIds(kind, tier, 1, i), ids = forPregnancy(aroundPain(before, note), pregnant: true), check = checkInjury(ids, note);
+            final names = [for (final id in check.ids) moveLoads[id]?.$1 ?? id];
+            expect(names.where((n) => n != 'Side bridge' && flat.hasMatch(n)), isEmpty, reason: '$note $kind ${tier.name}: $names');
+            // What the pain check takes out for anyone stays out.
+            expect(check.ids.toSet().intersection(checkInjury(before, note).setAside.toSet()), isEmpty, reason: '$note $kind ${tier.name}: $names');
+          }
+        }
+      }
+    }
+  });
+
   group('reading the note', () {
     test('no note, a blank note or a plain "none" means no injury', () {
       for (final t in [null, '', '   ', 'none', 'None.', 'no', 'N/A', 'nil', 'nothing', 'no injuries', 'No pain', '-']) {

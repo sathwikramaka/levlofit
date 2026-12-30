@@ -51,3 +51,8 @@ source disagree, the engine keeps its own. The last part of the A to Z guide's b
 | Lower body mass index bands for Asian Indians | Owner's decision of 2026-10-27: WHO bands, with the lower risk point named in the calculator |
 | A waist limit (90 cm for men, 80 cm for women) | Waits for the owner: the waist-to-height feature was taken out on 2026-10-27 |
 | Web search and a second AI service in the coach design | Needs the owner's keys |
+
+## Known limits
+
+- Without meat, fish and milk on a usual budget, tofu still comes on most days (6 or 7 of 7 in our test weeks at 1,550 to 1,900 kcal). Soya chunks no longer do.
+- With no milk, no nuts and no cooking at all, the week turns on oats, sattu and tofu. More variety needs a kettle that cooks, a microwave or a stove.

@@ -91,9 +91,9 @@ bool _keepLight(_Data d) => d.plan['medicalHold'] == true || d.profile['recent_p
 
 /// Told at sign-up or under food settings: the plan engine reads both and says so in its review.
 bool _pregnant(_Data d) => ((d.profile['health_flags'] as List?) ?? const []).contains('pregnancy') || _reviewHas(d, 'pregnancy');
-/// A session's moves for this person. In a pregnancy a painful move is only set aside (checkInjury): the glute bridge that stands in for it
-/// is done lying flat.
-List<String> _fitted(_Data d, List<String> ids) => _pregnant(d) ? forPregnancy(ids, pregnant: true) : aroundPain(ids, d.profile['injuries'] as String?);
+/// A session's moves for this person: around the pain first, then around the pregnancy, because the glute bridge that stands in for a
+/// painful move is done lying flat.
+List<String> _fitted(_Data d, List<String> ids) => forPregnancy(aroundPain(ids, d.profile['injuries'] as String?), pregnant: _pregnant(d));
 bool _reviewHas(_Data d, String id) => ((d.plan['review'] as List?) ?? const []).any((f) => f is Map && f['id'] == id);
 
 /// When the coach is back, in one sentence. [done]: whether something is logged this week; null when the page does not know.

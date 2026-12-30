@@ -66,7 +66,7 @@ Hostel mess, conference food, long journeys, family obligations. In order of use
 - **Believing one meal matters.** Over a month, it matters little.
 - **Skipping meals beforehand.** Eat as usual, so that you do not arrive starving.
 - **Declaring a "cheat day".** One flexible meal is enough.
-- **Giving up on the week after one meal.** This costs far more than the meal.
+- **Giving up on the week after one meal.** Go on with your next meal.
 - **Punishing yourself with exercise.** Training is not a payment for food.
 - **Forgetting drinks.** They can add up quickly.
 - **Reacting to the scale after travel.** Wait for your average.

@@ -584,7 +584,7 @@ class _TodayState extends State<_Today> {
     } else if (!p.training) {
       title = 'Rest is the plan today';
       // Before the first session there is nothing to recover from.
-      line = [fresh ? 'Your planned meals and a good night: that is how we start.' : 'Your body adapts between sessions. A rest day counts as a day kept.', ?next].join(' ');
+      line = [fresh ? 'Your planned meals and a good night: that is how we start.' : 'Rest is part of the plan. A rest day counts as a day kept.', ?next].join(' ');
     } else if (comeback) {
       title = back != null ? 'Good to see you. Start small today.' : 'Start small today.';
       line = advice ??

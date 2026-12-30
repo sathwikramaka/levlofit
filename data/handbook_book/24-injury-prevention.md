@@ -39,7 +39,7 @@ Hard training is uncomfortable. Discomfort and pain are different things, and it
 | Muscle fatigue and burning | Sharp or stabbing pain, or pain in one joint |
 | Breathing hard | Pain that worsens with each repetition |
 | Soreness in the next days, especially after new work | Pain at rest, or pain that wakes you at night {nhsjointpain} |
-| A movement feeling heavy | Swelling, a joint giving way, or lost movement {nhssprains} |
+| A movement feeling heavy | Swelling, a joint giving way, or lost movement {nhsknee} |
 | Mild stiffness that eases as you warm up | Numbness, tingling or weakness in a specific pattern {nhssprains} |
 Anything in the right column means stop that exercise and find the cause. Training through it can turn a manageable problem into a long one.
 

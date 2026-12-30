@@ -68,7 +68,7 @@ The same number feels different on two machines, because they are built differen
 Step on when the belt is still or very slow. Stand on the sides before you stop it.
 
 ## Breathing while you lift
-Breathe out as you push or pull the weight, and breathe in as you let it back. If you lose track, just do not hold your breath. Holding the breath for a moment helps strong lifters with heavy weights, but it raises blood pressure for that moment. Leave it out as a beginner, and always with high blood pressure or a heart problem. See [[technique|Learning a lift]].
+Breathe out as you push or pull the weight, and breathe in as you let it back. If you lose track, just do not hold your breath. Holding the breath for a moment may help strong lifters to keep the trunk stiff, but it raises blood pressure. {hackett2013} Leave it out as a beginner, and always with high blood pressure or a heart problem. See [[technique|Learning a lift]].
 
 ## What to wear and bring
 - **Clothes** you can squat in and do not mind sweating in. Nothing special is needed.
