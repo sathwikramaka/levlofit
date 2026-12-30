@@ -54,63 +54,7 @@ Add weight | Every session: 1.25 kg on upper-body lifts, 2.5 kg on squat and dea
 Reset | Fewer than 15 reps across the 3 sets: take 10% off next time and beat your old rep numbers on the way back up.
 Cardio | One easy session (brisk walk, cycle, 15 to 30 minutes) and one hard session (intervals) a week.
 ::
-No 1.25 kg plates? Add 2.5 kg every second session and chase more reps on the second one, or take 2.5 kg steps and accept earlier resets. When adding weight every session stops working, often after a few months, move to one of the plans below.
-
-## Tiered progression, in numbers
-Each day has three tiers: a heavy main lift (tier 1), a second main lift done lighter for more reps (tier 2), and an accessory (tier 3). When you cannot finish all the reps, you keep the weight and move to the next stage, which spreads the same work into more, smaller sets.
-| Tier | Stage 1 | Stage 2 | Stage 3 | Rest |
-| 1, heavy main lift | 5 x 3, last set as many as you can | 6 x 2, last set as many as you can | 10 x 1, last set as many as you can | 3 to 5 min |
-| 2, second main lift | 3 x 10 | 3 x 8 | 3 x 6 | 2 to 3 min |
-| 3, accessory | 3 x 15, last set as many as you can | - | - | 1 to 1.5 min |
-There are four days, rotating through three training days a week, so day 4 lands on the next Monday.
-| Day | Tier 1 | Tier 2 | Tier 3 |
-| 1 | Squat | Bench press | Lat pulldown |
-| 2 | Overhead press | Deadlift | Dumbbell row |
-| 3 | Bench press | Squat | Lat pulldown |
-| 4 | Deadlift | Overhead press | Dumbbell row |
-:: steps Tiered progression rules
-Add weight | After each session: 2.5 kg on bench and overhead press, 5 kg on squat and deadlift (tiers 1 and 2).
-Tier 3 | Add weight when the last set reaches 25 reps.
-Failed the last stage, tier 1 | Find a new 5-rep max and restart stage 1 at 85% of it.
-Failed the last stage, tier 2 | Restart stage 1 at your last stage-1 weight plus 7.5 to 10 kg.
-::
-
-## Training-max waves, in numbers
-All weights come from a training max: work up to a weight you can lift 3 to 5 times with good speed, estimate your one-rep max from it, and take 90% of that. The training max is kept a little light on purpose, so every session is done well.
-| Week | Set 1 | Set 2 | Set 3 (as many as you can) | Then 5 x 5 at |
-| Warm-up, every week | 5 at 40% | 5 at 50% | 3 at 60% | - |
-| 1 | 5 at 65% | 5 at 75% | 5 or more at 85% | 65% |
-| 2 | 3 at 70% | 3 at 80% | 3 or more at 90% | 70% |
-| 3 | 5 at 75% | 3 at 85% | 1 or more at 95% | 75% |
-A three-day layout: squat and bench press on day 1, deadlift and overhead press on day 2, bench press and squat on day 3. Each day also gets 50 to 100 reps each of one push, one pull and one single-leg or belly move, in any sets you like. A push is a dip, push-up or dumbbell press. A pull is a chin-up, row or face pull. The third is a lunge, step-up or ab exercise.
-:: steps Training-max rules
-Each 3-week cycle | Raise the training max by 2.5 kg on bench and overhead press, 5 kg on squat and deadlift.
-Test every 3 cycles | Raise the max as usual, then work up to a set at 100% of it: 3 or more reps means it is right; fewer means re-estimate your max from that set and reset.
-Missing reps for a whole cycle | Lower the training max; it has run ahead of you.
-No fixed deload week | Older versions rested every fourth week; the test week does that job now.
-::
-The extra work after the three main sets comes in a few common forms, each using that week's percentages:
-| Extra work | Load | Sets and reps |
-| Repeat the first set | 65, 70, 75% in weeks 1, 2, 3 | 5 x 5 |
-| Repeat the second set | 75, 80, 85% | 5 x 5 |
-| Repeat the last set | 85, 90, 90% | 5 x 5 |
-| Many light sets | A low percentage, often 50 to 60% | 5 x 10 |
-| Many first-set fives | 65, 70, 75% | 10 x 5 |
-| One long set | 65, 70, 75% | 1 x 15-20 |
-Common variants also keep every main set at 5 reps with no all-out last set, or swap weeks 1 and 2. A weekly version raises the max from one all-out set:
-| Reps on the all-out set | Add to the training max |
-| 0 or 1 | Nothing |
-| 2 or 3 | 2.5 kg |
-| 4 or 5 | 2.5 to 5 kg |
-| More than 5 | 5 to 7.5 kg |
-
-## Six-day push/pull/legs, in numbers
-Push, pull, legs, then again, with a rest day either in the middle or at the end of the week. The first lift each day is heavy and progresses every session; the rest are 8 to 12 or 15 to 20 reps for muscle.
-| Day | Main lift | Then |
-| Pull | Deadlift 1 x 5 or more, alternating sessions with barbell row 4 x 5 and 1 x 5 or more | Pulldown or pull-up 3 x 8-12; seated or chest-supported row 3 x 8-12; face pull 5 x 15-20; hammer curl 4 x 8-12; dumbbell curl 4 x 8-12 |
-| Push | Bench press 4 x 5 and 1 x 5 or more, alternating sessions with overhead press | The other press 3 x 8-12; incline dumbbell press 3 x 8-12; pushdown 3 x 8-12 paired with lateral raise 3 x 15-20; overhead triceps extension 3 x 8-12 paired with lateral raise 3 x 15-20 |
-| Legs | Squat 2 x 5 and 1 x 5 or more | Romanian deadlift 3 x 8-12; leg press 3 x 8-12; leg curl 3 x 8-12; calf raise 5 x 8-12 |
-Add 2.5 kg a session on the presses, rows and squat, and 5 kg on the deadlift. For the 8 to 12 moves, add weight once every set reaches 12.
+No 1.25 kg plates? Add 2.5 kg every second session and chase more reps on the second one, or take 2.5 kg steps and accept earlier resets. When adding weight every session stops working, often after a few months, move to a plan that adds weight more slowly, in steps of weeks. Levlofit does this for you.
 
 ## Dumbbell-only start, in numbers
 For training at home with adjustable dumbbells, until you can reach a barbell. Two workouts, three days a week (A, B, A, then B, A, B).

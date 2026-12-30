@@ -4,7 +4,7 @@ title: Welcome to the Handbook
 summary: What this book covers, how its seven volumes fit together, and the words it uses.
 
 ## Chapter overview
-This book explains the why behind your Levlofit plan. Read the opening chapters in order, then come back to any chapter when a question comes up. [[building-a-week|Putting it all together]] closes the main book, and Volume VII holds deeper reference chapters.
+This book explains the why behind your Levlofit plan. Follow the path for your level below, then come back to any chapter when a question comes up. [[building-a-week|Putting it all together]] closes the main book, and Volume VII holds deeper reference chapters.
 
 ## The seven volumes
 | Volume | What you will learn |
@@ -46,7 +46,29 @@ These are the words with a special meaning in this book and the app. [[glossary|
 > tip: Start here
 > Read the next chapter, [[safety-first|Safe to start]]. If any of its questions apply to you, see a doctor before you train.
 
+## Your path, from first day to advanced
+You do not need all of this at once. Find your level in the app and read that step first. The path is the same for men and women; only some test numbers differ.
+### Level 0, the first weeks
+Read [[safety-first|Safe to start]], [[start-here|Start here: what actually matters]], [[technique|Learning a lift]], [[gym-first-weeks|Your first weeks at the gym]] and [[healthy-plate|The healthy plate]]. Training at home? Read [[home-training-guide|Home and bodyweight training]] too.
+- **Do:** learn the moves with light weights, finish your planned sessions, and eat a protein food at each main meal.
+- **Move on when:** you have trained in most weeks for a month or more, and your level check in the app says Level 1.
+### Level 1, the base
+Read [[progressive-overload|Progressive overload]], [[protein|Protein]], [[calories-body-composition|Calories and body composition]], [[sleep-guide|Sleep]] and [[workout-log|Your strength and workout log]].
+- **Do:** log every set, add a rep or a small weight when your sets allow it, and weigh yourself under the same conditions.
+- **Move on when:** your check says Level 2. For push-ups that means 10 full ones in a row for men and 5 for women.
+### Level 2, steady progress
+Read [[exercise-science|Exercise science]], [[plateaus|Breaking through plateaus]], [[deload-week|Deload week]] and [[weight-change-answers|Losing and gaining weight: your questions]]. Then read the chapter for your goal, such as [[muscle-gain|Gaining muscle and weight]], [[get-stronger|Getting stronger and powerlifting]], [[running-guide|Running]] and [[calisthenics-ladders|Calisthenics ladders]].
+- **Do:** train close to your limit on most sets, and change one thing at a time when progress stops.
+- **Move on when:** your check says Level 3. For push-ups that means 25 for men and 15 for women. For strength, the app also reads your logged squat, bench press and deadlift.
+### Level 3 and beyond
+Read [[periodization|Periodisation and peaking]], [[muscle-toolkit|The muscle-building toolkit]], [[lagging-muscles|Lagging muscles]] and [[power-and-speed|Power, speed and Olympic lifting]].
+- **Do:** plan in blocks of weeks, and put extra work only where you want more. Gains come slower now, and that is normal.
+- **Staying here is fine.** Level 3 is a good level for most people. Levels 4 and 5 are for people who want to specialise.
+> tip: Where these numbers come from
+> The steps and the test numbers are Levlofit's own coaching estimates, not research findings. They show you what to work on next. They do not measure your health.
+
 ## Key takeaways
+- Follow the path for your level: read a few chapters, do the work, pass the check.
 - The book has six main parts, called volumes. A seventh is there to look things up.
 - Evidence notes say how strong the research is. Levlofit rules are starting points, not findings.
 - It is written for adults, and it does not replace your doctor.

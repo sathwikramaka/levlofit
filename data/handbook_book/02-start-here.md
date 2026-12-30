@@ -25,7 +25,7 @@ Everything else (exact exercises, meal timing, supplements, gadgets) changes res
 :: compare Exercise | Training | neutral
 For today: you feel good, you move, you burn energy. | For a goal months away: a stronger lift, a faster run, a different body.
 Any activity on any day counts. | Each session builds on the last, so the plan matters.
-Great for health and mood. | Needs a proven programme, and progress you can measure.
+Great for health and mood. | Needs a clear programme, and progress you can measure.
 ::
 Both are good. Levlofit builds a training plan, because that is how bodies change on purpose. If you only want to be active, any movement you enjoy counts. For health, add up to 150 minutes a week and do something for your muscles on 2 days. {who2020} See [[general-fitness|General fitness and heart health]].
 

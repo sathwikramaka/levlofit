@@ -67,7 +67,7 @@ Train through mild soreness with a good warm-up; it usually eases as you move. N
 ## When your grip gives out first
 On deadlifts and rows, your grip often fails before your back or legs. Your grip should not decide how heavy you train those lifts.
 :: steps Fixes, in order
-Chalk | Dry hands hold far better; liquid chalk is allowed in more gyms.
+Chalk | Dry hands slip less; liquid chalk is allowed in more gyms.
 Grip the bar low | Hold it in the fingers near the palm crease, not in the middle of the palm, to stop skin pinching.
 Hook or mixed grip | Thumb under the fingers, or one palm forward and one back, for heavy sets.
 Straps | For your heaviest sets; strong lifters use them without shame.

@@ -62,7 +62,7 @@ If your meals come from a mess or canteen, add to what is served: extra dal or c
 ## Common mistakes
 - **Assuming eating well must be expensive.** Soya chunks, dal, eggs and milk can be affordable.
 - **Buying supplements before food.** Food often gives you more protein for the money.
-- **Skipping meals to save money.** It cuts energy, and can lead to overeating later.
+- **Skipping meals to save money.** You may then lack energy and protein that day.
 - **Paying for "fitness" branded food.** Compare its protein and price with ordinary food.
 - **Forgetting to count dal.** Protein already in your meals counts.
 - **Cutting protein first.** It is the part most likely to go when money is short, and one that matters most.

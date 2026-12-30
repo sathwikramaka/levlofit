@@ -102,7 +102,7 @@ For strength, train each main lift about twice a week. Your plan already sets th
 - **For each muscle:** about 4 hard sets a week already build it, and 10 or more give more growth.
 - **More than 20** is rarely needed.
 
-Choose the number you can keep in a bad week, and set your days in Your plan. How many is that for you?`, src: ['choosing-a-programme:b05', 'choosing-a-programme:b09', 'choosing-a-programme:b53', 'training-splits:b17'], from: 'American College of Sports Medicine, 2026' },
+Choose the number you can keep in a bad week, and set your days in Your plan. How many is that for you?`, src: ['choosing-a-programme:b05', 'choosing-a-programme:b09', 'choosing-a-programme:b34', 'training-splits:b17'], from: 'American College of Sports Medicine, 2026' },
   { id: 'add-weight', ask: 'when should i increase the weight|how do i know i am ready for heavier dumbbells|how fast should i add weight|when to go up in weight|progressive overload how to do it|weight kab badhana chahiye|same weight every week should i lift heavier', hard: true,
     say: `**Add weight when every set reaches the top of its reps with clean form.** Not before, and not by the calendar.
 
@@ -118,7 +118,7 @@ Choose the number you can keep in a bad week, and set your days in Your plan. Ho
 - **Or move one set at a time:** first set heavier, the others as before, over several sessions.
 - **No heavier weight at all?** More reps count as progress too. Slow down on the way, use the full range, and end sets with 1 to 3 reps left.
 
-Which move is stuck, and what weights do you have?`, src: ['progressive-overload:b23', 'progressive-overload:b24', 'progressive-overload:b21', 'choosing-a-programme:b46', 'choosing-a-programme:b50'] },
+Which move is stuck, and what weights do you have?`, src: ['progressive-overload:b23', 'progressive-overload:b24', 'progressive-overload:b21', 'choosing-a-programme:b27', 'choosing-a-programme:b31'] },
   { id: 'exercise-order', ask: 'does the order of exercises matter|which exercise should i do first|should i start with big lifts or small|abs at the start or end of workout|isolation before compound',
     say: `**Do first what you most want to get stronger at.** Strength grew more for exercises done early in a session; for muscle size the order made no difference.
 
@@ -137,7 +137,7 @@ Your session is already in this order. If a machine is taken, do the next move a
 - no new best in about six sessions, although sleep and food are fine
 - you really dislike it and would skip it
 
-Stay on the whole plan for at least 3 months before you judge it. Swap one move at a time: tell me which, and I look for one that trains the same muscles.`, src: ['push-variation:b08', 'push-variation:b07', 'choosing-a-programme:b44', 'choosing-a-programme:b54', 'push-variation:b10'], from: 'American College of Sports Medicine, 2026' },
+Stay on the whole plan for at least 3 months before you judge it. Swap one move at a time: tell me which, and I look for one that trains the same muscles.`, src: ['push-variation:b08', 'push-variation:b07', 'choosing-a-programme:b25', 'choosing-a-programme:b35', 'push-variation:b10'], from: 'American College of Sports Medicine, 2026' },
   { id: 'programme-check', ask: 'my friend gave me a workout plan is it good|is this youtube program good|how to know if a workout program is good|trainer gave me a plan should i follow it|found a workout plan online should i do it|is this routine ok',
     say: `**Check five things; if most are a yes, it is a good plan.** The name does not matter.
 
@@ -147,7 +147,7 @@ Stay on the whole plan for at least 3 months before you judge it. Swap one move 
 - Does it fit the days and time you really have?
 - Is there some cardio, and rest?
 
-A long list of random exercises with no rule for progress: leave it. And do not mix two plans. Send me the moves and sets, and I compare them with yours.`, src: ['choosing-a-programme:b53', 'choosing-a-programme:b54'] },
+A long list of random exercises with no rule for progress: leave it. And do not mix two plans. Send me the moves and sets, and I compare them with yours.`, src: ['choosing-a-programme:b34', 'choosing-a-programme:b35'] },
   { id: 'lagging-muscle', ask: 'my chest is not growing|how to bring up a weak muscle|calves not growing at all|my arms are lagging behind|one muscle is behind the others|biceps are small compared to the rest|back is weak compared to chest', hard: true,
     say: `**Give that muscle a few more hard sets a week, and take them from a muscle you are happy with.** That is the one lever with good evidence behind it.
 
@@ -156,7 +156,7 @@ A long list of random exercises with no rule for progress: leave it. And do not 
 - **End the sets hard:** 1 to 3 good reps left, through the full range.
 - **Judge it by your log,** not the mirror. A few weeks show in your numbers, not yet in a photo.
 
-Shape and limb length do not change with training. Which muscle is it, and how many sets a week does it get now?`, src: ['lagging-muscles:b06', 'lagging-muscles:b07', 'lagging-muscles:b09', 'lagging-muscles:b15', 'lagging-muscles:b04', 'choosing-a-programme:b49'], from: 'research on weekly sets and muscle growth' },
+Shape and limb length do not change with training. Which muscle is it, and how many sets a week does it get now?`, src: ['lagging-muscles:b06', 'lagging-muscles:b07', 'lagging-muscles:b09', 'lagging-muscles:b15', 'lagging-muscles:b04', 'choosing-a-programme:b30'], from: 'research on weekly sets and muscle growth' },
   { id: 'grip', ask: 'my grip fails before my back in deadlift|how to improve grip strength|hands slip on the bar|grip gives up on rows|should i use lifting straps|forearms tired before back', hard: true, loads: ['wrist'],
     say: `**Your grip should not decide how heavy you train your back.** Fix it in this order:
 
@@ -267,7 +267,7 @@ Change something only when no lift has moved in three to four weeks, or your wei
 3. **Assisted pull-ups** with a band or a machine, with less and less help.
 4. **One full pull-up** from a dead hang, without swinging.
 
-Stop each set with 1 to 3 clean reps left. If you carry extra weight, losing some makes it easier. How long can you hang from a bar now?`, src: ['calisthenics-ladders:b10', 'calisthenics-ladders:b09', 'calisthenics-ladders:b07', 'home-training-guide:b12', 'baseline-tests:b08', 'choosing-a-programme:b49'] },
+Stop each set with 1 to 3 clean reps left. If you carry extra weight, losing some makes it easier. How long can you hang from a bar now?`, src: ['calisthenics-ladders:b10', 'calisthenics-ladders:b09', 'calisthenics-ladders:b07', 'home-training-guide:b12', 'baseline-tests:b08', 'choosing-a-programme:b30'] },
   { id: 'first-pushup', ask: 'i cannot do a single push up|how to do my first push up|push ups are too hard for me|how to progress to a full push up|knee push ups to normal push ups', loads: ['shoulder', 'wrist'],
     say: `**Start with your hands on something high, not on the floor.** A push-up on the knees puts about 53% of your weight on your hands, a normal one about 66%.
 
@@ -533,7 +533,7 @@ Your target stays the same on a small budget; only the foods change. What can yo
 - **Go up** by 2.5 to 5 kg when every set reaches the top of its range with clean reps.
 - **Never alone under a heavy bar.** Use a spotter or safety pins.
 
-Which lift matters most to you, and what do you lift now?`, src: ['get-stronger:b01', 'get-stronger:b04', 'get-stronger:b07', 'get-stronger:b13', 'get-stronger:b14', 'get-stronger:b16', 'get-stronger:b19', 'calisthenics-ladders:b17', 'choosing-a-programme:b35'], from: 'American College of Sports Medicine, strength training' },
+Which lift matters most to you, and what do you lift now?`, src: ['get-stronger:b01', 'get-stronger:b04', 'get-stronger:b07', 'get-stronger:b13', 'get-stronger:b14', 'get-stronger:b16', 'get-stronger:b19', 'calisthenics-ladders:b17', 'choosing-a-programme:b27'], from: 'American College of Sports Medicine, strength training' },
   { id: 'soreness-relief', ask: 'my muscles are sore, what helps|what helps when my muscles are sore after training|my legs are so sore after leg day what helps|how to get rid of muscle soreness|how long does muscle soreness last|sore muscles home remedy|cannot climb stairs after squats|badan dard after gym',
     say: `**It fades by itself. Easy movement, sleep and normal food are all you need.** Soreness comes a day or two after new or unusual work.
 
@@ -661,7 +661,7 @@ Do you feel fresh today, or still worn out from the last session?`, src: ['recov
 2. **Archer push-up:** one arm does most of the work.
 3. **Pseudo-planche push-up:** hands lower, near your waist, leaning forward.
 
-Go one step on and aim for 8 to 12 again. Keep one easier set at the end if you like. Have you a chair or a step for your feet?`, src: ['calisthenics-ladders:b10', 'progressive-overload:b16', 'choosing-a-programme:b35'] },
+Go one step on and build the reps up again. Keep one easier set at the end if you like. Have you a chair or a step for your feet?`, src: ['calisthenics-ladders:b10', 'progressive-overload:b16', 'choosing-a-programme:b27'] },
   { id: 'toned', ask: 'how to get toned|i want a toned body not muscles|how to look lean and toned|light weights high reps for toning|which exercise tones the body|toned arms for women',
     say: `**A toned look is some muscle plus little enough fat to see it.** No rep range "tones": light and heavy sets build the same muscle when they end hard.
 
@@ -669,7 +669,7 @@ Go one step on and aim for 8 to 12 again. Keep one easier set at the end if you 
 - **Eat enough protein,** and a little less food only if you want to lose fat.
 - **Give it time.** Women do not get bulky by accident; that takes years of work.
 
-Your plan already does this. Do you want to lose weight for it, or keep your weight?`, src: ['start-here:b19', 'choosing-a-programme:b47', 'choosing-a-programme:b49', 'muscle-toolkit:b15'], from: 'American College of Sports Medicine, 2026' },
+Your plan already does this. Do you want to lose weight for it, or keep your weight?`, src: ['start-here:b19', 'choosing-a-programme:b28', 'choosing-a-programme:b30', 'muscle-toolkit:b15'], from: 'American College of Sports Medicine, 2026' },
   { id: 'v-taper', ask: 'how to get a v shape body|v taper back exercises|how to make my waist look smaller|how to get wider shoulders|how to get a wide back|do side bends make waist bigger|do oblique exercises widen the waist|how to get a small waist', hard: true,
     say: `**Build shoulders and upper back, and lower your body fat; the bones under it do not change.** That is the whole recipe.
 

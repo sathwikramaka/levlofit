@@ -39,7 +39,7 @@ Wait until the fever has been gone for at least a day and normal life feels norm
 Your surgeon or physiotherapist decides when and how you start. Tell Levlofit about it as an injury note, so that moves for that area stay out.
 
 ## Holding on in a busy time
-When you cannot do the full plan, do a small one. One or two short sessions a week with your usual weights are far better than none. [[training-answers|Training questions, answered]] and [[sustainable-habits|Building habits that last]] show how to make a week smaller.
+When you cannot do the full plan, do a small one. One or two short sessions a week with your usual weights are better than none. [[training-answers|Training questions, answered]] and [[sustainable-habits|Building habits that last]] show how to make a week smaller.
 
 ## Key takeaways
 - Muscle and strength lost in a break come back faster than you built them.

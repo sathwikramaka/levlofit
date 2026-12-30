@@ -7,7 +7,7 @@
   "volume": "Volume I · Training",
   "title": "Welcome to the Handbook",
   "summary": "What this book covers, how its seven volumes fit together, and the words it uses.",
-  "minutes": 3,
+  "minutes": 5,
   "sources": {
    "who2020": "Bull FC et al. World Health Organization 2020 guidelines on physical activity and sedentary behaviour. Br J Sports Med 2020;54:1451-1462."
   },
@@ -18,7 +18,7 @@
    },
    {
     "t": "p",
-    "text": "This book explains the why behind your Levlofit plan. Read the opening chapters in order, then come back to any chapter when a question comes up. [[building-a-week|Putting it all together]] closes the main book, and Volume VII holds deeper reference chapters."
+    "text": "This book explains the why behind your Levlofit plan. Follow the path for your level below, then come back to any chapter when a question comes up. [[building-a-week|Putting it all together]] closes the main book, and Volume VII holds deeper reference chapters."
    },
    {
     "t": "h2",
@@ -168,11 +168,88 @@
    },
    {
     "t": "h2",
+    "text": "Your path, from first day to advanced"
+   },
+   {
+    "t": "p",
+    "text": "You do not need all of this at once. Find your level in the app and read that step first. The path is the same for men and women; only some test numbers differ."
+   },
+   {
+    "t": "h3",
+    "text": "Level 0, the first weeks"
+   },
+   {
+    "t": "p",
+    "text": "Read [[safety-first|Safe to start]], [[start-here|Start here: what actually matters]], [[technique|Learning a lift]], [[gym-first-weeks|Your first weeks at the gym]] and [[healthy-plate|The healthy plate]]. Training at home? Read [[home-training-guide|Home and bodyweight training]] too."
+   },
+   {
+    "t": "list",
+    "items": [
+     "**Do:** learn the moves with light weights, finish your planned sessions, and eat a protein food at each main meal.",
+     "**Move on when:** you have trained in most weeks for a month or more, and your level check in the app says Level 1."
+    ]
+   },
+   {
+    "t": "h3",
+    "text": "Level 1, the base"
+   },
+   {
+    "t": "p",
+    "text": "Read [[progressive-overload|Progressive overload]], [[protein|Protein]], [[calories-body-composition|Calories and body composition]], [[sleep-guide|Sleep]] and [[workout-log|Your strength and workout log]]."
+   },
+   {
+    "t": "list",
+    "items": [
+     "**Do:** log every set, add a rep or a small weight when your sets allow it, and weigh yourself under the same conditions.",
+     "**Move on when:** your check says Level 2. For push-ups that means 10 full ones in a row for men and 5 for women."
+    ]
+   },
+   {
+    "t": "h3",
+    "text": "Level 2, steady progress"
+   },
+   {
+    "t": "p",
+    "text": "Read [[exercise-science|Exercise science]], [[plateaus|Breaking through plateaus]], [[deload-week|Deload week]] and [[weight-change-answers|Losing and gaining weight: your questions]]. Then read the chapter for your goal, such as [[muscle-gain|Gaining muscle and weight]], [[get-stronger|Getting stronger and powerlifting]], [[running-guide|Running]] and [[calisthenics-ladders|Calisthenics ladders]]."
+   },
+   {
+    "t": "list",
+    "items": [
+     "**Do:** train close to your limit on most sets, and change one thing at a time when progress stops.",
+     "**Move on when:** your check says Level 3. For push-ups that means 25 for men and 15 for women. For strength, the app also reads your logged squat, bench press and deadlift."
+    ]
+   },
+   {
+    "t": "h3",
+    "text": "Level 3 and beyond"
+   },
+   {
+    "t": "p",
+    "text": "Read [[periodization|Periodisation and peaking]], [[muscle-toolkit|The muscle-building toolkit]], [[lagging-muscles|Lagging muscles]] and [[power-and-speed|Power, speed and Olympic lifting]]."
+   },
+   {
+    "t": "list",
+    "items": [
+     "**Do:** plan in blocks of weeks, and put extra work only where you want more. Gains come slower now, and that is normal.",
+     "**Staying here is fine.** Level 3 is a good level for most people. Levels 4 and 5 are for people who want to specialise."
+    ]
+   },
+   {
+    "t": "note",
+    "kind": "tip",
+    "title": "Where these numbers come from",
+    "paras": [
+     "The steps and the test numbers are Levlofit's own coaching estimates, not research findings. They show you what to work on next. They do not measure your health."
+    ]
+   },
+   {
+    "t": "h2",
     "text": "Key takeaways"
    },
    {
     "t": "list",
     "items": [
+     "Follow the path for your level: read a few chapters, do the work, pass the check.",
      "The book has six main parts, called volumes. A seventh is there to look things up.",
      "Evidence notes say how strong the research is. Levlofit rules are starting points, not findings.",
      "It is written for adults, and it does not replace your doctor."
@@ -309,7 +386,7 @@
      "items": [
       "For a goal months away: a stronger lift, a faster run, a different body.",
       "Each session builds on the last, so the plan matters.",
-      "Needs a proven programme, and progress you can measure."
+      "Needs a clear programme, and progress you can measure."
      ]
     },
     "neutral": true
@@ -2655,7 +2732,7 @@
     "items": [
      {
       "title": "Chalk",
-      "text": "Dry hands hold far better; liquid chalk is allowed in more gyms."
+      "text": "Dry hands slip less; liquid chalk is allowed in more gyms."
      },
      {
       "title": "Grip the bar low",
@@ -3402,7 +3479,7 @@
   "volume": "Volume I · Training",
   "title": "Choosing a programme",
   "summary": "Why a clear plan beats making it up, full body or split, the well-known beginner programmes, rep ranges and training to failure.",
-  "minutes": 13,
+  "minutes": 8,
   "sources": {
    "schoenfeld2016f": "Schoenfeld BJ, Ogborn D, Krieger JW. Effects of resistance training frequency on measures of muscle hypertrophy: a systematic review and meta-analysis. Sports Med 2016;46(11):1689-1697.",
    "acsm2026": "Currier BS et al. American College of Sports Medicine position stand. Resistance training prescription for muscle function, hypertrophy, and physical performance in healthy adults: an overview of reviews. Med Sci Sports Exerc 2026;58(4):851-872. doi:10.1249/MSS.0000000000003897",
@@ -3455,16 +3532,8 @@
       "The big muscles at the sides of your back, which pull your arms down and back"
      ],
      [
-      "1RM",
-      "One-rep max: the most weight you can lift once with good form. If that is 50 kg, then 80% of your 1RM is 40 kg"
-     ],
-     [
-      "Deload",
-      "A lighter week that lets tiredness fade, taken when you need it"
-     ],
-     [
-      "Triceps",
-      "The muscle at the back of your upper arm, which straightens your elbow"
+      "Load",
+      "How heavy the weight is"
      ],
      [
       "Failure",
@@ -3677,293 +3746,7 @@
    },
    {
     "t": "p",
-    "text": "No 1.25 kg plates? Add 2.5 kg every second session and chase more reps on the second one, or take 2.5 kg steps and accept earlier resets. When adding weight every session stops working, often after a few months, move to one of the plans below."
-   },
-   {
-    "t": "h2",
-    "text": "Tiered progression, in numbers"
-   },
-   {
-    "t": "p",
-    "text": "Each day has three tiers: a heavy main lift (tier 1), a second main lift done lighter for more reps (tier 2), and an accessory (tier 3). When you cannot finish all the reps, you keep the weight and move to the next stage, which spreads the same work into more, smaller sets."
-   },
-   {
-    "t": "rows",
-    "head": [
-     "Tier",
-     "Stage 1",
-     "Stage 2",
-     "Stage 3",
-     "Rest"
-    ],
-    "rows": [
-     [
-      "1, heavy main lift",
-      "5 x 3, last set as many as you can",
-      "6 x 2, last set as many as you can",
-      "10 x 1, last set as many as you can",
-      "3 to 5 min"
-     ],
-     [
-      "2, second main lift",
-      "3 x 10",
-      "3 x 8",
-      "3 x 6",
-      "2 to 3 min"
-     ],
-     [
-      "3, accessory",
-      "3 x 15, last set as many as you can",
-      "-",
-      "-",
-      "1 to 1.5 min"
-     ]
-    ]
-   },
-   {
-    "t": "p",
-    "text": "There are four days, rotating through three training days a week, so day 4 lands on the next Monday."
-   },
-   {
-    "t": "rows",
-    "head": [
-     "Day",
-     "Tier 1",
-     "Tier 2",
-     "Tier 3"
-    ],
-    "rows": [
-     [
-      "1",
-      "Squat",
-      "Bench press",
-      "Lat pulldown"
-     ],
-     [
-      "2",
-      "Overhead press",
-      "Deadlift",
-      "Dumbbell row"
-     ],
-     [
-      "3",
-      "Bench press",
-      "Squat",
-      "Lat pulldown"
-     ],
-     [
-      "4",
-      "Deadlift",
-      "Overhead press",
-      "Dumbbell row"
-     ]
-    ]
-   },
-   {
-    "t": "steps",
-    "title": "Tiered progression rules",
-    "items": [
-     {
-      "title": "Add weight",
-      "text": "After each session: 2.5 kg on bench and overhead press, 5 kg on squat and deadlift (tiers 1 and 2)."
-     },
-     {
-      "title": "Tier 3",
-      "text": "Add weight when the last set reaches 25 reps."
-     },
-     {
-      "title": "Failed the last stage, tier 1",
-      "text": "Find a new 5-rep max and restart stage 1 at 85% of it."
-     },
-     {
-      "title": "Failed the last stage, tier 2",
-      "text": "Restart stage 1 at your last stage-1 weight plus 7.5 to 10 kg."
-     }
-    ]
-   },
-   {
-    "t": "h2",
-    "text": "Training-max waves, in numbers"
-   },
-   {
-    "t": "p",
-    "text": "All weights come from a training max: work up to a weight you can lift 3 to 5 times with good speed, estimate your one-rep max from it, and take 90% of that. The training max is kept a little light on purpose, so every session is done well."
-   },
-   {
-    "t": "rows",
-    "head": [
-     "Week",
-     "Set 1",
-     "Set 2",
-     "Set 3 (as many as you can)",
-     "Then 5 x 5 at"
-    ],
-    "rows": [
-     [
-      "Warm-up, every week",
-      "5 at 40%",
-      "5 at 50%",
-      "3 at 60%",
-      "-"
-     ],
-     [
-      "1",
-      "5 at 65%",
-      "5 at 75%",
-      "5 or more at 85%",
-      "65%"
-     ],
-     [
-      "2",
-      "3 at 70%",
-      "3 at 80%",
-      "3 or more at 90%",
-      "70%"
-     ],
-     [
-      "3",
-      "5 at 75%",
-      "3 at 85%",
-      "1 or more at 95%",
-      "75%"
-     ]
-    ]
-   },
-   {
-    "t": "p",
-    "text": "A three-day layout: squat and bench press on day 1, deadlift and overhead press on day 2, bench press and squat on day 3. Each day also gets 50 to 100 reps each of one push, one pull and one single-leg or belly move, in any sets you like. A push is a dip, push-up or dumbbell press. A pull is a chin-up, row or face pull. The third is a lunge, step-up or ab exercise."
-   },
-   {
-    "t": "steps",
-    "title": "Training-max rules",
-    "items": [
-     {
-      "title": "Each 3-week cycle",
-      "text": "Raise the training max by 2.5 kg on bench and overhead press, 5 kg on squat and deadlift."
-     },
-     {
-      "title": "Test every 3 cycles",
-      "text": "Raise the max as usual, then work up to a set at 100% of it: 3 or more reps means it is right; fewer means re-estimate your max from that set and reset."
-     },
-     {
-      "title": "Missing reps for a whole cycle",
-      "text": "Lower the training max; it has run ahead of you."
-     },
-     {
-      "title": "No fixed deload week",
-      "text": "Older versions rested every fourth week; the test week does that job now."
-     }
-    ]
-   },
-   {
-    "t": "p",
-    "text": "The extra work after the three main sets comes in a few common forms, each using that week's percentages:"
-   },
-   {
-    "t": "rows",
-    "head": [
-     "Extra work",
-     "Load",
-     "Sets and reps"
-    ],
-    "rows": [
-     [
-      "Repeat the first set",
-      "65, 70, 75% in weeks 1, 2, 3",
-      "5 x 5"
-     ],
-     [
-      "Repeat the second set",
-      "75, 80, 85%",
-      "5 x 5"
-     ],
-     [
-      "Repeat the last set",
-      "85, 90, 90%",
-      "5 x 5"
-     ],
-     [
-      "Many light sets",
-      "A low percentage, often 50 to 60%",
-      "5 x 10"
-     ],
-     [
-      "Many first-set fives",
-      "65, 70, 75%",
-      "10 x 5"
-     ],
-     [
-      "One long set",
-      "65, 70, 75%",
-      "1 x 15-20"
-     ]
-    ]
-   },
-   {
-    "t": "p",
-    "text": "Common variants also keep every main set at 5 reps with no all-out last set, or swap weeks 1 and 2. A weekly version raises the max from one all-out set:"
-   },
-   {
-    "t": "rows",
-    "head": [
-     "Reps on the all-out set",
-     "Add to the training max"
-    ],
-    "rows": [
-     [
-      "0 or 1",
-      "Nothing"
-     ],
-     [
-      "2 or 3",
-      "2.5 kg"
-     ],
-     [
-      "4 or 5",
-      "2.5 to 5 kg"
-     ],
-     [
-      "More than 5",
-      "5 to 7.5 kg"
-     ]
-    ]
-   },
-   {
-    "t": "h2",
-    "text": "Six-day push/pull/legs, in numbers"
-   },
-   {
-    "t": "p",
-    "text": "Push, pull, legs, then again, with a rest day either in the middle or at the end of the week. The first lift each day is heavy and progresses every session; the rest are 8 to 12 or 15 to 20 reps for muscle."
-   },
-   {
-    "t": "rows",
-    "head": [
-     "Day",
-     "Main lift",
-     "Then"
-    ],
-    "rows": [
-     [
-      "Pull",
-      "Deadlift 1 x 5 or more, alternating sessions with barbell row 4 x 5 and 1 x 5 or more",
-      "Pulldown or pull-up 3 x 8-12; seated or chest-supported row 3 x 8-12; face pull 5 x 15-20; hammer curl 4 x 8-12; dumbbell curl 4 x 8-12"
-     ],
-     [
-      "Push",
-      "Bench press 4 x 5 and 1 x 5 or more, alternating sessions with overhead press",
-      "The other press 3 x 8-12; incline dumbbell press 3 x 8-12; pushdown 3 x 8-12 paired with lateral raise 3 x 15-20; overhead triceps extension 3 x 8-12 paired with lateral raise 3 x 15-20"
-     ],
-     [
-      "Legs",
-      "Squat 2 x 5 and 1 x 5 or more",
-      "Romanian deadlift 3 x 8-12; leg press 3 x 8-12; leg curl 3 x 8-12; calf raise 5 x 8-12"
-     ]
-    ]
-   },
-   {
-    "t": "p",
-    "text": "Add 2.5 kg a session on the presses, rows and squat, and 5 kg on the deadlift. For the 8 to 12 moves, add weight once every set reaches 12."
+    "text": "No 1.25 kg plates? Add 2.5 kg every second session and chase more reps on the second one, or take 2.5 kg steps and accept earlier resets. When adding weight every session stops working, often after a few months, move to a plan that adds weight more slowly, in steps of weeks. Levlofit does this for you."
    },
    {
     "t": "h2",
@@ -9536,7 +9319,7 @@
     "items": [
      "**Assuming eating well must be expensive.** Soya chunks, dal, eggs and milk can be affordable.",
      "**Buying supplements before food.** Food often gives you more protein for the money.",
-     "**Skipping meals to save money.** It cuts energy, and can lead to overeating later.",
+     "**Skipping meals to save money.** You may then lack energy and protein that day.",
      "**Paying for \"fitness\" branded food.** Compare its protein and price with ordinary food.",
      "**Forgetting to count dal.** Protein already in your meals counts.",
      "**Cutting protein first.** It is the part most likely to go when money is short, and one that matters most."
@@ -22119,7 +21902,7 @@
    },
    {
     "t": "p",
-    "text": "When you cannot do the full plan, do a small one. One or two short sessions a week with your usual weights are far better than none. [[training-answers|Training questions, answered]] and [[sustainable-habits|Building habits that last]] show how to make a week smaller."
+    "text": "When you cannot do the full plan, do a small one. One or two short sessions a week with your usual weights are better than none. [[training-answers|Training questions, answered]] and [[sustainable-habits|Building habits that last]] show how to make a week smaller."
    },
    {
     "t": "h2",
