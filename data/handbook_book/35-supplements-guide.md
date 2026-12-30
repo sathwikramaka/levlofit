@@ -70,7 +70,7 @@ These are in Levlofit's Supplement guide too. None of them is needed for results
 | Product | What studies show | What to know |
 | Beta-alanine | Can help a little in hard efforts of 1 to 4 minutes. {trexler2015} | 4 to 6 g a day in small doses for at least 2 to 4 weeks. Tingling skin is common. {trexler2015} |
 | Citrulline malate | A small gain across 30 trials, and a very uncertain one. {wang2026c} | Can upset the stomach. |
-| Ashwagandha | Small trials suggest a little more strength and fitness {bonilla2021}, and slightly better sleep in 400 people. {cheah2021} | Safety over long use is poorly studied. {cheah2021} Not in pregnancy or while breastfeeding, and not with a thyroid or autoimmune illness or before surgery. Rare cases of liver injury are known. {nccihashwagandha} |
+| Ashwagandha | Small trials suggest a little more strength and fitness {bonilla2021}, and slightly better sleep in 400 people. {cheah2021} | Safety over long use is poorly studied. {cheah2021} Not in pregnancy, while breastfeeding, before surgery, or with a thyroid, autoimmune or liver illness: rare liver injuries are known. It can disturb medicines, such as those for diabetes or blood pressure, so ask your doctor first. {nccihashwagandha} |
 | Collagen | May ease joint pain together with exercise. It did not raise muscle building more than better protein did. {khatri2021} | Made from animals, so not vegetarian. |
 | Probiotics | Effects depend on the exact strain and dose. {jager2019} | Curd is food first. A label without a named strain tells you little. |
 | Vitamin C and E | No extra strength from lifting in the pooled trials. {dutra2020} | Fruit and vegetables cover vitamin C. |

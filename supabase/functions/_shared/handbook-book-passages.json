@@ -16481,7 +16481,7 @@
    "chapter": "supplements-guide",
    "chapterTitle": "Supplements",
    "blockType": "rows",
-   "text": "Product | What studies show | What to know. Product: Beta-alanine; What studies show: Can help a little in hard efforts of 1 to 4 minutes.; What to know: 4 to 6 g a day in small doses for at least 2 to 4 weeks. Tingling skin is common.. Product: Citrulline malate; What studies show: A small gain across 30 trials, and a very uncertain one.; What to know: Can upset the stomach.. Product: Ashwagandha; What studies show: Small trials suggest a little more strength and fitness, and slightly better sleep in 400 people.; What to know: Safety over long use is poorly studied. Not in pregnancy or while breastfeeding, and not with a thyroid or autoimmune illness or before surgery. Rare cases of liver injury are known.. Product: Collagen; What studies show: May ease joint pain together with exercise. It did not raise muscle building more than better protein did.; What to know: Made from animals, so not vegetarian.. Product: Probiotics; What studies show: Effects depend on the exact strain and dose.; What to know: Curd is food first. A label without a named strain tells you little.. Product: Vitamin C and E; What studies show: No extra strength from lifting in the pooled trials.; What to know: Fruit and vegetables cover vitamin C.. Product: Green tea for weight loss; What studies show: A very small loss, too small to matter.; What to know: Fine as a drink without sugar.. Product: Folic acid; What studies show: For women trying for a baby, WHO advises 400 mcg a day until week 12 of pregnancy.; What to know: Some women need a higher dose. Ask your doctor.. Product: Electrolytes and ORS; What studies show: For long or very sweaty sessions, and for diarrhoea. See Hydration and electrolytes.; What to know: Not needed for a normal gym session.",
+   "text": "Product | What studies show | What to know. Product: Beta-alanine; What studies show: Can help a little in hard efforts of 1 to 4 minutes.; What to know: 4 to 6 g a day in small doses for at least 2 to 4 weeks. Tingling skin is common.. Product: Citrulline malate; What studies show: A small gain across 30 trials, and a very uncertain one.; What to know: Can upset the stomach.. Product: Ashwagandha; What studies show: Small trials suggest a little more strength and fitness, and slightly better sleep in 400 people.; What to know: Safety over long use is poorly studied. Not in pregnancy, while breastfeeding, before surgery, or with a thyroid, autoimmune or liver illness: rare liver injuries are known. It can disturb medicines, such as those for diabetes or blood pressure, so ask your doctor first.. Product: Collagen; What studies show: May ease joint pain together with exercise. It did not raise muscle building more than better protein did.; What to know: Made from animals, so not vegetarian.. Product: Probiotics; What studies show: Effects depend on the exact strain and dose.; What to know: Curd is food first. A label without a named strain tells you little.. Product: Vitamin C and E; What studies show: No extra strength from lifting in the pooled trials.; What to know: Fruit and vegetables cover vitamin C.. Product: Green tea for weight loss; What studies show: A very small loss, too small to matter.; What to know: Fine as a drink without sugar.. Product: Folic acid; What studies show: For women trying for a baby, WHO advises 400 mcg a day until week 12 of pregnancy.; What to know: Some women need a higher dose. Ask your doctor.. Product: Electrolytes and ORS; What studies show: For long or very sweaty sessions, and for diarrhoea. See Hydration and electrolytes.; What to know: Not needed for a normal gym session.",
    "sources": [
     "bonilla2021",
     "cheah2021",
@@ -17494,6 +17494,7 @@
    "unknownSources": [],
    "chapterSources": [
     "aragon2017",
+    "fao2003",
     "nhsalcohol",
     "gardiner2025",
     "kwok2019",
@@ -17517,6 +17518,7 @@
    "unknownSources": [],
    "chapterSources": [
     "aragon2017",
+    "fao2003",
     "nhsalcohol",
     "gardiner2025",
     "kwok2019",
@@ -17538,6 +17540,7 @@
    "unknownSources": [],
    "chapterSources": [
     "aragon2017",
+    "fao2003",
     "nhsalcohol",
     "gardiner2025",
     "kwok2019",
@@ -17563,6 +17566,7 @@
    "unknownSources": [],
    "chapterSources": [
     "aragon2017",
+    "fao2003",
     "nhsalcohol",
     "gardiner2025",
     "kwok2019",
@@ -17584,6 +17588,7 @@
    "unknownSources": [],
    "chapterSources": [
     "aragon2017",
+    "fao2003",
     "nhsalcohol",
     "gardiner2025",
     "kwok2019",
@@ -17605,6 +17610,7 @@
    "unknownSources": [],
    "chapterSources": [
     "aragon2017",
+    "fao2003",
     "nhsalcohol",
     "gardiner2025",
     "kwok2019",
@@ -17621,11 +17627,14 @@
    "chapter": "eating-out",
    "chapterTitle": "Eating out, travel and occasions",
    "blockType": "rows",
-   "text": "What to do | How. What to do: Find the protein; How: Paneer, dal, chana, curd, eggs, chicken, fish or tofu. Choose one for every meal out.. What to do: Notice the oil; How: Oil has 9 kcal per gram, so choose tandoori, grilled, roasted or dry dishes over deep-fried ones and rich gravies.. What to do: Count your drinks; How: Sugary drinks, juice and alcohol add calories with little fullness.. What to do: Watch portions; How: Share a dish, or stop when you are comfortable.. What to do: Add volume; How: A salad, raita or vegetable side can replace some richer food.",
-   "sources": [],
+   "text": "What to do | How. What to do: Find the protein; How: Paneer, dal, chana, curd, eggs, chicken, fish or tofu. Choose one for every meal out.. What to do: Notice the oil; How: Oil has about 9 kcal per gram, so choose tandoori, grilled, roasted or dry dishes over deep-fried ones and rich gravies.. What to do: Count your drinks; How: Sugary drinks, juice and alcohol add calories with little fullness.. What to do: Watch portions; How: Share a dish, or stop when you are comfortable.. What to do: Add volume; How: A salad, raita or vegetable side can replace some richer food.",
+   "sources": [
+    "fao2003"
+   ],
    "unknownSources": [],
    "chapterSources": [
     "aragon2017",
+    "fao2003",
     "nhsalcohol",
     "gardiner2025",
     "kwok2019",
@@ -17652,6 +17661,7 @@
    "unknownSources": [],
    "chapterSources": [
     "aragon2017",
+    "fao2003",
     "nhsalcohol",
     "gardiner2025",
     "kwok2019",
@@ -17678,6 +17688,7 @@
    "unknownSources": [],
    "chapterSources": [
     "aragon2017",
+    "fao2003",
     "nhsalcohol",
     "gardiner2025",
     "kwok2019",
@@ -17702,6 +17713,7 @@
    "unknownSources": [],
    "chapterSources": [
     "aragon2017",
+    "fao2003",
     "nhsalcohol",
     "gardiner2025",
     "kwok2019",
@@ -17725,6 +17737,7 @@
    "unknownSources": [],
    "chapterSources": [
     "aragon2017",
+    "fao2003",
     "nhsalcohol",
     "gardiner2025",
     "kwok2019",
@@ -17746,6 +17759,7 @@
    "unknownSources": [],
    "chapterSources": [
     "aragon2017",
+    "fao2003",
     "nhsalcohol",
     "gardiner2025",
     "kwok2019",
@@ -17771,6 +17785,7 @@
    "unknownSources": [],
    "chapterSources": [
     "aragon2017",
+    "fao2003",
     "nhsalcohol",
     "gardiner2025",
     "kwok2019",
@@ -17792,6 +17807,7 @@
    "unknownSources": [],
    "chapterSources": [
     "aragon2017",
+    "fao2003",
     "nhsalcohol",
     "gardiner2025",
     "kwok2019",
@@ -17813,6 +17829,7 @@
    "unknownSources": [],
    "chapterSources": [
     "aragon2017",
+    "fao2003",
     "nhsalcohol",
     "gardiner2025",
     "kwok2019",
@@ -17837,6 +17854,7 @@
    "unknownSources": [],
    "chapterSources": [
     "aragon2017",
+    "fao2003",
     "nhsalcohol",
     "gardiner2025",
     "kwok2019",
@@ -17860,6 +17878,7 @@
    "unknownSources": [],
    "chapterSources": [
     "aragon2017",
+    "fao2003",
     "nhsalcohol",
     "gardiner2025",
     "kwok2019",
@@ -17881,6 +17900,7 @@
    "unknownSources": [],
    "chapterSources": [
     "aragon2017",
+    "fao2003",
     "nhsalcohol",
     "gardiner2025",
     "kwok2019",
@@ -17906,6 +17926,7 @@
    "unknownSources": [],
    "chapterSources": [
     "aragon2017",
+    "fao2003",
     "nhsalcohol",
     "gardiner2025",
     "kwok2019",
@@ -17933,6 +17954,7 @@
    "unknownSources": [],
    "chapterSources": [
     "aragon2017",
+    "fao2003",
     "nhsalcohol",
     "gardiner2025",
     "kwok2019",
@@ -22499,7 +22521,7 @@
    "chapter": "body-fat-lean",
    "chapterTitle": "Body fat and getting lean",
    "blockType": "note",
-   "text": "Stop cutting and see a clinician if. Your periods become irregular or stop.. You get a bone stress injury.. Lower sex drive, poor sleep, or feeling cold, dizzy or very tired while you diet.. You get ill more often, or small injuries stop healing as usual.. You feel weak and tired for weeks, and your lifts keep falling.. You make more and more food rules, eating brings guilt or \"making up\" for it, or the scale decides how your day goes.. The thought of gaining any weight frightens you, also after reaching your target.. None of this is a failure of discipline. See a doctor, and where eating is involved, someone who works with disordered eating.",
+   "text": "Stop cutting and see a clinician if. Your periods become irregular or stop.. You get a bone stress injury.. Several of these together for weeks: lower sex drive, poor sleep, feeling cold, dizzy or very tired.. You get ill more often, or small injuries stop healing as usual.. You feel weak and tired for weeks, and your lifts keep falling.. You make more and more food rules, eating brings guilt or \"making up\" for it, or the scale decides how your day goes.. The thought of gaining any weight frightens you, also after reaching your target.. None of this is a failure of discipline. See a doctor, and where eating is involved, someone who works with disordered eating.",
    "sources": [
     "nhsanorexia",
     "nhsanorexiaabout",
@@ -24601,7 +24623,7 @@
    "chapter": "why-track",
    "chapterTitle": "Why track your progress",
    "blockType": "note",
-   "text": "Stop tracking and see a clinician if. A reading decides your mood for the day, or whether you eat.. You weigh yourself many times a day or week and cannot comfortably stop.. You keep checking the mirror or a body part, or avoid mirrors, changing rooms and photos.. You make more and more food rules, or eating brings guilt or \"making up\" for it.. The thought of gaining any weight frightens you, also after reaching your target.. Tracking should serve a decision. Nothing in this volume requires you to weigh yourself. Your training log alone is enough.",
+   "text": "Stop tracking and see a clinician if. A reading decides your mood for the day, or whether you eat.. You weigh yourself far more often than this book suggests and cannot comfortably stop.. You keep checking the mirror or a body part, or avoid mirrors, changing rooms and photos.. You make more and more food rules, or eating brings guilt or \"making up\" for it.. The thought of gaining any weight frightens you, also after reaching your target.. Tracking should serve a decision. Nothing in this volume requires you to weigh yourself. Your training log alone is enough.",
    "sources": [
     "cinaroglu2025",
     "nhsanorexia",

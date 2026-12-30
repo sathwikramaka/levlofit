@@ -9704,7 +9704,7 @@
      [
       "Ashwagandha",
       "Small trials suggest a little more strength and fitness {bonilla2021}, and slightly better sleep in 400 people. {cheah2021}",
-      "Safety over long use is poorly studied. {cheah2021} Not in pregnancy or while breastfeeding, and not with a thyroid or autoimmune illness or before surgery. Rare cases of liver injury are known. {nccihashwagandha}"
+      "Safety over long use is poorly studied. {cheah2021} Not in pregnancy, while breastfeeding, before surgery, or with a thyroid, autoimmune or liver illness: rare liver injuries are known. It can disturb medicines, such as those for diabetes or blood pressure, so ask your doctor first. {nccihashwagandha}"
      ],
      [
       "Collagen",
@@ -10141,6 +10141,7 @@
   "minutes": 4,
   "sources": {
    "aragon2017": "Aragon AA et al. International Society of Sports Nutrition position stand: diets and body composition. J Int Soc Sports Nutr 2017;14:16. doi:10.1186/s12970-017-0174-y",
+   "fao2003": "Food and Agriculture Organization. Food energy: methods of analysis and conversion factors. FAO Food and Nutrition Paper 77. Rome: FAO, 2003.",
    "nhsalcohol": "NHS. Calories in alcohol.",
    "gardiner2025": "Gardiner C et al. The effect of alcohol on subsequent sleep in healthy adults: A systematic review and meta-analysis. Sleep Med Rev 2025;80:102030. doi:10.1016/j.smrv.2024.102030",
    "kwok2019": "Kwok A et al. Effect of alcohol consumption on food energy intake: a systematic review and meta-analysis. Br J Nutr 2019. doi:10.1017/s0007114518003677",
@@ -10248,7 +10249,7 @@
      ],
      [
       "Notice the oil",
-      "Oil has 9 kcal per gram, so choose tandoori, grilled, roasted or dry dishes over deep-fried ones and rich gravies."
+      "Oil has about 9 kcal per gram {fao2003}, so choose tandoori, grilled, roasted or dry dishes over deep-fried ones and rich gravies."
      ],
      [
       "Count your drinks",
@@ -13334,7 +13335,7 @@
     "paras": [
      "Your periods become irregular or stop. {nhsperiods}",
      "You get a bone stress injury.",
-     "Lower sex drive, poor sleep, or feeling cold, dizzy or very tired while you diet. {nhsanorexia}",
+     "Several of these together for weeks: lower sex drive, poor sleep, feeling cold, dizzy or very tired. {nhsanorexia}",
      "You get ill more often, or small injuries stop healing as usual.",
      "You feel weak and tired for weeks, and your lifts keep falling. {nhsanorexiaabout}",
      "You make more and more food rules, eating brings guilt or \"making up\" for it, or the scale decides how your day goes. {nhseating}",
@@ -14851,7 +14852,7 @@
     "title": "Stop tracking and see a clinician if",
     "paras": [
      "A reading decides your mood for the day, or whether you eat.",
-     "You weigh yourself many times a day or week and cannot comfortably stop. {nhsanorexia}",
+     "You weigh yourself far more often than this book suggests and cannot comfortably stop. {nhsanorexia}",
      "You keep checking the mirror or a body part, or avoid mirrors, changing rooms and photos. {cinaroglu2025}",
      "You make more and more food rules, or eating brings guilt or \"making up\" for it. {nhseating}",
      "The thought of gaining any weight frightens you, also after reaching your target. {nhsanorexia}",

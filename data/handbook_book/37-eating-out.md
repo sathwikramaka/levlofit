@@ -21,7 +21,7 @@ You may hear that 80% of your meals should be nutritious and 20% flexible. The i
 You are usually choosing from someone else's options, so aim for the best available choice.
 | What to do | How |
 | Find the protein | Paneer, dal, chana, curd, eggs, chicken, fish or tofu. Choose one for every meal out. |
-| Notice the oil | Oil has 9 kcal per gram, so choose tandoori, grilled, roasted or dry dishes over deep-fried ones and rich gravies. |
+| Notice the oil | Oil has about 9 kcal per gram {fao2003}, so choose tandoori, grilled, roasted or dry dishes over deep-fried ones and rich gravies. |
 | Count your drinks | Sugary drinks, juice and alcohol add calories with little fullness. |
 | Watch portions | Share a dish, or stop when you are comfortable. |
 | Add volume | A salad, raita or vegetable side can replace some richer food. |

@@ -1,3 +1,4 @@
+import { pressureReply } from '../_shared/red-flags.ts';
 // The whole day, the dish swaps and the everyday topics the engine writes without any AI (2026-12-30).
 import { unplannedFood } from '../_shared/coach-context.ts';
 import { test } from 'node:test';
@@ -103,11 +104,17 @@ test('menus: no corn flakes without gluten, no tree nuts drafted with a peanut a
 test('menus and swaps: nuts mean peanuts too, a hostel kitchen has a stove, no beef is no question about beef, a student of medicine takes none', async () => {
   const says = async (who: string, q: string) => (await ask(who, q)).text;
   const nuts = await says('rohan', 'allergic to nuts, give me a full day vegetarian menu for 1800 kcal, no stove');
-  assert.match(nuts, /This day has about/); assert.doesNotMatch(nuts, /peanut|almond|walnut|cashew/i);
+  assert.match(nuts, /This day has about/); assert.doesNotMatch(nuts, /peanut|almond|walnut|cashew|muesli/i);
   assert.doesNotMatch(await says('farah', 'give me a full day menu for monday, can i use the hostel kitchen?'), /without a stove/);
   assert.equal(unplannedFood('i need a 2000 kcal day menu, i can\u2019t eat beef, can you help?', [], { names: () => false, avoids: () => false }), null);
   assert.doesNotMatch(await says('arjun', 'i am studying medicine, hostel, need a 1700 kcal plan for the whole day'), /see a doctor about this/);
   assert.match(await says('farah', 'i want to swap my daily dosa for something cheaper, less calories, high protein'), /plain dosa:\*\*(?:[^]*\n- ){3}/);
   assert.match(await says('dev', 'allergic to soy, need a cheaper protein swap for paneer tikka, 30+ grams protein'), /about 30 g of protein/);
   assert.match(await says('lata', 'allergic to wheat. any cheaper, low-cal alternative to dal makhani?'), /cooked dal/);
+});
+test('blood pressure: 160/110 is severe in pregnancy, 180/120 for everyone else', () => {
+  assert.match(pressureReply('my bp is 165/112', 'IN', ['pregnancy']) ?? '', /severe high blood pressure in pregnancy[^]*midwife/);
+  assert.match(pressureReply('i am pregnant and my bp is 162/100') ?? '', /in pregnancy/);
+  assert.equal(pressureReply('my bp is 165/112'), null);
+  assert.match(pressureReply('my bp is 182/112') ?? '', /very high reading/);
 });

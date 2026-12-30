@@ -43,7 +43,7 @@ We found no study that ties a look to an exact number, so this table gives none.
 > warn: Stop cutting and see a clinician if
 > Your periods become irregular or stop. {nhsperiods}
 > You get a bone stress injury.
-> Lower sex drive, poor sleep, or feeling cold, dizzy or very tired while you diet. {nhsanorexia}
+> Several of these together for weeks: lower sex drive, poor sleep, feeling cold, dizzy or very tired. {nhsanorexia}
 > You get ill more often, or small injuries stop healing as usual.
 > You feel weak and tired for weeks, and your lifts keep falling. {nhsanorexiaabout}
 > You make more and more food rules, eating brings guilt or "making up" for it, or the scale decides how your day goes. {nhseating}

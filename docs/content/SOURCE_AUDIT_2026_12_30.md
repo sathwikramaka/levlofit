@@ -63,11 +63,11 @@ Owner decision: everything in the app and its engine rests on a proven source, n
 
 ## Second pass, same day
 
-- **Allergies:** "nuts" typed by a person now leaves out peanuts too (a menu had given 40 g of peanuts), and corn flakes and malt are out for people without gluten (most branded corn flakes hold barley malt). Both faults are in the live version 1.3.2 as well.
+- **Allergies:** "nuts" typed by a person now leaves out peanuts too (a menu had given 40 g of peanuts), and corn flakes and malt are out for people without gluten (most branded corn flakes hold barley malt). The code of the live version 1.3.2 has both gaps. Asked once on that code, "gluten free" typed in the chat got oats and muesli; "allergic to nuts" got no peanuts that time.
 - **Warning signs without a source:** nine lines were reworded to signs that the NHS or an open review names (NHS on anorexia, body dysmorphic disorder and varicose veins; Cinaroglu 2025). The claim about compression after a blood clot was dropped, because no source was found for it.
 - **Better passages:** ashwagandha (NCCIH: pregnancy, breastfeeding, surgery, autoimmune and thyroid illness, rare liver injury), collagen, protein powder, and cardio beside strength.
 - **Unsourced lines:** warm-up time (American Heart Association: 5 to 10 minutes) and heart rate after coffee, short sleep or stress (NHS) have a source. The set count near failure, the price order of protein foods and the note on newer watches are marked as our own or as not checked.
-- **Safety replies:** the very high blood pressure reply matches the American Heart Association page (measure again after at least one minute; emergency with symptoms). The chest pain reply matches the NHS page.
+- **Safety replies:** the very high blood pressure reply matches the American Heart Association page (measure again after at least one minute; emergency with symptoms). In pregnancy the reply now starts at 160/110 (NHS), before at 180/120. The high blood sugar replies now cite the CDC and NHS pages that were read, not Mayo Clinic pages that could not be opened. The chest pain reply matches the NHS page.
 - **Read through:** the 310 Handbook lines without a source that sounded like a claim of an effect. The rest are definitions, headings, exercise lists, or say themselves that proof is missing.
 
 105 lines on health still carry the mark "needs clinical review". Each now has a quoted passage from its source. No doctor has checked them.
@@ -78,6 +78,6 @@ Owner decision: everything in the app and its engine rests on a proven source, n
 - Ready answers: papers other than the 35 above were not opened again in this check.
 - `supplements.json`: each entry names an official fact sheet or a review; those pages were not opened again, because the NIH site refuses automated reading.
 - Red-flag texts: blood sugar, very high blood pressure and chest pain were checked against official pages. The other replies were not checked again.
-- Handbook: lactate threshold (glossary) and calories in fried food (eating-out b10) are now plain wording without an unsourced figure; prices of protein foods and creatine have no source and no figure.
+- Handbook: lactate threshold (glossary) is now plain wording without a figure, and the energy in oil (eating-out b10) has the FAO figure; prices of protein foods and creatine have no source and no figure.
 - Handbook lines that already say they are our guide or common practice: exercise-science b06, calories-body-composition b04, sprint amounts (power-and-speed b13), strong-for-life b11 to b15.
 - `checkins.ts`: how-to and our own settings; read, not matched line by line.

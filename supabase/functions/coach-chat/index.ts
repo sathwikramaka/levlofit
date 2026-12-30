@@ -592,7 +592,7 @@ export default {
     if (toldNow) saved.conditions.push(toldNow);
     const newTopic = toldNow ? healthTopic(message, saved) : first0;
     // An allergy, a rash after food, shaking in training: fixed words, before anything else reads the message.
-    const ate = ateExcluded(message, diet.data ?? null), firstAid = ate ? ateItReply(ate, body.country) : skinReply(message, body.country) ?? pressureReply(message, body.country) ?? highSugarReply(message, saved.conditions, body.country) ?? shakyReply(message, saved.conditions, body.country) ?? drugReply(message, body.country) ?? mindReply(message, saved.conditions, body.country) ?? mindNext(message, rows, body.country) ?? medicineReply(message) ?? afterFever(message, saved.conditions);
+    const ate = ateExcluded(message, diet.data ?? null), firstAid = ate ? ateItReply(ate, body.country) : skinReply(message, body.country) ?? pressureReply(message, body.country, saved.conditions) ?? highSugarReply(message, saved.conditions, body.country) ?? shakyReply(message, saved.conditions, body.country) ?? drugReply(message, body.country) ?? mindReply(message, saved.conditions, body.country) ?? mindNext(message, rows, body.country) ?? medicineReply(message) ?? afterFever(message, saved.conditions);
     const open = emergencyOpen(message, rows, body.country);
     if (open) return urgentTurn(ctx as never, body, open, true);
     if (firstAid) return urgentTurn(ctx as never, body, firstAid, true);

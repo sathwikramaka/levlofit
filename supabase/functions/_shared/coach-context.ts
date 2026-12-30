@@ -807,7 +807,7 @@ const RESTRICTION_TERMS: Record<string, string[]> = {
   lactose: ['milk', 'curd', 'dahi', 'paneer', 'cheese', 'yogurt', 'yoghurt', 'whey', 'lassi', 'buttermilk', 'khoa', 'casein', 'ice cream', 'ghee', 'butter', 'cream', 'kheer', 'raita', 'chaas', 'chaach', 'kadhi', 'rabri', 'malai', 'mawa', 'shrikhand', 'milkshake', 'custard'],
   gluten: ['corn flake', 'cornflake', 'malt', 'wheat', 'atta', 'maida', 'roti', 'chapati', 'paratha', 'naan', 'bread', 'barley', 'rye', 'seitan', 'pasta', 'suji', 'rava', 'dalia', 'sooji', 'semolina', 'daliya', 'vermicelli', 'seviyan', 'phulka', 'puri', 'poori', 'kulcha', 'bhatura', 'toast', 'oats', 'oatmeal', 'oat flour', 'oat bran', 'oat milk', 'muesli', 'granola', 'noodles', 'bulgur', 'couscous', 'rusk', 'upma', 'samosa'],
   peanut: ['peanut', 'groundnut', 'moongphali', 'moongfali', 'mungfali', 'mungphali', 'singdana', 'shengdana', 'chikki', 'satay', 'peanut butter', 'nut butter', 'mixed nuts'],
-  tree_nut: ['almond', 'cashew', 'walnut', 'pistachio', 'hazelnut', 'pecan', 'badam', 'kaju', 'akhrot', 'pista', 'nuts', 'nut butter', 'macadamia', 'nutella'],
+  tree_nut: ['almond', 'cashew', 'walnut', 'pistachio', 'hazelnut', 'pecan', 'badam', 'kaju', 'akhrot', 'pista', 'nuts', 'nut butter', 'macadamia', 'nutella', 'muesli', 'granola'], // both are usually made with nuts
   soy: ['soy', 'soya', 'tofu', 'edamame', 'soya chunks', 'tempeh', 'soybean', 'soyabean', 'meal maker', 'mealmaker', 'miso', 'nutrela'],
   egg: ['egg', 'omelette', 'omelet', 'bhurji', 'anda'],
   fish: ['fish', 'salmon', 'tuna', 'sardine', 'mackerel', 'rohu', 'pomfret', 'fish oil', 'anchovy', 'anchovies', 'hilsa', 'surimi', 'surmai', 'bangda', 'katla', 'basa', 'tilapia', 'trout', 'cod liver oil'],
