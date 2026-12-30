@@ -524,7 +524,7 @@ class _DashboardState extends State<Dashboard> {
       supabaseCheckIns.load(_iso(today)),
       supabaseCheckIns.load(_iso(DateTime(today.year, today.month, today.day - 1))),
     ]);
-    final noTraining = d.plan['medicalHold'] == true || d.profile['recent_pain'] == true || ((d.profile['health_flags'] as List?) ?? const []).contains('pregnancy');
+    final noTraining = _keepLight(d);
     final lifts = liftFacts(sets.cast<_Json>(), _iso(today));
     final week = weekPlan(d.plan, sessionMinutes: d.input['sessionMinutes'] as int?, estimate: _estimatorOf(d));
     final sessions = <DateTime, NudgeSession>{};

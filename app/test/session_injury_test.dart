@@ -26,6 +26,26 @@ Set<String> _allIds() => {
     };
 
 void main() {
+  test('in a pregnancy no session jumps, balances on one leg or lies flat, and each still has work to do', () {
+    final flat = RegExp('Jump|Burpee|Pistol|Dead bug|bridge\$|floor press|^Bench press|^Dumbbell bench press|Close-grip bench|Sphinx|Upward|Reclining');
+    for (final kind in [..._kinds, 'yoga']) {
+      for (final tier in Tier.values) {
+        for (var level = 0; level <= 5; level++) {
+          for (var i = 0; i < 2; i++) {
+            for (final goal in ['general', 'bodybuilding', 'calisthenics', 'kettlebell', 'powerlifting', if (kind == 'yoga') 'yoga']) {
+              final before = sessionIds(kind == 'yoga' ? 'mobility' : kind, tier, level, i, goal: goal), ids = forPregnancy(before, pregnant: true);
+              final names = [for (final id in ids) moveLoads[id]?.$1 ?? id];
+              expect(names.where((n) => n != 'Side bridge' && flat.hasMatch(n)), isEmpty, reason: '$kind $goal ${tier.name} $level: $names');
+              expect(ids.toSet().length, ids.length);
+              expect(ids.length, greaterThanOrEqualTo(3), reason: '$kind $goal: $names');
+              expect(forPregnancy(before, pregnant: false), same(before));
+            }
+          }
+        }
+      }
+    }
+  });
+
   group('reading the note', () {
     test('no note, a blank note or a plain "none" means no injury', () {
       for (final t in [null, '', '   ', 'none', 'None.', 'no', 'N/A', 'nil', 'nothing', 'no injuries', 'No pain', '-']) {

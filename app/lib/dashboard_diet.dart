@@ -858,7 +858,7 @@ String get _scoopsKey => 'whey_scoops:${supabase.auth.currentUser?.id}';
 String get _conditionsKey => 'plate_conditions:${supabase.auth.currentUser?.id}';
 
 /// Build my plate conditions that change the plan itself (plan engine 3.3); the others only add a doctor note.
-const planConditions = {'kidney', 'pregnancy'};
+const planConditions = {'kidney', 'pregnancy', 'hypertension'};
 
 typedef PlateChoices = ({List<String> conditions, int scoops, bool fromPhone});
 

@@ -129,8 +129,8 @@ _TodayPlan _todayPlan(_Data data, WeekPlan week, DateTime now) {
   final goal = week.days[from] ?? week.days[now.weekday] ?? goals.first;
   // Which session of this goal it is, so A and B alternate through the week.
   final nth = [for (var d = 1; d < (from ?? now.weekday); d++) if (week.days[d]?['goal'] == goal['goal']) d].length;
-  final shared = sharedSession(goal, data.tier, nth, kit: kit), serves = shared.serves, injury = data.profile['injuries'] as String?;
-  final planned = aroundPain(shared.ids, injury);
+  final shared = sharedSession(goal, data.tier, nth, kit: kit), serves = shared.serves;
+  final planned = _fitted(data, shared.ids);
   final monday = _monday(now);
   final freeLater = [
     for (var d = now.weekday + 1; d <= 7; d++)
@@ -139,12 +139,12 @@ _TodayPlan _todayPlan(_Data data, WeekPlan week, DateTime now) {
   final ids = applySwaps(planned, data.swaps);
   // Add-on blocks: joined to today's session, or today's own short session on a rest day (week_schedule.dart).
   final own = from != null ? null : week.addOns.where((a) => a.day == now.weekday).firstOrNull;
-  final blocks = blocksFor(week, now.weekday, data.tier, kit, from != null ? ids : const []);
+  final blocks = blocksFor(week, now.weekday, data.tier, kit, from != null ? ids : const [], pregnant: _pregnant(data));
   return (
     training: from != null || own != null,
     own: own != null,
     goal: own == null ? goal : {...own.session, 'name': '${own.name} add-on', 'startLevel': blocks.first.level},
-    ids: own == null ? ids : aroundPain(blocks.first.ids, injury),
+    ids: own == null ? ids : _fitted(data, blocks.first.ids),
     serves: own == null ? serves : const {},
     blocks: own == null ? blocks : const [],
     minutes: own == null ? _dayMinutes(data, goal, ids, blocks, now) : blocks.first.minutes + 5, // the block and a warm-up
@@ -366,10 +366,10 @@ class _TodayState extends State<_Today> {
         // Last night's check-in decides whether this one is lighter; two seconds at most, then it opens as planned.
         if (_facts == null) await widget.loadFacts(_day(_now), null).then((f) => (roughToday(f.$1.today) ?? roughDay(f.$1.yesterday)) != null ? _easyOn = _day(_now) : null).timeout(const Duration(seconds: 2), onTimeout: () => null).catchError((Object _) => null);
         if (!mounted) return;
-        final p = _todayPlan(widget.data, _week(), _now), profile = widget.data.profile;
+        final p = _todayPlan(widget.data, _week(), _now);
         // An old message, a rest day, a session already done or open on top, or something to read first: Today is enough.
         if (!p.training || widget.logged.contains(_day(_now)) || !(ModalRoute.of(context)?.isCurrent ?? true)) return;
-        if (widget.data.plan['medicalHold'] == true || profile['recent_pain'] == true || ((profile['health_flags'] as List?) ?? const []).contains('pregnancy')) return;
+        if (_keepLight(widget.data)) return;
         _start(p, short: short);
       });
 
@@ -523,7 +523,6 @@ class _TodayState extends State<_Today> {
     final p = _todayPlan(data, week, now);
     final locked = _locked(data), trains = p.training && !locked;
     final perWeek = (plan['trainingDaysPerWeek'] as int).clamp(1, 7);
-    final flags = ((data.profile['health_flags'] as List?) ?? const []);
     final hold = plan['medicalHold'] == true, hurt = data.profile['recent_pain'] == true;
 
     // The day so far.
@@ -556,7 +555,7 @@ class _TodayState extends State<_Today> {
     final comeback = p.training && !moved && !hold && (back != null || missed != null);
     final fresh = logged.isEmpty && widget.planSince != null && now.difference(widget.planSince!).inDays < 14;
     // Joined today, and today is a rest day: the keenest day of all still gets something to do, light and by choice.
-    final firstDay = !p.training && logged.isEmpty && !hold && !hurt && !flags.contains('pregnancy') && widget.planSince != null && _day(widget.planSince!) == today;
+    final firstDay = !p.training && logged.isEmpty && !hold && !hurt && !_pregnant(data) && widget.planSince != null && _day(widget.planSince!) == today;
     final open = widget.now == null && sessionOpen(openSessionStart, now);
 
     // What comes next, and when.
@@ -568,7 +567,7 @@ class _TodayState extends State<_Today> {
 
     final name = (p.goal['name'] ?? p.goal['goal']) as String;
     final first = moveGuide[_firstMove(p)]?.name;
-    final advice = dayAfterAdvice(comeback ? ({...?_facts?.yesterday}..remove('workout')) : _facts?.yesterday, today: _facts?.today, training: p.training && !moved && !hold && !hurt && !flags.contains('pregnancy'));
+    final advice = dayAfterAdvice(comeback ? ({...?_facts?.yesterday}..remove('workout')) : _facts?.yesterday, today: _facts?.today, training: p.training && !moved && !hold && !hurt && !_pregnant(data));
     final String title, line;
     if (left == 0 && !locked) {
       title = 'Level. That is today done.';

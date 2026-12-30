@@ -294,7 +294,7 @@ test('3.6 the easy run adds a training day, which raises the energy target throu
 test('3.13 strength plus running: a beginner trains both, two and two, and only then the usual rule', () => {
   const run = (days: number, extra: Partial<PlanInput> = {}) => generatePlan({ ...base, daysPerWeek: days, goals: [g('strength', 'none'), g('running', 'advanced')], ...extra });
   const p = run(5);
-  assert.equal(p.engineVersion, '3.16.0');
+  assert.equal(p.engineVersion, '3.17.0');
   assert.equal(p.phase.id, 'foundation');
   assert.deepEqual(p.goals.map((x) => [x.status, x.sessionsPerWeek]), [['active', 2], ['active', 2]]); // the lower of the two levels sets the week
   assert.equal(p.trainingDaysPerWeek, 4);
@@ -1012,4 +1012,39 @@ test('"Why is my plan built this way?" is answered from their own plan (new-user
 test('foods they could eat more of travel in the plan for the app’s meals, and only when they named some', () => {
   assert.deepEqual(generatePlan(validateInput({ ...base, eatMore: ['eggs', 'toor dal|moong dal'] })).nutrition.eatMore, ['eggs', 'toor dal|moong dal']);
   assert.ok(!('eatMore' in generatePlan(base).nutrition));
+});
+
+test('3.17: high blood pressure told under food settings keeps heavy lifts back; a doctor who agreed brings them back', () => {
+  const lifter = { ...base, equipment: 'gym' as const, goals: [g('strength', 'advanced')] };
+  const heavy = (p: ReturnType<typeof generatePlan>) => p.levelTests.filter((t) => /5rm/.test(t.id)).length;
+  assert.ok(heavy(generatePlan(lifter)) > 0);
+  const told = generatePlan({ ...lifter, conditions: ['hypertension'] });
+  assert.equal(heavy(told), 0);
+  assert.equal(finding(told, 'blood_pressure')?.level, 'stop');
+  assert.equal(told.medicalHold, false);
+  const cleared = generatePlan({ ...lifter, conditions: ['hypertension'], healthFlags: ['heart_condition'], doctorCleared: ['heart_condition'] });
+  assert.ok(heavy(cleared) > 0);
+  assert.equal(finding(cleared, 'blood_pressure'), undefined);
+  const held = generatePlan({ ...lifter, conditions: ['hypertension'], healthFlags: ['heart_condition'] });
+  assert.equal(held.medicalHold, true);
+  assert.equal(finding(held, 'blood_pressure'), undefined, 'the clearance note already says it');
+});
+
+test('3.17: balance work reaches three days a week from 65 on', () => {
+  const why = (daysPerWeek: number) => finding(generatePlan({ ...base, ageYears: 67, daysPerWeek }), 'older_adults')!.why;
+  assert.match(why(2), /once more on a day without a session/);
+  assert.doesNotMatch(why(4), /once more/);
+});
+
+test('3.17: without meat and milk the protein target leaves room for a varied week, never under 1.4 g per kg for it', () => {
+  const her = { ...base, sex: 'female' as const, heightCm: 163, weightKg: 68, weightGoal: 'cut' as const, budget: 'medium' as const, goals: [g('strength')] };
+  for (const diet of ['eggitarian', 'vegan'] as const) {
+    const milk = diet === 'vegan' ? null : generatePlan({ ...her, diet }).nutrition, none = generatePlan({ ...her, diet, restrictions: ['lactose'] }).nutrition;
+    if (milk) assert.ok(none.proteinG < milk.proteinG, `${diet}: ${none.proteinG} of ${milk.proteinG}`);
+    assert.ok(none.proteinPerKg >= 1.35 && none.proteinPerKg <= 1.6, `${diet}: ${none.proteinPerKg}`);
+  }
+  // A trained lifter losing fat keeps the most their food can bring; meat changes nothing.
+  const lifter = { ...her, goals: [g('strength', 'advanced')], restrictions: ['lactose' as const] };
+  assert.ok(generatePlan({ ...lifter, diet: 'eggitarian' }).nutrition.proteinG > generatePlan({ ...her, diet: 'eggitarian', restrictions: ['lactose'] }).nutrition.proteinG);
+  assert.equal(generatePlan({ ...her, diet: 'non_vegetarian', restrictions: ['lactose'] }).nutrition.proteinG, generatePlan({ ...her, diet: 'non_vegetarian' }).nutrition.proteinG);
 });

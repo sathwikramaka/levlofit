@@ -36,6 +36,25 @@ void main() {
     }
   });
 
+  test('many food limits: without milk, and with nothing made ahead, soya and tofu do not fill the week', () {
+    const wheat = {'wheat', 'barley', 'rye', 'oats'};
+    final foods = plannerFoods(releaseFoods());
+    bool has(DayPlan d, String c) => d.meals.any((m) => m.items.any((i) => i.code == c));
+    // The share the plan engine gives them (r_protein_food_reach, varied), usual and low budget.
+    for (final (who, out, tier, share) in [
+      ('eggs, no milk', {..._meat, 'dairy'}, 2, 0.22), ('vegan', {..._meat, 'dairy', 'egg'}, 2, 0.22), ('vegan, no wheat', {..._meat, 'dairy', 'egg', ...wheat}, 2, 0.22),
+      ('vegan, low budget', {..._meat, 'dairy', 'egg'}, 1, 0.20),
+    ]) {
+      for (final cook in [null, 'short']) {
+        final w = planWeek(WeekRequest(foods: foods, kcal: 1620, protein: 1620 * share / 4, excluded: out, custom: const [], tier: tier, soyaCapG: 50, proteinPowder: false, region: null,
+            mealCodes: mealCodes(foods.keys, have: equipmentOf('full'), cookTime: cook), topUpScoop: false, sex: 'female', trainingDays: const {0, 2, 4}, trainingTime: 'evening'));
+        expect(w.every((d) => d.check.feasible), isTrue, reason: '$who $cook');
+        expect(w.where((d) => has(d, 'X001')).length, lessThanOrEqualTo(5), reason: '$who $cook: soya chunks');
+        expect(w.where((d) => has(d, 'X001') && has(d, 'tofu')).length, lessThanOrEqualTo(4), reason: '$who $cook: both on one day');
+      }
+    }
+  });
+
   test('the region they chose shows in the week', () {
     final week = _week(1620, 109, {..._meat, 'dairy'}, 'south');
     final local = [for (final d in week) d.meals.where((m) => const {'Breakfast', 'Lunch', 'Dinner'}.contains(m.name) && m.items.any((i) => regionStaples['south']!.contains(i.code))).length];

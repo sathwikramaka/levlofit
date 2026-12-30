@@ -87,7 +87,14 @@ Future<List<_Json>> _loadTalks() async => (await supabase
     .cast<_Json>();
 
 /// A doctor's hold, pain in a session lately, or a pregnancy: no line may push, not even what was agreed before it.
-bool _keepLight(_Data d) => d.plan['medicalHold'] == true || d.profile['recent_pain'] == true || ((d.profile['health_flags'] as List?) ?? const []).contains('pregnancy');
+bool _keepLight(_Data d) => d.plan['medicalHold'] == true || d.profile['recent_pain'] == true || _pregnant(d);
+
+/// Told at sign-up or under food settings: the plan engine reads both and says so in its review.
+bool _pregnant(_Data d) => ((d.profile['health_flags'] as List?) ?? const []).contains('pregnancy') || _reviewHas(d, 'pregnancy');
+/// A session's moves for this person. In a pregnancy a painful move is only set aside (checkInjury): the glute bridge that stands in for it
+/// is done lying flat.
+List<String> _fitted(_Data d, List<String> ids) => _pregnant(d) ? forPregnancy(ids, pregnant: true) : aroundPain(ids, d.profile['injuries'] as String?);
+bool _reviewHas(_Data d, String id) => ((d.plan['review'] as List?) ?? const []).any((f) => f is Map && f['id'] == id);
 
 /// When the coach is back, in one sentence. [done]: whether something is logged this week; null when the page does not know.
 String _nextTalkLine(List<_Json> talks, DateTime? since, DateTime now, {required bool? done}) {
@@ -408,7 +415,7 @@ class _WorkoutScreenState extends State<_WorkoutScreen> {
       level: s.goal['startLevel'] as int,
       ids: s.ids,
       serves: s.serves,
-      blocks: s.own ? const [] : blocksFor(week, i + 1, data.tier, kitOf(data.profile), s.ids),
+      blocks: s.own ? const [] : blocksFor(week, i + 1, data.tier, kitOf(data.profile), s.ids, pregnant: _pregnant(data)),
     );
   }
 
@@ -636,13 +643,13 @@ class _LinkRow extends StatelessWidget {
     if (moves.any((m) => m.$1 == day) || week.days[day] != null) return null;
     final own = week.addOns.where((a) => a.day == day).firstOrNull;
     if (own == null) return null;
-    final block = blocksFor(week, day, data.tier, kitOf(data.profile), const []).first;
-    return (goal: {...own.session, 'name': '${own.name} add-on', 'startLevel': block.level}, ids: aroundPain(block.ids, data.profile['injuries'] as String?), serves: const {}, own: true);
+    final block = blocksFor(week, day, data.tier, kitOf(data.profile), const [], pregnant: _pregnant(data)).first;
+    return (goal: {...own.session, 'name': '${own.name} add-on', 'startLevel': block.level}, ids: _fitted(data, block.ids), serves: const {}, own: true);
   }
   final g = week.days[src]!;
   final nth = [for (var d = 1; d < src; d++) if (week.days[d]?['goal'] == g['goal']) d].length;
   final (:ids, :serves) = sharedSession(g, data.tier, nth, kit: kitOf(data.profile));
-  return (goal: g, ids: aroundPain(ids, data.profile['injuries'] as String?), serves: serves, own: false);
+  return (goal: g, ids: _fitted(data, ids), serves: serves, own: false);
 }
 
 /// The moves that aim for other reps than 8 to 12 in this plan (session.dart planReps). Heavy sets of few reps wait on a doctor's
@@ -650,15 +657,16 @@ class _LinkRow extends StatelessWidget {
 Map<String, Reps> _repsFor(_Data data, {bool lighter = false}) => planReps(data.plan['goals'] as List?,
     light: lighter || _easyOnly(data));
 
-/// No heavy sets of few reps and no fast running: a doctor's hold, a pregnancy, recent pain, or 65 and over.
-bool _easyOnly(_Data data) => _keepLight(data) || _age(data) >= 65;
+/// No heavy sets of few reps and no fast running: a doctor's hold, a pregnancy, high blood pressure no doctor has cleared, recent pain, or
+/// 65 and over.
+bool _easyOnly(_Data data) => _keepLight(data) || _age(data) >= 65 || _reviewHas(data, 'blood_pressure');
 
 int _age(_Data data) => DateTime.now().year - ((data.profile['birth_year'] as int?) ?? 2000);
 bool _balance(_Data data) => balanceDrills(_age(data), data.profile['health_flags'] as List?);
 
 /// Where the runner is on [day] (run_plan.dart). Null without a run of its own in the plan, and on a doctor's hold or in a pregnancy.
 RunState? _runOn(_Data data, DateTime day) {
-  if (data.plan['medicalHold'] == true || ((data.profile['health_flags'] as List?) ?? const []).contains('pregnancy')) return null;
+  if (data.plan['medicalHold'] == true || _pregnant(data)) return null;
   return planRun(data.plan, (data.profile['runs'] as List<RunLog>?) ?? const [], day, sessionMinutes: data.profile['session_minutes'] as int?);
 }
 
@@ -729,7 +737,7 @@ String _weekSheet(_Data data) {
     for (final (n, id) in shown.indexed) {
       out.add('  ${n + 1}. ${move(id, level, own ? null : _runOf(data, g, today, lighter: easyDay && day == today), easyDay && day == today)}${serves[id] == null ? '' : ' | ${servesLine(serves[id]!)}'}');
     }
-    for (final b in own ? const <AddOnBlock>[] : blocksFor(week, i + 1, data.tier, kitOf(data.profile), ids)) {
+    for (final b in own ? const <AddOnBlock>[] : blocksFor(week, i + 1, data.tier, kitOf(data.profile), ids, pregnant: _pregnant(data))) {
       out.add('  Add-on: ${blockSummary(b)}${b.ids.isEmpty ? '' : ': ${[for (final id in b.ids) moveGuide[id]?.name ?? id].join(', ')}'}');
     }
   }

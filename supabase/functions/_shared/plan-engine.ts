@@ -55,8 +55,13 @@
 
 // 3.16 (2026-12-29): a doctor's yes to normal training lifts the light plan (doctorCleared), never a food limit; and a cut takes at
 // most 500 kcal a day off below BMI 30.
-export const ENGINE_VERSION = '3.16.0';
+export const ENGINE_VERSION = '3.17.0';
 export const MAX_GOALS = 6; // one primary + up to five optional extras
+
+// 3.17 (2026-12-30, from the research documents): sessions in a pregnancy leave out jumps, single-leg squats and lying flat (the app does
+// it, session.dart forPregnancy); high blood pressure told under food settings keeps heavy sets and heaviest-lift tests back until a doctor
+// agrees; and someone of 65 or over with fewer than 3 sessions is told to do balance work on one more day. The protein
+// target of someone without meat, fish and milk leaves room for a varied week, not soya and tofu together every day.
 
 // Goals live in the goal_catalog table; generate-plan passes each goal's kind and coach rule in.
 export const SESSION_KINDS = ['strength', 'endurance', 'hybrid', 'skill', 'mobility'] as const;
@@ -294,11 +299,11 @@ export const RULES = {
   r_protein_ref_bmi: { id: 'r_protein_ref_bmi', appliesWhen: 'BMI 30 or more', action: 'protein is worked out from the weight at this BMI for the person\'s height, not the full body weight (the g per kg stays r_protein)', value: 30, evidence: ['research'], source: 'Protein requirement in obesity (Weijs, Curr Opin Clin Nutr Metab Care 2025;28(1):27-32), doi:10.1097/MCO.0000000000001087' },
   // Measured on whole weeks from the app's meal planner (2026-12-27): 4 diets, 7 sets of exclusions, 2 budgets and 1,200 to
   // 2,600 kcal; the highest share every day of the week reached, less a step for safety. [under 1,350 kcal, under 1,600, above].
-  r_protein_food_reach: { id: 'r_protein_food_reach', appliesWhen: 'every plan but kidney disease', action: 'the share of the day\'s energy that protein reaches from food; the target is never above it (a daily scoop of protein powder counts on top), and never under the least per kg. Without a stove, at most noStoveG grams', value: {
+  r_protein_food_reach: { id: 'r_protein_food_reach', appliesWhen: 'every plan but kidney disease', action: 'the share of the day\'s energy that protein reaches from food; the target is never above it (a daily scoop of protein powder counts on top), and never under the least per kg. Without a stove, at most noStoveG grams. Without meat, fish and milk it stops at the varied share, where a week does not need soya and tofu together every day, but not under 1.4 g per kg for that (ISSN 2017, the low end for people who train); a trained lifter losing fat keeps the full share', value: {
     low: { all: [0.20, 0.24, 0.24], noSoya: [0.18, 0.20, 0.20], noWheat: [0.16, 0.20, 0.22], neither: [0.14, 0.16, 0.18] },
     usual: { all: [0.22, 0.26, 0.27], noSoya: [0.18, 0.20, 0.22], noWheat: [0.16, 0.22, 0.25], neither: [0.14, 0.18, 0.20] },
     meat: { all: [0.22, 0.28, 0.32], noSoya: [0.22, 0.28, 0.32], noWheat: [0.16, 0.24, 0.30], neither: [0.14, 0.24, 0.28] },
-  } as Record<'low' | 'usual' | 'meat', Record<'all' | 'noSoya' | 'noWheat' | 'neither', [number, number, number]>>, noStoveG: { low: 90, usual: 125, noSoyaOrMilk: 70, noSoya: 100, neither: 45 }, least: 0.85, scoop: { kcal: 120, g: 24 }, evidence: ['coaching'], source: 'Levlofit measurement of whole weeks from the app\'s own meal planner; the least is the ICMR-NIN 2020 allowance (0.83 g per kg)' },
+  } as Record<'low' | 'usual' | 'meat', Record<'all' | 'noSoya' | 'noWheat' | 'neither', [number, number, number]>>, noStoveG: { low: 90, usual: 125, noSoyaOrMilk: 70, noSoya: 100, neither: 45 }, least: 0.85, varied: { low: 0.20, usual: 0.22, perKg: 1.4 }, scoop: { kcal: 120, g: 24 }, evidence: ['coaching'], source: 'Levlofit measurement of whole weeks from the app\'s own meal planner; the least is the ICMR-NIN 2020 allowance (0.83 g per kg)' },
   r_protein_meal: { id: 'r_protein_meal', appliesWhen: 'every plan', action: 'protein per meal, about 0.25 g per kg, within 20 to 40 g, every 3 to 4 hours', value: [20, 40] as [number, number], evidence: ['research'], source: 'ISSN Position Stand: Protein and Exercise (Jäger et al., 2017)' },
   r_cut_floor: { id: 'r_cut_floor', appliesWhen: 'a cut', action: 'minimum kcal a day (women, men), and never below estimated BMR', value: [1200, 1500] as [number, number], evidence: ['coaching'], source: 'Levlofit rule' },
   r_cut_deficit_max: { id: 'r_cut_deficit_max', appliesWhen: 'a cut below a BMI of 30', action: 'at most this many kcal a day under maintenance', value: 500, evidence: ['research'], source: DATA_SRC.murphy2022 },
@@ -406,6 +411,9 @@ export function injuredTests(injuries: string | undefined | null): Set<string> {
   return out;
 }
 
+/** High blood pressure told under food settings only: the health check at sign-up would hold the plan, this keeps the heavy lifts back. */
+const pressureOpen = (input: PlanInput) => (input.conditions?.includes('hypertension') ?? false) && !input.doctorCleared?.includes('heart_condition');
+
 /** The level tests for the goals that train now, or none while a doctor's clearance or pregnancy rules out maximal efforts. */
 export function levelTestsFor(input: PlanInput, activeGoals: { goal: string; kind: SessionKind }[], hold: boolean): LevelTest[] {
   const pregnant = (input.healthFlags ?? []).includes('pregnancy') || (input.conditions?.includes('pregnancy') ?? false);
@@ -426,7 +434,7 @@ export function levelTestsFor(input: PlanInput, activeGoals: { goal: string; kin
   const picked = TEST_TABLE.filter((t) => {
     if (hurt.has(t.id)) return false;
     if (olderBeginner && OLDER_BEGINNER_SKIP.has(t.id)) return false;
-    if (t.heavy && older) return false;
+    if (t.heavy && (older || pressureOpen(input))) return false;
     if (t.heavy && (!hasBarbell || !input.goals.some((g) => t.forGoals?.includes(g.goal) && levelOf(g) >= 2))) return false;
     if (t.id === 'pullup_max' && !hasBar) return false;
     // Nobody who has never run is timed over 5 km on day one: the running plan starts them at one minute at a time.
@@ -524,15 +532,17 @@ export function proteinPerKgFor(weightGoal: WeightGoal, goals: GoalInput[]): num
   return lifter && (weightGoal === 'cut' || weightGoal === 'recomp') ? PROTEIN_RANGE[1] : PROTEIN_RANGE[0];
 }
 
-/** The most protein, in g a day, that food (and a daily scoop, when they chose protein powder) brings inside [kcal]. */
-function proteinReachG(input: PlanInput, kcal: number, excluded: Set<string>): number {
-  const { value, scoop } = RULES.r_protein_food_reach;
+/** The most protein, in g a day, that food (and a daily scoop, when they chose protein powder) brings inside [kcal], for a week that still varies. */
+function proteinReachG(input: PlanInput, kcal: number, excluded: Set<string>, kg: number, wantedPerKg: number): number {
+  const { value, scoop, varied } = RULES.r_protein_food_reach;
   const by = input.budget === 'low' ? value.low : input.diet === 'non_vegetarian' ? value.meat : value.usual;
   const soya = excluded.has('soy') || !!input.dislikes?.some((x) => /soy/i.test(x)), wheat = excluded.has('wheat');
   const [small, middle, usual] = by[soya && wheat ? 'neither' : soya ? 'noSoya' : wheat ? 'noWheat' : 'all'];
   const powder = input.supplements?.includes('protein_powder') && !input.healthFlags?.includes('pregnancy') && !input.conditions?.includes('pregnancy') ? scoop : { kcal: 0, g: 0 };
   const food = kcal - powder.kcal;
-  const share = (food * (food < 1350 ? small : food < 1600 ? middle : usual)) / 4;
+  const top = (food * (food < 1350 ? small : food < 1600 ? middle : usual)) / 4;
+  // 3.17: at 24 to 27% of the energy a day without meat and milk needs both soya and tofu, seven days a week (measured 2026-12-30). A trained lifter losing fat keeps the most food can bring.
+  const share = by === value.meat || !excluded.has('dairy') || wantedPerKg > PROTEIN_RANGE[0] ? top : Math.min(top, Math.max((food * (by === value.low ? varied.low : varied.usual)) / 4, varied.perKg * kg - powder.g));
   if (!input.noStove) return share + powder.g;
   // Without a stove the portions run out before the calories do, so the limit is in grams.
   const milk = excluded.has('dairy'), g = RULES.r_protein_food_reach.noStoveG;
@@ -639,6 +649,8 @@ const SRC = {
   sleep: 'Recommended sleep for adults, 7 h or more (Watson et al., AASM/SRS consensus 2015)',
   mifflin: 'Mifflin-St Jeor equation (Mifflin et al., 1990)',
   acsmGarber: 'ACSM Position Stand: Quantity and quality of exercise (Garber et al., Med Sci Sports Exerc 2011), PMID 21694556',
+  pregnancy: '2019 Canadian guideline for physical activity throughout pregnancy (Mottola et al., Br J Sports Med 2018;52(21):1339-1346)',
+  ahaLifting: 'Resistance Exercise Training in Individuals With and Without Cardiovascular Disease: 2023 Update (Paluch et al., Circulation 2024;149(3):e217-e231), doi:10.1161/CIR.0000000000001189',
   nhsGain: DATA_SRC.nhsGain,
   must: 'BAPEN Malnutrition Universal Screening Tool (MUST): unplanned weight loss in the past 3 to 6 months',
   acsmRt: 'ACSM Position Stand: Resistance Training Prescription (2026), PMID 41843416',
@@ -849,10 +861,19 @@ export function reviewInput(input: PlanInput): { weightGoal: WeightGoal; finding
       id: 'pregnancy',
       level: 'stop',
       title: 'Train with your doctor’s guidance during pregnancy',
-      why: 'Regular moderate activity is recommended in pregnancy, but intensity, heavy lifting and any cutting phase should be agreed with your doctor. The plan keeps energy at maintenance.',
-      source: SRC.who,
+      why: 'Regular moderate activity is recommended in pregnancy, but intensity, heavy lifting and any cutting phase should be agreed with your doctor. The plan keeps energy at maintenance, and your sessions leave out jumps, single-leg squats and moves lying flat on your back or belly.',
+      source: `${SRC.who}; ${SRC.pregnancy}`,
     });
     if (weightDirection(weightGoal)) weightGoal = 'maintain';
+  }
+  if (pressureOpen(input) && !held.length) {
+    findings.push({
+      id: 'blood_pressure',
+      level: 'stop',
+      title: 'High blood pressure: ask your doctor before heavy lifting',
+      why: 'Strength training helps blood pressure, but very heavy sets are for people whose doctor has no objection. Until yours agrees, your sets stay at 8 or more reps and there is no test of your heaviest lift. Breathe out as you lift and do not hold your breath. When you have asked your doctor, open Edit goals, add high blood pressure to your health answers, and tell me on the Train tab what they allow.',
+      source: `${SRC.ahaLifting}; ${SRC.acsmScreen}`,
+    });
   }
 
   // Phase versus body composition.
@@ -1280,13 +1301,21 @@ export function generatePlan(raw: PlanInput): Plan {
     });
   }
 
+  // WHO minimum of 2 strength days: add standalone sessions while there is room,
+  // otherwise attach 20-minute strength blocks to existing sessions.
+  const strengthDays = goals.filter((g) => g.kind === 'strength').reduce((s, g) => s + g.sessionsPerWeek, 0);
+  const missing = Math.max(0, MIN_STRENGTH_DAYS - strengthDays);
+  const extraStrengthSessions = Math.min(missing, maxDays - goalDays);
+  const strengthAddOns = missing - extraStrengthSessions;
+  const trainingDaysPerWeek = goalDays + extraStrengthSessions;
+
   // 3.7 findings from the plan generator data.
   if (input.ageYears >= OLDER_ADULT_AGE) {
     findings.push({
       id: 'older_adults',
       level: 'advice',
       title: `Balance and strength on ${RULES.r_older_multi.value} or more days`,
-      why: `WHO advises adults aged 65 and over to do varied activity with balance and strength work on ${RULES.r_older_multi.value} or more days a week. ${input.healthFlags?.includes('dizziness') ? 'Leave out balance drills until a doctor has looked at your dizziness.' : 'Do a few balance drills, such as standing on one leg beside a wall, in your warm-ups.'}`,
+      why: `WHO advises adults aged 65 and over to do varied activity with balance and strength work on ${RULES.r_older_multi.value} or more days a week. ${input.healthFlags?.includes('dizziness') ? 'Leave out balance drills until a doctor has looked at your dizziness.' : `Do a few balance drills, such as standing on one leg beside a wall, in your warm-ups${trainingDaysPerWeek < RULES.r_older_multi.value ? ', and once more on a day without a session' : ''}.`}`,
       source: RULES.r_older_multi.source,
     });
   }
@@ -1311,13 +1340,6 @@ export function generatePlan(raw: PlanInput): Plan {
     });
   }
 
-  // WHO minimum of 2 strength days: add standalone sessions while there is room,
-  // otherwise attach 20-minute strength blocks to existing sessions.
-  const strengthDays = goals.filter((g) => g.kind === 'strength').reduce((s, g) => s + g.sessionsPerWeek, 0);
-  const missing = Math.max(0, MIN_STRENGTH_DAYS - strengthDays);
-  const extraStrengthSessions = Math.min(missing, maxDays - goalDays);
-  const strengthAddOns = missing - extraStrengthSessions;
-  const trainingDaysPerWeek = goalDays + extraStrengthSessions;
   // Say why the week uses fewer days than offered, so "of 3 days" after choosing 4 is not a surprise.
   if (input.daysPerWeek !== undefined && trainingDaysPerWeek < input.daysPerWeek) {
     const parts = [
@@ -1364,7 +1386,7 @@ export function generatePlan(raw: PlanInput): Plan {
   const proteinKg = proteinWeightKg(input.weightKg, input.heightCm);
   const wantedPerKg = kidney ? KIDNEY_PROTEIN_PER_KG : proteinPerKgFor(weightGoal, input.goals);
   // 3.14: never more than their food can bring, in steps of 0.05 g per kg, and never under the basic allowance.
-  const foodPerKg = Math.max(RULES.r_protein_food_reach.least, Math.floor((proteinReachG(input, energy, excluded) / proteinKg) * 20) / 20);
+  const foodPerKg = Math.max(RULES.r_protein_food_reach.least, Math.floor((proteinReachG(input, energy, excluded, proteinKg, wantedPerKg) / proteinKg) * 20) / 20);
   const fullPerKg = Math.min(wantedPerKg, foodPerKg);
   const proteinPerKg = input.proteinStep === 'low' && !kidney ? Math.min(PROTEIN_RANGE[0], fullPerKg) : fullPerKg;
   const proteinG = Math.round(proteinKg * proteinPerKg);
@@ -1402,7 +1424,7 @@ export function generatePlan(raw: PlanInput): Plan {
     const food = Math.round(proteinKg * fullPerKg);
     findings.push({
       id: 'protein_from_food', level: 'advice', title: `${food} g of protein a day: what your food can bring`,
-      why: `Muscle gain levels off at about ${Math.round(proteinKg * wantedPerKg)} g a day for you. Inside your ${(Math.round(energy / 10) * 10).toLocaleString('en-US')} kcal, days of ${eats} food bring about ${food} g${input.supplements?.includes('protein_powder') ? ' with your scoop' : ''}, so your meals are planned to that.` +
+      why: `Muscle gain levels off at about ${Math.round(proteinKg * wantedPerKg)} g a day for you. Inside your ${(Math.round(energy / 10) * 10).toLocaleString('en-US')} kcal, varied days of ${eats} food bring about ${food} g${input.supplements?.includes('protein_powder') ? ' with your scoop' : ''}, so your meals are planned to that.` +
         (weightGoal === 'cut' && fullPerKg >= 1.2 ? ` That is still ${fullPerKg > 1.6 ? 'above' : 'inside'} the 1.2 to 1.6 g per kg studied for losing fat.` : '') +
         (weightGoal === 'cut' && (input.pace ?? 'balanced') !== 'easy' ? ' An easier pace leaves more room for food.' : '') + ' Ask Levlofit AI which foods bring the most protein.',
       source: `${RULES.r_protein.source}; ${RULES.r_protein_food_reach.source}`,

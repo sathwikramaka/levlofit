@@ -28,6 +28,6 @@ void main() {
   });
 
   test('only kidney disease and pregnancy change the plan itself', () {
-    expect(planConditions, {'kidney', 'pregnancy'});
+    expect(planConditions, {'kidney', 'pregnancy', 'hypertension'});
   });
 }

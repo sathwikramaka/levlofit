@@ -469,6 +469,20 @@ List<String> aroundPain(List<String> ids, String? injury) {
   return i < 0 || ids.contains(_gluteBridge) ? ids : ([...ids]..[i] = _gluteBridge);
 }
 
+/// In a pregnancy (plan engine 3.17): what jumps, asks for balance on one leg or lies flat gets an upright move for the same muscles; null leaves
+/// it out. The Canadian guideline (Mottola 2018) says no risk of falling, and to change position when lying flat feels bad; leaving
+/// those moves out from the start is the careful Levlofit reading of it.
+const _pregnancySwaps = <String, String?>{
+  'LIlE5Tn': 'QChZi3x', 'nqs5HGV': '9E25EOx', // jump squat to squat, pistol squat to split squat
+  'dK9394r': 'B1EVP9F', 'rg59QCH': 'B1EVP9F', // burpee and floor press to incline push-up
+  'EIeI8Vf': 'ns0SIbU', 'J6Dx1Mu': 'ns0SIbU', 'SpYC0Kp': 'ns0SIbU', // the flat presses to the incline press
+  'iny3m5y': 'RKjH6Lt', // dead bug to side bridge
+  'u0cNiij': 'QChZi3x', 'rmEukuS': 'QChZi3x', // bridges to squat
+  'DIVyqrU': null, '01qpYSe': null, 'K5xgdvI': null, '6sYyrRX': null, // poses on the belly or the back
+};
+List<String> forPregnancy(List<String> ids, {required bool pregnant}) =>
+    pregnant ? {for (final id in ids) if (_pregnancySwaps.containsKey(id)) ?_pregnancySwaps[id] else id}.toList() : ids;
+
 typedef InjuryCheck = ({
   List<String> ids, // the session after setting moves aside
   List<String> setAside,
@@ -989,7 +1003,7 @@ int? Function(Json session, int nth) sessionEstimator(Tier tier, Set<Kit>? kit) 
 
 /// The add-on blocks of [day] with their moves. [mainIds] is that day's main session (empty on a rest day), whose
 /// moves the blocks do not repeat; each block also avoids the moves of the blocks before it.
-List<AddOnBlock> blocksFor(WeekPlan week, int day, Tier tier, Set<Kit>? kit, List<String> mainIds) {
+List<AddOnBlock> blocksFor(WeekPlan week, int day, Tier tier, Set<Kit>? kit, List<String> mainIds, {bool pregnant = false}) {
   final taken = [...mainIds];
   final out = <AddOnBlock>[];
   for (final (i, a) in week.addOns.indexed) {
@@ -998,7 +1012,7 @@ List<AddOnBlock> blocksFor(WeekPlan week, int day, Tier tier, Set<Kit>? kit, Lis
     final nth = week.addOns.take(i).where((x) => x.name == a.name && x.session['goal'] == a.session['goal']).length;
     final b = addOnBlock(a.session, tier, kit: kit, exclude: taken, index: nth);
     taken.addAll(b.ids);
-    out.add((name: a.name, goal: b.goal, kind: b.kind, level: b.level, ids: b.ids, minutes: b.minutes)); // named as the week lists it
+    out.add((name: a.name, goal: b.goal, kind: b.kind, level: b.level, ids: forPregnancy(b.ids, pregnant: pregnant), minutes: b.minutes)); // named as the week lists it
   }
   return out;
 }
