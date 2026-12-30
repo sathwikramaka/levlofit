@@ -765,9 +765,9 @@ export function isFoodTalk(question: string, recentUserMessages: string[] = []):
 // Words that name foods each restriction rules out. Matched as whole words, plural allowed.
 const RESTRICTION_TERMS: Record<string, string[]> = {
   lactose: ['milk', 'curd', 'dahi', 'paneer', 'cheese', 'yogurt', 'yoghurt', 'whey', 'lassi', 'buttermilk', 'khoa', 'casein', 'ice cream', 'ghee', 'butter', 'cream', 'kheer', 'raita', 'chaas', 'chaach', 'kadhi', 'rabri', 'malai', 'mawa', 'shrikhand', 'milkshake', 'custard'],
-  gluten: ['wheat', 'atta', 'maida', 'roti', 'chapati', 'paratha', 'naan', 'bread', 'barley', 'rye', 'seitan', 'pasta', 'suji', 'rava', 'dalia', 'sooji', 'semolina', 'daliya', 'vermicelli', 'seviyan', 'phulka', 'puri', 'poori', 'kulcha', 'bhatura', 'toast', 'oats', 'oatmeal', 'oat flour', 'oat bran', 'oat milk', 'muesli', 'granola', 'noodles', 'bulgur', 'couscous', 'rusk', 'upma', 'samosa'],
+  gluten: ['corn flake', 'cornflake', 'malt', 'wheat', 'atta', 'maida', 'roti', 'chapati', 'paratha', 'naan', 'bread', 'barley', 'rye', 'seitan', 'pasta', 'suji', 'rava', 'dalia', 'sooji', 'semolina', 'daliya', 'vermicelli', 'seviyan', 'phulka', 'puri', 'poori', 'kulcha', 'bhatura', 'toast', 'oats', 'oatmeal', 'oat flour', 'oat bran', 'oat milk', 'muesli', 'granola', 'noodles', 'bulgur', 'couscous', 'rusk', 'upma', 'samosa'],
   peanut: ['peanut', 'groundnut', 'moongphali', 'moongfali', 'mungfali', 'mungphali', 'singdana', 'shengdana', 'chikki', 'satay', 'peanut butter', 'nut butter', 'mixed nuts'],
-  tree_nut: ['almond', 'cashew', 'walnut', 'pistachio', 'hazelnut', 'pecan', 'badam', 'kaju', 'akhrot', 'pista', 'nuts', 'nut butter', 'macadamia', 'nutella'],
+  tree_nut: ['almond', 'cashew', 'walnut', 'pistachio', 'hazelnut', 'pecan', 'badam', 'kaju', 'akhrot', 'pista', 'nuts', 'nut butter', 'macadamia', 'nutella', 'muesli', 'granola'], // both are usually made with nuts
   soy: ['soy', 'soya', 'tofu', 'edamame', 'soya chunks', 'tempeh', 'soybean', 'soyabean', 'meal maker', 'mealmaker', 'miso', 'nutrela'],
   egg: ['egg', 'omelette', 'omelet', 'bhurji', 'anda'],
   fish: ['fish', 'salmon', 'tuna', 'sardine', 'mackerel', 'rohu', 'pomfret', 'fish oil', 'anchovy', 'anchovies', 'hilsa', 'surimi', 'surmai', 'bangda', 'katla', 'basa', 'tilapia', 'trout', 'cod liver oil'],
@@ -820,6 +820,37 @@ export function restrictedTerms(diet: Json | null): string[] {
   }
   return [...terms];
 }
+
+const NO_FOOD = /^(?:an?|the|my|any|no|not|have|has|had|with|and|or|food|foods|skin|dust|pollen|drug|severe|bad|mild|serious|known|new|this|that|these|those|it|them|some|something|anything|nothing|what|which|seasonal|spring|cat|dog|possible|about|for|from|is|are|if|penicillin|medicine|medicines)$/;
+const NUT = /^(?:almonds?|cashews?|walnuts?|pistachios?|hazelnuts?|pecans?|brazil nuts?)$/;
+const groupOf = (w: string) => Object.keys(RESTRICTION_TERMS).find((g) => RESTRICTION_TERMS[g].includes(w));
+/**
+ * Foods a chat message says this person cannot have: "allergic to kiwi and nuts", "I can't eat gluten", "gluten free",
+ * "mungfali se allergy hai". Before 2026-12-30 only the saved food settings counted, so "gluten free" typed in the chat
+ * still got oats and muesli. [earlier]: an older message, where "X free" counts only when it is about the person.
+ */
+export function allergySaid(message: string, earlier = false): string[] {
+  const t = message.toLowerCase().replace(/[’‘]/g, "'"), out: string[] = [];
+  const list = (s: string) => s.split(/\b(?:what|can|could|should|so|but|is|are|how|which|do|does|please|when|i|i'm|if|because|for|since|then|give|suggest|tell|in|at)\b|[.?!;:\n]/)[0]
+    .split(/,|\band\b|\bor\b|&|\//).map((x) => x.trim().split(/\s+/).filter((w) => !NO_FOOD.test(w)).slice(0, 2).join(' ')).filter((x) => x.length > 2).slice(0, 5);
+  const known = (x: string) => tagsFromWords([x]).length > 0;
+  for (const m of t.matchAll(/\b(?:allergic|allerg(?:y|ies)|intolerant|intolerance) (?:to|of|from) ([^.?!;\n]{3,90})/g)) out.push(...list(m[1]));
+  for (const m of t.matchAll(/\b([a-z]+) (?:allerg(?:y|ies|ic)|intoleran(?:t|ce))\b/g)) if (!NO_FOOD.test(m[1]) && m[1].length > 2 && !/^(?:am|was|been|not|very|really|also|highly|severely|badly|mildly|i'm)$/.test(m[1])) out.push(m[1]);
+  for (const m of t.matchAll(/\bi (?:can'?t|cannot|can not) (?:eat|have|digest|tolerate|drink) ([^.?!;\n]{3,90})/g)) out.push(...list(m[1]).filter(known));
+  // "Is gluten free bread healthier?" asks about bread, not about the person.
+  const general = earlier || /\b(?:healthier|healthy|better|worse|necessary|overrated|hype|mean)\b/.test(t) && !/\bi(?:'?m| am| have| need| eat)\b|\b(?:menu|plan|suggest|give|recipes?)\b/.test(t);
+  for (const m of t.matchAll(general ? /\bi(?:'?m| am| eat| need| have to be| must be) (?:[a-z]+ ){0,2}?([a-z]+)[- ]free\b/g : /\b([a-z]+)[- ]free\b/g)) if (known(m[1])) out.push(m[1]);
+  for (const m of t.matchAll(/\b([a-z]+) (?:se|ki|ka) (?:mujhe )?allerg/g)) { const g = groupOf(m[1]); if (g) out.push(g === 'lactose' ? 'dairy' : g === 'tree_nut' ? 'tree nuts' : g); }
+  if (/\bi(?:'?m| am| have| got)\b[^.?!]{0,30}\b(?:coeliac|celiac)\b|\b(?:my|with) (?:coeliac|celiac)\b/.test(t)) out.push('gluten');
+  return [...new Set(out.flatMap((x) => (NUT.test(x) ? [x, 'tree nuts'] : /\bseafood\b/.test(x) ? ['fish', 'shellfish'] : x === 'milk' || x === 'lactose' ? ['dairy'] : [x])))];
+}
+const GROUP = '(?:soya?|dairy|lactose|gluten|wheat|(?:tree )?nuts?|peanuts?|eggs?|fish|seafood|shellfish)\\b(?![- ](?:allerg|intoleran|problem|issue|free|yolk|white|oil))';
+const GROUPS_OUT = new RegExp('\\b(?:no|without|avoid(?:ing)?|(?:can\'?t|cannot|can not|don\'?t|do not|never) (?:eat|have|digest|tolerate|use|take)) (?:any )?(' + GROUP + '(?:(?:, ?| )(?:(?:or|and|no) )?' + GROUP + ')*)', 'gi');
+/** Food groups turned down in a request for food: "a full day menu, no gluten". Oats are gluten, so the food's own name is not enough. */
+export const groupsOut = (message: string): string[] => [...message.replace(/[’‘]/g, "'").matchAll(GROUPS_OUT)]
+  .flatMap((m) => m[1].toLowerCase().match(new RegExp(GROUP, 'g')) ?? []).flatMap((w) => (w === 'lactose' ? ['dairy'] : w === 'seafood' ? ['fish', 'shellfish'] : [w]));
+/** Letters the English food checks cannot read. */
+export const otherScript = (text: string) => /[^\p{Script=Latin}\p{Script=Greek}\p{Script=Common}\p{Script=Inherited}\P{L}]/u.test(text);
 
 /** What they named themselves as an allergy or exclusion, without what only their diet rules out. */
 export const allergyTerms = (diet: Json | null): string[] => restrictedTerms({ restrictions: diet?.restrictions, other_restrictions: diet?.other_restrictions } as Json).filter((t) => !ALWAYS.includes(t));

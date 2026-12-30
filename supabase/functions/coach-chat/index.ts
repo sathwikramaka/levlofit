@@ -16,6 +16,7 @@
 // LLM_API_KEY, and LLM_DATA_APPROVED naming the provider once its data terms are reviewed. Optional: LLM_PROVIDER (groq | openrouter | gemini), LLM_MODEL, LLM_BASE_URL, LLM_TIMEOUT_MS, LLM_MAX_RETRIES.
 import { withSupabase } from 'npm:@supabase/server@1.9.1';
 import {
+  allergySaid, groupsOut, otherScript,
   APP_LIMITS, appHelp, foodLogAnswer, hiddenAnswer, hiddenNote, liftLog, conditionDietAnswer, crashAnswer, busyAnswer, eventAnswer, fastAnswer, fastTerms, fastTrainAnswer, momentRule, overateAnswer, weightJumpAnswer, withoutEarlyReview, withoutAvoided, leftOutLine, withoutNeedlessRefusals, withoutBeef, withoutFalseAppClaims, withoutFalseLogged, withPlanPace, withRightDays, acceptSummary, buildCoachContext, isSupplementTalk, supplementsNamed, localDayOf, firstSentences, HISTORY_LIMIT, isLiftTalk, isProgressTalk, PROGRESS_DAYS, PROGRESS_RULES, summariseProgress, WEIGHT_DAYS, isFoodTalk, isSmallTalk, SMALL_TALK_BLOCK, SMALL_TALK_MAX_WORDS, wordCount, newSuggestions, parseSheet, parseSteps, replyProblem, restrictedReply, allergyTerms, ateExcluded, restrictedMentions, restrictedTerms,
   summariseFoodLog, summariseLifts, summaryDue, SUMMARY_KEEP, SUMMARY_MIN_LEFT_MS, SUMMARY_READ, SUMMARY_RULES, SUMMARY_TIMEOUT_MS, summaryRequest,
   summaryTurns, type Fact,
@@ -349,6 +350,8 @@ async function assess(
   return Response.json({ reply, done: result.levels !== null, levels: result.levels });
 }
 
+const FOOD_WANTED = /\b(?:menu|meals?|diet|recipes?|snacks?|breakfast|lunch|dinner|swap\w*|replac\w*|substitut\w*|alternatives?|instead|day of (?:food|eating)|what (?:can|should|do) i (?:eat|have|cook)|(?:give|suggest|make|plan|need|want)\b[^.?!]{0,40}\b(?:food|protein|eat))\b/i; // food to be planned, so what they turn down counts as a group
+
 export default {
   fetch: withSupabase({ auth: 'user' }, async (req, ctx) => {
     if (req.method !== 'POST') return fail(405, 'Method not allowed');
@@ -565,7 +568,10 @@ export default {
 
     // Handbook passages for this question: Handbook text only, placed before the personal data block, and never
     // passages that name a food this person must avoid. Retrieval matches keywords; it does not validate content.
-    const theirDiet = restrictedTerms(diet.data ?? null), terms = [...theirDiet, ...fastTerms(message)]; // a vrat's rules count for this answer
+    const theirDiet = restrictedTerms(diet.data ?? null), saidOut = [...allergySaid(message), ...(FOOD_WANTED.test(message) ? groupsOut(message) : []),
+      ...rows.filter((m) => m.role === 'user').flatMap((m) => allergySaid(m.content, true)), ...known.filter((f) => f.status === 'confirmed').flatMap((f) => allergySaid(f.fact, true))];
+    // An allergy told in this chat, or kept in what they told the coach, counts like a saved one; ten at a time, so none is cut off.
+    const toldTerms = [...new Set(saidOut)].flatMap((x) => restrictedTerms({ other_restrictions: [x] })), terms = [...new Set([...theirDiet, ...fastTerms(message), ...toldTerms])]; // a vrat's rules count for this answer
     let hits = retrieve(message, undefined, { exclude: terms });
     let research = await researchRun;
     if (researchTerms) console.log(JSON.stringify({ event: 'research', results: research.length }));
@@ -837,6 +843,14 @@ export default {
       if (llm.ok && !replyProblem(llm.text, NOTE)) raw = llm.text;
       wrote = raw;
       raw = withoutAvoided(raw, terms); // told once and still there: the food goes, not only a warning under it
+      named = restrictedMentions(raw.replace(NOTE, ''), terms);
+    }
+    // The checks above read English letters only: with an allergy, an answer in another script would go out unchecked.
+    if (!ready && (toldTerms.length || allergyTerms(diet.data ?? null).length) && otherScript(raw)) {
+      const fix = `\n\nYOUR DRAFT was not in English, so its foods could not be checked against this person's allergies. Answer again in simple English, in English letters only, and never name any of these: ${terms.join(', ')}.`;
+      const retry = await completeWithFallback(chain, { system: `${head}\n\n${first.text}${fix}`, turns, deadline, maxTokens: REPLY_TOKENS });
+      raw = retry.ok && !replyProblem(retry.text, NOTE) && !otherScript(retry.text) ? withoutAvoided(retry.text, terms) : NO_SOURCE;
+      wrote = raw;
       named = restrictedMentions(raw.replace(NOTE, ''), terms);
     }
     // Its own claims about the body and its own times and distances stay only when something checked says them too.

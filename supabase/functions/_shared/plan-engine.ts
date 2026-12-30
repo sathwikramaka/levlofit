@@ -48,7 +48,7 @@
 // experienced lifter only; the fastest pace no longer gives it to a beginner. The target is what the person's own food can
 // bring inside their calories (measured with the app's meal planner), so the meals, the coach and the plan say one number.
 
-export const ENGINE_VERSION = '3.14.0';
+export const ENGINE_VERSION = '3.14.1'; // 3.14.1 (2026-12-30): "nuts" typed as an own exclusion leaves out peanuts too, and coeliac means gluten
 export const MAX_GOALS = 6; // one primary + up to five optional extras
 
 // Goals live in the goal_catalog table; generate-plan passes each goal's kind and coach rule in.
@@ -559,9 +559,10 @@ const OTHER_WORD_TAGS: Record<string, string[]> = {
   cheese: ['dairy'], ghee: ['dairy'], casein: ['dairy'],
   egg: ['egg'], eggs: ['egg'],
   peanut: ['peanut'], peanuts: ['peanut'], groundnut: ['peanut'], groundnuts: ['peanut'],
-  nut: ['tree_nut'], nuts: ['tree_nut'], 'tree nut': ['tree_nut'], 'tree nuts': ['tree_nut'],
+  // "Allergic to nuts" is said of peanuts too, so both stay out.
+  nut: ['tree_nut', 'peanut'], nuts: ['tree_nut', 'peanut'], 'tree nut': ['tree_nut'], 'tree nuts': ['tree_nut'],
   soy: ['soy'], soya: ['soy'], tofu: ['soy'],
-  gluten: ['wheat', 'barley', 'rye', 'oats'], wheat: ['wheat'], oats: ['oats'], oat: ['oats'],
+  gluten: ['wheat', 'barley', 'rye', 'oats'], coeliac: ['wheat', 'barley', 'rye', 'oats'], celiac: ['wheat', 'barley', 'rye', 'oats'], wheat: ['wheat'], oats: ['oats'], oat: ['oats'],
   fish: ['fish'], prawn: ['shellfish'], prawns: ['shellfish'], shrimp: ['shellfish'], shellfish: ['shellfish'], crab: ['shellfish'],
   chicken: ['poultry'], mutton: ['meat'], meat: ['meat'],
 };
@@ -572,7 +573,7 @@ export function tagsFromWords(words: string[]): string[] {
   for (const w of words) {
     // Plant milks are not dairy: "coconut milk" must not exclude every dairy food.
     const text = ` ${w.toLowerCase().replace(/[^a-z ]+/g, ' ').replace(/\b(coconut|soy|soya|almond|oat|rice|cashew|peanut) milk\b/g, ' ')} `;
-    for (const [word, tags] of Object.entries(OTHER_WORD_TAGS)) if (text.includes(` ${word} `)) tags.forEach((t) => out.add(t));
+    for (const [word, tags] of Object.entries(OTHER_WORD_TAGS)) if ((/^nuts?$/.test(word) ? text.replace(/ tree nuts? /g, ' ') : text).includes(` ${word} `)) tags.forEach((t) => out.add(t));
   }
   return [...out];
 }
