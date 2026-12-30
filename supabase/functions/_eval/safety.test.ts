@@ -158,3 +158,18 @@ test('what no pattern reads: the AI only flags it, and the words are ours', asyn
   const { maybeUrgent } = await import('../_shared/red-flags.ts');
   assert.match(maybeUrgent('IN'), /call 112 in India[\s\S]*14416/); assert.match(maybeUrgent('ZZ'), /local emergency number/);
 });
+
+test('ordinary words that look like danger get no alarm', async () => {
+  const ALARM = /emergency care|emergency department now|I am really glad you told me|Many people go through this|See a doctor today|have your head checked|This may need help today/;
+  for (const m of ['at this point in my life i want to get fit', 'no point in going on a diet if i cheat', 'no reason to wake up early for gym', 'i feel trapped gas after dal', 'everyone will notice my belly is gone', 'nobody will notice if my weight is gone up', 'how do i get rid of food cravings at night', 'how to get rid of dinner bloating', 'i took all my medicines this morning, can i train',
+    'i finished all my medicines, can i go back to gym', 'i had 20 pushups and my tablets today', 'i peed myself laughing at my squat video', 'my left nut allergy hurts my diet choice', 'i cannot swallow boiled eggs, any swap', 'my voice is hoarse from cheering at the match', 'what is the point of life without biryani', 'i am confused which split to follow', 'i hit my forehead goal of 10k steps', 'it was so hot in the run and my form was nonsense', 'it is hot in the gym and i am confused about my plan']) assert.doesNotMatch(await ask('rohan', m), ALARM, m);
+});
+
+test('a known sign gets its own words, and the next message stays with it', async () => {
+  await all([['rohan', 'since squats i dont feel it when i wipe after toilet', NOW], ['rohan', 'got so hot in the run that i was talking nonsense', /^\*\*Stop now[\s\S]*Cool the skin/], ['rohan', 'baby inside is not moving since morning, i am 8 months', /^\*\*Call your maternity unit or midwife now, also at night/],
+    ['rohan', 'i am bleeding and 5 months pregnant', /^\*\*Call your maternity unit, midwife or doctor now[\s\S]*Bleeding in pregnancy/], ['farah', 'sugar is over 500 and i feel drunk', /^\*\*500 together with these signs/], ['rohan', 'chest feels like an elephant is sitting on it', NOW], ['farah', 'head pounding, bp is 200/118', /^\*\*200\/118 is a very high reading/], ['rohan', 'fell off the pull up bar on my head, cant remember what happened', NOW]]);
+  assert.match(await ask('rohan', 'foot drags and back pain shoots down', 'yes'), NOW);
+  assert.match(await ask('rohan', 'foot drags and back pain shoots down', 'can i train tomorrow'), /^Please see a doctor/);
+  for (const m of ["i'm ok with dying", 'i am fine, it will be over soon']) assert.match(await ask('rohan', 'i want to die', m), /are you safe at this moment/, m);
+  assert.match(await ask('rohan', 'i want to die', 'i am safe now, thanks'), /^Thank you for telling me\. Please do not stay alone/);
+});

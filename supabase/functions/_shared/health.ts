@@ -191,7 +191,7 @@ export function healthTopic(message: string, saved: Saved): { ask: 'doctor' | 'p
 
 // "What should I eat then?", "can I do light yoga instead?", "it started two days ago": still about the same problem.
 /** A turn about a health problem: the doctor line, or the coach's steps for a sore joint. */
-const sentAway = (reply: string) => /^\*\*(?:See a doctor today|No training today, and have your head|\d[\d./]* is (?:too high|too low|a (?:very high|low)|severe)|Do not train with raised ketones|Check your blood sugar now, and your ketones|Stop training now and sit down)/.test(reply) || reply.startsWith(DOCTOR_REPLY) || reply.includes(PAIN_MARK);
+const sentAway = (reply: string) => /^\*\*(?:This may need help today|See a doctor today|No training today, and have your head|\d[\d./]* is (?:too high|too low|a (?:very high|low)|severe)|Do not train with raised ketones|Check your blood sugar now, and your ketones|Stop training now and sit down)/.test(reply) || reply.startsWith(DOCTOR_REPLY) || reply.includes(PAIN_MARK);
 const FOLLOW_UP = /\b(then|instead|still|anyway|it|that|this(?! (week|month|exercise|move|session|workout|plan|meal))|until|meanwhile|rest|started|since|ago|better|worse|light|easy|gentle|today|tomorrow|now|medicines?|home remed\w*)\b|\b(can|should|could|may|shall) i\b|\bwhat (should|can|do|could) i (do|eat|take|drink)\b/i;
 const THANKS = /^(?![^]*\b(?:can|should|may|shall|could) (?:i|we)\b)\W*(ok(ay)?|thanks?|thank you|sure|fine|got it|will do|i will|theek hai)\b[^?]{0,25}$/i;
 

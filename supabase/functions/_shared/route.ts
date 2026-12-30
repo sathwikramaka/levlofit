@@ -20,7 +20,6 @@ export const ROUTE_RULES = `You sort messages for a fitness coach. Do not answer
 Expect typos. Ignore job, age and family. Look at the question at the end.
 
 Codes, checked in this order:
-- X: someone may be in danger: took too much medicine, wants to die, feels hopeless or trapped, gets rid of food or starves to lose weight, uses steroids, cannot breathe or swallow, passed out, confused, lost feeling, a bad blow, very bad pain, pregnant with a warning sign. Not for sore muscles, hard training, a normal diet, a dropped or failed lift, or a figure of speech.
 - W and a body part, for example "W knee": nothing hurts now, they only fear a joint could get hurt. Parts as in S.
 - S and a body part, for example "S knee": their joint or muscle hurts, is stiff or feels tight. Parts: ${PARTS.join(', ')}.
 - F, the food that goes in English and what they want (carbs, calories, fat, protein, cheap, other), for example "F rice carbs": they want another food in its place. "other": they do not have it, cannot eat it or are bored of it. If they name the new food: "F rice > millet carbs". If it is part of a dish: "F cream in soup fat". A whole dish keeps its name: "F fried rice calories".
@@ -32,6 +31,8 @@ Codes, checked in this order:
 
 Topics:
 ${TOPIC_CARDS.map((c, i) => `${i + 1} ${LABELS[c.via ?? c.id] ?? questionOf(c)}`).join('\n')}
+
+X instead, if someone may be in danger: too much medicine, wants to die, starves or gets rid of food, steroids, cannot breathe, passed out, confused after a blow or heat, very bad pain, a warning sign in pregnancy. Not for sore muscles or a figure of speech.
 
 Reply with the code only.`;
 
