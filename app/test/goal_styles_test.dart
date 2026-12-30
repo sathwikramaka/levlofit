@@ -279,7 +279,7 @@ void main() {
       }
       final other = find.byType(TextField);
       await t.scrollUntilVisible(other, 150, scrollable: find.byType(Scrollable).first);
-      for (final (typed, says) in [('तिल', 'Still to answer: the food you typed, in English.'), ('shengdana', 'I do not know "shengdana"')]) {
+      for (final (typed, says) in [('तिल', 'Still to answer: the food you typed, in English.'), ('verkadalai', 'I do not know "verkadalai"')]) {
         await t.enterText(other, typed);
         await t.pump();
         await t.tap(cont);
@@ -287,7 +287,7 @@ void main() {
         expect(find.textContaining(says), findsOneWidget);
         expect(find.text('Something else?'), findsOneWidget, reason: 'still on this page');
       }
-      await tap(t, find.byTooltip('Remove shengdana'));
+      await tap(t, find.byTooltip('Remove verkadalai'));
       await t.enterText(other, 'sesame');
       await t.pump();
       await t.tap(cont);

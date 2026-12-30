@@ -125,10 +125,10 @@ void main() {
   });
 
   test('a typed allergy the app does not know as an English food gets the hint', () {
-    for (final ok in ['sesame', 'Kiwi', 'tree nuts', 'mustard oil', 'Cow milk']) {
+    for (final ok in ['sesame', 'Kiwi', 'tree nuts', 'mustard oil', 'Cow milk', 'mungfali', 'shengdana']) {
       expect(knownFood(ok), isTrue, reason: ok);
     }
-    for (final odd in ['shengdana', 'cacahuete', 'verkadalai']) {
+    for (final odd in ['cacahuete', 'verkadalai']) {
       expect(knownFood(odd), isFalse, reason: odd);
     }
   });

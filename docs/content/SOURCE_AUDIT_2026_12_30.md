@@ -77,7 +77,7 @@ Owner decision: everything in the app and its engine rests on a proven source, n
 - Handbook: lines in our own words that carry a figure or an effect word were all read. The interval formats (endurance), the middle row of the set ranges (muscle toolkit) and the size of the calorie cut (10 to 20%) are our own choice and say so.
 - Ready answers: papers other than the 35 above were not opened again in this check.
 - `supplements.json`: each entry names an official fact sheet or a review; those pages were not opened again, because the NIH site refuses automated reading.
-- Red-flag texts: blood sugar, very high blood pressure and chest pain were checked against official pages. The other replies were not checked again.
+- Red-flag texts: the emergency replies were checked against 11 official pages (10 NHS, 1 CDC) and now start with the first step for that sign. Not checked again: low and high sugar with steroids, back pain with nerve signs, a leg clot, purging and the medicine replies.
 - Handbook: lactate threshold (glossary) is now plain wording without a figure, and the energy in oil (eating-out b10) has the FAO figure; prices of protein foods and creatine have no source and no figure.
 - Handbook lines that already say they are our guide or common practice: exercise-science b06, calories-body-composition b04, sprint amounts (power-and-speed b13), strong-for-life b11 to b15.
 - `checkins.ts`: how-to and our own settings; read, not matched line by line.
