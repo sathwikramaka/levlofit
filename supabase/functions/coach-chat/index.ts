@@ -29,7 +29,7 @@ import { allergiesTold, allergyAnswered, allergyNamed, confirmAllergy, englishOn
 import { readRoute, ROUTE_RULES, TOPIC_CARDS, liftNotes } from '../_shared/route.ts';
 import { CITATION_RULES, handbookBlock, handbookOnlyReply, retrieve, validateCitations } from '../_shared/handbook.ts';
 import { kitchenOf, kitchenRule, withinKitchen, withSoakTimes } from '../_shared/kitchen.ts';
-import { type Limits, buildFood, CHEAPER, closeSwap, dishPart, needSwap, okFood, sameJob, asksSwap, oilFor, swapsFat, NOT_IN_PREGNANCY, swapNeed, DAY_LEAD, NO_FIGURES, ideaFigures, dayDraft, dayOnly, compareAnswer, insteadAnswer, recipeAsk, recipeDraft, mealAnswer, messAnswer, FOOD_CODES, FOOD_NUMBER_RULES, foodFacts, foodFiguresBlock, type FoodRow, GAP_TITLE, ownNumbers, POWDER_ASK, powderAnswer, powderOffer, powderSaid } from '../_shared/food-facts.ts';
+import { type Limits, buildFood, CHEAPER, closeSwap, dishPart, needSwap, moneySaid, okFood, sameJob, asksSwap, oilFor, swapsFat, NOT_IN_PREGNANCY, swapNeed, DAY_LEAD, NO_FIGURES, ideaFigures, dayDraft, dayOnly, compareAnswer, insteadAnswer, recipeAsk, recipeDraft, mealAnswer, messAnswer, FOOD_CODES, FOOD_NUMBER_RULES, foodFacts, foodFiguresBlock, type FoodRow, GAP_TITLE, ownNumbers, POWDER_ASK, powderAnswer, powderOffer, powderSaid } from '../_shared/food-facts.ts';
 import { aroundPain, english, injuryCare, isOwnSession, nextNotTomorrow, ownSession, ownWarmUp, spelled, type SessionChanges, shortWeek, splitDay } from '../_shared/session-table.ts';
 import { asksCarbs, commonAnswer, commonFacts, nearestAnswer } from '../_shared/common-answers.ts';
 import { type Body, conditionCare, fitRule, shortNight, shortNightLine, shortNightRule, soreAnswer, withFittingMoves, withoutHardWork, withoutInjuryQuestion } from '../_shared/fits.ts';
@@ -450,7 +450,7 @@ export default {
     if (llmChain.skipped) console.error(JSON.stringify({ event: 'llm_fallback_config', reason: llmChain.skipped }));
     if ('assess' in body) return assess(ctx as never, (body as { assess?: unknown }).assess, { chain, deadline }, body.country);
 
-    const typed = typeof body.message === 'string' ? body.message.trim().slice(0, MAX_CHARS) : '';
+    const typed = typeof body.message === 'string' ? body.message.replace(/[\u2010\u2011]/g, '-').replace(/[\u00a0\u2009\u202f]/g, ' ').trim().slice(0, MAX_CHARS) : '';
     let message = english(typed); // a whole everyday question in Hinglish the app knows
     if (!message) return fail(400, 'Send a question');
     let threadId = typeof body.threadId === 'string' && UUID.test(body.threadId) ? body.threadId : null;
@@ -815,7 +815,7 @@ export default {
         kitchen,
         kidney: saved.conditions.includes('kidney'),
         doctor: careful,
-        lowBudget: CHEAPER.test(message) || d?.budget_tier === 'low' || d?.budget_tier === 'custom' && typeof d?.budget_max_inr === 'number' && d.budget_max_inr < 150,
+        lowBudget: moneySaid(message) === 'tight' || moneySaid(message) !== 'free' && (d?.budget_tier === 'low' || d?.budget_tier === 'custom' && typeof d?.budget_max_inr === 'number' && d.budget_max_inr < 150),
         noSoaking: d?.cook_time === 'short' || d?.cook_time === 'minimal', quick: d?.cook_time === 'minimal' || Number(/\b(\d+) ?min(?:ute)?s?\b[^.?!]*\b(?:cook|make|prepare)|\b(?:cook|make|prepare)\w*\b[^.?!]*\b(\d+) ?min/i.exec(message)?.slice(1).find(Boolean) ?? 60) < 20,
         powder, askPowder: !heard && !takes && !eats.powder && !isSupplementTalk(message), shakes: typeof d?.whey_scoops === 'number' ? d.whey_scoops : 0,
       };

@@ -73,7 +73,7 @@ const NUT = /^(?:almonds?|cashews?|walnuts?|pistachios?|hazelnuts?|pecans?|brazi
 /** A food they name as an allergy, whatever it is: "allergic to kiwi and sesame", "I can't eat gluten", "egg allergy". */
 export function allergyNamed(message: string): string[] {
   const t = message.toLowerCase().replace(/[’‘]/g, "'"), out: string[] = [];
-  const list = (s: string) => s.split(/\b(?:what|can|could|should|so|but|is|are|how|which|do|does|please|when|i|i'm|if|because|for|since|then|give|suggest|tell|in|at)\b|[.?!;:\n]/)[0]
+  const list = (s: string) => s.split(/\b(?:what|can|could|should|so|but|is|are|how|which|do|does|please|when|i|i'm|if|because|for|since|then|give|suggest|tell|in|at|no|not|need|needs|want|wants|wanna|looking|living|live|lives|staying|work|working|trying|under|have|has|having|got|prefer|only|any|my|we|you|low|high|cheap|cheaper)\b|[.?!;:\n]/)[0]
     .split(/,|\band\b|\bor\b|&|\//).map((x) => x.trim().split(/\s+/).filter((w) => !NO_FOOD.test(w)).slice(0, 2).join(' ')).filter((x) => x.length > 2).slice(0, 5);
   for (const m of t.matchAll(/\b(?:allergic|allerg(?:y|ies)|intolerant|intolerance) (?:to|of|from) ([^.?!;\n]{3,90})/g)) out.push(...list(m[1]));
   for (const m of t.matchAll(/\b([a-z]+) (?:allerg(?:y|ies|ic)|intoleran(?:t|ce))\b/g)) if (!NO_FOOD.test(m[1]) && m[1].length > 2 && !/^(?:am|was|been|not|very|really|also|highly|severely|badly|mildly|i'm)$/.test(m[1])) out.push(m[1]);

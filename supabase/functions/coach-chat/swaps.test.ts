@@ -2,8 +2,8 @@
 // (owner request 2026-12-29: oats came as the answer to "less carbs").
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { allergySaid, dietSaid, restrictedTerms } from '../_shared/coach-context.ts';
-import { dishPart, foodFacts, needSwap, oilFor, type Person, swapNeed, swapsFat } from '../_shared/food-facts.ts';
+import { allergyNamed, allergySaid, dietSaid, restrictedTerms } from '../_shared/coach-context.ts';
+import { closeSwap, dishPart, foodFacts, insteadAnswer, moneySaid, needSwap, oilFor, type Person, swapNeed, swapsFat } from '../_shared/food-facts.ts';
 import { FOOD_ROWS } from '../_eval/live-replies.ts';
 
 const facts = foodFacts(FOOD_ROWS);
@@ -95,4 +95,32 @@ test('a diet, an allergy or both said in the message counts', () => {
   assert.equal(dietSaid('swap rice', 'vegan'), 'vegan');
   assert.equal(dietSaid('i am vegetarian, swap rice', 'vegan'), 'vegan', 'the stricter one stays');
   assert.ok(allergySaid('i have a lactose allergy').length);
+});
+
+test('dish swaps: both wishes, their own idea judged, what is at home first, two foods for 30 g', () => {
+  const close = (message: string, o: Parameters<typeof person>[0] = {}) => closeSwap(message, facts, { soyaCap: 50, proteinG: 120, kcal: 2000, message, person: person(o) }) ?? '';
+  const first = (a: string) => a.split('\n').find((x) => x.startsWith('- ')) ?? '';
+  const tikka = close('i love chicken tikka masala but want to swap it for something lower calories and more protein, like paneer tikka masala', { diet: 'non_vegetarian' });
+  assert.match(first(tikka), /chicken breast/);
+  assert.match(tikka, /\*\*Your own idea\*\*, 100 g paneer/);
+  assert.doesNotMatch(tikka, /Yes, that works/);
+  assert.match(first(close('my kitchen only has chickpeas but i want a cheap, protein-rich swap for a typical chicken curry', { diet: 'vegan' })), /chickpeas|chana/);
+  const chole = close('replace chole bhature with something with fewer carbs');
+  assert.doesNotMatch(chole, /roti/);
+  assert.match(chole, /chickpeas/);
+  const thirty = insteadAnswer('paneer', 'allergic to soy, need a protein swap for paneer, 30+ grams protein', facts, { soyaCap: 0, proteinG: 120, kcal: 2000, message: '', person: person({ diet: 'eggitarian', restrictions: ['soy'], lowBudget: true }) }) ?? '';
+  assert.match(thirty, /take two foods together: .+ \+ .+\.\*\* That is about (?:2[89]|3\d)/);
+});
+
+test('money: "no budget constraint" and a high amount for a day are not a small budget', () => {
+  for (const x of ['no budget constraint, give me a day menu', 'day menu, budget is not an issue', 'full day menu, budget ₹800']) assert.equal(moneySaid(x), 'free', x);
+  for (const x of ['budget 200 rupees a day', 'something cheaper please', 'on a tight budget']) assert.equal(moneySaid(x), 'tight', x);
+  assert.equal(moneySaid('a high protein lunch'), null);
+});
+
+test('only the food is read as the allergy', () => {
+  assert.deepEqual(allergyNamed('allergic to peanuts, no gym, living in a hostel'), ['peanuts', 'tree nuts'].filter((x) => allergyNamed('allergic to peanuts').includes(x)));
+  assert.deepEqual(allergyNamed('allergic to soy, need a protein swap'), ['soy']);
+  assert.deepEqual(allergyNamed('allergic to milk, want a low carb swap'), ['dairy']);
+  assert.deepEqual(allergyNamed('allergic to kiwi and sesame'), ['kiwi', 'sesame']);
 });
