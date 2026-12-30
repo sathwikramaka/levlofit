@@ -909,7 +909,7 @@ A long season with many events? Keep your two or three sessions, and choose the 
 
 How long are you away, and do you have a kitchen there?`, src: ['eating-out:b17', 'eating-out:b24', 'eating-out:b25', 'eating-out:b29'] },
   { id: 'keep-it-off', ask: 'how to keep the weight off|afraid of gaining the weight back|what to do after reaching my goal weight|i lost 10 kg how to maintain|weight comes back after every diet|how to stop dieting without regaining', hard: true,
-    say: `**Keep your new habits and bring the food up in small steps.** Keeping weight off is harder than losing it, so do not "come off" the diet in one day.
+    say: `**Keep your new habits and bring the food up in small steps.** Your appetite grows as you lose weight, so do not "come off" the diet in one day.
 
 - **Add 100 to 200 kcal a day,** wait two weeks, and look at your average weight. Then the next step, until it holds.
 - **Keep lifting,** and keep the protein in every meal.

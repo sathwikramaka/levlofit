@@ -43,7 +43,7 @@ Without onion, garlic and root vegetables, a Jain vegetarian diet still has its 
 A fast does not melt fat by itself. Do not add a second fast because the first one felt good. If you stop eating normally between fasts, or lose control around food, talk to a doctor.
 
 ## After the festival
-Go back to your normal meals the next day. A higher weight in the morning is mostly water and food still in your body. Do not skip meals to pay for it: [[eating-out|Eating out, travel and occasions]].
+Go back to your normal meals the next day. A higher weight in the morning is mostly water and food still in your body. {bhutani2017} Do not skip meals to pay for it: [[eating-out|Eating out, travel and occasions]].
 
 ## Key takeaways
 - You can hold muscle and strength through a fasting month.

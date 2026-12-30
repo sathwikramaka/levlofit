@@ -15,7 +15,7 @@ A gym is for anyone who trains, at any level. | I do not belong here.
 Go at quiet hours | Mid-morning or early afternoon is calmer than 6 to 8 pm.
 Arrive with a plan | Open today's session in Levlofit so you always know the next move.
 Start with what you know | Machines and dumbbells first; add barbell lifts as you learn them.
-Keep going back | Comfort comes from repetition: by the fourth or fifth visit it feels normal.
+Keep going back | The place, the people and the moves become familiar one visit at a time.
 ::
 
 ## Gym manners

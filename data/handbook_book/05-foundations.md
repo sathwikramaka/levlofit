@@ -7,7 +7,7 @@ summary: What this Handbook claims, what it does not, and how to read it.
 
 ## The problem this Handbook solves
 Fitness does not lack information. The information is unsorted. A careful review of many trials and a confident video reach you through the same feed, in the same format, with the same air of authority. Nothing tells you which claim rests on twenty trials and which rests on an idea that only sounds right.
-The result is rarely that people fail to train. They train for years while changing what they do, and never build enough uninterrupted progress in one direction to see a result. What is usually missing is not effort. It is a stable framework, and a way to tell strong claims from weak ones.
+It is easy to train for years while changing what you do, and never to build steady progress in one direction. This Handbook gives you two things against that: a stable framework, and a way to tell strong claims from weak ones.
 This Handbook aims to tell you what to do, and also how confident anyone should be that it works.
 
 ## What this Handbook is

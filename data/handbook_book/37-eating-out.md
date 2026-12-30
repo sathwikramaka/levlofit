@@ -20,7 +20,7 @@ You may hear that 80% of your meals should be nutritious and 20% flexible. The i
 ## Eating out
 You are usually choosing from someone else's options, so aim for the best available choice.
 | What to do | How |
-| Find the protein | Paneer, dal, chana, curd, eggs, chicken, fish or tofu. Restaurant meals often have plenty of energy and less protein. |
+| Find the protein | Paneer, dal, chana, curd, eggs, chicken, fish or tofu. Choose one for every meal out. |
 | Notice the oil | Deep-fried dishes and rich gravies usually have far more calories than tandoori, grilled, roasted or dry versions. |
 | Count your drinks | Sugary drinks, juice and alcohol add calories with little fullness. |
 | Watch portions | Sharing, or stopping when comfortable, often works better than deciding beforehand to eat half. |
@@ -64,8 +64,8 @@ Hostel mess, conference food, long journeys, family obligations. In order of use
 
 ## Common mistakes
 - **Believing one meal matters.** Over a month, it matters little.
-- **Skipping meals beforehand.** It can make you eat more overall.
-- **Declaring a "cheat day".** One flexible meal can grow into a whole day.
+- **Skipping meals beforehand.** Eat as usual, so that you do not arrive starving.
+- **Declaring a "cheat day".** One flexible meal is enough.
 - **Giving up on the week after one meal.** This costs far more than the meal.
 - **Punishing yourself with exercise.** Training is not a payment for food.
 - **Forgetting drinks.** They can add up quickly.

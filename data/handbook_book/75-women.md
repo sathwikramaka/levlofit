@@ -23,11 +23,11 @@ The advice in Canada for a healthy pregnancy is 150 minutes of moderate activity
 > WHO advises women to stay active through pregnancy and after birth, unless a doctor has told them not to. Aim for at least 150 minutes of moderate activity a week, and mix cardio with strength training. Women who were active before pregnancy can usually continue. {who2020}
 The Canadian guideline adds: avoid great heat, contact sports, scuba diving and activities with a risk of falling. If you feel dizzy, sick or unwell lying flat on your back, change position. {mottola2018}
 | Pregnant: usually fine | Stop and seek care |
-| Get your doctor's go-ahead first | Bleeding, or fluid that keeps leaking |
-| Walking, cycling, swimming, light lifting | Dizziness or faintness that does not settle with rest |
-| Moderate effort: you can still talk | Chest pain |
-| | Painful regular contractions |
-| | Breathlessness that does not settle with rest |
+| Get your doctor's go-ahead first | Bleeding, or fluid that keeps leaking {acogpregnancy} |
+| Walking, cycling, swimming, light lifting | Dizziness or faintness that does not settle with rest {acogpregnancy} |
+| Moderate effort: you can still talk | Chest pain {acogpregnancy} |
+| | Painful regular contractions {acogpregnancy} |
+| | Breathlessness that does not settle with rest {acogpregnancy} |
 
 ## After giving birth
 > warn: Ask first

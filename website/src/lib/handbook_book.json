@@ -329,6 +329,10 @@
      [
       "Failure",
       "The point in a set where you cannot do one more rep with good form, even if you try"
+     ],
+     [
+      "WHO",
+      "The World Health Organization, the health agency of the United Nations"
      ]
     ],
     "auto": true
@@ -355,7 +359,7 @@
      },
      {
       "title": "Recover",
-      "text": "Sleep, rest days and lighter weeks: the body adapts between sessions, not during them."
+      "text": "Sleep, rest days and lighter weeks, so that you can do the next session well."
      },
      {
       "title": "Keep going",
@@ -401,7 +405,7 @@
    },
    {
     "t": "p",
-    "text": "People who fail often try to change everything in one week. Pick one or two changes you are sure you can keep, and add more only when those feel easy."
+    "text": "Do not change everything in one week. Pick one or two changes you are sure you can keep, and add more only when those feel easy."
    },
    {
     "t": "steps",
@@ -539,7 +543,7 @@
      "Five things decide almost everything: train hard enough, do a little more over time, eat for your goal, rest, and keep going.",
      "Start with one or two changes you can keep, then build.",
      "Muscle comes slowly; give any plan 2 to 3 months before judging it.",
-     "Strength training helps everyone, and cardio helps your lifting."
+     "WHO advises strength training for all adults. {who2020} Cardio adds fitness and takes little from your strength. {schumann2022}"
     ]
    }
   ]
@@ -557,6 +561,8 @@
    "riebe2015": "Riebe D et al. Updating ACSM's recommendations for exercise preparticipation health screening. Med Sci Sports Exerc 2015;47(11):2473-2479.",
    "nhsheartfailure": "NHS. Heart failure: symptoms.",
    "wattanapisit2022": "Wattanapisit A et al. Summary and application of the WHO 2020 physical activity guidelines for patients with essential hypertension in primary care. Heliyon 2022;8(10):e11259. doi:10.1016/j.heliyon.2022.e11259",
+   "nhsheartattack": "NHS. Heart attack. Health A to Z.",
+   "nhspalpitations": "NHS. Heart palpitations. Health A to Z.",
    "who2020": "Bull FC et al. World Health Organization 2020 guidelines on physical activity and sedentary behaviour. Br J Sports Med 2020;54:1451-1462."
   },
   "blocks": [
@@ -638,15 +644,15 @@
     "rows": [
      [
       "Muscles burning near the end of a set",
-      "Chest pain, pressure or tightness"
+      "Chest pain, pressure or tightness {nhsheartattack}"
      ],
      [
       "Breathing hard, then recovering within a minute or two",
-      "Dizziness, faintness or confusion"
+      "Dizziness, faintness or confusion {nhspalpitations}"
      ],
      [
       "Muscle soreness a day or two later",
-      "A heartbeat that feels irregular or racing"
+      "A heartbeat that feels irregular or racing {nhspalpitations}"
      ],
      [
       "",
@@ -921,7 +927,7 @@
    },
    {
     "t": "p",
-    "text": "The result is rarely that people fail to train. They train for years while changing what they do, and never build enough uninterrupted progress in one direction to see a result. What is usually missing is not effort. It is a stable framework, and a way to tell strong claims from weak ones."
+    "text": "It is easy to train for years while changing what you do, and never to build steady progress in one direction. This Handbook gives you two things against that: a stable framework, and a way to tell strong claims from weak ones."
    },
    {
     "t": "p",
@@ -2556,7 +2562,7 @@
      },
      {
       "title": "Keep going back",
-      "text": "Comfort comes from repetition: by the fourth or fifth visit it feels normal."
+      "text": "The place, the people and the moves become familiar one visit at a time."
      }
     ]
    },
@@ -6460,7 +6466,9 @@
   "minutes": 4,
   "sources": {
    "lauersen2018": "Lauersen JB, Andersen TE, Andersen LB. Strength training as superior, dose-dependent and safe prevention of acute and overuse sports injuries: a systematic review, qualitative analysis and meta-analysis. Br J Sports Med 2018;52(24):1557. doi:10.1136/bjsports-2018-099078",
-   "bohm2015": "Bohm S et al. Human tendon adaptation in response to mechanical loading: a systematic review and meta-analysis of exercise intervention studies on healthy adults. Sports Med Open 2015;1(1):7. doi:10.1186/s40798-015-0009-9"
+   "bohm2015": "Bohm S et al. Human tendon adaptation in response to mechanical loading: a systematic review and meta-analysis of exercise intervention studies on healthy adults. Sports Med Open 2015;1(1):7. doi:10.1186/s40798-015-0009-9",
+   "nhsjointpain": "NHS. Joint pain. Health A to Z.",
+   "nhssprains": "NHS. Sprains and strains. Health A to Z."
   },
   "blocks": [
    {
@@ -6625,15 +6633,15 @@
      ],
      [
       "Soreness in the next days, especially after new work",
-      "Pain at rest, or pain that wakes you at night"
+      "Pain at rest, or pain that wakes you at night {nhsjointpain}"
      ],
      [
       "A movement feeling heavy",
-      "Swelling, a joint giving way, or lost movement"
+      "Swelling, a joint giving way, or lost movement {nhssprains}"
      ],
      [
       "Mild stiffness that eases as you warm up",
-      "Numbness, tingling or weakness in a specific pattern"
+      "Numbness, tingling or weakness in a specific pattern {nhssprains}"
      ]
     ]
    },
@@ -7010,6 +7018,7 @@
    "harvardplate": "Harvard T.H. Chan School of Public Health, The Nutrition Source. Healthy Eating Plate. Boston: Harvard University, 2011.",
    "icmrdg2024": "ICMR-National Institute of Nutrition. Dietary Guidelines for Indians. Hyderabad: ICMR-NIN, 2024.",
    "shah2025": "Manoj Shah R, Sachdeva G, Chaudhari UK. Dietary guidelines across different countries & comparisons to dietary guidelines for Indians, 2024. Indian J Med Res 2025;162:53-65. doi:10.25259/ijmr_1674_2024",
+   "polidori2016": "Polidori D et al. How Strongly Does Appetite Counter Weight Loss? Quantification of the Feedback Control of Human Energy Intake. Obesity 2016;24(11):2289-2295. doi:10.1002/oby.21653",
    "whodiet": "World Health Organization. Healthy diet. Fact sheet.",
    "whosalt": "World Health Organization. Sodium reduction. Fact sheet.",
    "aune2016": "Aune D et al. Nut consumption and risk of cardiovascular disease, total cancer, all-cause and cause-specific mortality: a systematic review and dose-response meta-analysis of prospective studies. BMC Med 2016;14(1):207. doi:10.1186/s12916-016-0730-3",
@@ -7215,7 +7224,7 @@
    },
    {
     "t": "p",
-    "text": "Keeping weight off is harder than losing it, so a diet you plan to \"come off\" is a weak plan. Change your normal meals a little at a time instead: one more vegetable, one more protein serving, one less sugary drink. Your favourite foods can stay; the portions and how often change. See [[sustainable-habits|Building habits that last]]."
+    "text": "Your appetite grows as you lose weight, so a diet you plan to \"come off\" is a weak plan. {polidori2016} Change your normal meals a little at a time instead: one more vegetable, one more protein serving, one less sugary drink. Your favourite foods can stay; the portions and how often change. See [[sustainable-habits|Building habits that last]]."
    },
    {
     "t": "h2",
@@ -10232,7 +10241,7 @@
     "rows": [
      [
       "Find the protein",
-      "Paneer, dal, chana, curd, eggs, chicken, fish or tofu. Restaurant meals often have plenty of energy and less protein."
+      "Paneer, dal, chana, curd, eggs, chicken, fish or tofu. Choose one for every meal out."
      ],
      [
       "Notice the oil",
@@ -10351,8 +10360,8 @@
     "t": "list",
     "items": [
      "**Believing one meal matters.** Over a month, it matters little.",
-     "**Skipping meals beforehand.** It can make you eat more overall.",
-     "**Declaring a \"cheat day\".** One flexible meal can grow into a whole day.",
+     "**Skipping meals beforehand.** Eat as usual, so that you do not arrive starving.",
+     "**Declaring a \"cheat day\".** One flexible meal is enough.",
      "**Giving up on the week after one meal.** This costs far more than the meal.",
      "**Punishing yourself with exercise.** Training is not a payment for food.",
      "**Forgetting drinks.** They can add up quickly.",
@@ -13147,6 +13156,8 @@
    "batsis2021": "Batsis JA et al. A Systematic Review of Dietary Supplements and Alternative Therapies for Weight Loss. Obesity 2021;29(7):1102-1113. doi:10.1002/oby.23110",
    "merrigan2022": "Merrigan JJ et al. Reliability and validity of contemporary bioelectrical impedance analysis devices for body composition assessment. J Exerc Nutr 2022;5(4). doi:10.53520/jen2022.103133",
    "mountjoy2023": "Mountjoy M et al. 2023 International Olympic Committee's (IOC) consensus statement on Relative Energy Deficiency in Sport (REDs). Br J Sports Med 2023;57(17):1073-1097. doi:10.1136/bjsports-2023-106994",
+   "nhsperiods": "NHS. Missed or late periods. Health A to Z.",
+   "nhseating": "NHS. Eating disorders: overview. Mental health A to Z.",
    "wilson2012": "Wilson JM et al. Concurrent training: a meta-analysis examining interference of aerobic and resistance exercises. J Strength Cond Res 2012;26(8):2293-2307. doi:10.1519/JSC.0b013e31823a3e2d"
   },
   "blocks": [
@@ -13315,13 +13326,13 @@
     "kind": "warn",
     "title": "Stop cutting and see a clinician if",
     "paras": [
-     "Your periods become irregular or stop.",
+     "Your periods become irregular or stop. {nhsperiods}",
      "You get a bone stress injury.",
      "Sex drive, mood, sleep or tolerance of cold fall together over weeks of dieting.",
      "You get ill more often, or small injuries stop healing as usual.",
      "Your strength keeps falling even though you are training as planned.",
-     "You make more and more food rules, eating brings guilt or \"making up\" for it, or the scale decides how your day goes.",
-     "You cannot stop cutting, even after reaching your target.",
+     "You make more and more food rules, eating brings guilt or \"making up\" for it, or the scale decides how your day goes. {nhseating}",
+     "You cannot stop cutting, even after reaching your target. {nhseating}",
      "None of this is a failure of discipline. See a doctor, and where eating is involved, someone who works with disordered eating."
     ]
    },
@@ -13410,7 +13421,9 @@
    "schoenfeld2015": "Schoenfeld BJ, Ogborn DI, Krieger JW. Effect of repetition duration during resistance training on muscle hypertrophy: a systematic review and meta-analysis. Sports Med 2015;45(4):577-585. doi:10.1007/s40279-015-0304-0",
    "alizadeh2023": "Alizadeh S et al. Resistance training induces improvements in range of motion: a systematic review and meta-analysis. Sports Med 2023;53(3):707-722. doi:10.1007/s40279-022-01804-x",
    "burke2025": "Burke R et al. Exercise selection differentially influences lower body regional muscle development. J Sci Sport Exerc 2025;7:449-459. doi:10.1007/s42978-024-00299-4",
-   "cinaroglu2025": "Cinaroglu M, Yilmazer E. Muscle dysmorphia, obsessive-compulsive traits, and anabolic steroid use: a systematic review and meta-analysis. Behav Sci 2025;15(9):1206. doi:10.3390/bs15091206"
+   "cinaroglu2025": "Cinaroglu M, Yilmazer E. Muscle dysmorphia, obsessive-compulsive traits, and anabolic steroid use: a systematic review and meta-analysis. Behav Sci 2025;15(9):1206. doi:10.3390/bs15091206",
+   "nhsbdd": "NHS. Body dysmorphic disorder. Mental health A to Z.",
+   "nhseating": "NHS. Eating disorders: overview. Mental health A to Z."
   },
   "blocks": [
    {
@@ -13617,13 +13630,13 @@
     "kind": "warn",
     "title": "Worth raising with a clinician",
     "paras": [
-     "Checking how you look again and again through the day, or avoiding mirrors, changing rooms or photos.",
+     "Checking how you look again and again through the day, or avoiding mirrors, changing rooms or photos. {nhsbdd}",
      "Distress at missing one session, far beyond what it costs.",
      "Training through injury or illness.",
      "Believing you are small whatever the mirror, tape or log says.",
      "Considering anabolic steroids. Levlofit gives no guidance on their use. Talk to a doctor.",
-     "More and more food rules, or guilt after eating.",
-     "These are treatable, and raising them is not weakness."
+     "More and more food rules, or guilt after eating. {nhseating}",
+     "These are treatable, and raising them is not weakness. {nhsbdd}"
     ]
    },
    {
@@ -14159,7 +14172,8 @@
    "mahmoud2019": "Mahmoud NF et al. The relationship between forward head posture and neck pain: a systematic review and meta-analysis. Curr Rev Musculoskelet Med 2019;12(4):562-577. doi:10.1007/s12178-019-09594-y",
    "ingram2025": "Ingram LA et al. Mechanisms underlying range of motion improvements following acute and chronic static stretching: a systematic review, meta-analysis and multivariate meta-regression. Sports Med 2025;55:1449-1466. doi:10.1007/s40279-025-02204-7",
    "konrad2024": "Konrad A et al. Chronic effects of stretching on range of motion with consideration of potential moderating variables: a systematic review with meta-analysis. J Sport Health Sci 2024;13(2):186-194.",
-   "alizadeh2023": "Alizadeh S et al. Resistance training induces improvements in range of motion: a systematic review and meta-analysis. Sports Med 2023;53(3):707-722. doi:10.1007/s40279-022-01804-x"
+   "alizadeh2023": "Alizadeh S et al. Resistance training induces improvements in range of motion: a systematic review and meta-analysis. Sports Med 2023;53(3):707-722. doi:10.1007/s40279-022-01804-x",
+   "nhsback": "NHS. Back pain. Health A to Z."
   },
   "blocks": [
    {
@@ -14300,7 +14314,7 @@
      "Get checked promptly if pain follows a fall, collision or other injury.",
      "Get checked promptly if pain wakes you at night, or no position relieves it.",
      "Get checked promptly if pain comes with fever, unexplained weight loss or a history of cancer.",
-     "**Any change in bladder or bowel control, or numbness around the groin or inner thighs, is an emergency.**"
+     "**Any change in bladder or bowel control, or numbness around the groin or inner thighs, is an emergency.** {nhsback}"
     ]
    },
    {
@@ -14606,6 +14620,7 @@
    "madigan2015": "Madigan CD et al. Is self-weighing an effective tool for weight loss: a systematic literature review and meta-analysis. Int J Behav Nutr Phys Act 2015;12:104. doi:10.1186/s12966-015-0267-4",
    "teixeira2012": "Teixeira PJ et al. Exercise, physical activity, and self-determination theory: a systematic review. Int J Behav Nutr Phys Act 2012;9:78. doi:10.1186/1479-5868-9-78",
    "merrigan2022": "Merrigan JJ et al. Reliability and validity of contemporary bioelectrical impedance analysis devices for body composition assessment. J Exerc Nutr 2022;5(4). doi:10.53520/jen2022.103133",
+   "nhseating": "NHS. Eating disorders: overview. Mental health A to Z.",
    "cinaroglu2025": "Cinaroglu M, Yilmazer E. Muscle dysmorphia, obsessive-compulsive traits, and anabolic steroid use: a systematic review and meta-analysis. Behav Sci 2025;15(9):1206. doi:10.3390/bs15091206"
   },
   "blocks": [
@@ -14828,10 +14843,10 @@
     "kind": "warn",
     "title": "Stop tracking and see a clinician if",
     "paras": [
-     "A reading decides your mood for the day, or whether you eat.",
+     "A reading decides your mood for the day, or whether you eat. {nhseating}",
      "You weigh, measure or photograph yourself more than this volume suggests, and cannot comfortably stop.",
      "You keep checking the mirror or a body part, or avoid mirrors, changing rooms and photos. {cinaroglu2025}",
-     "You make more and more food rules, or eating brings guilt or \"making up\" for it.",
+     "You make more and more food rules, or eating brings guilt or \"making up\" for it. {nhseating}",
      "You cannot stop cutting even after reaching your target.",
      "Tracking should serve a decision. Nothing in this volume requires you to weigh yourself. Your training log alone is enough."
     ]
@@ -14879,6 +14894,8 @@
   "sources": {
    "merrigan2022": "Merrigan JJ et al. Reliability and validity of contemporary bioelectrical impedance analysis devices for body composition assessment. J Exerc Nutr 2022;5(4). doi:10.53520/jen2022.103133",
    "teixeira2012": "Teixeira PJ et al. Exercise, physical activity, and self-determination theory: a systematic review. Int J Behav Nutr Phys Act 2012;9:78. doi:10.1186/1479-5868-9-78",
+   "nhsbdd": "NHS. Body dysmorphic disorder. Mental health A to Z.",
+   "nhseating": "NHS. Eating disorders: overview. Mental health A to Z.",
    "cinaroglu2025": "Cinaroglu M, Yilmazer E. Muscle dysmorphia, obsessive-compulsive traits, and anabolic steroid use: a systematic review and meta-analysis. Behav Sci 2025;15(9):1206. doi:10.3390/bs15091206"
   },
   "blocks": [
@@ -15054,8 +15071,8 @@
     "kind": "warn",
     "title": "Stop and see a clinician if",
     "paras": [
-     "You take or check photos far more often than this chapter suggests, and cannot comfortably stop.",
-     "A photo decides your mood, or whether you eat or train.",
+     "You take or check photos far more often than this chapter suggests, and cannot comfortably stop. {nhsbdd}",
+     "A photo decides your mood, or whether you eat or train. {nhseating}",
      "You avoid photos, mirrors or changing rooms because of how you think you look. {cinaroglu2025}",
      "You stay unhappy with images others describe as unchanged or improved.",
      "Photos are optional. Your training log is enough by itself."
@@ -16960,7 +16977,7 @@
     "kind": "evidence",
     "title": "Evidence: contested for how long to rest",
     "paras": [
-     "One review found strength improves even with short rests, with trained lifters gaining the most from rests over 2 minutes and beginners needing only 1 to 2 minutes. {grgic2018} The ACSM found no strength difference between rest under and over one minute. {acsm2026}"
+     "One review found that strength improves even with short rests. Trained lifters may need more than 2 minutes to gain the most. For beginners 1 to 2 minutes seem to be enough. {grgic2018} The ACSM found no strength difference between rest under and over one minute. {acsm2026}"
     ]
    },
    {
@@ -18500,6 +18517,7 @@
    "mcnulty2020": "McNulty KL et al. The effects of menstrual cycle phase on exercise performance in eumenorrheic women: a systematic review and meta-analysis. Sports Med 2020;50(10):1813-1827.",
    "mottola2018": "Mottola MF et al. 2019 Canadian guideline for physical activity throughout pregnancy. Br J Sports Med 2018;52(21):1339-1346.",
    "who2020": "Bull FC et al. World Health Organization 2020 guidelines on physical activity and sedentary behaviour. Br J Sports Med 2020;54:1451-1462.",
+   "acogpregnancy": "American College of Obstetricians and Gynecologists. Exercise During Pregnancy. Frequently asked questions.",
    "davenport2025": "Davenport MH et al. 2025 Canadian guideline for physical activity, sedentary behaviour and sleep throughout the first year post partum. Br J Sports Med 2025; online first: bjsports-2025-109785. doi:10.1136/bjsports-2025-109785",
    "lee2021": "Lee R et al. Asia-Pacific consensus on physical activity and exercise in pregnancy and the postpartum period. BMJ Open Sport Exerc Med 2021;7(2):e000967. doi:10.1136/bmjsem-2020-000967"
   },
@@ -18605,23 +18623,23 @@
     "rows": [
      [
       "Get your doctor's go-ahead first",
-      "Bleeding, or fluid that keeps leaking"
+      "Bleeding, or fluid that keeps leaking {acogpregnancy}"
      ],
      [
       "Walking, cycling, swimming, light lifting",
-      "Dizziness or faintness that does not settle with rest"
+      "Dizziness or faintness that does not settle with rest {acogpregnancy}"
      ],
      [
       "Moderate effort: you can still talk",
-      "Chest pain"
+      "Chest pain {acogpregnancy}"
      ],
      [
       "",
-      "Painful regular contractions"
+      "Painful regular contractions {acogpregnancy}"
      ],
      [
       "",
-      "Breathlessness that does not settle with rest"
+      "Breathlessness that does not settle with rest {acogpregnancy}"
      ]
     ]
    },
@@ -19555,7 +19573,7 @@
    },
    {
     "t": "p",
-    "text": "Muscle, power and balance fade with age unless you train them, and that loss makes a fall more likely. Training slows that loss, and older adults still gain strength. This chapter goes deeper than [[over-40|Training after 40]]."
+    "text": "Muscle, power and balance fade with age unless you train them, and that loss makes a fall more likely. {cruzjentoft2019} Training slows that loss, and older adults still gain strength. This chapter goes deeper than [[over-40|Training after 40]]."
    },
    {
     "t": "h2",
@@ -21553,7 +21571,8 @@
    "ibrahim2020": "Ibrahim M et al. Recommendations for management of diabetes during Ramadan: update 2020, applying the principles of the ADA/EASD consensus. BMJ Open Diabetes Res Care 2020;8(1):e001248. doi:10.1136/bmjdrc-2020-001248",
    "trabelsi2013": "Trabelsi K et al. Effect of fed- versus fasted state resistance training during Ramadan on body composition and selected metabolic parameters in bodybuilders. J Int Soc Sports Nutr 2013;10(1):23. doi:10.1186/1550-2783-10-23",
    "triki2024": "Triki R et al. Effects of time-of-day resistance training on muscle strength, hormonal adaptations, and sleep quality during Ramadan fasting. Front Nutr 2024;11:1439738. doi:10.3389/fnut.2024.1439738",
-   "semnani2025": "Semnani-Azad Z et al. Intermittent fasting strategies and their effects on body weight and other cardiometabolic risk factors: systematic review and network meta-analysis of randomised clinical trials. BMJ 2025;389:e082007. doi:10.1136/bmj-2024-082007"
+   "semnani2025": "Semnani-Azad Z et al. Intermittent fasting strategies and their effects on body weight and other cardiometabolic risk factors: systematic review and network meta-analysis of randomised clinical trials. BMJ 2025;389:e082007. doi:10.1136/bmj-2024-082007",
+   "bhutani2017": "Bhutani S et al. Composition of two-week change in body weight under unrestricted free-living conditions. Physiol Rep 2017;5(13):e13336. doi:10.14814/phy2.13336"
   },
   "blocks": [
    {
@@ -21714,7 +21733,7 @@
    },
    {
     "t": "p",
-    "text": "Go back to your normal meals the next day. A higher weight in the morning is mostly water and food still in your body. Do not skip meals to pay for it: [[eating-out|Eating out, travel and occasions]]."
+    "text": "Go back to your normal meals the next day. A higher weight in the morning is mostly water and food still in your body. {bhutani2017} Do not skip meals to pay for it: [[eating-out|Eating out, travel and occasions]]."
    },
    {
     "t": "h2",
@@ -22539,7 +22558,7 @@
     "items": [
      "**Rack.** A frame that holds the bar at the height you need for squats and presses. Set the hooks a little below your shoulders, so that you lift the bar up and out, not on your toes.",
      "**Safety bars.** Two strong bars on the rack that catch the weight if you cannot stand up. Set them just below your lowest position, and try them with an empty bar.",
-     "**Bench.** Flat for a bench press. Raised at the head end, it is an incline bench, which moves work to the upper chest and shoulders.",
+     "**Bench.** Flat for a bench press. Raised at the head end, it is an incline bench, which people use for the upper chest and shoulders.",
      "**Smith machine.** A bar that runs on rails, so it cannot tip. It is steady and easy to learn. The rails carry part of the balance, so your numbers there differ from a free bar."
     ]
    },
@@ -23885,7 +23904,7 @@
   "volume": "Volume VII · Reference",
   "title": "Sources",
   "summary": "Every study, guideline and food table this Handbook cites, gathered in one list.",
-  "minutes": 32,
+  "minutes": 33,
   "sources": {},
   "blocks": [
    {
@@ -23894,7 +23913,7 @@
    },
    {
     "t": "p",
-    "text": "Each chapter cites its sources by number where they are used, and lists them at its end. This chapter gathers all 290 of them in alphabetical order, so you can see the whole evidence base in one place."
+    "text": "Each chapter cites its sources by number where they are used, and lists them at its end. This chapter gathers all 297 of them in alphabetical order, so you can see the whole evidence base in one place."
    },
    {
     "t": "p",
@@ -23912,6 +23931,7 @@
      "Ahtiainen JP et al. Heterogeneity in resistance training-induced muscle strength and mass responses in men and women of different ages. Age (Dordr) 2016;38(1):10. doi:10.1007/s11357-015-9870-1",
      "AirNow, US Environmental Protection Agency. Air Quality Index (AQI) Basics; with the national air quality index of the Government of India, 2014.",
      "Alizadeh S et al. Resistance training induces improvements in range of motion: a systematic review and meta-analysis. Sports Med 2023;53(3):707-722. doi:10.1007/s40279-022-01804-x",
+     "American College of Obstetricians and Gynecologists. Exercise During Pregnancy. Frequently asked questions.",
      "Androulakis-Korakakis P et al. The Minimum Effective Training Dose Required for 1RM Strength in Powerlifters. Front. Sports Act. Living 2021;3:713655. doi:10.3389/fspor.2021.713655",
      "Aragon AA et al. International Society of Sports Nutrition position stand: diets and body composition. J Int Soc Sports Nutr 2017;14:16. doi:10.1186/s12970-017-0174-y",
      "Aune D et al. Nut consumption and risk of cardiovascular disease, total cancer, all-cause and cause-specific mortality: a systematic review and dose-response meta-analysis of prospective studies. BMC Med 2016;14(1):207. doi:10.1186/s12916-016-0730-3",
@@ -24079,18 +24099,24 @@
      "National Center for Complementary and Integrative Health. Natural Doesn't Necessarily Mean Safer, or Better.",
      "NHS. Acne. Health A to Z.",
      "NHS. Back pain. Health A to Z.",
+     "NHS. Body dysmorphic disorder. Mental health A to Z.",
      "NHS. Calories in alcohol.",
      "NHS. Dehydration. Health A to Z.",
      "NHS. Diet, lifestyle and medicines for IBS (irritable bowel syndrome).",
      "NHS. DVT (deep vein thrombosis). Health A to Z.",
+     "NHS. Eating disorders: overview. Mental health A to Z.",
      "NHS. Hair loss. Health A to Z.",
+     "NHS. Heart attack. Health A to Z.",
      "NHS. Heart failure: symptoms.",
+     "NHS. Heart palpitations. Health A to Z.",
      "NHS. Heat exhaustion and heatstroke. Health A to Z.",
      "NHS. How to read food labels. Live Well.",
      "NHS. Iron deficiency anaemia.",
+     "NHS. Joint pain. Health A to Z.",
      "NHS. Knee pain. Health A to Z.",
      "NHS. Leg cramps. Health A to Z.",
      "NHS. Low blood sugar (hypoglycaemia). Health A to Z.",
+     "NHS. Missed or late periods. Health A to Z.",
      "NHS. Obesity. Health A to Z.",
      "NHS. Physical activity guidelines for children and young people. Live Well.",
      "NHS. Shoulder pain. Health A to Z.",

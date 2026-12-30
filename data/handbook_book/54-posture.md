@@ -44,7 +44,7 @@ The missing link in adolescents is interesting. If this posture simply caused ne
 > Get checked promptly if pain follows a fall, collision or other injury.
 > Get checked promptly if pain wakes you at night, or no position relieves it.
 > Get checked promptly if pain comes with fever, unexplained weight loss or a history of cancer.
-> **Any change in bladder or bowel control, or numbness around the groin or inner thighs, is an emergency.**
+> **Any change in bladder or bowel control, or numbness around the groin or inner thighs, is an emergency.** {nhsback}
 
 ## Common mistakes
 - **Treating a postural variation as an injury waiting to happen.** That cause is not established.

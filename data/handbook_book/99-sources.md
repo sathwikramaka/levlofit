@@ -3,7 +3,7 @@ title: Sources
 summary: Every study, guideline and food table this Handbook cites, gathered in one list.
 
 ## Chapter overview
-Each chapter cites its sources by number where they are used, and lists them at its end. This chapter gathers all 290 of them in alphabetical order, so you can see the whole evidence base in one place.
+Each chapter cites its sources by number where they are used, and lists them at its end. This chapter gathers all 297 of them in alphabetical order, so you can see the whole evidence base in one place.
 Each chapter's evidence notes say how strong the evidence behind a finding is. Levlofit keeps a register that records, for every finding, whether it was matched against a passage in the source's own text. That review was done by an AI reviewer, not by a doctor, so health questions still belong with your doctor.
 
 ## All sources, A to Z
@@ -12,6 +12,7 @@ Each chapter's evidence notes say how strong the evidence behind a finding is. L
 - Ahtiainen JP et al. Heterogeneity in resistance training-induced muscle strength and mass responses in men and women of different ages. Age (Dordr) 2016;38(1):10. doi:10.1007/s11357-015-9870-1
 - AirNow, US Environmental Protection Agency. Air Quality Index (AQI) Basics; with the national air quality index of the Government of India, 2014.
 - Alizadeh S et al. Resistance training induces improvements in range of motion: a systematic review and meta-analysis. Sports Med 2023;53(3):707-722. doi:10.1007/s40279-022-01804-x
+- American College of Obstetricians and Gynecologists. Exercise During Pregnancy. Frequently asked questions.
 - Androulakis-Korakakis P et al. The Minimum Effective Training Dose Required for 1RM Strength in Powerlifters. Front. Sports Act. Living 2021;3:713655. doi:10.3389/fspor.2021.713655
 - Aragon AA et al. International Society of Sports Nutrition position stand: diets and body composition. J Int Soc Sports Nutr 2017;14:16. doi:10.1186/s12970-017-0174-y
 - Aune D et al. Nut consumption and risk of cardiovascular disease, total cancer, all-cause and cause-specific mortality: a systematic review and dose-response meta-analysis of prospective studies. BMC Med 2016;14(1):207. doi:10.1186/s12916-016-0730-3
@@ -179,18 +180,24 @@ Each chapter's evidence notes say how strong the evidence behind a finding is. L
 - National Center for Complementary and Integrative Health. Natural Doesn't Necessarily Mean Safer, or Better.
 - NHS. Acne. Health A to Z.
 - NHS. Back pain. Health A to Z.
+- NHS. Body dysmorphic disorder. Mental health A to Z.
 - NHS. Calories in alcohol.
 - NHS. Dehydration. Health A to Z.
 - NHS. Diet, lifestyle and medicines for IBS (irritable bowel syndrome).
 - NHS. DVT (deep vein thrombosis). Health A to Z.
+- NHS. Eating disorders: overview. Mental health A to Z.
 - NHS. Hair loss. Health A to Z.
+- NHS. Heart attack. Health A to Z.
 - NHS. Heart failure: symptoms.
+- NHS. Heart palpitations. Health A to Z.
 - NHS. Heat exhaustion and heatstroke. Health A to Z.
 - NHS. How to read food labels. Live Well.
 - NHS. Iron deficiency anaemia.
+- NHS. Joint pain. Health A to Z.
 - NHS. Knee pain. Health A to Z.
 - NHS. Leg cramps. Health A to Z.
 - NHS. Low blood sugar (hypoglycaemia). Health A to Z.
+- NHS. Missed or late periods. Health A to Z.
 - NHS. Obesity. Health A to Z.
 - NHS. Physical activity guidelines for children and young people. Live Well.
 - NHS. Shoulder pain. Health A to Z.

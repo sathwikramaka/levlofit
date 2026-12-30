@@ -48,7 +48,7 @@ Keep snacking deliberate | If losing weight, snack only if it is planned in your
 No single food makes or breaks a diet. "Superfoods" are marketing; what matters is the total over your days and weeks. A meal plan is good if it meets your calories and protein, has plenty of vegetables and fruit, and is one you will keep eating. See [[nutrition-fundamentals|Nutrition fundamentals]].
 
 ## A lifestyle, not a diet
-Keeping weight off is harder than losing it, so a diet you plan to "come off" is a weak plan. Change your normal meals a little at a time instead: one more vegetable, one more protein serving, one less sugary drink. Your favourite foods can stay; the portions and how often change. See [[sustainable-habits|Building habits that last]].
+Your appetite grows as you lose weight, so a diet you plan to "come off" is a weak plan. {polidori2016} Change your normal meals a little at a time instead: one more vegetable, one more protein serving, one less sugary drink. Your favourite foods can stay; the portions and how often change. See [[sustainable-habits|Building habits that last]].
 
 ## Estimating food you did not make
 :: steps At a restaurant, a canteen or a friend's house

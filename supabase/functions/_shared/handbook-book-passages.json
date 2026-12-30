@@ -2,6 +2,7 @@
  "generatedBy": "data/evidence/extract_claims.py --sync --builder data/handbook_book/build.py (with this folder's claims_register.csv); do not edit",
  "sources": {
   "aasm2015": "Watson NF et al. Recommended amount of sleep for a healthy adult: a joint consensus statement of the AASM and SRS. J Clin Sleep Med 2015;11(6):591-592.",
+  "acogpregnancy": "American College of Obstetricians and Gynecologists. Exercise During Pregnancy. Frequently asked questions.",
   "acsm2026": "Currier BS et al. American College of Sports Medicine position stand. Resistance training prescription for muscle function, hypertrophy, and physical performance in healthy adults: an overview of reviews. Med Sci Sports Exerc 2026;58(4):851-872. doi:10.1249/MSS.0000000000003897",
   "afonso2021": "Afonso J et al. Strength training versus stretching for improving range of motion: a systematic review and meta-analysis. Healthcare 2021;9(4):427.",
   "ahmadfuzi2017": "Ahmad Fuzi SF et al. A 1-h time interval between a meal containing iron and consumption of tea attenuates the inhibitory effects on iron absorption: a controlled trial in a cohort of healthy UK women using a stable iron isotope. The American Journal of Clinical Nutrition 2017;106(6):1413-1421. doi:10.3945/ajcn.117.161364",
@@ -173,18 +174,24 @@
   "nhsalcohol": "NHS. Calories in alcohol.",
   "nhsanaemia": "NHS. Iron deficiency anaemia.",
   "nhsback": "NHS. Back pain. Health A to Z.",
+  "nhsbdd": "NHS. Body dysmorphic disorder. Mental health A to Z.",
   "nhscramps": "NHS. Leg cramps. Health A to Z.",
   "nhsdehydration": "NHS. Dehydration. Health A to Z.",
   "nhsdvt": "NHS. DVT (deep vein thrombosis). Health A to Z.",
+  "nhseating": "NHS. Eating disorders: overview. Mental health A to Z.",
   "nhshair": "NHS. Hair loss. Health A to Z.",
+  "nhsheartattack": "NHS. Heart attack. Health A to Z.",
   "nhsheartfailure": "NHS. Heart failure: symptoms.",
   "nhsheat": "NHS. Heat exhaustion and heatstroke. Health A to Z.",
   "nhshypo": "NHS. Low blood sugar (hypoglycaemia). Health A to Z.",
   "nhsibs": "NHS. Diet, lifestyle and medicines for IBS (irritable bowel syndrome).",
   "nhsiron": "NHS. Vitamins and minerals: iron.",
+  "nhsjointpain": "NHS. Joint pain. Health A to Z.",
   "nhsknee": "NHS. Knee pain. Health A to Z.",
   "nhslabels": "NHS. How to read food labels. Live Well.",
   "nhsobesity": "NHS. Obesity. Health A to Z.",
+  "nhspalpitations": "NHS. Heart palpitations. Health A to Z.",
+  "nhsperiods": "NHS. Missed or late periods. Health A to Z.",
   "nhsshoulder": "NHS. Shoulder pain. Health A to Z.",
   "nhssprains": "NHS. Sprains and strains. Health A to Z.",
   "nhsstretch": "NHS. Stretch marks. Health A to Z.",
@@ -711,7 +718,7 @@
    "chapter": "start-here",
    "chapterTitle": "Start here: what actually matters",
    "blockType": "steps",
-   "text": "What decides your results. Train hard enough · Sets that end a few reps short of failure, on a plan that suits your level.. Progress over time · Add reps, weight or sets as you get stronger, so the work keeps asking more of you.. Eat for your goal · The right calories for losing, keeping or gaining weight, and enough protein every day.. Recover · Sleep, rest days and lighter weeks: the body adapts between sessions, not during them.. Keep going · Months and years of the four above beat any perfect plan you stop after three weeks.",
+   "text": "What decides your results. Train hard enough · Sets that end a few reps short of failure, on a plan that suits your level.. Progress over time · Add reps, weight or sets as you get stronger, so the work keeps asking more of you.. Eat for your goal · The right calories for losing, keeping or gaining weight, and enough protein every day.. Recover · Sleep, rest days and lighter weeks, so that you can do the next session well.. Keep going · Months and years of the four above beat any perfect plan you stop after three weeks.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -829,7 +836,7 @@
    "chapter": "start-here",
    "chapterTitle": "Start here: what actually matters",
    "blockType": "p",
-   "text": "People who fail often try to change everything in one week. Pick one or two changes you are sure you can keep, and add more only when those feel easy.",
+   "text": "Do not change everything in one week. Pick one or two changes you are sure you can keep, and add more only when those feel easy.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -1180,8 +1187,11 @@
    "chapter": "start-here",
    "chapterTitle": "Start here: what actually matters",
    "blockType": "list",
-   "text": "Five things decide almost everything: train hard enough, do a little more over time, eat for your goal, rest, and keep going.. Start with one or two changes you can keep, then build.. Muscle comes slowly; give any plan 2 to 3 months before judging it.. Strength training helps everyone, and cardio helps your lifting.",
-   "sources": [],
+   "text": "Five things decide almost everything: train hard enough, do a little more over time, eat for your goal, rest, and keep going.. Start with one or two changes you can keep, then build.. Muscle comes slowly; give any plan 2 to 3 months before judging it.. WHO advises strength training for all adults. Cardio adds fitness and takes little from your strength.",
+   "sources": [
+    "schumann2022",
+    "who2020"
+   ],
    "unknownSources": [],
    "chapterSources": [
     "who2020",
@@ -1195,7 +1205,7 @@
     "schumann2022",
     "gollwitzer2009"
    ],
-   "evidence": "editorial",
+   "evidence": "partly_checked",
    "clinicalReview": false,
    "claimIds": [
     "start-here:b27:items[0]",
@@ -1216,6 +1226,8 @@
     "riebe2015",
     "nhsheartfailure",
     "wattanapisit2022",
+    "nhsheartattack",
+    "nhspalpitations",
     "who2020"
    ],
    "evidence": "editorial",
@@ -1238,6 +1250,8 @@
     "riebe2015",
     "nhsheartfailure",
     "wattanapisit2022",
+    "nhsheartattack",
+    "nhspalpitations",
     "who2020"
    ],
    "evidence": "checked",
@@ -1258,6 +1272,8 @@
     "riebe2015",
     "nhsheartfailure",
     "wattanapisit2022",
+    "nhsheartattack",
+    "nhspalpitations",
     "who2020"
    ],
    "evidence": "partly_checked",
@@ -1283,6 +1299,8 @@
     "riebe2015",
     "nhsheartfailure",
     "wattanapisit2022",
+    "nhsheartattack",
+    "nhspalpitations",
     "who2020"
    ],
    "evidence": "partly_checked",
@@ -1305,6 +1323,8 @@
     "riebe2015",
     "nhsheartfailure",
     "wattanapisit2022",
+    "nhsheartattack",
+    "nhspalpitations",
     "who2020"
    ],
    "evidence": "partly_checked",
@@ -1334,6 +1354,8 @@
     "riebe2015",
     "nhsheartfailure",
     "wattanapisit2022",
+    "nhsheartattack",
+    "nhspalpitations",
     "who2020"
    ],
    "evidence": "partly_checked",
@@ -1348,15 +1370,20 @@
    "chapterTitle": "Safe to start",
    "blockType": "rows",
    "text": "Normal during training | Stop and get help. Normal during training: Muscles burning near the end of a set; Stop and get help: Chest pain, pressure or tightness. Normal during training: Breathing hard, then recovering within a minute or two; Stop and get help: Dizziness, faintness or confusion. Normal during training: Muscle soreness a day or two later; Stop and get help: A heartbeat that feels irregular or racing. Normal during training: ; Stop and get help: Sharp or sudden joint pain",
-   "sources": [],
+   "sources": [
+    "nhsheartattack",
+    "nhspalpitations"
+   ],
    "unknownSources": [],
    "chapterSources": [
     "riebe2015",
     "nhsheartfailure",
     "wattanapisit2022",
+    "nhsheartattack",
+    "nhspalpitations",
     "who2020"
    ],
-   "evidence": "editorial",
+   "evidence": "partly_checked",
    "clinicalReview": true,
    "claimIds": [
     "safety-first:b10:head",
@@ -1380,6 +1407,8 @@
     "riebe2015",
     "nhsheartfailure",
     "wattanapisit2022",
+    "nhsheartattack",
+    "nhspalpitations",
     "who2020"
    ],
    "evidence": "checked",
@@ -1400,6 +1429,8 @@
     "riebe2015",
     "nhsheartfailure",
     "wattanapisit2022",
+    "nhsheartattack",
+    "nhspalpitations",
     "who2020"
    ],
    "evidence": "editorial",
@@ -1421,6 +1452,8 @@
     "riebe2015",
     "nhsheartfailure",
     "wattanapisit2022",
+    "nhsheartattack",
+    "nhspalpitations",
     "who2020"
    ],
    "evidence": "partly_checked",
@@ -1668,7 +1701,7 @@
    "chapter": "foundations",
    "chapterTitle": "Foundations",
    "blockType": "p",
-   "text": "The result is rarely that people fail to train. They train for years while changing what they do, and never build enough uninterrupted progress in one direction to see a result. What is usually missing is not effort. It is a stable framework, and a way to tell strong claims from weak ones.",
+   "text": "It is easy to train for years while changing what you do, and never to build steady progress in one direction. This Handbook gives you two things against that: a stable framework, and a way to tell strong claims from weak ones.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [],
@@ -4304,7 +4337,7 @@
    "chapter": "gym-first-weeks",
    "chapterTitle": "Your first weeks at the gym",
    "blockType": "steps",
-   "text": "Making the first visits easier. Go at quiet hours · Mid-morning or early afternoon is calmer than 6 to 8 pm.. Arrive with a plan · Open today's session in Levlofit so you always know the next move.. Start with what you know · Machines and dumbbells first; add barbell lifts as you learn them.. Keep going back · Comfort comes from repetition: by the fourth or fifth visit it feels normal.",
+   "text": "Making the first visits easier. Go at quiet hours · Mid-morning or early afternoon is calmer than 6 to 8 pm.. Arrive with a plan · Open today's session in Levlofit so you always know the next move.. Start with what you know · Machines and dumbbells first; add barbell lifts as you learn them.. Keep going back · The place, the people and the moves become familiar one visit at a time.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -10603,7 +10636,9 @@
    "unknownSources": [],
    "chapterSources": [
     "lauersen2018",
-    "bohm2015"
+    "bohm2015",
+    "nhsjointpain",
+    "nhssprains"
    ],
    "evidence": "editorial",
    "clinicalReview": true,
@@ -10623,7 +10658,9 @@
    "unknownSources": [],
    "chapterSources": [
     "lauersen2018",
-    "bohm2015"
+    "bohm2015",
+    "nhsjointpain",
+    "nhssprains"
    ],
    "evidence": "partly_checked",
    "clinicalReview": true,
@@ -10643,7 +10680,9 @@
    "unknownSources": [],
    "chapterSources": [
     "lauersen2018",
-    "bohm2015"
+    "bohm2015",
+    "nhsjointpain",
+    "nhssprains"
    ],
    "evidence": "editorial",
    "clinicalReview": false,
@@ -10663,7 +10702,9 @@
    "unknownSources": [],
    "chapterSources": [
     "lauersen2018",
-    "bohm2015"
+    "bohm2015",
+    "nhsjointpain",
+    "nhssprains"
    ],
    "evidence": "partly_checked",
    "clinicalReview": true,
@@ -10687,7 +10728,9 @@
    "unknownSources": [],
    "chapterSources": [
     "lauersen2018",
-    "bohm2015"
+    "bohm2015",
+    "nhsjointpain",
+    "nhssprains"
    ],
    "evidence": "editorial",
    "clinicalReview": false,
@@ -10707,7 +10750,9 @@
    "unknownSources": [],
    "chapterSources": [
     "lauersen2018",
-    "bohm2015"
+    "bohm2015",
+    "nhsjointpain",
+    "nhssprains"
    ],
    "evidence": "partly_checked",
    "clinicalReview": false,
@@ -10729,7 +10774,9 @@
    "unknownSources": [],
    "chapterSources": [
     "lauersen2018",
-    "bohm2015"
+    "bohm2015",
+    "nhsjointpain",
+    "nhssprains"
    ],
    "evidence": "editorial",
    "clinicalReview": false,
@@ -10747,7 +10794,9 @@
    "unknownSources": [],
    "chapterSources": [
     "lauersen2018",
-    "bohm2015"
+    "bohm2015",
+    "nhsjointpain",
+    "nhssprains"
    ],
    "evidence": "editorial",
    "clinicalReview": false,
@@ -10766,7 +10815,9 @@
    "unknownSources": [],
    "chapterSources": [
     "lauersen2018",
-    "bohm2015"
+    "bohm2015",
+    "nhsjointpain",
+    "nhssprains"
    ],
    "evidence": "editorial",
    "clinicalReview": true,
@@ -10780,13 +10831,18 @@
    "chapterTitle": "Injury prevention",
    "blockType": "rows",
    "text": "Expected | Stop and get it checked. Expected: Muscle fatigue and burning; Stop and get it checked: Sharp or stabbing pain, or pain in one joint. Expected: Breathing hard; Stop and get it checked: Pain that worsens with each repetition. Expected: Soreness in the next days, especially after new work; Stop and get it checked: Pain at rest, or pain that wakes you at night. Expected: A movement feeling heavy; Stop and get it checked: Swelling, a joint giving way, or lost movement. Expected: Mild stiffness that eases as you warm up; Stop and get it checked: Numbness, tingling or weakness in a specific pattern",
-   "sources": [],
+   "sources": [
+    "nhsjointpain",
+    "nhssprains"
+   ],
    "unknownSources": [],
    "chapterSources": [
     "lauersen2018",
-    "bohm2015"
+    "bohm2015",
+    "nhsjointpain",
+    "nhssprains"
    ],
-   "evidence": "editorial",
+   "evidence": "partly_checked",
    "clinicalReview": true,
    "claimIds": [
     "injury-prevention:b15:head",
@@ -10807,7 +10863,9 @@
    "unknownSources": [],
    "chapterSources": [
     "lauersen2018",
-    "bohm2015"
+    "bohm2015",
+    "nhsjointpain",
+    "nhssprains"
    ],
    "evidence": "editorial",
    "clinicalReview": false,
@@ -10825,7 +10883,9 @@
    "unknownSources": [],
    "chapterSources": [
     "lauersen2018",
-    "bohm2015"
+    "bohm2015",
+    "nhsjointpain",
+    "nhssprains"
    ],
    "evidence": "editorial",
    "clinicalReview": true,
@@ -10852,7 +10912,9 @@
    "unknownSources": [],
    "chapterSources": [
     "lauersen2018",
-    "bohm2015"
+    "bohm2015",
+    "nhsjointpain",
+    "nhssprains"
    ],
    "evidence": "editorial",
    "clinicalReview": false,
@@ -10875,7 +10937,9 @@
    "unknownSources": [],
    "chapterSources": [
     "lauersen2018",
-    "bohm2015"
+    "bohm2015",
+    "nhsjointpain",
+    "nhssprains"
    ],
    "evidence": "partly_checked",
    "clinicalReview": true,
@@ -11503,6 +11567,7 @@
     "harvardplate",
     "icmrdg2024",
     "shah2025",
+    "polidori2016",
     "whodiet",
     "whosalt",
     "aune2016",
@@ -11529,6 +11594,7 @@
     "harvardplate",
     "icmrdg2024",
     "shah2025",
+    "polidori2016",
     "whodiet",
     "whosalt",
     "aune2016",
@@ -11559,6 +11625,7 @@
     "harvardplate",
     "icmrdg2024",
     "shah2025",
+    "polidori2016",
     "whodiet",
     "whosalt",
     "aune2016",
@@ -11595,6 +11662,7 @@
     "harvardplate",
     "icmrdg2024",
     "shah2025",
+    "polidori2016",
     "whodiet",
     "whosalt",
     "aune2016",
@@ -11619,6 +11687,7 @@
     "harvardplate",
     "icmrdg2024",
     "shah2025",
+    "polidori2016",
     "whodiet",
     "whosalt",
     "aune2016",
@@ -11654,6 +11723,7 @@
     "harvardplate",
     "icmrdg2024",
     "shah2025",
+    "polidori2016",
     "whodiet",
     "whosalt",
     "aune2016",
@@ -11683,6 +11753,7 @@
     "harvardplate",
     "icmrdg2024",
     "shah2025",
+    "polidori2016",
     "whodiet",
     "whosalt",
     "aune2016",
@@ -11700,20 +11771,23 @@
    "chapter": "healthy-plate",
    "chapterTitle": "The healthy plate",
    "blockType": "p",
-   "text": "Keeping weight off is harder than losing it, so a diet you plan to \"come off\" is a weak plan. Change your normal meals a little at a time instead: one more vegetable, one more protein serving, one less sugary drink. Your favourite foods can stay; the portions and how often change. See Building habits that last.",
-   "sources": [],
+   "text": "Your appetite grows as you lose weight, so a diet you plan to \"come off\" is a weak plan. Change your normal meals a little at a time instead: one more vegetable, one more protein serving, one less sugary drink. Your favourite foods can stay; the portions and how often change. See Building habits that last.",
+   "sources": [
+    "polidori2016"
+   ],
    "unknownSources": [],
    "chapterSources": [
     "harvardplate",
     "icmrdg2024",
     "shah2025",
+    "polidori2016",
     "whodiet",
     "whosalt",
     "aune2016",
     "drouin2020",
     "kohanmoo2020"
    ],
-   "evidence": "editorial",
+   "evidence": "partly_checked",
    "clinicalReview": false,
    "claimIds": [
     "healthy-plate:b14:text"
@@ -11731,6 +11805,7 @@
     "harvardplate",
     "icmrdg2024",
     "shah2025",
+    "polidori2016",
     "whodiet",
     "whosalt",
     "aune2016",
@@ -11759,6 +11834,7 @@
     "harvardplate",
     "icmrdg2024",
     "shah2025",
+    "polidori2016",
     "whodiet",
     "whosalt",
     "aune2016",
@@ -11783,6 +11859,7 @@
     "harvardplate",
     "icmrdg2024",
     "shah2025",
+    "polidori2016",
     "whodiet",
     "whosalt",
     "aune2016",
@@ -11813,6 +11890,7 @@
     "harvardplate",
     "icmrdg2024",
     "shah2025",
+    "polidori2016",
     "whodiet",
     "whosalt",
     "aune2016",
@@ -11848,6 +11926,7 @@
     "harvardplate",
     "icmrdg2024",
     "shah2025",
+    "polidori2016",
     "whodiet",
     "whosalt",
     "aune2016",
@@ -11874,6 +11953,7 @@
     "harvardplate",
     "icmrdg2024",
     "shah2025",
+    "polidori2016",
     "whodiet",
     "whosalt",
     "aune2016",
@@ -11898,6 +11978,7 @@
     "harvardplate",
     "icmrdg2024",
     "shah2025",
+    "polidori2016",
     "whodiet",
     "whosalt",
     "aune2016",
@@ -11924,6 +12005,7 @@
     "harvardplate",
     "icmrdg2024",
     "shah2025",
+    "polidori2016",
     "whodiet",
     "whosalt",
     "aune2016",
@@ -11948,6 +12030,7 @@
     "harvardplate",
     "icmrdg2024",
     "shah2025",
+    "polidori2016",
     "whodiet",
     "whosalt",
     "aune2016",
@@ -17376,7 +17459,7 @@
    "chapter": "eating-out",
    "chapterTitle": "Eating out, travel and occasions",
    "blockType": "rows",
-   "text": "What to do | How. What to do: Find the protein; How: Paneer, dal, chana, curd, eggs, chicken, fish or tofu. Restaurant meals often have plenty of energy and less protein.. What to do: Notice the oil; How: Deep-fried dishes and rich gravies usually have far more calories than tandoori, grilled, roasted or dry versions.. What to do: Count your drinks; How: Sugary drinks, juice and alcohol add calories with little fullness.. What to do: Watch portions; How: Sharing, or stopping when comfortable, often works better than deciding beforehand to eat half.. What to do: Add volume; How: A salad, raita or vegetable side can replace some richer food.",
+   "text": "What to do | How. What to do: Find the protein; How: Paneer, dal, chana, curd, eggs, chicken, fish or tofu. Choose one for every meal out.. What to do: Notice the oil; How: Deep-fried dishes and rich gravies usually have far more calories than tandoori, grilled, roasted or dry versions.. What to do: Count your drinks; How: Sugary drinks, juice and alcohol add calories with little fullness.. What to do: Watch portions; How: Sharing, or stopping when comfortable, often works better than deciding beforehand to eat half.. What to do: Add volume; How: A salad, raita or vegetable side can replace some richer food.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -17656,7 +17739,7 @@
    "chapter": "eating-out",
    "chapterTitle": "Eating out, travel and occasions",
    "blockType": "list",
-   "text": "Believing one meal matters. Over a month, it matters little.. Skipping meals beforehand. It can make you eat more overall.. Declaring a \"cheat day\". One flexible meal can grow into a whole day.. Giving up on the week after one meal. This costs far more than the meal.. Punishing yourself with exercise. Training is not a payment for food.. Forgetting drinks. They can add up quickly.. Reacting to the scale after travel. Wait for your average.",
+   "text": "Believing one meal matters. Over a month, it matters little.. Skipping meals beforehand. Eat as usual, so that you do not arrive starving.. Declaring a \"cheat day\". One flexible meal is enough.. Giving up on the week after one meal. This costs far more than the meal.. Punishing yourself with exercise. Training is not a payment for food.. Forgetting drinks. They can add up quickly.. Reacting to the scale after travel. Wait for your average.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -21937,6 +22020,8 @@
     "batsis2021",
     "merrigan2022",
     "mountjoy2023",
+    "nhsperiods",
+    "nhseating",
     "wilson2012"
    ],
    "evidence": "editorial",
@@ -21962,6 +22047,8 @@
     "batsis2021",
     "merrigan2022",
     "mountjoy2023",
+    "nhsperiods",
+    "nhseating",
     "wilson2012"
    ],
    "evidence": "partly_checked",
@@ -21986,6 +22073,8 @@
     "batsis2021",
     "merrigan2022",
     "mountjoy2023",
+    "nhsperiods",
+    "nhseating",
     "wilson2012"
    ],
    "evidence": "checked",
@@ -22012,6 +22101,8 @@
     "batsis2021",
     "merrigan2022",
     "mountjoy2023",
+    "nhsperiods",
+    "nhseating",
     "wilson2012"
    ],
    "evidence": "partly_checked",
@@ -22036,6 +22127,8 @@
     "batsis2021",
     "merrigan2022",
     "mountjoy2023",
+    "nhsperiods",
+    "nhseating",
     "wilson2012"
    ],
    "evidence": "partly_checked",
@@ -22059,6 +22152,8 @@
     "batsis2021",
     "merrigan2022",
     "mountjoy2023",
+    "nhsperiods",
+    "nhseating",
     "wilson2012"
    ],
    "evidence": "partly_checked",
@@ -22083,6 +22178,8 @@
     "batsis2021",
     "merrigan2022",
     "mountjoy2023",
+    "nhsperiods",
+    "nhseating",
     "wilson2012"
    ],
    "evidence": "partly_checked",
@@ -22108,6 +22205,8 @@
     "batsis2021",
     "merrigan2022",
     "mountjoy2023",
+    "nhsperiods",
+    "nhseating",
     "wilson2012"
    ],
    "evidence": "editorial",
@@ -22130,6 +22229,8 @@
     "batsis2021",
     "merrigan2022",
     "mountjoy2023",
+    "nhsperiods",
+    "nhseating",
     "wilson2012"
    ],
    "evidence": "editorial",
@@ -22152,6 +22253,8 @@
     "batsis2021",
     "merrigan2022",
     "mountjoy2023",
+    "nhsperiods",
+    "nhseating",
     "wilson2012"
    ],
    "evidence": "editorial",
@@ -22181,6 +22284,8 @@
     "batsis2021",
     "merrigan2022",
     "mountjoy2023",
+    "nhsperiods",
+    "nhseating",
     "wilson2012"
    ],
    "evidence": "partly_checked",
@@ -22197,7 +22302,10 @@
    "chapterTitle": "Body fat and getting lean",
    "blockType": "note",
    "text": "Stop cutting and see a clinician if. Your periods become irregular or stop.. You get a bone stress injury.. Sex drive, mood, sleep or tolerance of cold fall together over weeks of dieting.. You get ill more often, or small injuries stop healing as usual.. Your strength keeps falling even though you are training as planned.. You make more and more food rules, eating brings guilt or \"making up\" for it, or the scale decides how your day goes.. You cannot stop cutting, even after reaching your target.. None of this is a failure of discipline. See a doctor, and where eating is involved, someone who works with disordered eating.",
-   "sources": [],
+   "sources": [
+    "nhseating",
+    "nhsperiods"
+   ],
    "unknownSources": [],
    "chapterSources": [
     "helms2014",
@@ -22205,9 +22313,11 @@
     "batsis2021",
     "merrigan2022",
     "mountjoy2023",
+    "nhsperiods",
+    "nhseating",
     "wilson2012"
    ],
-   "evidence": "unreviewed",
+   "evidence": "partly_checked",
    "clinicalReview": true,
    "claimIds": [
     "body-fat-lean:b18:title",
@@ -22235,6 +22345,8 @@
     "batsis2021",
     "merrigan2022",
     "mountjoy2023",
+    "nhsperiods",
+    "nhseating",
     "wilson2012"
    ],
    "evidence": "editorial",
@@ -22259,6 +22371,8 @@
     "batsis2021",
     "merrigan2022",
     "mountjoy2023",
+    "nhsperiods",
+    "nhseating",
     "wilson2012"
    ],
    "evidence": "partly_checked",
@@ -22288,6 +22402,8 @@
     "batsis2021",
     "merrigan2022",
     "mountjoy2023",
+    "nhsperiods",
+    "nhseating",
     "wilson2012"
    ],
    "evidence": "partly_checked",
@@ -22316,6 +22432,8 @@
     "batsis2021",
     "merrigan2022",
     "mountjoy2023",
+    "nhsperiods",
+    "nhseating",
     "wilson2012"
    ],
    "evidence": "partly_checked",
@@ -22343,7 +22461,9 @@
     "schoenfeld2015",
     "alizadeh2023",
     "burke2025",
-    "cinaroglu2025"
+    "cinaroglu2025",
+    "nhsbdd",
+    "nhseating"
    ],
    "evidence": "editorial",
    "clinicalReview": false,
@@ -22366,7 +22486,9 @@
     "schoenfeld2015",
     "alizadeh2023",
     "burke2025",
-    "cinaroglu2025"
+    "cinaroglu2025",
+    "nhsbdd",
+    "nhseating"
    ],
    "evidence": "editorial",
    "clinicalReview": false,
@@ -22388,7 +22510,9 @@
     "schoenfeld2015",
     "alizadeh2023",
     "burke2025",
-    "cinaroglu2025"
+    "cinaroglu2025",
+    "nhsbdd",
+    "nhseating"
    ],
    "evidence": "editorial",
    "clinicalReview": false,
@@ -22417,7 +22541,9 @@
     "schoenfeld2015",
     "alizadeh2023",
     "burke2025",
-    "cinaroglu2025"
+    "cinaroglu2025",
+    "nhsbdd",
+    "nhseating"
    ],
    "evidence": "partly_checked",
    "clinicalReview": true,
@@ -22442,7 +22568,9 @@
     "schoenfeld2015",
     "alizadeh2023",
     "burke2025",
-    "cinaroglu2025"
+    "cinaroglu2025",
+    "nhsbdd",
+    "nhseating"
    ],
    "evidence": "editorial",
    "clinicalReview": true,
@@ -22466,7 +22594,9 @@
     "schoenfeld2015",
     "alizadeh2023",
     "burke2025",
-    "cinaroglu2025"
+    "cinaroglu2025",
+    "nhsbdd",
+    "nhseating"
    ],
    "evidence": "partly_checked",
    "clinicalReview": false,
@@ -22489,7 +22619,9 @@
     "schoenfeld2015",
     "alizadeh2023",
     "burke2025",
-    "cinaroglu2025"
+    "cinaroglu2025",
+    "nhsbdd",
+    "nhseating"
    ],
    "evidence": "partly_checked",
    "clinicalReview": false,
@@ -22513,7 +22645,9 @@
     "schoenfeld2015",
     "alizadeh2023",
     "burke2025",
-    "cinaroglu2025"
+    "cinaroglu2025",
+    "nhsbdd",
+    "nhseating"
    ],
    "evidence": "partly_checked",
    "clinicalReview": true,
@@ -22535,7 +22669,9 @@
     "schoenfeld2015",
     "alizadeh2023",
     "burke2025",
-    "cinaroglu2025"
+    "cinaroglu2025",
+    "nhsbdd",
+    "nhseating"
    ],
    "evidence": "editorial",
    "clinicalReview": false,
@@ -22557,7 +22693,9 @@
     "schoenfeld2015",
     "alizadeh2023",
     "burke2025",
-    "cinaroglu2025"
+    "cinaroglu2025",
+    "nhsbdd",
+    "nhseating"
    ],
    "evidence": "editorial",
    "clinicalReview": false,
@@ -22587,7 +22725,9 @@
     "schoenfeld2015",
     "alizadeh2023",
     "burke2025",
-    "cinaroglu2025"
+    "cinaroglu2025",
+    "nhsbdd",
+    "nhseating"
    ],
    "evidence": "partly_checked",
    "clinicalReview": false,
@@ -22613,7 +22753,9 @@
     "schoenfeld2015",
     "alizadeh2023",
     "burke2025",
-    "cinaroglu2025"
+    "cinaroglu2025",
+    "nhsbdd",
+    "nhseating"
    ],
    "evidence": "checked",
    "clinicalReview": false,
@@ -22628,7 +22770,10 @@
    "chapterTitle": "Building an aesthetic physique",
    "blockType": "note",
    "text": "Worth raising with a clinician. Checking how you look again and again through the day, or avoiding mirrors, changing rooms or photos.. Distress at missing one session, far beyond what it costs.. Training through injury or illness.. Believing you are small whatever the mirror, tape or log says.. Considering anabolic steroids. Levlofit gives no guidance on their use. Talk to a doctor.. More and more food rules, or guilt after eating.. These are treatable, and raising them is not weakness.",
-   "sources": [],
+   "sources": [
+    "nhsbdd",
+    "nhseating"
+   ],
    "unknownSources": [],
    "chapterSources": [
     "pelland2025",
@@ -22636,9 +22781,11 @@
     "schoenfeld2015",
     "alizadeh2023",
     "burke2025",
-    "cinaroglu2025"
+    "cinaroglu2025",
+    "nhsbdd",
+    "nhseating"
    ],
-   "evidence": "unreviewed",
+   "evidence": "partly_checked",
    "clinicalReview": true,
    "claimIds": [
     "aesthetic-physique:b18:title",
@@ -22665,7 +22812,9 @@
     "schoenfeld2015",
     "alizadeh2023",
     "burke2025",
-    "cinaroglu2025"
+    "cinaroglu2025",
+    "nhsbdd",
+    "nhseating"
    ],
    "evidence": "editorial",
    "clinicalReview": false,
@@ -22693,7 +22842,9 @@
     "schoenfeld2015",
     "alizadeh2023",
     "burke2025",
-    "cinaroglu2025"
+    "cinaroglu2025",
+    "nhsbdd",
+    "nhseating"
    ],
    "evidence": "editorial",
    "clinicalReview": false,
@@ -22715,7 +22866,9 @@
     "schoenfeld2015",
     "alizadeh2023",
     "burke2025",
-    "cinaroglu2025"
+    "cinaroglu2025",
+    "nhsbdd",
+    "nhseating"
    ],
    "evidence": "partly_checked",
    "clinicalReview": false,
@@ -22742,7 +22895,9 @@
     "schoenfeld2015",
     "alizadeh2023",
     "burke2025",
-    "cinaroglu2025"
+    "cinaroglu2025",
+    "nhsbdd",
+    "nhseating"
    ],
    "evidence": "partly_checked",
    "clinicalReview": false,
@@ -23355,7 +23510,8 @@
     "mahmoud2019",
     "ingram2025",
     "konrad2024",
-    "alizadeh2023"
+    "alizadeh2023",
+    "nhsback"
    ],
    "evidence": "partly_checked",
    "clinicalReview": false,
@@ -23379,7 +23535,8 @@
     "mahmoud2019",
     "ingram2025",
     "konrad2024",
-    "alizadeh2023"
+    "alizadeh2023",
+    "nhsback"
    ],
    "evidence": "partly_checked",
    "clinicalReview": true,
@@ -23402,7 +23559,8 @@
     "mahmoud2019",
     "ingram2025",
     "konrad2024",
-    "alizadeh2023"
+    "alizadeh2023",
+    "nhsback"
    ],
    "evidence": "partly_checked",
    "clinicalReview": true,
@@ -23425,7 +23583,8 @@
     "mahmoud2019",
     "ingram2025",
     "konrad2024",
-    "alizadeh2023"
+    "alizadeh2023",
+    "nhsback"
    ],
    "evidence": "partly_checked",
    "clinicalReview": true,
@@ -23448,7 +23607,8 @@
     "mahmoud2019",
     "ingram2025",
     "konrad2024",
-    "alizadeh2023"
+    "alizadeh2023",
+    "nhsback"
    ],
    "evidence": "editorial",
    "clinicalReview": true,
@@ -23471,7 +23631,8 @@
     "mahmoud2019",
     "ingram2025",
     "konrad2024",
-    "alizadeh2023"
+    "alizadeh2023",
+    "nhsback"
    ],
    "evidence": "partly_checked",
    "clinicalReview": false,
@@ -23501,7 +23662,8 @@
     "mahmoud2019",
     "ingram2025",
     "konrad2024",
-    "alizadeh2023"
+    "alizadeh2023",
+    "nhsback"
    ],
    "evidence": "partly_checked",
    "clinicalReview": false,
@@ -23528,7 +23690,8 @@
     "mahmoud2019",
     "ingram2025",
     "konrad2024",
-    "alizadeh2023"
+    "alizadeh2023",
+    "nhsback"
    ],
    "evidence": "editorial",
    "clinicalReview": false,
@@ -23543,16 +23706,19 @@
    "chapterTitle": "Posture and movement",
    "blockType": "note",
    "text": "Get it checked. Nothing in this chapter is advice about pain. If your neck or back pain lasts, see a qualified clinician instead of starting a correction programme.. Get checked promptly if pain spreads into an arm or leg, or comes with numbness, tingling or weakness.. Get checked promptly if pain follows a fall, collision or other injury.. Get checked promptly if pain wakes you at night, or no position relieves it.. Get checked promptly if pain comes with fever, unexplained weight loss or a history of cancer.. Any change in bladder or bowel control, or numbness around the groin or inner thighs, is an emergency.",
-   "sources": [],
+   "sources": [
+    "nhsback"
+   ],
    "unknownSources": [],
    "chapterSources": [
     "swain2020",
     "mahmoud2019",
     "ingram2025",
     "konrad2024",
-    "alizadeh2023"
+    "alizadeh2023",
+    "nhsback"
    ],
-   "evidence": "unreviewed",
+   "evidence": "partly_checked",
    "clinicalReview": true,
    "claimIds": [
     "posture:b13:title",
@@ -23577,7 +23743,8 @@
     "mahmoud2019",
     "ingram2025",
     "konrad2024",
-    "alizadeh2023"
+    "alizadeh2023",
+    "nhsback"
    ],
    "evidence": "partly_checked",
    "clinicalReview": true,
@@ -23603,7 +23770,8 @@
     "mahmoud2019",
     "ingram2025",
     "konrad2024",
-    "alizadeh2023"
+    "alizadeh2023",
+    "nhsback"
    ],
    "evidence": "partly_checked",
    "clinicalReview": true,
@@ -23890,6 +24058,7 @@
     "madigan2015",
     "teixeira2012",
     "merrigan2022",
+    "nhseating",
     "cinaroglu2025"
    ],
    "evidence": "editorial",
@@ -23910,6 +24079,7 @@
     "madigan2015",
     "teixeira2012",
     "merrigan2022",
+    "nhseating",
     "cinaroglu2025"
    ],
    "evidence": "editorial",
@@ -23932,6 +24102,7 @@
     "madigan2015",
     "teixeira2012",
     "merrigan2022",
+    "nhseating",
     "cinaroglu2025"
    ],
    "evidence": "partly_checked",
@@ -23954,6 +24125,7 @@
     "madigan2015",
     "teixeira2012",
     "merrigan2022",
+    "nhseating",
     "cinaroglu2025"
    ],
    "evidence": "editorial",
@@ -23977,6 +24149,7 @@
     "madigan2015",
     "teixeira2012",
     "merrigan2022",
+    "nhseating",
     "cinaroglu2025"
    ],
    "evidence": "partly_checked",
@@ -24002,6 +24175,7 @@
     "madigan2015",
     "teixeira2012",
     "merrigan2022",
+    "nhseating",
     "cinaroglu2025"
    ],
    "evidence": "editorial",
@@ -24024,6 +24198,7 @@
     "madigan2015",
     "teixeira2012",
     "merrigan2022",
+    "nhseating",
     "cinaroglu2025"
    ],
    "evidence": "partly_checked",
@@ -24047,6 +24222,7 @@
     "madigan2015",
     "teixeira2012",
     "merrigan2022",
+    "nhseating",
     "cinaroglu2025"
    ],
    "evidence": "editorial",
@@ -24069,6 +24245,7 @@
     "madigan2015",
     "teixeira2012",
     "merrigan2022",
+    "nhseating",
     "cinaroglu2025"
    ],
    "evidence": "partly_checked",
@@ -24094,6 +24271,7 @@
     "madigan2015",
     "teixeira2012",
     "merrigan2022",
+    "nhseating",
     "cinaroglu2025"
    ],
    "evidence": "editorial",
@@ -24115,6 +24293,7 @@
     "madigan2015",
     "teixeira2012",
     "merrigan2022",
+    "nhseating",
     "cinaroglu2025"
    ],
    "evidence": "editorial",
@@ -24135,6 +24314,7 @@
     "madigan2015",
     "teixeira2012",
     "merrigan2022",
+    "nhseating",
     "cinaroglu2025"
    ],
    "evidence": "editorial",
@@ -24159,6 +24339,7 @@
     "madigan2015",
     "teixeira2012",
     "merrigan2022",
+    "nhseating",
     "cinaroglu2025"
    ],
    "evidence": "editorial",
@@ -24181,6 +24362,7 @@
     "madigan2015",
     "teixeira2012",
     "merrigan2022",
+    "nhseating",
     "cinaroglu2025"
    ],
    "evidence": "partly_checked",
@@ -24196,13 +24378,15 @@
    "blockType": "note",
    "text": "Stop tracking and see a clinician if. A reading decides your mood for the day, or whether you eat.. You weigh, measure or photograph yourself more than this volume suggests, and cannot comfortably stop.. You keep checking the mirror or a body part, or avoid mirrors, changing rooms and photos.. You make more and more food rules, or eating brings guilt or \"making up\" for it.. You cannot stop cutting even after reaching your target.. Tracking should serve a decision. Nothing in this volume requires you to weigh yourself. Your training log alone is enough.",
    "sources": [
-    "cinaroglu2025"
+    "cinaroglu2025",
+    "nhseating"
    ],
    "unknownSources": [],
    "chapterSources": [
     "madigan2015",
     "teixeira2012",
     "merrigan2022",
+    "nhseating",
     "cinaroglu2025"
    ],
    "evidence": "partly_checked",
@@ -24229,6 +24413,7 @@
     "madigan2015",
     "teixeira2012",
     "merrigan2022",
+    "nhseating",
     "cinaroglu2025"
    ],
    "evidence": "partly_checked",
@@ -24254,6 +24439,7 @@
     "madigan2015",
     "teixeira2012",
     "merrigan2022",
+    "nhseating",
     "cinaroglu2025"
    ],
    "evidence": "editorial",
@@ -24277,6 +24463,8 @@
    "chapterSources": [
     "merrigan2022",
     "teixeira2012",
+    "nhsbdd",
+    "nhseating",
     "cinaroglu2025"
    ],
    "evidence": "editorial",
@@ -24296,6 +24484,8 @@
    "chapterSources": [
     "merrigan2022",
     "teixeira2012",
+    "nhsbdd",
+    "nhseating",
     "cinaroglu2025"
    ],
    "evidence": "editorial",
@@ -24315,6 +24505,8 @@
    "chapterSources": [
     "merrigan2022",
     "teixeira2012",
+    "nhsbdd",
+    "nhseating",
     "cinaroglu2025"
    ],
    "evidence": "editorial",
@@ -24339,6 +24531,8 @@
    "chapterSources": [
     "merrigan2022",
     "teixeira2012",
+    "nhsbdd",
+    "nhseating",
     "cinaroglu2025"
    ],
    "evidence": "editorial",
@@ -24359,6 +24553,8 @@
    "chapterSources": [
     "merrigan2022",
     "teixeira2012",
+    "nhsbdd",
+    "nhseating",
     "cinaroglu2025"
    ],
    "evidence": "editorial",
@@ -24385,6 +24581,8 @@
    "chapterSources": [
     "merrigan2022",
     "teixeira2012",
+    "nhsbdd",
+    "nhseating",
     "cinaroglu2025"
    ],
    "evidence": "editorial",
@@ -24404,6 +24602,8 @@
    "chapterSources": [
     "merrigan2022",
     "teixeira2012",
+    "nhsbdd",
+    "nhseating",
     "cinaroglu2025"
    ],
    "evidence": "editorial",
@@ -24425,6 +24625,8 @@
    "chapterSources": [
     "merrigan2022",
     "teixeira2012",
+    "nhsbdd",
+    "nhseating",
     "cinaroglu2025"
    ],
    "evidence": "editorial",
@@ -24448,6 +24650,8 @@
    "chapterSources": [
     "merrigan2022",
     "teixeira2012",
+    "nhsbdd",
+    "nhseating",
     "cinaroglu2025"
    ],
    "evidence": "partly_checked",
@@ -24468,12 +24672,16 @@
    "blockType": "note",
    "text": "Stop and see a clinician if. You take or check photos far more often than this chapter suggests, and cannot comfortably stop.. A photo decides your mood, or whether you eat or train.. You avoid photos, mirrors or changing rooms because of how you think you look.. You stay unhappy with images others describe as unchanged or improved.. Photos are optional. Your training log is enough by itself.",
    "sources": [
-    "cinaroglu2025"
+    "cinaroglu2025",
+    "nhsbdd",
+    "nhseating"
    ],
    "unknownSources": [],
    "chapterSources": [
     "merrigan2022",
     "teixeira2012",
+    "nhsbdd",
+    "nhseating",
     "cinaroglu2025"
    ],
    "evidence": "partly_checked",
@@ -24498,6 +24706,8 @@
    "chapterSources": [
     "merrigan2022",
     "teixeira2012",
+    "nhsbdd",
+    "nhseating",
     "cinaroglu2025"
    ],
    "evidence": "editorial",
@@ -24523,6 +24733,8 @@
    "chapterSources": [
     "merrigan2022",
     "teixeira2012",
+    "nhsbdd",
+    "nhseating",
     "cinaroglu2025"
    ],
    "evidence": "editorial",
@@ -27081,7 +27293,7 @@
    "chapter": "get-stronger",
    "chapterTitle": "Getting stronger and powerlifting",
    "blockType": "note",
-   "text": "Evidence: contested for how long to rest. One review found strength improves even with short rests, with trained lifters gaining the most from rests over 2 minutes and beginners needing only 1 to 2 minutes. The ACSM found no strength difference between rest under and over one minute.",
+   "text": "Evidence: contested for how long to rest. One review found that strength improves even with short rests. Trained lifters may need more than 2 minutes to gain the most. For beginners 1 to 2 minutes seem to be enough. The ACSM found no strength difference between rest under and over one minute.",
    "sources": [
     "acsm2026",
     "grgic2018"
@@ -29867,6 +30079,7 @@
     "mcnulty2020",
     "mottola2018",
     "who2020",
+    "acogpregnancy",
     "davenport2025",
     "lee2021"
    ],
@@ -29889,6 +30102,7 @@
     "mcnulty2020",
     "mottola2018",
     "who2020",
+    "acogpregnancy",
     "davenport2025",
     "lee2021"
    ],
@@ -29915,6 +30129,7 @@
     "mcnulty2020",
     "mottola2018",
     "who2020",
+    "acogpregnancy",
     "davenport2025",
     "lee2021"
    ],
@@ -29938,6 +30153,7 @@
     "mcnulty2020",
     "mottola2018",
     "who2020",
+    "acogpregnancy",
     "davenport2025",
     "lee2021"
    ],
@@ -29964,6 +30180,7 @@
     "mcnulty2020",
     "mottola2018",
     "who2020",
+    "acogpregnancy",
     "davenport2025",
     "lee2021"
    ],
@@ -29988,6 +30205,7 @@
     "mcnulty2020",
     "mottola2018",
     "who2020",
+    "acogpregnancy",
     "davenport2025",
     "lee2021"
    ],
@@ -30013,6 +30231,7 @@
     "mcnulty2020",
     "mottola2018",
     "who2020",
+    "acogpregnancy",
     "davenport2025",
     "lee2021"
    ],
@@ -30028,17 +30247,20 @@
    "chapterTitle": "Training as a woman",
    "blockType": "rows",
    "text": "Pregnant: usually fine | Stop and seek care. Pregnant: usually fine: Get your doctor's go-ahead first; Stop and seek care: Bleeding, or fluid that keeps leaking. Pregnant: usually fine: Walking, cycling, swimming, light lifting; Stop and seek care: Dizziness or faintness that does not settle with rest. Pregnant: usually fine: Moderate effort: you can still talk; Stop and seek care: Chest pain. Pregnant: usually fine: ; Stop and seek care: Painful regular contractions. Pregnant: usually fine: ; Stop and seek care: Breathlessness that does not settle with rest",
-   "sources": [],
+   "sources": [
+    "acogpregnancy"
+   ],
    "unknownSources": [],
    "chapterSources": [
     "refalo2025",
     "mcnulty2020",
     "mottola2018",
     "who2020",
+    "acogpregnancy",
     "davenport2025",
     "lee2021"
    ],
-   "evidence": "editorial",
+   "evidence": "partly_checked",
    "clinicalReview": true,
    "claimIds": [
     "women:b11:head",
@@ -30062,6 +30284,7 @@
     "mcnulty2020",
     "mottola2018",
     "who2020",
+    "acogpregnancy",
     "davenport2025",
     "lee2021"
    ],
@@ -30088,6 +30311,7 @@
     "mcnulty2020",
     "mottola2018",
     "who2020",
+    "acogpregnancy",
     "davenport2025",
     "lee2021"
    ],
@@ -30111,6 +30335,7 @@
     "mcnulty2020",
     "mottola2018",
     "who2020",
+    "acogpregnancy",
     "davenport2025",
     "lee2021"
    ],
@@ -30133,6 +30358,7 @@
     "mcnulty2020",
     "mottola2018",
     "who2020",
+    "acogpregnancy",
     "davenport2025",
     "lee2021"
    ],
@@ -31499,7 +31725,9 @@
    "chapterTitle": "Strong for life: training in your 50s, 60s and beyond",
    "blockType": "p",
    "text": "Muscle, power and balance fade with age unless you train them, and that loss makes a fall more likely. Training slows that loss, and older adults still gain strength. This chapter goes deeper than Training after 40.",
-   "sources": [],
+   "sources": [
+    "cruzjentoft2019"
+   ],
    "unknownSources": [],
    "chapterSources": [
     "cruzjentoft2019",
@@ -31509,7 +31737,7 @@
     "sherrington2019",
     "bauer2013"
    ],
-   "evidence": "editorial",
+   "evidence": "partly_checked",
    "clinicalReview": false,
    "claimIds": [
     "strong-for-life:b01:text"
@@ -34712,7 +34940,8 @@
     "ibrahim2020",
     "trabelsi2013",
     "triki2024",
-    "semnani2025"
+    "semnani2025",
+    "bhutani2017"
    ],
    "evidence": "editorial",
    "clinicalReview": true,
@@ -34734,7 +34963,8 @@
     "ibrahim2020",
     "trabelsi2013",
     "triki2024",
-    "semnani2025"
+    "semnani2025",
+    "bhutani2017"
    ],
    "evidence": "partly_checked",
    "clinicalReview": true,
@@ -34759,7 +34989,8 @@
     "ibrahim2020",
     "trabelsi2013",
     "triki2024",
-    "semnani2025"
+    "semnani2025",
+    "bhutani2017"
    ],
    "evidence": "partly_checked",
    "clinicalReview": true,
@@ -34781,7 +35012,8 @@
     "ibrahim2020",
     "trabelsi2013",
     "triki2024",
-    "semnani2025"
+    "semnani2025",
+    "bhutani2017"
    ],
    "evidence": "partly_checked",
    "clinicalReview": false,
@@ -34801,7 +35033,8 @@
     "ibrahim2020",
     "trabelsi2013",
     "triki2024",
-    "semnani2025"
+    "semnani2025",
+    "bhutani2017"
    ],
    "evidence": "editorial",
    "clinicalReview": false,
@@ -34825,7 +35058,8 @@
     "ibrahim2020",
     "trabelsi2013",
     "triki2024",
-    "semnani2025"
+    "semnani2025",
+    "bhutani2017"
    ],
    "evidence": "editorial",
    "clinicalReview": true,
@@ -34846,7 +35080,8 @@
     "ibrahim2020",
     "trabelsi2013",
     "triki2024",
-    "semnani2025"
+    "semnani2025",
+    "bhutani2017"
    ],
    "evidence": "editorial",
    "clinicalReview": false,
@@ -34866,7 +35101,8 @@
     "ibrahim2020",
     "trabelsi2013",
     "triki2024",
-    "semnani2025"
+    "semnani2025",
+    "bhutani2017"
    ],
    "evidence": "editorial",
    "clinicalReview": false,
@@ -34890,7 +35126,8 @@
     "ibrahim2020",
     "trabelsi2013",
     "triki2024",
-    "semnani2025"
+    "semnani2025",
+    "bhutani2017"
    ],
    "evidence": "editorial",
    "clinicalReview": false,
@@ -34910,7 +35147,8 @@
     "ibrahim2020",
     "trabelsi2013",
     "triki2024",
-    "semnani2025"
+    "semnani2025",
+    "bhutani2017"
    ],
    "evidence": "editorial",
    "clinicalReview": false,
@@ -34930,7 +35168,8 @@
     "ibrahim2020",
     "trabelsi2013",
     "triki2024",
-    "semnani2025"
+    "semnani2025",
+    "bhutani2017"
    ],
    "evidence": "editorial",
    "clinicalReview": false,
@@ -34952,7 +35191,8 @@
     "ibrahim2020",
     "trabelsi2013",
     "triki2024",
-    "semnani2025"
+    "semnani2025",
+    "bhutani2017"
    ],
    "evidence": "partly_checked",
    "clinicalReview": false,
@@ -34973,7 +35213,8 @@
     "ibrahim2020",
     "trabelsi2013",
     "triki2024",
-    "semnani2025"
+    "semnani2025",
+    "bhutani2017"
    ],
    "evidence": "editorial",
    "clinicalReview": true,
@@ -34987,15 +35228,18 @@
    "chapterTitle": "Fasting and food traditions",
    "blockType": "p",
    "text": "Go back to your normal meals the next day. A higher weight in the morning is mostly water and food still in your body. Do not skip meals to pay for it: Eating out, travel and occasions.",
-   "sources": [],
+   "sources": [
+    "bhutani2017"
+   ],
    "unknownSources": [],
    "chapterSources": [
     "ibrahim2020",
     "trabelsi2013",
     "triki2024",
-    "semnani2025"
+    "semnani2025",
+    "bhutani2017"
    ],
-   "evidence": "editorial",
+   "evidence": "partly_checked",
    "clinicalReview": false,
    "claimIds": [
     "fasting-and-festivals:b20:text"
@@ -35013,7 +35257,8 @@
     "ibrahim2020",
     "trabelsi2013",
     "triki2024",
-    "semnani2025"
+    "semnani2025",
+    "bhutani2017"
    ],
    "evidence": "partly_checked",
    "clinicalReview": true,
@@ -36433,7 +36678,7 @@
    "chapter": "gym-equipment",
    "chapterTitle": "The gym floor, explained",
    "blockType": "list",
-   "text": "Rack. A frame that holds the bar at the height you need for squats and presses. Set the hooks a little below your shoulders, so that you lift the bar up and out, not on your toes.. Safety bars. Two strong bars on the rack that catch the weight if you cannot stand up. Set them just below your lowest position, and try them with an empty bar.. Bench. Flat for a bench press. Raised at the head end, it is an incline bench, which moves work to the upper chest and shoulders.. Smith machine. A bar that runs on rails, so it cannot tip. It is steady and easy to learn. The rails carry part of the balance, so your numbers there differ from a free bar.",
+   "text": "Rack. A frame that holds the bar at the height you need for squats and presses. Set the hooks a little below your shoulders, so that you lift the bar up and out, not on your toes.. Safety bars. Two strong bars on the rack that catch the weight if you cannot stand up. Set them just below your lowest position, and try them with an empty bar.. Bench. Flat for a bench press. Raised at the head end, it is an incline bench, which people use for the upper chest and shoulders.. Smith machine. A bar that runs on rails, so it cannot tip. It is steady and easy to learn. The rails carry part of the balance, so your numbers there differ from a free bar.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [],

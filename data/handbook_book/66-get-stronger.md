@@ -11,7 +11,7 @@ Heavy loads build more maximal strength than light loads. {schoenfeld2017l}
 > For strength, the ACSM points to weights of 80% of your best lift or more, for two to three sets, at least two sessions a week. Do the main lift first in the session. Going to failure was not needed. {acsm2026}
 In small trials, experienced powerlifters still got stronger on about 3 to 6 heavy sets a week for each lift. {androulakis2021} Those were very few men, so read it as "a short week still counts", not as a target.
 > evidence: Evidence: contested for how long to rest
-> One review found strength improves even with short rests, with trained lifters gaining the most from rests over 2 minutes and beginners needing only 1 to 2 minutes. {grgic2018} The ACSM found no strength difference between rest under and over one minute. {acsm2026}
+> One review found that strength improves even with short rests. Trained lifters may need more than 2 minutes to gain the most. For beginners 1 to 2 minutes seem to be enough. {grgic2018} The ACSM found no strength difference between rest under and over one minute. {acsm2026}
 In practice, rest long enough that your next heavy set is a good one. That is often 2 minutes or more on the big lifts.
 
 ## The main lifts

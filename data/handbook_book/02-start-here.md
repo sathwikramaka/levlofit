@@ -16,7 +16,7 @@ Fitness looks complicated because there is so much advice. Results come from a s
 Train hard enough | Sets that end a few reps short of failure, on a plan that suits your level.
 Progress over time | Add reps, weight or sets as you get stronger, so the work keeps asking more of you.
 Eat for your goal | The right calories for losing, keeping or gaining weight, and enough protein every day.
-Recover | Sleep, rest days and lighter weeks: the body adapts between sessions, not during them.
+Recover | Sleep, rest days and lighter weeks, so that you can do the next session well.
 Keep going | Months and years of the four above beat any perfect plan you stop after three weeks.
 ::
 Everything else (exact exercises, meal timing, supplements, gadgets) changes results far less. Spending your energy on details while the basics slip is the most common way to stall. See [[progressive-overload|Progressive overload]] and [[nutrition-fundamentals|Nutrition fundamentals]].
@@ -30,7 +30,7 @@ Great for health and mood. | Needs a clear programme, and progress you can measu
 Both are good. Levlofit builds a training plan, because that is how bodies change on purpose. If you only want to be active, any movement you enjoy counts. For health, add up to 150 minutes a week and do something for your muscles on 2 days. {who2020} See [[general-fitness|General fitness and heart health]].
 
 ## Start smaller than you think
-People who fail often try to change everything in one week. Pick one or two changes you are sure you can keep, and add more only when those feel easy.
+Do not change everything in one week. Pick one or two changes you are sure you can keep, and add more only when those feel easy.
 :: steps A first month that sticks
 Week 1 | Train on two fixed days. Keep sessions short. Add one glass of water each morning.
 Week 2 | Same days. Add vegetables to one meal a day.
@@ -77,4 +77,4 @@ Motivation comes and goes. Habits and a plan carry you on the days it does not s
 - Five things decide almost everything: train hard enough, do a little more over time, eat for your goal, rest, and keep going.
 - Start with one or two changes you can keep, then build.
 - Muscle comes slowly; give any plan 2 to 3 months before judging it.
-- Strength training helps everyone, and cardio helps your lifting.
+- WHO advises strength training for all adults. {who2020} Cardio adds fitness and takes little from your strength. {schumann2022}

@@ -45,13 +45,13 @@ This whole table is taste, not measurement. It would change with the viewer, the
 > evidence: Evidence: emerging, from few studies
 > Muscle dysmorphia is a disorder of how you see your body: you cannot stop thinking that you are not muscular enough. Signs are too much exercise, rigid dieting and checking your body often. A review of ten studies found that people with stronger signs also had somewhat more thoughts and habits that they could not stop. The signs were more common in people who use steroids than in those who do not. {cinaroglu2025}
 > warn: Worth raising with a clinician
-> Checking how you look again and again through the day, or avoiding mirrors, changing rooms or photos.
+> Checking how you look again and again through the day, or avoiding mirrors, changing rooms or photos. {nhsbdd}
 > Distress at missing one session, far beyond what it costs.
 > Training through injury or illness.
 > Believing you are small whatever the mirror, tape or log says.
 > Considering anabolic steroids. Levlofit gives no guidance on their use. Talk to a doctor.
-> More and more food rules, or guilt after eating.
-> These are treatable, and raising them is not weakness.
+> More and more food rules, or guilt after eating. {nhseating}
+> These are treatable, and raising them is not weakness. {nhsbdd}
 
 ## What changes a physique
 | Priority | Where it is covered |

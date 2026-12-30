@@ -30,7 +30,7 @@ Rest 90 sec | Sit or walk for a minute and a half, then start the next round.
 ## Racks and benches
 - **Rack.** A frame that holds the bar at the height you need for squats and presses. Set the hooks a little below your shoulders, so that you lift the bar up and out, not on your toes.
 - **Safety bars.** Two strong bars on the rack that catch the weight if you cannot stand up. Set them just below your lowest position, and try them with an empty bar.
-- **Bench.** Flat for a bench press. Raised at the head end, it is an incline bench, which moves work to the upper chest and shoulders.
+- **Bench.** Flat for a bench press. Raised at the head end, it is an incline bench, which people use for the upper chest and shoulders.
 - **Smith machine.** A bar that runs on rails, so it cannot tip. It is steady and easy to learn. The rails carry part of the balance, so your numbers there differ from a free bar.
 > warn: Bench press alone
 > Do not press a heavy bar alone without safety bars or a helper. If you must, use dumbbells or a machine, which you can put down.

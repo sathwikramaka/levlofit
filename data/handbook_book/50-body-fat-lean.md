@@ -41,13 +41,13 @@ This table is a rough habit of speaking about men, not a measurement. Women carr
 > The International Olympic Committee calls this Relative Energy Deficiency in Sport. It harms the health and performance of women and men who eat too little for the exercise they do. {mountjoy2023}
 > That statement is about athletes, so it is used here for its warning signs, not for numbers about you.
 > warn: Stop cutting and see a clinician if
-> Your periods become irregular or stop.
+> Your periods become irregular or stop. {nhsperiods}
 > You get a bone stress injury.
 > Sex drive, mood, sleep or tolerance of cold fall together over weeks of dieting.
 > You get ill more often, or small injuries stop healing as usual.
 > Your strength keeps falling even though you are training as planned.
-> You make more and more food rules, eating brings guilt or "making up" for it, or the scale decides how your day goes.
-> You cannot stop cutting, even after reaching your target.
+> You make more and more food rules, eating brings guilt or "making up" for it, or the scale decides how your day goes. {nhseating}
+> You cannot stop cutting, even after reaching your target. {nhseating}
 > None of this is a failure of discipline. See a doctor, and where eating is involved, someone who works with disordered eating.
 **A physique goal is not a good enough reason to keep up a deficit that is causing these signs.**
 

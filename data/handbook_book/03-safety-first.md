@@ -25,9 +25,9 @@ These come from the screening guidance of the American College of Sports Medicin
 
 ## Normal, or a reason to stop
 | Normal during training | Stop and get help |
-| Muscles burning near the end of a set | Chest pain, pressure or tightness |
-| Breathing hard, then recovering within a minute or two | Dizziness, faintness or confusion |
-| Muscle soreness a day or two later | A heartbeat that feels irregular or racing |
+| Muscles burning near the end of a set | Chest pain, pressure or tightness {nhsheartattack} |
+| Breathing hard, then recovering within a minute or two | Dizziness, faintness or confusion {nhspalpitations} |
+| Muscle soreness a day or two later | A heartbeat that feels irregular or racing {nhspalpitations} |
 | | Sharp or sudden joint pain |
 
 ## Start low

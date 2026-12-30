@@ -3,7 +3,7 @@ title: Strong for life: training in your 50s, 60s and beyond
 summary: Why muscle and power fade with age, how strength, power and balance training slow it, and how much protein helps.
 
 ## Chapter overview
-Muscle, power and balance fade with age unless you train them, and that loss makes a fall more likely. Training slows that loss, and older adults still gain strength. This chapter goes deeper than [[over-40|Training after 40]].
+Muscle, power and balance fade with age unless you train them, and that loss makes a fall more likely. {cruzjentoft2019} Training slows that loss, and older adults still gain strength. This chapter goes deeper than [[over-40|Training after 40]].
 
 ## Why muscle matters with age
 > evidence: Evidence: a joint statement of experts
