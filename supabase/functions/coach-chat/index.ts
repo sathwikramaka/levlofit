@@ -695,7 +695,7 @@ export default {
     // Asking to train another day: the rest days later this week, as the app sent them, may be offered.
     const moveFrom = session && isMoveTalk(message) && session.restDays.length ? session : null;
     // Asking to log a meal: foods from their own diary that fit their diet may be offered. Optional read.
-    const mealOffer = isMealLogTalk(message)
+    const mealOffer = isMealLogTalk(message) && !menuAsk(message)
       ? await ctx.supabase.from('food_log').select('food_code, foods(name)').eq('user_id', uid).order('created_at', { ascending: false }).limit(200)
         .then((r: { data: unknown; error: unknown }) => (r.error ? null : loggableFoods(diaryFoods((r.data ?? []) as Record<string, unknown>[]), terms)))
       : null;
