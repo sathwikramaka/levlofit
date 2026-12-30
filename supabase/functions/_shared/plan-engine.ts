@@ -565,6 +565,10 @@ const OTHER_WORD_TAGS: Record<string, string[]> = {
   gluten: ['wheat', 'barley', 'rye', 'oats'], coeliac: ['wheat', 'barley', 'rye', 'oats'], celiac: ['wheat', 'barley', 'rye', 'oats'], wheat: ['wheat'], oats: ['oats'], oat: ['oats'],
   fish: ['fish'], prawn: ['shellfish'], prawns: ['shellfish'], shrimp: ['shellfish'], shellfish: ['shellfish'], crab: ['shellfish'],
   chicken: ['poultry'], mutton: ['meat'], meat: ['meat'],
+  // Indian names in English letters; "atta" is not here, because jowar atta holds no wheat.
+  ...Object.fromEntries(['mungfali', 'mungphali', 'moongfali', 'moongphali', 'singdana', 'shengdana'].map((w) => [w, ['peanut']])),
+  badam: ['tree_nut'], kaju: ['tree_nut'], akhrot: ['tree_nut'], pista: ['tree_nut'], doodh: ['dairy'], anda: ['egg'], ande: ['egg'],
+  gehun: ['wheat'], gehu: ['wheat'], maida: ['wheat'], machli: ['fish'], machhli: ['fish'], jhinga: ['shellfish'],
 };
 
 /** Food-group tags named by the person's own exclusion words ("milk", "no dairy please" -> dairy). */

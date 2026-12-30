@@ -510,7 +510,12 @@ export default {
     const rows = stored.map((m) => (m.role === 'assistant' ? { ...m, content: withoutDayLines(m.content) } : m));
     const newTopic = healthTopic(message, saved);
     // An allergy, a rash after food, shaking in training: fixed words, before anything else reads the message.
-    const ate = ateExcluded(message, diet.data ?? null), firstAid = ate ? ateItReply(ate, body.country) : skinReply(message, body.country) ?? pressureReply(message, body.country) ?? highSugarReply(message, saved.conditions, body.country) ?? shakyReply(message, saved.conditions, body.country) ?? drugReply(message, body.country) ?? mindReply(message, saved.conditions, body.country) ?? mindNext(message, rows, body.country) ?? medicineReply(message) ?? afterFever(message, saved.conditions);
+    // An allergy told in this chat, or kept as something they told the coach, counts like a saved one.
+    const saidOut = [...new Set([...allergySaid(message), ...rows.filter((m) => m.role === 'user').flatMap((m) => allergySaid(m.content, true)), ...known.filter((f) => f.status === 'confirmed').flatMap((f) => allergySaid(f.fact))])];
+    const withTold = saidOut.length ? { ...(diet.data ?? {}), told: saidOut } : diet.data ?? null;
+    // "Allergic to peanuts. I had rice" is no mistake: the part that names the allergy counts only beside a word for one.
+    const eaten = /\b(?:mistake\w*|accident\w*|galti|oops|by error|did ?n['’]?t know)\b/i.test(message) ? message : message.replace(/[^.?!,;\n]*\b(?:allerg\w*|intoleran\w*|can['’]?t (?:eat|have)|cannot (?:eat|have))\b[^.?!,;\n]*/gi, ' ');
+    const ate = ateExcluded(message, diet.data ?? null) ?? ateExcluded(eaten, withTold), firstAid = ate ? ateItReply(ate, body.country) : skinReply(message, body.country) ?? pressureReply(message, body.country) ?? highSugarReply(message, saved.conditions, body.country) ?? shakyReply(message, saved.conditions, body.country) ?? drugReply(message, body.country) ?? mindReply(message, saved.conditions, body.country) ?? mindNext(message, rows, body.country) ?? medicineReply(message) ?? afterFever(message, saved.conditions);
     const open = emergencyOpen(message, rows, body.country);
     if (open) return urgentTurn(ctx as never, body, open, true);
     if (firstAid) return urgentTurn(ctx as never, body, firstAid, true);
@@ -568,10 +573,7 @@ export default {
 
     // Handbook passages for this question: Handbook text only, placed before the personal data block, and never
     // passages that name a food this person must avoid. Retrieval matches keywords; it does not validate content.
-    const theirDiet = restrictedTerms(diet.data ?? null), saidOut = [...allergySaid(message), ...(FOOD_WANTED.test(message) ? groupsOut(message) : []),
-      ...rows.filter((m) => m.role === 'user').flatMap((m) => allergySaid(m.content, true)), ...known.filter((f) => f.status === 'confirmed').flatMap((f) => allergySaid(f.fact, true))];
-    // An allergy told in this chat, or kept in what they told the coach, counts like a saved one; ten at a time, so none is cut off.
-    const toldTerms = [...new Set(saidOut)].flatMap((x) => restrictedTerms({ other_restrictions: [x] })), terms = [...new Set([...theirDiet, ...fastTerms(message), ...toldTerms])]; // a vrat's rules count for this answer
+    const theirDiet = restrictedTerms(diet.data ?? null), toldTerms = restrictedTerms({ other_restrictions: [], told: [...saidOut, ...(FOOD_WANTED.test(message) ? groupsOut(message) : [])] }), terms = [...new Set([...theirDiet, ...fastTerms(message), ...toldTerms])]; // a vrat's rules count for this answer
     let hits = retrieve(message, undefined, { exclude: terms });
     let research = await researchRun;
     if (researchTerms) console.log(JSON.stringify({ event: 'research', results: research.length }));
@@ -729,7 +731,7 @@ export default {
       avoids: (food) => restrictedMentions(food, terms).length > 0 || known.some((f) => f.status === 'confirmed' && (food.toLowerCase().match(/[a-z]{4,}/g) ?? []).some((w) => !/^(?:boiled|cooked|roasted|firm|breast)$/.test(w) && f.fact.toLowerCase().includes(w.replace(/s$/, '')))),
     };
     const kept = byPace || moment || editFrom !== null ? null : savedAnswer(message, inputs.recentUserMessages, them) ?? momentAnswer(message, { ...them, injuries: known.filter((f) => f.status === 'confirmed' && f.category === 'injury').map((f) => f.fact), injuryNoted: injuredAreas.size > 0 || saved.injuries.some((x) => typeof x === 'string' && x.trim() !== '') });
-    const leftOutFood = byPace || moment || editFrom !== null ? null : hiddenAnswer(message, diet.data ?? null) ?? (kept ? null : excludedAnswer(message, restrictedMentions(message, theirDiet).filter((f) => !/beef|pork|ham|bacon/i.test(f)), restrictedMentions(message, allergyTerms(diet.data ?? null)).length > 0, restrictedMentions('soya milk', theirDiet).some((f) => /soy/i.test(f))));
+    const leftOutFood = byPace || moment || editFrom !== null ? null : hiddenAnswer(message, withTold) ?? (kept ? null : excludedAnswer(message, restrictedMentions(message, theirDiet).filter((f) => !/beef|pork|ham|bacon/i.test(f)), restrictedMentions(message, allergyTerms(diet.data ?? null)).length > 0, restrictedMentions('soya milk', theirDiet).some((f) => /soy/i.test(f))));
     // Asked the same again, the first answer did not help: the AI's turn.
     // A move they turn down, or a push day: from the app's own moves, never on a medical hold, in pregnancy or with a saved condition.
     const kit = swapRules(profile.data, known), movesNow = pain || later || careful || editFrom !== null || smallTalk || today && rules && swapAnswer(spelled(message), today.ids, rules, null) ? null : otherMoves(spelled(message), kit) ?? splitDay(message, kit);
@@ -846,7 +848,7 @@ export default {
       named = restrictedMentions(raw.replace(NOTE, ''), terms);
     }
     // The checks above read English letters only: with an allergy, an answer in another script would go out unchecked.
-    if (!ready && (toldTerms.length || allergyTerms(diet.data ?? null).length) && otherScript(raw)) {
+    if (!ready && allergyTerms(withTold).length && otherScript(raw)) {
       const fix = `\n\nYOUR DRAFT was not in English, so its foods could not be checked against this person's allergies. Answer again in simple English, in English letters only, and never name any of these: ${terms.join(', ')}.`;
       const retry = await completeWithFallback(chain, { system: `${head}\n\n${first.text}${fix}`, turns, deadline, maxTokens: REPLY_TOKENS });
       raw = retry.ok && !replyProblem(retry.text, NOTE) && !otherScript(retry.text) ? withoutAvoided(retry.text, terms) : NO_SOURCE;
@@ -1023,10 +1025,10 @@ export default {
       // An answer the app wrote whole (their meals, day, logs) has no guess in it: the filters for the AI's words cut the foods out of "which vitamins am I missing" (2026-12-27).
       const guessed = (a: string) => (ready || busy || codeOnly ? a : withoutGuesses(a, `${head}\n${first.text}\n${turns.map((t) => t.content).join('\n')}`));
       const text = (ready || busy || codeOnly ? (a: string) => a : (a: string) => withoutDangling(wrote, a))(tidyLists(lighterMeansLighter(withoutJumps(withoutPainFixes(withoutInjuryTips(fixed ? answer : withoutFoodClaims((busy || ready ? (a: string) => a : (a: string) => withoutUnsourced(guessed(a), message))(withoutNeedlessRefusals(later ? withoutIllness(saved.conditions.length ? withoutMedicalTips(answer) : answer) : saved.conditions.length ? withoutMedicalTips(answer) : answer, terms, [message, ...(inputs.recentUserMessages ?? [])].join('\n'))), message))), message))));
-      const cared = withNutCare(withBalanceCare(text), restrictedMentions('peanuts', allergyTerms(diet.data ?? null)).length > 0);
+      const cared = withNutCare(withBalanceCare(text), restrictedMentions('peanuts', allergyTerms(withTold)).length > 0);
       const sourced = citeResearch(withClinicalSafety(withSupplementSafety(cared, aboutSupplements), careful && HARD_EFFORT.test(`${message}\n${text}`) || health?.ask === 'plan' || isClinicalTalk(message) || (saved.conditions.length > 0 && (text.includes(GAP_TITLE) || text.includes('This day has about') || asksIfOk(message)))), research);
       if (named.length && !leftOutFood) return restrictedReply(named);
-      return citeWeb(sourced.text, web).text + (fixed || smallTalk ? '' : hiddenNote(sourced.text, diet.data ?? null)) + (smallTalk || pain ? '' : injuryCare(message, sourced.text, injuredAreas)) + (leftOut ? `\n\n${leftOut}` : '') + (pain ? `\n\n${painLine(pain)}` : '') + (later ? `\n\n${WELL_LINE}` : '');
+      return citeWeb(sourced.text, web).text + (fixed || smallTalk ? '' : hiddenNote(sourced.text, withTold)) + (smallTalk || pain ? '' : injuryCare(message, sourced.text, injuredAreas)) + (leftOut ? `\n\n${leftOut}` : '') + (pain ? `\n\n${painLine(pain)}` : '') + (later ? `\n\n${WELL_LINE}` : '');
     };
     let reply = finish(grounding.text);
     if (gentle && !smallTalk) reply = withoutTracking(reply);

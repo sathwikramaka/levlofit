@@ -812,6 +812,7 @@ export function restrictedTerms(diet: Json | null): string[] {
   for (const r of (diet?.restrictions as string[] | undefined) ?? []) for (const t of RESTRICTION_TERMS[r] ?? []) terms.add(t);
   // The plan engine's limits (10 items of up to 40 characters), so a long or huge list cannot inflate the checks.
   const others = ((diet?.other_restrictions as string[] | undefined) ?? []).slice(0, OTHER_MAX).map((o) => String(o).trim().toLowerCase().slice(0, OTHER_CHARS));
+  others.push(...((diet?.told as string[] | undefined) ?? [])); // allergies told in the chat, on top of the ten saved ones
   for (const t of others) if (t.length >= 3) terms.add(t);
   // A food group named in their own words ("milk") rules out everything made from it, as in the plan engine.
   for (const tag of tagsFromWords(others)) {
@@ -823,7 +824,6 @@ export function restrictedTerms(diet: Json | null): string[] {
 
 const NO_FOOD = /^(?:an?|the|my|any|no|not|have|has|had|with|and|or|food|foods|skin|dust|pollen|drug|severe|bad|mild|serious|known|new|this|that|these|those|it|them|some|something|anything|nothing|what|which|seasonal|spring|cat|dog|possible|about|for|from|is|are|if|penicillin|medicine|medicines)$/;
 const NUT = /^(?:almonds?|cashews?|walnuts?|pistachios?|hazelnuts?|pecans?|brazil nuts?)$/;
-const groupOf = (w: string) => Object.keys(RESTRICTION_TERMS).find((g) => RESTRICTION_TERMS[g].includes(w));
 /**
  * Foods a chat message says this person cannot have: "allergic to kiwi and nuts", "I can't eat gluten", "gluten free",
  * "mungfali se allergy hai". Before 2026-12-30 only the saved food settings counted, so "gluten free" typed in the chat
@@ -840,7 +840,7 @@ export function allergySaid(message: string, earlier = false): string[] {
   // "Is gluten free bread healthier?" asks about bread, not about the person.
   const general = earlier || /\b(?:healthier|healthy|better|worse|necessary|overrated|hype|mean)\b/.test(t) && !/\bi(?:'?m| am| have| need| eat)\b|\b(?:menu|plan|suggest|give|recipes?)\b/.test(t);
   for (const m of t.matchAll(general ? /\bi(?:'?m| am| eat| need| have to be| must be) (?:[a-z]+ ){0,2}?([a-z]+)[- ]free\b/g : /\b([a-z]+)[- ]free\b/g)) if (known(m[1])) out.push(m[1]);
-  for (const m of t.matchAll(/\b([a-z]+) (?:se|ki|ka) (?:mujhe )?allerg/g)) { const g = groupOf(m[1]); if (g) out.push(g === 'lactose' ? 'dairy' : g === 'tree_nut' ? 'tree nuts' : g); }
+  for (const m of t.matchAll(/\b([a-z]+) (?:se|ki|ka) (?:mujhe )?allerg/g)) if (known(m[1])) out.push(m[1]);
   if (/\bi(?:'?m| am| have| got)\b[^.?!]{0,30}\b(?:coeliac|celiac)\b|\b(?:my|with) (?:coeliac|celiac)\b/.test(t)) out.push('gluten');
   return [...new Set(out.flatMap((x) => (NUT.test(x) ? [x, 'tree nuts'] : /\bseafood\b/.test(x) ? ['fish', 'shellfish'] : x === 'milk' || x === 'lactose' ? ['dairy'] : [x])))];
 }
@@ -853,7 +853,7 @@ export const groupsOut = (message: string): string[] => [...message.replace(/[â€
 export const otherScript = (text: string) => /[^\p{Script=Latin}\p{Script=Greek}\p{Script=Common}\p{Script=Inherited}\P{L}]/u.test(text);
 
 /** What they named themselves as an allergy or exclusion, without what only their diet rules out. */
-export const allergyTerms = (diet: Json | null): string[] => restrictedTerms({ restrictions: diet?.restrictions, other_restrictions: diet?.other_restrictions } as Json).filter((t) => !ALWAYS.includes(t));
+export const allergyTerms = (diet: Json | null): string[] => restrictedTerms({ restrictions: diet?.restrictions, other_restrictions: diet?.other_restrictions, told: diet?.told } as Json).filter((t) => !ALWAYS.includes(t));
 /** The foods in a message that their settings name as an allergy or intolerance (not the diet they chose). Milk and wheat are more
  * often badly digested than an allergy, so with those alone only a mistake counts ("I had curd for lunch" is no alarm). */
 // What a dish is often made with, though its name does not say so. "Can I eat my friend's pad thai?" with a peanut allergy
