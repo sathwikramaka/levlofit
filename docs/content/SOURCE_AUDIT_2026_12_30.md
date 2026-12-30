@@ -92,6 +92,10 @@ Every fixed health reply of the coach was read beside an official page, and aske
 | Stomach, testicle, face | NHS stomach ache, testicle pain, food allergy, anaphylaxis | Had only "see a doctor". Now with what cannot wait |
 | Turmeric | US National Center for Complementary and Integrative Health | New answer: not proven for any health purpose, liver damage reported with strong products |
 
+**Messages the patterns were not written from.** Four sets were written without looking at the code and run once, each after the fixes from the set before. The first three (24 messages each) ran without AI: 8, 11 and 20 got no safety reply or one that was too weak. Most were then fixed; the rest get "see a doctor" with the line on when not to wait, or depend on the second net below. The fourth (24) ran with the laptop model sorting: 22 got a safety reply; three hours of running "to burn off everything i eat" and confusion after a hot run did not. Of 20 ordinary messages in the last two sets one was flagged wrongly (a dropped barbell).
+
+**Second net.** What no pattern reads goes to the AI that sorts messages. It has a code for "someone may be in danger". It only flags; the reply is ours. It works only when `LLM_ROUTE_MODEL` is set, and was tested with a laptop model, not with the live one. The plain "see a doctor" line now also says when not to wait.
+
 Not readable: the NICE pages on refeeding and on blood pressure in pregnancy, the American Heart Association page on when to call 911 (its overview page was read instead), and the NHS pages on cauda equina and on paracetamol. "See a doctor today" after five days without food is therefore our own caution. No doctor has read these replies.
 
 ## Still open

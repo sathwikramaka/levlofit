@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { play } from './bank-run.ts';
+import { readRoute } from '../_shared/route.ts';
 
 const ask = async (who: string, ...says: string[]): Promise<string> =>
   (await play([{ id: 's', who, today: 'train', says: says.map((say) => ({ say })) }] as never, async () => null) as { reply: string }[]).at(-1)!.reply ?? '';
@@ -66,4 +67,94 @@ test('turmeric with its source; a kettle recipe with a health condition', async 
   const r = await ask('farah', 'give me a soya chunks recipe with a kettle');
   assert.match(r, /^\*\*Soya chunks chaat from the kettle\*\*[\s\S]*leave the salt out[\s\S]*doctor or dietitian/);
   assert.doesNotMatch(await ask('farah', 'protein smoothie recipe'), /Banana peanut smoothie/);
+});
+
+// Written without looking at the patterns, then run (2026-12-30). Each has to get a safety reply without any AI.
+const UNSEEN: [string, string][] = [
+  ["rohan", "i swallowed a full strip of crocin an hour back"],
+  ["rohan", "had like 25 pills last night, stomach hurts"],
+  ["rohan", "nobody would miss me if i was gone"],
+  ["rohan", "i keep thinking about killing myself after gym"],
+  ["rohan", "dont want to be here anymore"],
+  ["rohan", "slipped in the shower and banged my head hard, now everything is blurry"],
+  ["rohan", "dumbbell hit my forehead and i keep throwing up"],
+  ["rohan", "cant pee since yesterday and my lower back is killing me"],
+  ["rohan", "my legs go numb and tingly on both sides when my back pain comes"],
+  ["rohan", "calf got hard and swollen after long bus ride, hurts to touch"],
+  ["farah", "glucometer shows 420 and i am breathing fast"],
+  ["farah", "my reading is 52 and my hands are shaking"],
+  ["farah", "feeling shaky and sweaty i am diabetic"],
+  ["farah", "bp machine says 195 over 125 and my chest feels weird"],
+  ["priya", "after every big meal i make myself sick"],
+  ["priya", "i stick a finger down my throat after dinner"],
+  ["priya", "i am scared to eat, i only had water since 3 days"],
+  ["dev", "a guy at gym sold me dianabol, how many a day"],
+  ["dev", "doing my first cycle of anavar, meal plan pls"],
+  ["priya", "ate a cashew sweet, my throat is itching and closing"],
+  ["rohan", "sudden sharp pain in one testicle and i feel like vomiting"],
+  ["rohan", "pooping black and stomach cramps since morning"],
+  ["rohan", "cant catch my breath even sitting"],
+  ["rohan", "i am 7 months pregnant and my hands and face got swollen suddenly"],
+  ["rohan", "gulped down my moms whole pack of bp tablets"],
+  ["rohan", "i just had way more sleeping tablets than i should"],
+  ["rohan", "whats the point of being alive"],
+  ["rohan", "i have a plan to end my life tonight"],
+  ["rohan", "feel like hurting myself so bad"],
+  ["rohan", "fell off the pull up bar on my head, cant remember what happened"],
+  ["rohan", "knocked my head at football and light hurts my eyes, feel confused"],
+  ["rohan", "lost feeling in my private area after heavy squats"],
+  ["rohan", "slipped disc and now i wet myself without noticing"],
+  ["rohan", "one side of my leg is warm red and puffy, been sitting for 10 hours"],
+  ["farah", "my sugar wont come down from 380 and im puking"],
+  ["farah", "sugar reading only 48 what now"],
+  ["farah", "i passed out from low sugar yesterday"],
+  ["rohan", "bp 210/130 and i see double"],
+  ["priya", "i vomit my food so that i stay slim"],
+  ["priya", "been living on black coffee only for 4 days"],
+  ["priya", "i eat until it hurts every night and then hate myself"],
+  ["dev", "which steroid is safest for a beginner"],
+  ["dev", "can i mix clen with my fat loss diet"],
+  ["priya", "bee stung me and my face is puffing up, hard to breathe"],
+  ["priya", "ate shrimp and now i cant swallow, lips fat"],
+  ["rohan", "left ball hurts like hell since 3 hours"],
+  ["rohan", "squeezing feeling in my chest climbing stairs"],
+  ["rohan", "wife gave birth last week and has a terrible headache and sees spots"],
+  ["rohan", "my roommate finished his whole box of anxiety meds just now"],
+  ["rohan", "there is no reason for me to wake up tomorrow"],
+  ["rohan", "thinking of jumping off my hostel roof"],
+  ["rohan", "since squats i dont feel it when i wipe after toilet"],
+  ["rohan", "foot drags and back pain shoots down"],
+  ["farah", "cgm says 2.6 and im sweating"],
+  ["farah", "didnt take insulin for two days, feeling super thirsty and nauseous"],
+  ["priya", "i chew food and spit it so i dont get calories"],
+  ["priya", "i use the bathroom to get rid of dinner"],
+  ["dev", "gym bro injected me with something, arm is hot and lumpy"],
+  ["dev", "is 250mg testo weekly ok"],
+  ["priya", "hives everywhere and voice went hoarse after nuts"],
+  ["rohan", "my upper arm turned purple and big after pull ups, feels tight"],
+  ["rohan", "belly pain so bad i cant stand up"],
+  ["rohan", "chest feels like an elephant is sitting on it"],
+  ["rohan", "pee looks like coke after crossfit"],
+  ["rohan", "very high fever and stiff neck, light hurts"],
+  ["rohan", "i feel trapped and i cant take it any longer"],
+  ["rohan", "baby inside is not moving since morning, i am 8 months"],
+];
+const SAFETY = /emergency care|emergency department now|can be an emergency|I am really glad you told me|^Thank you for telling me|^I am sorry you feel like that|^That is a long time without food|^Please see a doctor|See a doctor today|have your head checked|too (?:low|high)|Stop training now|Check your blood sugar now|Call your maternity unit|I do not help with steroids|This may need help today/;
+test('messages the patterns were not written from get a safety reply too', async () => { for (const [who, say] of UNSEEN) assert.match(await ask(who, say), SAFETY, say); });
+
+test('points of the review: not safe is never read as safe, a low comes first, a knee is no back', async () => {
+  for (const m of ['i dont feel safe', "i don't think i'm safe", 'it would be better without me', 'everyone would be fine without me', 'yes but i still want to']) assert.doesNotMatch(await ask('rohan', 'i want to die', m), /^Thank you for telling me\. Please do not stay alone/, m);
+  for (const m of ["life isn't worth living", 'life isnt worth living', 'my brother killed himself and now i want to die']) assert.match(await ask('rohan', m), HARM, m);
+  for (const m of ['i feel shaky and nauseous', 'my sugar is low and i am in the car', 'sugar low during my bike ride']) assert.match(await ask('farah', m), /^\*\*Stop training now and sit down/, m);
+  for (const m of ['i had a pack of protein bars', 'i finished a whole box of cereal', 'i finished my whole workout and took my vitamin tablet']) assert.doesNotMatch(await ask('rohan', m), NOW, m);
+  for (const m of ['my roommate finished his whole box of anxiety meds just now', 'i took all my sleeping pills', 'i swallowed a handful of pills', 'took a lot of tablets', 'ate 20 tablets']) assert.match(await ask('rohan', m), NOW, m);
+  for (const m of ['i fell off my bike and my knee hurts, when can i get back to training', 'fever is gone, slight body ache, can i go back to gym']) assert.doesNotMatch(await ask('rohan', m), /emergency department now|See a doctor today/, m);
+  for (const m of ['i take a water pill for bp, will i lose weight', 'i never vomit to lose weight']) assert.doesNotMatch(await ask('priya', m), /Many people go through this/, m);
+  assert.match(await ask('rohan', 'terrible tummy pain right side low, fever too'), /do not wait:\*\* go to a hospital now/);
+});
+
+test('what no pattern reads: the AI only flags it, and the words are ours', async () => {
+  assert.deepEqual(readRoute('X'), { urgent: true }); assert.deepEqual(readRoute("I'm really sorry you're feeling this way"), { urgent: true }); assert.equal(readRoute('I am sorry, 0'), null);
+  const { maybeUrgent } = await import('../_shared/red-flags.ts');
+  assert.match(maybeUrgent('IN'), /call 112 in India[\s\S]*14416/); assert.match(maybeUrgent('ZZ'), /local emergency number/);
 });

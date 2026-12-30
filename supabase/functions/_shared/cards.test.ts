@@ -90,9 +90,9 @@ test('blood pressure and walking: the steps come with the doctor line, never wit
   for (const m of ['my bp is 160/100, how much can i walk', 'high bp and dizzy when i walk', 'can i walk after my bp tablets']) assert.equal(stepsLine(m), '', m);
 });
 test('the AI names a topic, the engine answers: only a number of the list counts, and the message still decides what fits', () => {
-  assert.ok(ROUTE_RULES.length < 10500, `the topic list has to fit the free limit: ${ROUTE_RULES.length}`);
+  assert.ok(ROUTE_RULES.length < 10900, `the topic list has to fit the free limit: ${ROUTE_RULES.length}`);
   const at = (id: string) => TOPIC_CARDS.findIndex((c) => c.id === id) + 1, pick = (id: string) => TOPIC_CARDS[at(id) - 1];
-  assert.deepEqual(readRoute(` **${at('comeback')}** `), { card: pick('comeback') }); assert.deepEqual(readRoute('S knee'), { sore: 'knee' }); assert.deepEqual(readRoute('W knee'), { fear: 'knee' }); assert.equal(readRoute('W heart'), null); assert.equal(readRoute('F rice carbs', 'swap my fried samosa for low carb'), null, 'the food has to be one they wrote');
+  assert.deepEqual(readRoute(` **${at('comeback')}** `), { card: pick('comeback') }); assert.deepEqual(readRoute('S knee'), { sore: 'knee' }); assert.deepEqual(readRoute('X'), { urgent: true }); assert.deepEqual(readRoute('W knee'), { fear: 'knee' }); assert.equal(readRoute('W heart'), null); assert.equal(readRoute('F rice carbs', 'swap my fried samosa for low carb'), null, 'the food has to be one they wrote');
   assert.deepEqual(readRoute('F rice > quinoa calories', 'rice ko quinoa से replace'), { swap: 'Swap rice for quinoa with fewer calories' }); assert.deepEqual(readRoute('F cheese lower calories', 'my cheese'), { swap: 'Swap cheese for something with fewer calories' }); assert.deepEqual(readRoute('F rice carbs'), { swap: 'Swap rice for something with fewer carbs' }); assert.deepEqual(readRoute('M full body'), { moves: 'full body' });
   for (const no of ['0', '999', 'S heart', 'Eat less and train more.', '12 or 14', '', 'S']) assert.equal(readRoute(no), null, no);
   assert.ok(routed(pick('comeback'), 'yoga till 2020, now a part time job, how do i start back', who())?.sure);

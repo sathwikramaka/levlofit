@@ -39,7 +39,7 @@ import { kitWords, movesFor, realLife, reworded, saidPain } from '../_shared/rea
 import { momentAnswer } from '../_shared/moments.ts';
 import { dayPlan } from '../_shared/day-plan.ts';
 import { goalsAnswer, againAnswer, dayGaps, foodToday, withPlannedMeal, mealChange, noMorePaneer, excludedAnswer, THAT, AFTER_TOO, WARM_ASK, bare, instead, listLead, MESS_ASK, ROTI_ASK, ROTI_LEAD, recallAnswer, savedAnswer, dayAsk, type Them, type Simple, simpleQuestion, extraNote } from '../_shared/no-ai.ts';
-import { harmNext, LOCKED_BY_CHAT, lockFlags, asksIfOk, cookedNotDry, HARD_EFFORT, withBalanceCare, withNutCare, easeSore, fixTotals, lighterMeansLighter, isClinicalTalk, personalNote, bareCommands, plainNames, solidsInGrams, soreMuscles, soreRule, stripLabels, tidyLists, withoutDangling, withoutGuesses, withoutFoodClaims, withoutUnsourced, withoutWaterRates, SUPPLEMENT_SAFETY_LINE, ateItReply, shakyReply, pressureReply, drugReply, mindReply, mindNext, mindTalk, MIND_RULE, withoutTracking, highSugarReply, worried, skinReply, urgentReply, withClinicalSafety, withoutInjuryTips, withoutJumps, withoutLessProtein, withoutOrphans, withoutPainFixes, withoutMedicalTips, withSupplementSafety } from '../_shared/red-flags.ts';
+import { harmNext, maybeUrgent, LOCKED_BY_CHAT, lockFlags, asksIfOk, cookedNotDry, HARD_EFFORT, withBalanceCare, withNutCare, easeSore, fixTotals, lighterMeansLighter, isClinicalTalk, personalNote, bareCommands, plainNames, solidsInGrams, soreMuscles, soreRule, stripLabels, tidyLists, withoutDangling, withoutGuesses, withoutFoodClaims, withoutUnsourced, withoutWaterRates, SUPPLEMENT_SAFETY_LINE, ateItReply, shakyReply, pressureReply, drugReply, mindReply, mindNext, mindTalk, MIND_RULE, withoutTracking, highSugarReply, worried, skinReply, urgentReply, withClinicalSafety, withoutInjuryTips, withoutJumps, withoutLessProtein, withoutOrphans, withoutPainFixes, withoutMedicalTips, withSupplementSafety } from '../_shared/red-flags.ts';
 import { checkLimits, LIMITS, outdatedApp, rateRefusal } from '../_shared/rate.ts';
 import {
   allowedEquipment, injuryAreas, asksLighter, isLaterThisWeek, isLighterTalk, isMoveTalk, moveAnswer, WHICH_DAY, isSwapTalk, LIGHTER_BLOCK, LIGHTER_LINE, moveBlock, MOVE_LINE, MOVES, parseToday,
@@ -365,7 +365,7 @@ async function assess(
     const read = await toEnglish(theirs.map((t) => t.content), { chain: llm.chain, second: second(), deadline: Math.min(llm.deadline, Date.now() + READ_MS) });
     if (read.includes(null)) return Response.json({ reply: englishOnly(country), done: false, levels: null });
     theirs.forEach((t, i) => { t.content = read[i] ?? t.content; });
-    const last = input.turns.at(-1), urgent = last?.role === 'user' ? urgentReply(last.content, country) : null;
+    const last = input.turns.at(-1), urgent = last?.role === 'user' ? fixedWords(last.content, input.turns.slice(0, -1).reverse(), country) : null;
     if (urgent) return Response.json({ reply: urgent, done: false, levels: null });
     if (input.turns.some((t) => t.role === 'user' && urgentReply(t.content))) input.body.healthFlag = true;
   }
@@ -395,6 +395,10 @@ async function assess(
   return Response.json({ reply, done: result.levels !== null, levels: result.levels });
 }
 
+/** The coach's fixed safety words for the level chat, which knows no saved condition. [rows] newest first. */
+const fixedWords = (said: string, rows: { role: string; content: string }[], country?: unknown): string | null => urgentReply(said, country) ?? harmNext(said, rows, country) ?? emergencyOpen(said, rows, country) ?? skinReply(said, country) ?? pressureReply(said, country)
+  ?? highSugarReply(said, [], country) ?? shakyReply(said, [], country) ?? drugReply(said, country) ?? mindReply(said, [], country);
+
 export default {
   fetch: withSupabase({ auth: 'user' }, async (req, ctx) => {
     if (req.method !== 'POST') return fail(405, 'Method not allowed');
@@ -414,7 +418,7 @@ export default {
     const lastSaid = parseAssess(body?.assess)?.turns.at(-1);
     // The level chat has the same fixed words as the coach (safety recheck 2026-12-30).
     const levelSaid = lastSaid?.role === 'user' ? lastSaid.content : '', before = parseAssess(body?.assess)?.turns.slice(0, -1).reverse() ?? [];
-    const urgentLevel = levelSaid ? urgentReply(levelSaid, body?.country) ?? harmNext(levelSaid, before, body?.country) ?? emergencyOpen(levelSaid, before, body?.country) ?? skinReply(levelSaid, body?.country) ?? pressureReply(levelSaid, body?.country) ?? highSugarReply(levelSaid, [], body?.country) ?? shakyReply(levelSaid, [], body?.country) ?? drugReply(levelSaid, body?.country) ?? mindReply(levelSaid, [], body?.country) : null;
+    const urgentLevel = levelSaid ? fixedWords(levelSaid, before, body?.country) : null;
     if (urgentLevel) return Response.json({ reply: urgentLevel, done: false, levels: null });
     const outdated = outdatedApp(req);
     if (outdated) return outdated;
@@ -964,7 +968,9 @@ export default {
     if (loosen) ready = fixed = loosen;
     if (routeModel && (unanswered || guessed) && !teen && !loosen && !mealOffer && lighterDay === null && !askedPlanChange(message) && !kept && !leftOutFood) {
       const picked = await completeWithFallback([{ ...cfg, model: routeModel, maxRetries: 0 }], { system: ROUTE_RULES, turns: [{ role: 'user', content: message }], temperature: 0, maxTokens: 800, deadline: Math.min(deadline, Date.now() + ROUTE_MS) });
-      const to = picked.ok ? readRoute(picked.text, message) : null, answer = !to ? null : 'day' in to ? loadedCheckins?.facts.foodHold || loadedCheckins?.facts.pregnant || loadedCheckins?.facts.medicalHold ? null : dayFor(0) : 'meal' in to ? loadedCheckins?.facts.foodHold || loadedCheckins?.facts.pregnant || careful && saved.conditions.includes('kidney') ? null : mealAnswer(message, to.meal, figures, foodSheet().limits, null) : 'swap' in to ? loadedCheckins?.facts.foodHold || loadedCheckins?.facts.pregnant ? null : okFood(to.swap, figures, foodSheet().limits) ?? dishPart(to.swap, figures, foodSheet().limits) ?? closeSwap(to.swap, figures, foodSheet().limits) ?? sameJob(to.swap, figures, foodSheet().limits) ?? needSwap(to.swap, figures, foodSheet().limits) : 'fear' in to || 'sore' in to && !feared && onlyFeared(message) ? noFear || !mayFear(message) ? null : worry ?? worryCoach('fear' in to ? to.fear : (to as { sore: string }).sore, message) : 'sore' in to ? feared ? worry : stiffCoach(message, to.sore) ?? painCoach(soreAt(to.sore), message) : 'form' in to ? ((a) => (a ? `${a}${liftNotes(to.form, message)}` : null))(savedAnswer(`How do I do a ${to.form}?`, [], them)) : 'moves' in to ? movesFor(`${message}. Which exercises for my ${to.moves}?`, whoAsks) ?? movesFor(`Which exercises are best for my ${to.moves}?${kitWords(message)}`, whoAsks) : (() => { const d = routed(to.card, message, whoAsks); return d ? decided(d) : unfit(to.card, whoAsks); })();
+      const to = picked.ok ? readRoute(picked.text, message) : null;
+      if (to && 'urgent' in to) { console.log(JSON.stringify({ event: 'route', ok: true, hit: true, urgent: true })); return urgentTurn(ctx as never, body, maybeUrgent(body.country), true); }
+      const answer = !to ? null : 'day' in to ? loadedCheckins?.facts.foodHold || loadedCheckins?.facts.pregnant || loadedCheckins?.facts.medicalHold ? null : dayFor(0) : 'meal' in to ? loadedCheckins?.facts.foodHold || loadedCheckins?.facts.pregnant || careful && saved.conditions.includes('kidney') ? null : mealAnswer(message, to.meal, figures, foodSheet().limits, null) : 'swap' in to ? loadedCheckins?.facts.foodHold || loadedCheckins?.facts.pregnant ? null : okFood(to.swap, figures, foodSheet().limits) ?? dishPart(to.swap, figures, foodSheet().limits) ?? closeSwap(to.swap, figures, foodSheet().limits) ?? sameJob(to.swap, figures, foodSheet().limits) ?? needSwap(to.swap, figures, foodSheet().limits) : 'fear' in to || 'sore' in to && !feared && onlyFeared(message) ? noFear || !mayFear(message) ? null : worry ?? worryCoach('fear' in to ? to.fear : (to as { sore: string }).sore, message) : 'sore' in to ? feared ? worry : stiffCoach(message, to.sore) ?? painCoach(soreAt(to.sore), message) : 'form' in to ? ((a) => (a ? `${a}${liftNotes(to.form, message)}` : null))(savedAnswer(`How do I do a ${to.form}?`, [], them)) : 'moves' in to ? movesFor(`${message}. Which exercises for my ${to.moves}?`, whoAsks) ?? movesFor(`Which exercises are best for my ${to.moves}?${kitWords(message)}`, whoAsks) : (() => { const d = routed(to.card, message, whoAsks); return d ? decided(d) : unfit(to.card, whoAsks); })();
       if (once(answer)) ready = fixed = answer;
       if (ready && to && 'day' in to) codeDraft = answer; // finished: weighed again as if an AI wrote it, it lost the kcal they asked for
       console.log(JSON.stringify({ event: 'route', ok: picked.ok, hit: !!to, used: !!ready }));
