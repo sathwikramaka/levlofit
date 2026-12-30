@@ -846,7 +846,7 @@ export default {
     const wantKcal = askedKcal(message, inputs.recentUserMessages ?? []), kcalNow = Number(nutrition.energyKcal) || 0;
     const byPace = wantKcal && kcalNow ? kcalAnswer(plan.data.input, kcalNow, wantKcal) : null;
     // A crash diet, or paying back a big meal: the plan's own numbers and words from code, so no rule below rewrites them.
-    const moment = byPace ? null : birthAnswer(message) ?? conditionDietAnswer(message, Number(nutrition.proteinG) || null) ?? crashAnswer(message, kcalNow, (plan.data.plan as { timeline?: { weightChange?: { kgPerWeek?: unknown } } } | null)?.timeline?.weightChange?.kgPerWeek, gaining) ?? overateAnswer(message, gaining)
+    const moment = byPace ? null : (!pain && !later && editFrom === null && (wantsDay || askedKcal(message, []) !== null) ? teenAnswer(message) : null) ?? birthAnswer(message) ?? conditionDietAnswer(message, Number(nutrition.proteinG) || null) ?? crashAnswer(message, kcalNow, (plan.data.plan as { timeline?: { weightChange?: { kgPerWeek?: unknown } } } | null)?.timeline?.weightChange?.kgPerWeek, gaining) ?? overateAnswer(message, gaining)
       ?? fastAnswer(message, saved.conditions.length > 0, theirDiet)
       ?? fastTrainAnswer(message, turns.slice(0, -1).filter((t) => t.role === 'user').slice(-2).map((t) => t.content), saved.conditions.length > 0 || !!loadedCheckins?.facts.medicalHold || !!loadedCheckins?.facts.pregnant) ?? (saved.conditions.includes('diabetes') ? null : eventAnswer(message, gaining, terms, (diet.data as { diet_type?: unknown } | null)?.diet_type === 'non_vegetarian'))
       ?? (loadedCheckins?.facts.medicalHold || loadedCheckins?.facts.foodHold || loadedCheckins?.facts.pregnant ? null : weightJumpAnswer(message, String((plan.data.input as { weightGoal?: unknown } | null)?.weightGoal ?? ''), saved.conditions.length > 0))
@@ -921,9 +921,9 @@ export default {
       const setTo = plan.data.input ? askedPlanChange(message) : null;
       const write = (draft: string) => (smallTalk || isLocked ? draft : ownSession(draft, sessionAsk, sheet.week, localDay, false, asPlanned, session !== null, injuredAreas, inputs.lifts ?? []));
       const PROBE = 'Keep going with steady effort and enjoy it.', dropped = write(PROBE);
-      const replaced = (today && rules && !injuredAreas.size && !careful && swapAnswer(spelled(message), today.ids, rules, null)) // with an injury the AI picks the move that spares it
+      const replaced = !wantsDay && ((today && rules && !injuredAreas.size && !careful && swapAnswer(spelled(message), today.ids, rules, null)) // with an injury the AI picks the move that spares it
          || (!isFoodTalk(message) && moveAnswer(spelled(message), session, stored.find((m) => m.role === 'assistant')?.content.includes(WHICH_DAY) ?? false, null))
-        || (setTo && checkPlanChange(plan.data.input, setTo.field, setTo.value, settings).ok) || (!smallTalk && !dropped.includes(PROBE) && !isFoodTalk(message));
+        || (setTo && checkPlanChange(plan.data.input, setTo.field, setTo.value, settings).ok) || (!smallTalk && !dropped.includes(PROBE) && !isFoodTalk(message)));
       simple = replaced ? null : asksCarbs(message, saved.conditions) ? { kind: 'figures', about: message, wants: /so I will not say yes or no/ } : simpleQuestion(message, inputs.recentUserMessages);
       // Their session with an injury, or a food their settings exclude, needs the AI's words and the checks on them.
       // With a health matter only the plain figure of a food needs no more than the food data.

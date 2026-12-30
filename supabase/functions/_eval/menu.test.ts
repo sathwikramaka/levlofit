@@ -118,3 +118,9 @@ test('blood pressure: 160/110 is severe in pregnancy, 180/120 for everyone else'
   assert.equal(pressureReply('my bp is 165/112'), null);
   assert.match(pressureReply('my bp is 182/112') ?? '', /very high reading/);
 });
+
+test('someone who writes that they are 16 gets no diet, and a gym session in the message does not take the menu away', async () => {
+  const young = (await ask('arjun', "hi, i'm 16, i need a 2000 calorie day menu with 100g protein")).text;
+  assert.match(young, /adults of 18 and over/); assert.doesNotMatch(young, /This day has about/);
+  assert.match((await ask('priya', "i'm a 28yo nurse, need a 1800 calorie, 120g protein day plan for the office, no pork or beef, can i add a quick 20min gym session before lunch?")).text, /This day has about/);
+});
