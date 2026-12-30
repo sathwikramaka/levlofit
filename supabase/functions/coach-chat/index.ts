@@ -690,7 +690,7 @@ export default {
     // Asking for an easier day with today's session sent: the model may propose a lighter session (stored as a proposal).
     const session = isLocked ? null : parseToday(body.today, Date.now()); // locked: no swap, lighter or moved session either
     const today = session && (isSwapTalk(message) || isSwapTalk(spelled(message))) ? session : null;
-    const lighterDay = session && isLighterTalk(message) && !(SHORT_SLEEP.test(message) && !/\b(?:today|tonight|last night|yesterday|slept)\b/i.test(message)) ? session.day : null; // how they live, not today
+    const lighterDay = session && !menuAsk(message) && isLighterTalk(message) && !(SHORT_SLEEP.test(message) && !/\b(?:today|tonight|last night|yesterday|slept)\b/i.test(message)) ? session.day : null; // how they live, not today
     const rules = today ? swapRules(profile.data, known) : null;
     // Asking to train another day: the rest days later this week, as the app sent them, may be offered.
     const moveFrom = session && isMoveTalk(message) && session.restDays.length ? session : null;
