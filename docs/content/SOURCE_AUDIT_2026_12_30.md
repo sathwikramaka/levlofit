@@ -17,7 +17,7 @@ Owner decision: everything in the app and its engine rests on a proven source, n
 | Engine `r_bulk_rate`, `r_gain_rate` | Coaching | Same values | Iraki 2019 |
 | Engine `r_maintain` | Coaching | Same values | Spiering 2021; Bickel 2011 |
 | Engine `r_deload` | Coaching | Same value; athletes do it every 5.6 weeks on average, the trigger is still partly ours | Rogerson 2024, 10.1186/s40798-024-00691-y |
-| Coffee before bed (coach, Handbook 35 and 91) | About 6 hours | About 9 hours for a cup of coffee, about 13 for a pre-workout drink | Gardiner 2023, 10.1016/j.smrv.2023.101764 (24 studies) |
+| Coffee before bed (coach, supplements, Handbook 35 and 91) | About 6 hours | About 9 hours for a cup of coffee, about 13 for a pre-workout drink | Gardiner 2023, 10.1016/j.smrv.2023.101764 (24 studies) |
 | Walking to 5 km (coach, Handbook 78) | 8 to 10 weeks | 9 weeks or longer | NHS Couch to 5K |
 | "Am I strong" (coach, Handbook 87) | 27 target figures of our own | What 1 in 10 contest lifters reach, called a ceiling, not a target | van den Hoek 2024, 10.1016/j.jsams.2024.07.005 |
 | Before a test of your best lift (coach, Handbook 79) | Last heavy single 7 to 10 days before; 60 to 70% in the last week | Fewer sets, weights stay heavy, rest before the test | Travis 2020 |
@@ -44,7 +44,10 @@ Owner decision: everything in the app and its engine rests on a proven source, n
 - Tofu on 6 or 7 days without meat, fish and milk: it brings the calcium. A vegan week at 1,550 kcal falls from 109% to 58% of the average need without it.
 - Meal planner needs: ICMR-NIN 2020. Fibre from 25 g: WHO 2023. Cooking oil: ICMR-NIN 2024.
 
-- Ready answers and everyday answers of the coach: every figure was paired with the source it names. 35 of those papers were opened again (abstract, one full text). None contradicts the answer. Not confirmed: Shojaa 2020 and Wiecha 2025 (the search did not bring them up).
+- Ready answers and everyday answers of the coach: every figure was paired with the source it names. 35 of those papers were opened again (abstract, one full text). None contradicts the answer. Shojaa 2020 was read in full in the earlier paper reading; Wiecha 2025 was not opened.
+
+- The app's evidence page and the hybrid page (`training_evidence.dart`, `hybrid_rules.dart`): read line by line. Their studies are the ones in `PAPER_READING_NOTES.md`, most read in full; lines without a study say "our own".
+- `moments.ts`, `health.ts`, `no-ai.ts`, `reviews.ts`: every line with a figure or a study was read. The few research claims name a study or say that nothing is proven; the rest is how-to or our own setting.
 
 ## Our own settings, labelled as ours
 
@@ -55,7 +58,7 @@ Owner decision: everything in the app and its engine rests on a proven source, n
 ## Still open
 
 - Handbook: lines in our own words that carry a figure or an effect word were all read. The interval formats (endurance), the middle row of the set ranges (muscle toolkit) and the size of the calorie cut (10 to 20%) are our own choice and say so.
-- Coach: the figures in `checkins.ts`, `moments.ts`, `health.ts` and `no-ai.ts` were listed and read, not each matched to a paper.
 - Ready answers: papers other than the 35 above were not opened again in this check.
-- App screens: `training_evidence.dart` and `hybrid_rules.dart` name their studies, not opened again in this check.
-- Red-flag texts and `supplements.json`: not checked.
+- `supplements.json`: read in full, each entry names an official fact sheet or a review. Its limits were not compared with the NIH pages today, because that site refuses automated reading.
+- Red-flag texts: not checked in this round. They send people to a doctor or the emergency number.
+- `checkins.ts`: how-to and our own settings; read, not matched line by line.
