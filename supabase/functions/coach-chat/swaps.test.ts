@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { allergyNamed, allergySaid, dietSaid, restrictedTerms } from '../_shared/coach-context.ts';
-import { closeSwap, dishPart, foodFacts, insteadAnswer, moneySaid, needSwap, oilFor, type Person, swapNeed, swapsFat } from '../_shared/food-facts.ts';
+import { buildFood, closeSwap, dayDraft, dishPart, foodFacts, insteadAnswer, moneySaid, needSwap, oilFor, type Person, swapNeed, swapsFat } from '../_shared/food-facts.ts';
 import { FOOD_ROWS } from '../_eval/live-replies.ts';
 
 const facts = foodFacts(FOOD_ROWS);
@@ -123,4 +123,17 @@ test('only the food is read as the allergy', () => {
   assert.deepEqual(allergyNamed('allergic to soy, need a protein swap'), ['soy']);
   assert.deepEqual(allergyNamed('allergic to milk, want a low carb swap'), ['dairy']);
   assert.deepEqual(allergyNamed('allergic to kiwi and sesame'), ['kiwi', 'sesame']);
+});
+
+test('new set 2026-12-30: refused food ends at the question, a named swap leads, rajma is weighed as rajma, energy is filled', () => {
+  const lim = (message: string, o: Parameters<typeof person>[0] = {}) => ({ soyaCap: 50, proteinG: 110, kcal: 1700, message, person: person({ said: [message], ...o }) });
+  const say = (message: string, o: Parameters<typeof person>[0] = {}) => closeSwap(message, facts, lim(message, o)) ?? needSwap(message, facts, lim(message, o)) ?? '';
+  assert.match(say("low on budget, can't have beef, can i replace bhindi masala with a protein-rich dal option that's cheaper?", { diet: 'non_vegetarian', lowBudget: true }), /cooked dal/);
+  assert.match(say('i am vegan, my usual poha is pricey. any cheap dal-based breakfast that is high protein?', { diet: 'vegan', lowBudget: true }), /in place of the poha[^]*(?:gram flour|chickpeas|chana)/);
+  assert.match(say('i usually eat rajma, any cheaper swap with more protein?'), /Before: 150 g boiled rajma/);
+  assert.match(say('can i swap paneer tikka for tofu tikka, lower carbs, same protein'), /Yes, that works[^]*- \*\*200 g firm tofu/);
+  assert.match(say('swap chicken tikka masala for something lower carbs, maybe paneer curry', { diet: 'non_vegetarian', restrictions: ['lactose'] }), /outside your food settings, so I left it out[^]*gravy/);
+  const m = 'full day menu, 2000 kcal, 90 g protein', l = { ...lim(m, { lowBudget: false }), kcal: 2000, proteinG: 90, fill: true };
+  const day = buildFood(dayDraft(m, facts, l as never)!, facts, l as never);
+  assert.ok(Number(/This day has about ([\d,]+) kcal/.exec(day)![1].replace(',', '')) >= 1880, day);
 });

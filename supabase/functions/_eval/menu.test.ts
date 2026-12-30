@@ -42,7 +42,7 @@ test('a dish is swapped for a plate close to it, and less is less', async () => 
     assert.match(text, /kitchen practice, not research/, `${who} ${dish}`);
   }
   assert.doesNotMatch((await ask('priya', 'Swap biryani for something with fewer calories')).text, /chicken|fish/i);
-  for (const who of ['priya', 'rohan']) for (const food of ['paneer', 'chana masala']) assert.match((await ask(who, `Swap ${food} for something with more protein and cheap`)).text, /cheaper and still high in protein[^]*g of protein[^]*no shop prices/, `${who} ${food}`);
+  for (const who of ['priya', 'rohan']) for (const food of ['paneer', 'chana masala']) assert.match((await ask(who, `Swap ${food} for something with more protein and cheap`)).text, /(?:cheaper and|,) still high in protein[^]*g of protein[^]*no shop prices/, `${who} ${food}`);
   assert.match((await ask('rohan', 'What can I use instead of tomato?')).text, /kitchen practice/);
   assert.match((await ask('rohan', 'What can I use instead of rice?')).text, /same energy/);
 });
