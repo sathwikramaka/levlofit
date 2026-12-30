@@ -294,7 +294,7 @@ test('3.6 the easy run adds a training day, which raises the energy target throu
 test('3.13 strength plus running: a beginner trains both, two and two, and only then the usual rule', () => {
   const run = (days: number, extra: Partial<PlanInput> = {}) => generatePlan({ ...base, daysPerWeek: days, goals: [g('strength', 'none'), g('running', 'advanced')], ...extra });
   const p = run(5);
-  assert.equal(p.engineVersion, '3.19.0');
+  assert.equal(p.engineVersion, '3.19.1');
   assert.equal(p.phase.id, 'foundation');
   assert.deepEqual(p.goals.map((x) => [x.status, x.sessionsPerWeek]), [['active', 2], ['active', 2]]); // the lower of the two levels sets the week
   assert.equal(p.trainingDaysPerWeek, 4);

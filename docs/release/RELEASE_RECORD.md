@@ -2,6 +2,15 @@
 
 One row per check of what users actually get. Add a new dated section for every release; never edit an old one. Older entries name paths from before docs were sorted into folders (2026-11-07); see `docs/README.md`.
 
+## 2026-12-30: server-only allergy fix for 1.3.2, generate-plan (function list version 81) and coach-chat (126) (owner-approved: check of the live files, both deploys)
+
+- Deployed from `levlo/allergy-fix-1.3.2` at `d14cc5f` (cut from tag v1.3.2) with `supabase functions deploy --use-api`, generate-plan (engine 3.14.1) first. Before, all downloaded live files equalled v1.3.2; afterwards they equal the commit. Signed-out calls answer 401, the browser pre-check 204. The other functions, the database, the secrets, the app and the website are unchanged.
+- Why: only allergies saved in the food settings counted, not one typed in the chat. On the 1.3.2 code "mungfali se allergy hai" got 30 g of peanuts, "gluten free" oats and muesli, "allergic to nuts" muesli.
+- New for users: an allergy told in the chat, or kept as a confirmed fact, counts like a saved one, also for the first-aid and "check first" replies; nuts cover peanuts, gluten covers corn flakes, coeliac means gluten; Indian food names in English letters are read; with an allergy no answer goes out in letters the food checks cannot read.
+- Checked before: 652 server tests, 249 strict AI checks with a scripted provider, 30 Deno smoke checks, and nine questions with a laptop model.
+- Not checked: a signed-in live chat and the live first model. Not covered: an allergy typed in Hindi script; a stored meal plan changes only when it is rebuilt.
+- To undo: deploy both functions again from tag v1.3.2.
+
 ## 2026-12-28: Android 1.3.2 (build 37), food and coaching rules from published research and a protein target food can reach, with two database changes, generate-plan (function list version 79) and coach-chat (124) (owner-approved: both database changes, both deploys, release with every older version asked to update, website, save to GitHub and merge 87)
 
 - Released from `levlo/coach-knows-plan` at `bcb1e82` (pull request 87); version bump `f697108`. The app went out before the GitHub checks had run, in the order the owner approved; the same tests had passed on this computer. No new data to the AI provider.

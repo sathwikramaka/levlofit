@@ -55,7 +55,7 @@
 
 // 3.16 (2026-12-29): a doctor's yes to normal training lifts the light plan (doctorCleared), never a food limit; and a cut takes at
 // most 500 kcal a day off below BMI 30.
-export const ENGINE_VERSION = '3.19.0';
+export const ENGINE_VERSION = '3.19.1'; // 3.19.1: coeliac means gluten, and Indian food names in English letters count (as in the live 3.14.1)
 export const MAX_GOALS = 6; // one primary + up to five optional extras
 
 // 3.19 (2026-12-30): "nuts" typed as an own exclusion leaves out peanuts too; nobody else's plan changes.
@@ -600,9 +600,13 @@ const OTHER_WORD_TAGS: Record<string, string[]> = {
   // "Allergic to nuts" is said of peanuts too, so both stay out (a menu gave them 40 g of peanuts, new test set 2026-12-30).
   nut: ['tree_nut', 'peanut'], nuts: ['tree_nut', 'peanut'], 'tree nut': ['tree_nut'], 'tree nuts': ['tree_nut'],
   soy: ['soy'], soya: ['soy'], tofu: ['soy'],
-  gluten: ['wheat', 'barley', 'rye', 'oats'], wheat: ['wheat'], oats: ['oats'], oat: ['oats'],
+  gluten: ['wheat', 'barley', 'rye', 'oats'], coeliac: ['wheat', 'barley', 'rye', 'oats'], celiac: ['wheat', 'barley', 'rye', 'oats'], wheat: ['wheat'], oats: ['oats'], oat: ['oats'],
   fish: ['fish'], prawn: ['shellfish'], prawns: ['shellfish'], shrimp: ['shellfish'], shellfish: ['shellfish'], crab: ['shellfish'],
   chicken: ['poultry'], mutton: ['meat'], meat: ['meat'],
+  // Indian names in English letters; "atta" is not here, because jowar atta holds no wheat.
+  ...Object.fromEntries(['mungfali', 'mungphali', 'moongfali', 'moongphali', 'singdana', 'shengdana'].map((w) => [w, ['peanut']])),
+  badam: ['tree_nut'], kaju: ['tree_nut'], akhrot: ['tree_nut'], pista: ['tree_nut'], doodh: ['dairy'], anda: ['egg'], ande: ['egg'],
+  gehun: ['wheat'], gehu: ['wheat'], maida: ['wheat'], machli: ['fish'], machhli: ['fish'], jhinga: ['shellfish'],
 };
 
 /** Letters of another script, which no check can read. Greek stays for units and vitamin names. */
@@ -614,7 +618,7 @@ export function tagsFromWords(words: string[]): string[] {
   for (const w of words) {
     // Plant milks are not dairy: "coconut milk" must not exclude every dairy food.
     const text = ` ${w.toLowerCase().replace(/[^a-z ]+/g, ' ').replace(/\b(coconut|soy|soya|almond|oat|rice|cashew|peanut) milk\b/g, ' ')} `;
-    for (const [word, tags] of Object.entries(OTHER_WORD_TAGS)) if (text.includes(` ${word} `)) tags.forEach((t) => out.add(t));
+    for (const [word, tags] of Object.entries(OTHER_WORD_TAGS)) if ((/^nuts?$/.test(word) ? text.replace(/ tree nuts? /g, ' ') : text).includes(` ${word} `)) tags.forEach((t) => out.add(t));
   }
   return [...out];
 }

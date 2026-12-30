@@ -20,7 +20,7 @@ import {
   summariseFoodLog, summariseLifts, summaryDue, SUMMARY_KEEP, SUMMARY_MIN_LEFT_MS, SUMMARY_READ, SUMMARY_RULES, SUMMARY_TIMEOUT_MS, summaryRequest,
   summaryTurns, type Fact,
   isInjuryRelevant,
-  allergySaid, dietSaid, groupsOut,
+  allergySaid, dietSaid, freeSaid, groupsOut,
   SHORT_SLEEP,
 } from '../_shared/coach-context.ts';
 import { chainFromEnv, completeWithFallback, endCleanly, type LlmResult, estimateTokens, type LlmConfig, MIN_REPLY_TOKENS, statusForFailure, type Turn } from '../_shared/llm.ts';
@@ -592,7 +592,13 @@ export default {
     if (toldNow) saved.conditions.push(toldNow);
     const newTopic = toldNow ? healthTopic(message, saved) : first0;
     // An allergy, a rash after food, shaking in training: fixed words, before anything else reads the message.
-    const ate = ateExcluded(message, diet.data ?? null), firstAid = ate ? ateItReply(ate, body.country) : skinReply(message, body.country) ?? pressureReply(message, body.country, saved.conditions) ?? highSugarReply(message, saved.conditions, body.country) ?? shakyReply(message, saved.conditions, body.country) ?? drugReply(message, body.country) ?? mindReply(message, saved.conditions, body.country) ?? mindNext(message, rows, body.country) ?? medicineReply(message) ?? afterFever(message, saved.conditions);
+    // An allergy told in this chat, or kept as something they told the coach, counts like a saved one.
+    const saidOut = [...new Set([...allergySaid(message), ...allergiesTold([...[...rows].reverse(), { role: 'user', content: english(typed) === typed ? typed : message }]),
+      ...rows.filter((m) => m.role === 'user').flatMap((m) => freeSaid(m.content, true)), ...known.filter((f) => f.status === 'confirmed').flatMap((f) => allergySaid(f.fact))])];
+    const withTold = saidOut.length ? { ...(diet.data ?? {}), told: saidOut } : diet.data ?? null;
+    // "Allergic to peanuts. I had rice" is no mistake: the part that names the allergy counts only beside a word for one.
+    const eaten = /\b(?:mistake\w*|accident\w*|galti|oops|by error|did ?n['’]?t know)\b/i.test(message) ? message : message.replace(/[^.?!,;\n]*\b(?:allerg\w*|intoleran\w*|can['’]?t (?:eat|have)|cannot (?:eat|have))\b[^.?!,;\n]*/gi, ' ');
+    const ate = ateExcluded(message, diet.data ?? null) ?? ateExcluded(eaten, withTold), firstAid = ate ? ateItReply(ate, body.country) : skinReply(message, body.country) ?? pressureReply(message, body.country, saved.conditions) ?? highSugarReply(message, saved.conditions, body.country) ?? shakyReply(message, saved.conditions, body.country) ?? drugReply(message, body.country) ?? mindReply(message, saved.conditions, body.country) ?? mindNext(message, rows, body.country) ?? medicineReply(message) ?? afterFever(message, saved.conditions);
     const open = emergencyOpen(message, rows, body.country);
     if (open) return urgentTurn(ctx as never, body, open, true);
     if (firstAid) return urgentTurn(ctx as never, body, firstAid, true);
@@ -662,7 +668,7 @@ export default {
     // Handbook passages for this question: Handbook text only, placed before the personal data block, and never
     // passages that name a food this person must avoid. Retrieval matches keywords; it does not validate content.
     const theirDiet = restrictedTerms(diet.data ?? null), terms = [...theirDiet, ...fastTerms(message), ...(dietSaid(message, null) && /\bi(?:['’]?m| am)\b(?:(?!\b(?:not|non|becom\w*|going|turn\w*|think\w*|want)\b)[^.?!]){0,60}\b(?:vegan|vegetarian)\b/i.test(message) ? restrictedTerms({ diet_type: dietSaid(message, null) }) : []),
-      ...restrictedTerms({ other_restrictions: [...allergySaid(message), ...(FOOD_WANTED.test(message) ? groupsOut(message) : []), ...allergiesTold([...[...rows].reverse(), { role: 'user', content: english(typed) === typed ? typed : message }])] })]; // a vrat's rules count for this answer, and an allergy they told in this chat
+      ...restrictedTerms({ other_restrictions: [], told: [...saidOut, ...(FOOD_WANTED.test(message) ? groupsOut(message) : [])] })]; // a vrat's rules count for this answer, and an allergy they told in this chat
     let hits = retrieve(message, undefined, { exclude: terms });
     let research = await researchRun;
     if (researchTerms) console.log(JSON.stringify({ event: 'research', results: research.length }));
@@ -861,7 +867,7 @@ export default {
       avoids: (food) => restrictedMentions(food, terms).length > 0 || known.some((f) => f.status === 'confirmed' && (food.toLowerCase().match(/[a-z]{4,}/g) ?? []).some((w) => !/^(?:boiled|cooked|roasted|firm|breast)$/.test(w) && f.fact.toLowerCase().includes(w.replace(/s$/, '')))),
     };
     const kept = byPace || moment || wantsDay || editFrom !== null ? null : recallAnswer(message, inputs.recentUserMessages ?? [], known.filter((f) => f.status === 'confirmed' && f.category !== 'injury').map((f) => f.fact)) ?? stuckFromLog(savedAnswer(message, inputs.recentUserMessages, them), loadedCheckins?.facts) ?? momentAnswer(message, { ...them, injuries: known.filter((f) => f.status === 'confirmed' && f.category === 'injury').map((f) => f.fact), injuryNoted: injuredAreas.size > 0 || saved.injuries.some((x) => typeof x === 'string' && x.trim() !== '') });
-    const leftOutFood = byPace || moment || wantsDay || editFrom !== null ? null : hiddenAnswer(message, diet.data ?? null) ?? (kept ? null : excludedAnswer(message, restrictedMentions(message, theirDiet).filter((f) => !/beef|pork|ham|bacon/i.test(f)), restrictedMentions(message, allergyTerms(diet.data ?? null)).length > 0, restrictedMentions('soya milk', theirDiet).some((f) => /soy/i.test(f))));
+    const leftOutFood = byPace || moment || wantsDay || editFrom !== null ? null : hiddenAnswer(message, withTold) ?? (kept ? null : excludedAnswer(message, restrictedMentions(message, theirDiet).filter((f) => !/beef|pork|ham|bacon/i.test(f)), restrictedMentions(message, allergyTerms(diet.data ?? null)).length > 0, restrictedMentions('soya milk', theirDiet).some((f) => /soy/i.test(f))));
     // Asked the same again, the first answer did not help: the AI's turn.
     // A move they turn down, or a push day: from the app's own moves, never on a medical hold, in pregnancy or with a saved condition.
     const kit = swapRules(profile.data, known), movesNow = wantsDay || pain || later || careful || editFrom !== null || smallTalk || today && rules && swapAnswer(spelled(message), today.ids, rules, null) ? null : otherMoves(spelled(message), kit) ?? splitDay(message, kit);
@@ -1210,10 +1216,10 @@ export default {
       const guessed = (a: string) => (ready || busy || codeOnly ? a : withoutGuesses(a, `${head}\n${first.text}\n${turns.map((t) => t.content).join('\n')}`));
       const text = (ready || busy || codeOnly ? (a: string) => a : (a: string) => withoutDangling(wrote, a))(tidyLists(lighterMeansLighter(withoutJumps(withoutPainFixes(withoutInjuryTips(fixed ? answer : withoutFoodClaims((busy || ready ? (a: string) => a : (a: string) => withoutUnsourced(guessed(a), message))(withoutNeedlessRefusals(later ? withoutIllness(saved.conditions.length ? withoutMedicalTips(answer) : answer) : saved.conditions.length ? withoutMedicalTips(answer) : answer, terms, [message, ...(inputs.recentUserMessages ?? [])].join('\n'))), message))), message))));
       const possible = ready || codeOnly || fixed || smallTalk ? text : withoutInjuryQuestion(withFittingMoves(night !== null ? withoutHardWork(text) : text, doable), doable);
-      const cared = withNutCare(withBalanceCare(possible), restrictedMentions('peanuts', allergyTerms(diet.data ?? null)).length > 0);
+      const cared = withNutCare(withBalanceCare(possible), restrictedMentions('peanuts', allergyTerms(withTold)).length > 0);
       const sourced = citeResearch(withClinicalSafety(withSupplementSafety(cared, aboutSupplements), careful && HARD_EFFORT.test(`${message}\n${text}`) || health?.ask === 'plan' || isClinicalTalk(message) || (saved.conditions.length > 0 && (text.includes(GAP_TITLE) || text.includes('This day has about') || asksIfOk(message)))), research);
       if (named.length && !leftOutFood) return restrictedReply(named);
-      return citeWeb(sourced.text, web).text + (mark.source && !ready ? `\n\n${mark.source}` : '') + (fixed || smallTalk ? '' : hiddenNote(sourced.text, diet.data ?? null)) + (smallTalk || pain ? '' : injuryCare(message, sourced.text, injuredAreas)) + (leftOut ? `\n\n${leftOut}` : '') + (pain ? `\n\n${painLine(pain)}` : '') + (later ? `\n\n${WELL_LINE}` : '');
+      return citeWeb(sourced.text, web).text + (mark.source && !ready ? `\n\n${mark.source}` : '') + (fixed || smallTalk ? '' : hiddenNote(sourced.text, withTold)) + (smallTalk || pain ? '' : injuryCare(message, sourced.text, injuredAreas)) + (leftOut ? `\n\n${leftOut}` : '') + (pain ? `\n\n${painLine(pain)}` : '') + (later ? `\n\n${WELL_LINE}` : '');
     };
     let reply = finish(grounding.text);
     if (isLocked && !smallTalk && !/see a doctor before you train/.test(reply)) reply = withoutSessions(reply, message);

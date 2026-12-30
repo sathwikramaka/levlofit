@@ -79,6 +79,8 @@ export function allergyNamed(message: string): string[] {
   for (const m of t.matchAll(/\b([a-z]+) (?:allerg(?:y|ies|ic)|intoleran(?:t|ce))\b/g)) if (!NO_FOOD.test(m[1]) && m[1].length > 2 && !/^(?:am|was|been|not|very|really|also|highly|severely|badly|mildly|i'm)$/.test(m[1])) out.push(m[1]);
   for (const m of t.matchAll(/([a-z]+(?: [a-z]+)?) (?:is|are) (?:not (?:ok|okay|good|safe|allowed) for me|bad for me)\b|([a-z]+(?: [a-z]+)?) (?:does|do)(?: not|n't) (?:suit|agree with) me\b/g)) out.push(...list(m[1] ?? m[2]).filter((x) => tagsFromWords([x]).length > 0));
   for (const m of t.matchAll(/\bi (?:can'?t|cannot|can not) (?:eat|have|digest|tolerate|drink) ([^.?!;\n]{3,90})/g)) out.push(...list(m[1]).filter((x) => tagsFromWords([x]).length > 0));
+  for (const m of t.matchAll(/\b([a-z]+) (?:se|ki|ka) (?:mujhe )?allerg/g)) if (tagsFromWords([m[1]]).length) out.push(m[1]); // "mungfali se allergy hai"
+  if (/\bi(?:'?m| am| have| got)\b[^.?!]{0,30}\b(?:coeliac|celiac)\b|\b(?:my|with) (?:coeliac|celiac)\b/.test(t)) out.push('gluten');
   return [...new Set(out.flatMap((x) => (NUT.test(x) ? [x, 'tree nuts'] : /\bseafood\b/.test(x) ? ['fish', 'shellfish'] : x === 'milk' ? ['dairy'] : [x])))];
 }
 // What a check would act on in an English text: two readings that differ here are no reading.

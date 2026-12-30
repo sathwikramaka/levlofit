@@ -1,6 +1,6 @@
 # The research documents and the engine: rule by rule
 
-Last updated: 2026-12-30 (engine 3.19.0, in code, not released).
+Last updated: 2026-12-30 (engine 3.19.1, in code, not released).
 
 The owner's research set (parts 1 to 11, the A to Z guide, the claim check and the coach design) was compared with the code. A rule went
 in only when a study or a guideline stands behind it and it changes what a person gets. Where a document and an engine rule with a better

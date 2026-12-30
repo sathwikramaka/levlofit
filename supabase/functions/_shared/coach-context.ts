@@ -861,6 +861,7 @@ export function restrictedTerms(diet: Json | null): string[] {
   for (const r of (diet?.restrictions as string[] | undefined) ?? []) for (const t of RESTRICTION_TERMS[r] ?? []) terms.add(t);
   // The plan engine's limits (10 items of up to 40 characters), so a long or huge list cannot inflate the checks.
   const others = ((diet?.other_restrictions as string[] | undefined) ?? []).slice(0, OTHER_MAX).map((o) => String(o).trim().toLowerCase().slice(0, OTHER_CHARS));
+  others.push(...((diet?.told as string[] | undefined) ?? [])); // allergies told in the chat, on top of the ten saved ones
   for (const t of others) if (t.length >= 3) terms.add(t);
   // A food group named in their own words ("milk") rules out everything made from it, as in the plan engine.
   for (const tag of tagsFromWords(others)) {
@@ -876,8 +877,15 @@ export function dietSaid(message: string, saved: string | null): string | null {
   const t = message.replace(/\b(?:non|not|no)[- ]?(?:a )?(?:pure )?(?:veg\w*)\b/gi, ' '), said = /\bvegan\b|\bplant[- ]based\b/i.test(t) ? 'vegan' : /\b(?:vegetarian|veg|shakahari)\b|शाकाहारी/i.test(t) ? 'vegetarian' : /\beggitarian\b/i.test(t) ? 'eggitarian' : null;
   return said && RANK.indexOf(said) > RANK.indexOf(saved ?? '') ? said : saved;
 }
+/** "Gluten free" and the like. [earlier]: an older message, where it counts only when it is about the person, as in "is gluten free bread healthier?". */
+export function freeSaid(message: string, earlier = false): string[] {
+  const t = message.toLowerCase().replace(/[’‘]/g, "'");
+  const general = earlier || /\b(?:healthier|healthy|better|worse|necessary|overrated|hype|mean)\b/.test(t) && !/\bi(?:'?m| am| have| need| eat)\b|\b(?:menu|plan|suggest|give|recipes?)\b/.test(t);
+  return [...t.matchAll(general ? /\bi(?:'?m| am| eat| need| have to be| must be) (?:[a-z]+ ){0,2}?([a-z]+)[- ]free\b/g : /\b([a-z]+)[- ]free\b/g)]
+    .map((m) => (m[1] === 'lactose' || m[1] === 'milk' ? 'dairy' : m[1])).filter((w) => tagsFromWords([w]).length > 0);
+}
 /** Foods they say in this message that they cannot have: "lactose allergy", "allergic to nuts", "gluten free". */
-export const allergySaid = (message: string): string[] => [...allergyNamed(message), ...[...message.matchAll(/\b([a-z]+) (?:allerg\w*|intoleran\w*)|\b(?:allergic|allergy|intolerant) to ([a-z]+)|\b([a-z]+)[- ]free\b/gi)].map((m) => (m[1] ?? m[2] ?? m[3]).toLowerCase()).map((w) => (w === 'lactose' || w === 'milk' ? 'dairy' : w)).filter((w) => tagsFromWords([w]).length > 0)];
+export const allergySaid = (message: string, earlier = false): string[] => [...new Set([...allergyNamed(message).map((w) => (w === 'lactose' || w === 'milk' ? 'dairy' : w)), ...freeSaid(message, earlier)])];
 
 const GROUP = '(?:soya?|dairy|lactose|gluten|wheat|(?:tree )?nuts?|peanuts?|eggs?|fish|seafood|shellfish)\\b(?![- ](?:allerg|intoleran|problem|issue|free|yolk|white|oil))';
 const GROUPS_OUT = new RegExp('\\b(?:no|without|avoid(?:ing)?|skip(?:ping)?|minus|(?:can\'?t|cannot|can not|don\'?t|do not|never) (?:eat|have|want|like|digest|tolerate|use|take)) (?:any )?(' + GROUP + '(?:(?:, ?| )(?:(?:or|and|no) )?' + GROUP + ')*)', 'gi');
@@ -886,7 +894,7 @@ export const groupsOut = (message: string): string[] => [...message.replace(/[�
   .flatMap((m) => m[1].toLowerCase().match(new RegExp(GROUP, 'g')) ?? []).map((w) => (w === 'lactose' ? 'dairy' : /^(?:tree )?nuts?$/.test(w) ? 'tree nuts' : w)).flatMap((w) => (w === 'tree nuts' ? [w, 'peanut'] : w === 'seafood' ? ['fish', 'shellfish'] : [w]));
 
 /** What they named themselves as an allergy or exclusion, without what only their diet rules out. */
-export const allergyTerms = (diet: Json | null): string[] => restrictedTerms({ restrictions: diet?.restrictions, other_restrictions: diet?.other_restrictions } as Json).filter((t) => !ALWAYS.includes(t));
+export const allergyTerms = (diet: Json | null): string[] => restrictedTerms({ restrictions: diet?.restrictions, other_restrictions: diet?.other_restrictions, told: diet?.told } as Json).filter((t) => !ALWAYS.includes(t));
 /** The foods in a message that their settings name as an allergy or intolerance (not the diet they chose). Milk and wheat are more
  * often badly digested than an allergy, so with those alone only a mistake counts ("I had curd for lunch" is no alarm). */
 // What a dish is often made with, though its name does not say so. "Can I eat my friend's pad thai?" with a peanut allergy
