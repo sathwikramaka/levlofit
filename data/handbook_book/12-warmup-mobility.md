@@ -44,7 +44,7 @@ These studies measured jumping and sprinting, which may react more than an ordin
 
 ## A warm-up in four stages
 | Stage | Time | Purpose |
-| General | 3 to 5 min | Light continuous activity to raise temperature. |
+| General | 5 min or more {ahawarmup} | Light continuous activity to raise temperature. |
 | Dynamic mobility | 4 to 6 min | Controlled movement through the ranges you will use today. |
 | Activation | 0 to 5 min | Optional light work for muscles you struggle to feel. |
 | Warm-up sets | 5 to 10 min | Your first big lift, with gradually heavier loads. |

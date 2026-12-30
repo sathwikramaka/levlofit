@@ -15,6 +15,7 @@ function toolsIn(s: string): string[] {
 }
 const HEAT = ['stove', 'induction', 'pressure_cooker'];
 const HOSTEL = /\b(?:hostel\w*|pg|paying guest|dorm\w*)\b/i;
+const SHARED = /\b(?:hostel|pg|dorm|shared|common|community)(?:'s)? kitchen\b/i; // a kitchen they can use has a stove
 const NOT_THERE = /\b(?:no|without|(?:do|does)(?: not|n'?t) (?:have|own|get)|have(?: not|n'?t)(?: got)?|(?:can(?:not| not|'?t)) use|not allowed to use)\b[^,.;?!]*|[^,.;?!]*\b(?:(?:is|are)(?: not|n'?t) allowed|banned|nahi(?:n)?(?: hai| he)?)\b/gi;
 const NO_COOKING = /\b(?:no (?:kitchen|cooking)|(?:can(?:not| not|'?t)) cook (?:in|at|here)|nothing to cook (?:with|on)|cooking (?:is not|isn'?t) allowed)\b/i;
 
@@ -28,7 +29,7 @@ export function kitchenOf(d: Record<string, unknown> | null, said: string[]): Ki
   // that is no answer (owner decision 2026-12-23: no stove unless they say they have one).
   const preset = have.has('stove') && have.has('pressure_cooker') && !have.has('induction');
   let assumed = false, told = false;
-  if (preset && (mess.length || said.some((x) => HOSTEL.test(x)))) (drop(), assumed = true);
+  if (preset && (mess.length || said.some((x) => HOSTEL.test(x)) && !said.some((x) => SHARED.test(x)))) (drop(), assumed = true);
   toolsIn(typeof d?.kitchen_other === 'string' ? d.kitchen_other : '').forEach((k) => have.add(k));
   for (const s of said.flatMap((x) => x.replace(/’/g, "'").split(/[.?!\n;]+|\bbut\b/i))) {
     const gone = (s.match(NOT_THERE) ?? []).flatMap(toolsIn), named = toolsIn(s.replace(NOT_THERE, ' '));
@@ -38,7 +39,7 @@ export function kitchenOf(d: Record<string, unknown> | null, said: string[]): Ki
     if (/\b(?:mess|canteen|tiffin|dabba)\b/i.test(s) && !/\b(?:no|not|skip\w*|closed|without)\b|n't\b/i.test(s)) for (const m of ['breakfast', 'lunch', 'snack', 'dinner']) if (!mess.includes(m) && new RegExp(`\\b${m}s?\\b`, 'i').test(s)) mess.push(m);
     // "Mess food only": every meal, unless they are getting away from it.
     if (!mess.length && /\b(?:mess|canteen|tiffin|dabba)\b/i.test(s) && !named.length && !/\b(?:no|not|bad|avoid|hate|stop\w*|quit|left|instead|oily|skip\w*|closed|without)\b|n't\b/i.test(s)) mess.push('breakfast', 'lunch', 'snack', 'dinner');
-    const owns = /\b(?:have|has|got|bought|own|owns|hai|there(?:'s| is))\b/i.test(s) && !/\b(?:if|should|can|could|do|must) (?:i|we)\b/i.test(s);
+    const owns = /\b(?:have|has|got|bought|own|owns|hai|there(?:'s| is)|(?:i|we) can cook (?:on|with))\b/i.test(s) && !/\b(?:if|should|can|could|do|must) (?:i|we)\b/i.test(s);
     if (named.length && (owns || /\bwith\b/i.test(s)) && (/\b(?:only|sirf|bas)\b/i.test(s) && !/\bnot only\b/i.test(s) || /\bjust (?:have )?(?:an?|the|my)\b/i.test(s))) (have.clear(), told = true);
     // A stove counts only when they say they have one; "in the kettle" is enough for a kettle.
     for (const t of named) if (owns || !HEAT.includes(t)) have.add(t);

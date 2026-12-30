@@ -1066,7 +1066,7 @@ If you stopped because of an illness or an injury, ask your doctor first. How fa
   { id: 'sport-warmup', ask: 'give me a warm-up before a game, a run, yoga or training|warm up routine for badminton|simple warm up routine|warm up before yoga|mobility warm up before workout|khelne se pehle warm up',
     say: `**About 10 minutes: first get warm, then move the joints you will use, then start the real thing slowly.**
 
-1. **Get warm, 3 to 5 minutes:** walk fast or march on the spot, then a little faster.
+1. **Get warm, about 5 minutes:** walk fast or march on the spot, then a little faster.
 2. **Move, 4 to 6 minutes:** 10 arm circles each way, 10 leg swings on each side while holding a wall, 10 slow bodyweight squats as deep as is comfortable, and 10 turns of your upper body.
 3. **Start slowly:** for a game, 5 minutes of easy rallies or passes before you play for points. For running, walk and jog. For yoga, begin with the gentlest poses. For lifting, do light sets of the first move.
 

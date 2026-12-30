@@ -43,11 +43,11 @@ We found no study that ties a look to an exact number, so this table gives none.
 > warn: Stop cutting and see a clinician if
 > Your periods become irregular or stop. {nhsperiods}
 > You get a bone stress injury.
-> Sex drive, mood, sleep or tolerance of cold fall together over weeks of dieting.
+> Lower sex drive, poor sleep, or feeling cold, dizzy or very tired while you diet. {nhsanorexia}
 > You get ill more often, or small injuries stop healing as usual.
-> Your strength keeps falling even though you are training as planned.
+> You feel weak and tired for weeks, and your lifts keep falling. {nhsanorexiaabout}
 > You make more and more food rules, eating brings guilt or "making up" for it, or the scale decides how your day goes. {nhseating}
-> You cannot stop cutting, even after reaching your target.
+> The thought of gaining any weight frightens you, also after reaching your target. {nhsanorexia}
 > None of this is a failure of discipline. See a doctor, and where eating is involved, someone who works with disordered eating.
 **A physique goal is not a good enough reason to keep up a deficit that is causing these signs.**
 

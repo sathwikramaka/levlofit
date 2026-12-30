@@ -29,7 +29,7 @@ import { allergiesTold, allergyAnswered, allergyNamed, confirmAllergy, englishOn
 import { readRoute, ROUTE_RULES, TOPIC_CARDS, liftNotes } from '../_shared/route.ts';
 import { CITATION_RULES, handbookBlock, handbookOnlyReply, retrieve, validateCitations } from '../_shared/handbook.ts';
 import { kitchenOf, kitchenRule, withinKitchen, withSoakTimes } from '../_shared/kitchen.ts';
-import { buildFood, CHEAPER, closeSwap, dishPart, needSwap, okFood, sameJob, asksSwap, oilFor, swapsFat, NOT_IN_PREGNANCY, swapNeed, DAY_LEAD, NO_FIGURES, ideaFigures, dayDraft, dayOnly, compareAnswer, insteadAnswer, recipeAsk, recipeDraft, mealAnswer, messAnswer, FOOD_CODES, FOOD_NUMBER_RULES, foodFacts, foodFiguresBlock, type FoodRow, GAP_TITLE, ownNumbers, POWDER_ASK, powderAnswer, powderOffer, powderSaid } from '../_shared/food-facts.ts';
+import { type Limits, buildFood, CHEAPER, closeSwap, dishPart, needSwap, okFood, sameJob, asksSwap, oilFor, swapsFat, NOT_IN_PREGNANCY, swapNeed, DAY_LEAD, NO_FIGURES, ideaFigures, dayDraft, dayOnly, compareAnswer, insteadAnswer, recipeAsk, recipeDraft, mealAnswer, messAnswer, FOOD_CODES, FOOD_NUMBER_RULES, foodFacts, foodFiguresBlock, type FoodRow, GAP_TITLE, ownNumbers, POWDER_ASK, powderAnswer, powderOffer, powderSaid } from '../_shared/food-facts.ts';
 import { aroundPain, english, injuryCare, isOwnSession, nextNotTomorrow, ownSession, ownWarmUp, spelled, type SessionChanges, shortWeek, splitDay } from '../_shared/session-table.ts';
 import { asksCarbs, commonAnswer, commonFacts, nearestAnswer } from '../_shared/common-answers.ts';
 import { type Body, conditionCare, fitRule, shortNight, shortNightLine, shortNightRule, soreAnswer, withFittingMoves, withoutHardWork, withoutInjuryQuestion } from '../_shared/fits.ts';
@@ -826,7 +826,7 @@ export default {
     const dayFor = (turn: number): string | null => {
       const { limits, own } = foodSheet(), sex = (plan.data!.input as { sex?: unknown } | null)?.sex, e = limits.energy;
       const wanted = !dayAsk(message) || Object.values(menuWant(message)).some(Boolean) ? menuLimits(message, limits, { keep: careful, least: e ? Math.max(e.bmrKcal, sex === 'male' ? CUT_FLOOR_KCAL.male : CUT_FLOOR_KCAL.female) : null }) : null;
-      const make = (l: typeof limits) => { const draft = dayDraft(message, figures, l, turn); return draft && buildFood(draft, figures, l, own, sheet.meals); };
+      const make = (l: Limits) => { const draft = dayDraft(message, figures, l, turn); return draft && buildFood(draft, figures, l, own, sheet.meals); };
       const use = wanted?.limits ?? limits, room = use.person?.kitchen ?? null, sum = (b: string | null) => Number(/This day has about ([\d,]+) kcal/.exec(b ?? '')?.[1].replace(/,/g, '') ?? 0);
       let built = make(use), lead = DAY_LEAD;
       // A room without a stove, for someone who eats no gluten, soy or milk, gave a day of 1,006 kcal: then lunch and dinner come cooked (practice set 2026-12-30).

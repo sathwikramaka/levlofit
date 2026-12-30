@@ -18,7 +18,7 @@ Ask yourself four questions. If any answer is no, your money is probably better 
 > **Dose:** once muscles are saturated, 3 to 5 g a day generally maintains stores. Some studies suggest larger athletes may need 5 to 10 g a day. The fastest way to raise stores is 5 g four times a day for 5 to 7 days, but you do not have to do this. {issncreatine}
 > **Safety:** the paper reports that short and long-term use, up to 30 g a day for 5 years, is safe and well tolerated in healthy people. It found no sign that creatine causes cramps, dehydration or injuries in athletes. {issncreatine} Several of the authors work with makers of creatine, and only training benefits are well shown, so take no other health promise from it.
 What follows in practice:
-- **Buy monohydrate.** It is the form the ISSN paper is about, and usually a low-cost one.
+- **Buy monohydrate.** It is the form the ISSN paper is about. Compare the price per 100 g.
 - **Take it daily at any time you will remember.** Stores build over time, so exact timing matters little.
 - **Expect a small weight gain at first.** It is the one side effect that studies report. {kerksick2018} Your seven-day average may step up.
 > warn: The safety statement has a limit
@@ -70,8 +70,8 @@ These are in Levlofit's Supplement guide too. None of them is needed for results
 | Product | What studies show | What to know |
 | Beta-alanine | Can help a little in hard efforts of 1 to 4 minutes. {trexler2015} | 4 to 6 g a day in small doses for at least 2 to 4 weeks. Tingling skin is common. {trexler2015} |
 | Citrulline malate | A small gain across 30 trials, and a very uncertain one. {wang2026c} | Can upset the stomach. |
-| Ashwagandha | Small trials suggest a little more strength and fitness {bonilla2021}, and slightly better sleep in 400 people. {cheah2021} | Safety over long use is poorly studied. {cheah2021} Not in pregnancy or with thyroid or liver disease unless your doctor agrees. |
-| Collagen | May ease joint pain together with exercise. It did not beat better protein for building muscle. {khatri2021} | Made from animals, so not vegetarian. |
+| Ashwagandha | Small trials suggest a little more strength and fitness {bonilla2021}, and slightly better sleep in 400 people. {cheah2021} | Safety over long use is poorly studied. {cheah2021} Not in pregnancy or while breastfeeding, and not with a thyroid or autoimmune illness or before surgery. Rare cases of liver injury are known. {nccihashwagandha} |
+| Collagen | May ease joint pain together with exercise. It did not raise muscle building more than better protein did. {khatri2021} | Made from animals, so not vegetarian. |
 | Probiotics | Effects depend on the exact strain and dose. {jager2019} | Curd is food first. A label without a named strain tells you little. |
 | Vitamin C and E | No extra strength from lifting in the pooled trials. {dutra2020} | Fruit and vegetables cover vitamin C. |
 | Green tea for weight loss | A very small loss, too small to matter. {jurgens2012} | Fine as a drink without sugar. |

@@ -11,7 +11,7 @@ import { urgentReply } from './red-flags.ts';
 
 const words = (t: string) => t.toLowerCase().replace(/[’‘]/g, "'").match(/[\p{L}\p{M}]+(?:'[a-z]+)?/gu) ?? [];
 // Everyday and health words people type that the Handbook does not use.
-const EVERYDAY = `hey hi hello yo hiya thanks thank thx ty ok okay pls plz please bro dude buddy guys guy mate lol haha omg btw idk tbh imo gonna wanna gotta kinda sorta dunno lemme cant dont wont
+const EVERYDAY = `makhani masala masaledar tandoori tadka bhuna kolhapuri chettinad malvani hyderabadi hey hi hello yo hiya thanks thank thx ty ok okay pls plz please bro dude buddy guys guy mate lol haha omg btw idk tbh imo gonna wanna gotta kinda sorta dunno lemme cant dont wont
  didnt doesnt isnt wasnt im ive ill id its thats whats hows theres youre yeah yep yup nope nah hmm um uh oh ah wow yay ugh damn sorry sir madam maam mam ma'am mom mum dad wife husband son daughter kid kids baby brother sister cousin uncle aunt
  aunty grandma grandpa mother father girlfriend boyfriend friend friends roommate boss engineer developer dev software designer graphic freelance freelancer teacher student nurse chef accountant lawyer manager driver retired
  homemaker housewife college uni office job shift shifts coding exam exams semester hostel commute trip vacation hotel flight wedding festival yr yrs yo hrs hr mins min sec secs wk wks tomorrow yesterday tonight today

@@ -54,7 +54,7 @@ This glossary explains the words of the Handbook in plain language. Each chapter
 | Isometric | Working a muscle while holding still, such as a plank or wall sit |
 | ISSN | The International Society of Sports Nutrition, a group of scientists that publishes advice on food and supplements for training |
 | kcal | Kilocalories, the unit for energy in food. In daily life people just say calories |
-| Lactate threshold | The fastest pace you could hold for about an hour. Above it, tiredness builds up quickly |
+| Lactate threshold | A hard pace you can hold for a long time. Go faster, and tiredness builds up quickly |
 | Lats | The big muscles at the sides of your back, which pull your arms down and back |
 | Lean mass | Everything in your body that is not fat: muscle with its water, bone and organs |
 | Leucine | One of the building blocks of protein. It helps to switch on muscle building after a meal |

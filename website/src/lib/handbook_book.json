@@ -2075,6 +2075,7 @@
   "sources": {
    "tanaka2001": "Tanaka H, Monahan KD, Seals DR. Age-predicted maximal heart rate revisited. J Am Coll Cardiol 2001;37(1):153-156.",
    "garber2011": "Garber CE et al. American College of Sports Medicine position stand. Quantity and quality of exercise for developing and maintaining cardiorespiratory, musculoskeletal, and neuromotor fitness in apparently healthy adults. Med Sci Sports Exerc 2011;43(7):1334-1359.",
+   "nhspalpitations": "NHS. Heart palpitations. Health A to Z.",
    "purdom2018": "Purdom T et al. Understanding the factors that effect maximal fat oxidation. J Int Soc Sports Nutr 2018;15:3. doi:10.1186/s12970-018-0207-1",
    "shcherbina2017": "Shcherbina A et al. Accuracy in wrist-worn, sensor-based measurements of heart rate and energy expenditure in a diverse cohort. J Pers Med 2017;7(2):3.",
    "schumann2022": "Schumann M et al. Compatibility of concurrent aerobic and strength training for skeletal muscle size and function: an updated systematic review and meta-analysis. Sports Med 2022;52(3):601-612. doi:10.1007/s40279-021-01587-7",
@@ -2165,7 +2166,7 @@
    },
    {
     "t": "p",
-    "text": "Heart rate is most useful for steady cardio such as easy runs and cycling. During lifting and short intervals your pulse changes faster than a wrist monitor may show, so go by effort instead. Heat, caffeine, stress, poor sleep and illness all raise heart rate on a given day. See [[cardio-intensity|Easy, moderate and hard cardio]]."
+    "text": "Heart rate is most useful for steady cardio such as easy runs and cycling. During lifting and short intervals your pulse changes faster than a wrist monitor may show, so go by effort instead. Your heart can also beat faster after coffee, too little sleep or a stressful day. {nhspalpitations} See [[cardio-intensity|Easy, moderate and hard cardio]]."
    },
    {
     "t": "h2",
@@ -2272,7 +2273,7 @@
    },
    {
     "t": "p",
-    "text": "Newer models may do better than the ones tested up to 2019. Use the steps and the trend of your heart rate. Do not eat back the calories a watch shows."
+    "text": "That review covers models up to 2019, and we have not checked newer ones. Use the steps and the trend of your heart rate. Do not eat back the calories a watch shows."
    },
    {
     "t": "h2",
@@ -2790,6 +2791,7 @@
    "ingram2025": "Ingram LA et al. Mechanisms underlying range of motion improvements following acute and chronic static stretching: a systematic review, meta-analysis and multivariate meta-regression. Sports Med 2025;55:1449-1466. doi:10.1007/s40279-025-02204-7",
    "lauersen2018": "Lauersen JB, Andersen TE, Andersen LB. Strength training as superior, dose-dependent and safe prevention of acute and overuse sports injuries: a systematic review, qualitative analysis and meta-analysis. Br J Sports Med 2018;52(24):1557. doi:10.1136/bjsports-2018-099078",
    "behm2016": "Behm DG et al. Acute effects of muscle stretching on physical performance, range of motion, and injury incidence in healthy active individuals: a systematic review. Appl Physiol Nutr Metab 2016;41(1):1-11.",
+   "ahawarmup": "American Heart Association. Warm up, cool down. Fitness basics.",
    "konrad2024": "Konrad A et al. Chronic effects of stretching on range of motion with consideration of potential moderating variables: a systematic review with meta-analysis. J Sport Health Sci 2024;13(2):186-194.",
    "afonso2021": "Afonso J et al. Strength training versus stretching for improving range of motion: a systematic review and meta-analysis. Healthcare 2021;9(4):427."
   },
@@ -3010,7 +3012,7 @@
     "rows": [
      [
       "General",
-      "3 to 5 min",
+      "5 min or more {ahawarmup}",
       "Light continuous activity to raise temperature."
      ],
      [
@@ -9159,7 +9161,7 @@
    },
    {
     "t": "p",
-    "text": "Dry soya chunks and pulses often work out cheap per gram of protein, dairy often sits in the middle, and paneer, whey and meat are often more expensive. Check your own local prices, since this is a starting guess."
+    "text": "We have no price list, so this order is only our guess: dry soya chunks and pulses first, dairy in the middle, and paneer, whey and meat last. Check your own local prices."
    },
    {
     "t": "h2",
@@ -9385,6 +9387,7 @@
    "wang2026c": "Wang X et al. Effects of Citrulline Malate Supplementation on Exercise Performance: A Systematic Review and Three-Level Meta-Analysis. Nutrients 2026;18(12):1881. doi:10.3390/nu18121881",
    "bonilla2021": "Bonilla DA et al. Effects of Ashwagandha (Withania somnifera) on Physical Performance: Systematic Review and Bayesian Meta-Analysis. J Funct Morphol Kinesiol 2021;6(1):20. doi:10.3390/jfmk6010020",
    "cheah2021": "Cheah KL et al. Effect of Ashwagandha (Withania somnifera) extract on sleep: A systematic review and meta-analysis. PLoS One 2021;16(9):e0257843. doi:10.1371/journal.pone.0257843",
+   "nccihashwagandha": "National Center for Complementary and Integrative Health (US). Ashwagandha: usefulness and safety.",
    "khatri2021": "Khatri M et al. The effects of collagen peptide supplementation on body composition, collagen synthesis, and recovery from joint injury and exercise: a systematic review. Amino Acids 2021;53(10):1493-1506. doi:10.1007/s00726-021-03072-x",
    "jager2019": "Jäger R et al. International Society of Sports Nutrition Position Stand: Probiotics. J Int Soc Sports Nutr 2019;16(1):62. doi:10.1186/s12970-019-0329-0",
    "dutra2020": "Dutra MT et al. The Effects of Strength Training Combined with Vitamin C and E Supplementation on Skeletal Muscle Mass and Strength: A Systematic Review and Meta-Analysis. J Sports Med (Hindawi Publ Corp) 2020;2020:3505209. doi:10.1155/2020/3505209",
@@ -9490,7 +9493,7 @@
    {
     "t": "list",
     "items": [
-     "**Buy monohydrate.** It is the form the ISSN paper is about, and usually a low-cost one.",
+     "**Buy monohydrate.** It is the form the ISSN paper is about. Compare the price per 100 g.",
      "**Take it daily at any time you will remember.** Stores build over time, so exact timing matters little.",
      "**Expect a small weight gain at first.** It is the one side effect that studies report. {kerksick2018} Your seven-day average may step up."
     ]
@@ -9701,11 +9704,11 @@
      [
       "Ashwagandha",
       "Small trials suggest a little more strength and fitness {bonilla2021}, and slightly better sleep in 400 people. {cheah2021}",
-      "Safety over long use is poorly studied. {cheah2021} Not in pregnancy or with thyroid or liver disease unless your doctor agrees."
+      "Safety over long use is poorly studied. {cheah2021} Not in pregnancy or while breastfeeding, and not with a thyroid or autoimmune illness or before surgery. Rare cases of liver injury are known. {nccihashwagandha}"
      ],
      [
       "Collagen",
-      "May ease joint pain together with exercise. It did not beat better protein for building muscle. {khatri2021}",
+      "May ease joint pain together with exercise. It did not raise muscle building more than better protein did. {khatri2021}",
       "Made from animals, so not vegetarian."
      ],
      [
@@ -10245,7 +10248,7 @@
      ],
      [
       "Notice the oil",
-      "Deep-fried dishes and rich gravies usually have far more calories than tandoori, grilled, roasted or dry versions."
+      "Oil has 9 kcal per gram, so choose tandoori, grilled, roasted or dry dishes over deep-fried ones and rich gravies."
      ],
      [
       "Count your drinks",
@@ -11728,7 +11731,8 @@
    "li2023": "Li FY et al. A systematic review and net meta-analysis of the effects of different warm-up methods on the acute effects of lower limb explosive strength. BMC Sports Sci Med Rehabil 2023;15:106. doi:10.1186/s13102-023-00703-6",
    "tipton2017": "Tipton MJ et al. Cold water immersion: kill or cure? Exp Physiol 2017;102(11):1335-1355. doi:10.1113/ep086283",
    "hussain2018": "Hussain J, Cohen M. Clinical Effects of Regular Dry Sauna Bathing: A Systematic Review. Evid Based Complement Alternat Med 2018;2018:1857413. doi:10.1155/2018/1857413",
-   "ferreira2023": "Ferreira RM et al. The Effects of Massage Guns on Performance and Recovery: A Systematic Review. J Funct Morphol Kinesiol 2023;8(3):138. doi:10.3390/jfmk8030138"
+   "ferreira2023": "Ferreira RM et al. The Effects of Massage Guns on Performance and Recovery: A Systematic Review. J Funct Morphol Kinesiol 2023;8(3):138. doi:10.3390/jfmk8030138",
+   "nhsvaricose": "NHS. Varicose veins: treatment. Health A to Z."
   },
   "blocks": [
    {
@@ -11935,7 +11939,7 @@
      "**Cold immersion** carries risks from sudden cold and from staying in too long. If you have a heart condition, ask a clinician first. Do not immerse alone in open water. {tipton2017}",
      "**Saunas and hot baths:** in Finland and Sweden, about half or more of the rare sauna deaths involved alcohol, and being alone was a common risk. {hussain2018} Ask your doctor first if you are pregnant or have a medical condition.",
      "**Massage guns and deep pressure** should not be used over wounds, bruises or a recent fracture, on the neck, head, chest or spine, or where you have less feeling. With a blood clot or a clotting problem, do not use them at all. {ferreira2023}",
-     "**Compression** (tight socks or sleeves) is not right for everyone, above all with poor blood flow or if you have had a blood clot.",
+     "**Compression socks** are not suitable if the arteries in your legs have poor blood flow. Ask a doctor or pharmacist first. {nhsvaricose}",
      "If you have a diagnosed condition, ask a clinician before trying any of these."
     ]
    },
@@ -13157,6 +13161,8 @@
    "merrigan2022": "Merrigan JJ et al. Reliability and validity of contemporary bioelectrical impedance analysis devices for body composition assessment. J Exerc Nutr 2022;5(4). doi:10.53520/jen2022.103133",
    "mountjoy2023": "Mountjoy M et al. 2023 International Olympic Committee's (IOC) consensus statement on Relative Energy Deficiency in Sport (REDs). Br J Sports Med 2023;57(17):1073-1097. doi:10.1136/bjsports-2023-106994",
    "nhsperiods": "NHS. Missed or late periods. Health A to Z.",
+   "nhsanorexia": "NHS. Anorexia nervosa: symptoms. Mental health A to Z.",
+   "nhsanorexiaabout": "NHS. Anorexia nervosa: overview. Mental health A to Z.",
    "nhseating": "NHS. Eating disorders: overview. Mental health A to Z.",
    "wilson2012": "Wilson JM et al. Concurrent training: a meta-analysis examining interference of aerobic and resistance exercises. J Strength Cond Res 2012;26(8):2293-2307. doi:10.1519/JSC.0b013e31823a3e2d"
   },
@@ -13328,11 +13334,11 @@
     "paras": [
      "Your periods become irregular or stop. {nhsperiods}",
      "You get a bone stress injury.",
-     "Sex drive, mood, sleep or tolerance of cold fall together over weeks of dieting.",
+     "Lower sex drive, poor sleep, or feeling cold, dizzy or very tired while you diet. {nhsanorexia}",
      "You get ill more often, or small injuries stop healing as usual.",
-     "Your strength keeps falling even though you are training as planned.",
+     "You feel weak and tired for weeks, and your lifts keep falling. {nhsanorexiaabout}",
      "You make more and more food rules, eating brings guilt or \"making up\" for it, or the scale decides how your day goes. {nhseating}",
-     "You cannot stop cutting, even after reaching your target.",
+     "The thought of gaining any weight frightens you, also after reaching your target. {nhsanorexia}",
      "None of this is a failure of discipline. See a doctor, and where eating is involved, someone who works with disordered eating."
     ]
    },
@@ -13631,9 +13637,9 @@
     "title": "Worth raising with a clinician",
     "paras": [
      "Checking how you look again and again through the day, or avoiding mirrors, changing rooms or photos. {nhsbdd}",
-     "Distress at missing one session, far beyond what it costs.",
+     "Strong distress when you miss a session or cannot eat as planned. {cinaroglu2025}",
      "Training through injury or illness.",
-     "Believing you are small whatever the mirror, tape or log says.",
+     "Always believing you are not muscular or lean enough, whatever the tape or log says. {cinaroglu2025}",
      "Considering anabolic steroids. Levlofit gives no guidance on their use. Talk to a doctor.",
      "More and more food rules, or guilt after eating. {nhseating}",
      "These are treatable, and raising them is not weakness. {nhsbdd}"
@@ -14620,6 +14626,7 @@
    "madigan2015": "Madigan CD et al. Is self-weighing an effective tool for weight loss: a systematic literature review and meta-analysis. Int J Behav Nutr Phys Act 2015;12:104. doi:10.1186/s12966-015-0267-4",
    "teixeira2012": "Teixeira PJ et al. Exercise, physical activity, and self-determination theory: a systematic review. Int J Behav Nutr Phys Act 2012;9:78. doi:10.1186/1479-5868-9-78",
    "merrigan2022": "Merrigan JJ et al. Reliability and validity of contemporary bioelectrical impedance analysis devices for body composition assessment. J Exerc Nutr 2022;5(4). doi:10.53520/jen2022.103133",
+   "nhsanorexia": "NHS. Anorexia nervosa: symptoms. Mental health A to Z.",
    "cinaroglu2025": "Cinaroglu M, Yilmazer E. Muscle dysmorphia, obsessive-compulsive traits, and anabolic steroid use: a systematic review and meta-analysis. Behav Sci 2025;15(9):1206. doi:10.3390/bs15091206",
    "nhseating": "NHS. Eating disorders: overview. Mental health A to Z."
   },
@@ -14844,10 +14851,10 @@
     "title": "Stop tracking and see a clinician if",
     "paras": [
      "A reading decides your mood for the day, or whether you eat.",
-     "You weigh, measure or photograph yourself more than this volume suggests, and cannot comfortably stop.",
+     "You weigh yourself many times a day or week and cannot comfortably stop. {nhsanorexia}",
      "You keep checking the mirror or a body part, or avoid mirrors, changing rooms and photos. {cinaroglu2025}",
      "You make more and more food rules, or eating brings guilt or \"making up\" for it. {nhseating}",
-     "You cannot stop cutting even after reaching your target.",
+     "The thought of gaining any weight frightens you, also after reaching your target. {nhsanorexia}",
      "Tracking should serve a decision. Nothing in this volume requires you to weigh yourself. Your training log alone is enough."
     ]
    },
@@ -15073,7 +15080,7 @@
      "You take or check photos far more often than this chapter suggests, and cannot comfortably stop. {nhsbdd}",
      "A photo decides your mood, or whether you eat or train.",
      "You avoid photos, mirrors or changing rooms because of how you think you look. {cinaroglu2025}",
-     "You stay unhappy with images others describe as unchanged or improved.",
+     "You keep worrying about flaws in your photos that other people do not see. {nhsbdd}",
      "Photos are optional. Your training log is enough by itself."
     ]
    },
@@ -15976,6 +15983,7 @@
   "sources": {
    "ma2023": "Ma H et al. Effects of habit formation interventions on physical activity habit strength: meta-analysis and meta-regression. Int J Behav Nutr Phys Act 2023;20:109. doi:10.1186/s12966-023-01493-3",
    "aragon2017": "Aragon AA et al. International Society of Sports Nutrition position stand: diets and body composition. J Int Soc Sports Nutr 2017;14:16. doi:10.1186/s12970-017-0174-y",
+   "nhsbdd": "NHS. Body dysmorphic disorder. Mental health A to Z.",
    "teixeira2012": "Teixeira PJ et al. Exercise, physical activity, and self-determination theory: a systematic review. Int J Behav Nutr Phys Act 2012;9:78. doi:10.1186/1479-5868-9-78"
   },
   "blocks": [
@@ -16104,7 +16112,7 @@
      ],
      [
       "Signs of low energy availability or body image distress",
-      "**Stop this phase and see a clinician.** No goal for your looks is more important."
+      "**Stop this phase and see a clinician.** {nhsbdd} No goal for your looks is more important."
      ]
     ]
    },
@@ -20465,7 +20473,7 @@
    {
     "t": "list",
     "items": [
-     "**Hard sets only.** A set counts when it ends within about 0 to 4 reps of failure. Warm-up sets do not count.",
+     "**Hard sets only.** We count a set when you could do at most about 4 more reps at its end. This limit is our own rule. Warm-up sets do not count.",
      "**Helpers count half.** A bench press set counts as one chest set and about half a set for the triceps and front shoulders. A row counts as one back set and half a biceps set."
     ]
    },
@@ -23695,7 +23703,7 @@
      ],
      [
       "Lactate threshold",
-      "The fastest pace you could hold for about an hour. Above it, tiredness builds up quickly"
+      "A hard pace you can hold for a long time. Go faster, and tiredness builds up quickly"
      ],
      [
       "Lats",
@@ -23905,7 +23913,7 @@
   "volume": "Volume VII · Reference",
   "title": "Sources",
   "summary": "Every study, guideline and food table this Handbook cites, gathered in one list.",
-  "minutes": 33,
+  "minutes": 34,
   "sources": {},
   "blocks": [
    {
@@ -23914,7 +23922,7 @@
    },
    {
     "t": "p",
-    "text": "Each chapter cites its sources by number where they are used, and lists them at its end. This chapter gathers all 304 of them in alphabetical order, so you can see the whole evidence base in one place."
+    "text": "Each chapter cites its sources by number where they are used, and lists them at its end. This chapter gathers all 309 of them in alphabetical order, so you can see the whole evidence base in one place."
    },
    {
     "t": "p",
@@ -23933,6 +23941,7 @@
      "AirNow, US Environmental Protection Agency. Air Quality Index (AQI) Basics; with the national air quality index of the Government of India, 2014.",
      "Alizadeh S et al. Resistance training induces improvements in range of motion: a systematic review and meta-analysis. Sports Med 2023;53(3):707-722. doi:10.1007/s40279-022-01804-x",
      "American College of Obstetricians and Gynecologists. Exercise During Pregnancy. Frequently asked questions.",
+     "American Heart Association. Warm up, cool down. Fitness basics.",
      "Androulakis-Korakakis P et al. The Minimum Effective Training Dose Required for 1RM Strength in Powerlifters. Front. Sports Act. Living 2021;3:713655. doi:10.3389/fspor.2021.713655",
      "Aragon AA et al. International Society of Sports Nutrition position stand: diets and body composition. J Int Soc Sports Nutr 2017;14:16. doi:10.1186/s12970-017-0174-y",
      "Aune D et al. Nut consumption and risk of cardiovascular disease, total cancer, all-cause and cause-specific mortality: a systematic review and dose-response meta-analysis of prospective studies. BMC Med 2016;14(1):207. doi:10.1186/s12916-016-0730-3",
@@ -24100,9 +24109,12 @@
      "Murphy C, Koehler K. Energy deficiency impairs resistance training gains in lean mass but not strength: A meta-analysis and meta-regression. Scandinavian Med Sci Sports 2022;32(1):125-137. doi:10.1111/sms.14075",
      "Naddafha S et al. Body recomposition in adults: mechanisms, modulators, and practical algorithms for simultaneous skeletal muscle mass gain and fat mass loss. J Int Soc Sports Nutr 2026;23(1):2743880. doi:10.1080/15502783.2026.2743880",
      "Naik S, Mahalle N, Bhide V. Identification of vitamin B12 deficiency in vegetarian Indians. Br J Nutr 2018;119(6):629-635. doi:10.1017/s0007114518000090",
+     "National Center for Complementary and Integrative Health (US). Ashwagandha: usefulness and safety.",
      "National Center for Complementary and Integrative Health. \"Detoxes\" and \"Cleanses\": What You Need To Know.",
      "National Center for Complementary and Integrative Health. Natural Doesn't Necessarily Mean Safer, or Better.",
      "NHS. Acne. Health A to Z.",
+     "NHS. Anorexia nervosa: overview. Mental health A to Z.",
+     "NHS. Anorexia nervosa: symptoms. Mental health A to Z.",
      "NHS. Back pain. Health A to Z.",
      "NHS. Body dysmorphic disorder. Mental health A to Z.",
      "NHS. Calories in alcohol.",
@@ -24128,6 +24140,7 @@
      "NHS. Shoulder pain. Health A to Z.",
      "NHS. Sprains and strains. Health A to Z.",
      "NHS. Stretch marks. Health A to Z.",
+     "NHS. Varicose veins: treatment. Health A to Z.",
      "NHS. Vitamins and minerals: iron.",
      "Nielsen RO et al. Excessive progression in weekly running distance and risk of running-related injuries: an association which varies according to type of injury. J Orthop Sports Phys Ther 2014;44(10):739-747.",
      "NIH Office of Dietary Supplements. Iron: Fact Sheet for Health Professionals.",

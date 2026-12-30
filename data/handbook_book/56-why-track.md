@@ -52,10 +52,10 @@ Add sleep, food or mood tracking only if you have a specific question.
 Three trials in the self-weighing review measured psychological harm, and the two described here found no significant differences between groups. Most trials did not report on adverse effects. {madigan2015} That is not a clean bill of health, and it says nothing about you personally.
 > warn: Stop tracking and see a clinician if
 > A reading decides your mood for the day, or whether you eat.
-> You weigh, measure or photograph yourself more than this volume suggests, and cannot comfortably stop.
+> You weigh yourself many times a day or week and cannot comfortably stop. {nhsanorexia}
 > You keep checking the mirror or a body part, or avoid mirrors, changing rooms and photos. {cinaroglu2025}
 > You make more and more food rules, or eating brings guilt or "making up" for it. {nhseating}
-> You cannot stop cutting even after reaching your target.
+> The thought of gaining any weight frightens you, also after reaching your target. {nhsanorexia}
 > Tracking should serve a decision. Nothing in this volume requires you to weigh yourself. Your training log alone is enough.
 
 ## Common mistakes

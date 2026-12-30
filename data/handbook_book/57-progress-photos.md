@@ -47,7 +47,7 @@ If you like to flex in photos, keep those apart, and always compare relaxed phot
 > You take or check photos far more often than this chapter suggests, and cannot comfortably stop. {nhsbdd}
 > A photo decides your mood, or whether you eat or train.
 > You avoid photos, mirrors or changing rooms because of how you think you look. {cinaroglu2025}
-> You stay unhappy with images others describe as unchanged or improved.
+> You keep worrying about flaws in your photos that other people do not see. {nhsbdd}
 > Photos are optional. Your training log is enough by itself.
 
 ## Common mistakes

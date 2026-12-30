@@ -306,12 +306,12 @@ function lowReading(text: string): string | null {
   const r = sugarReading(text);
   return r && (r.n >= 20 && r.n < 70 && !r.mmol || r.n >= 1 && r.n < 4 && r.mmol) ? r.said : null;
 }
-/** "Sugar 300 can I train" went to the AI (own questions 2026-12-25). From 250 mg/dL (13.9 mmol/L) ketones come first (CDC, diabetic ketoacidosis; the lower and safer figure, was 270). */
+/** "Sugar 300 can I train" went to the AI (own questions 2026-12-25). From 250 mg/dL (13.9 mmol/L) ketones come first (CDC, diabetic ketoacidosis). That CDC line is about testing for ketones; no training from there on is our own caution. */
 export function highSugarReply(message: string, conditions: string[], country?: unknown): string | null {
   const r = sugarReading(message);
   if (!r || !(r.mmol ? r.n >= 13.9 : r.n >= 250)) return null;
   if (/\b(?:vomit\w*|throw\w* up|threw up|ulti|(?:stomach|belly|tummy|abdominal) (?:pain|ache|hurts)|pet (?:me(?:in)? )?dard|breath\w*|confus\w*|drows\w*|faint\w*|fruity|(?:very|so|too) (?:weak|sleepy|tired|thirsty))\b/i.test(message)) return `**${r.said} together with these signs can be an emergency: ${callNow(helpFor(country))} at once, or have someone take you to the nearest hospital. Do not train, and do not drive yourself.\n\nSay that your blood sugar is ${r.said}, which signs you have, and which medicines you take. Take no extra dose on your own.\n\n*Source: Mayo Clinic, diabetic ketoacidosis.*`;
-  return `**${r.said} is too high to train on now.** Exercise can make it worse when your body is short of insulin.\n\n1. **Test for ketones** if you have strips.\n2. **Test your sugar again.** Above 300 (16.7 mmol/L) on more than one test means emergency care, even if you feel well.\n3. **Ketones found, no strips, or it does not come down?** Call your doctor${conditions.includes('diabetes') ? ' or diabetes nurse' : ''} today.\n4. **Take your medicine** only the way your doctor told you. No extra dose on your own.\n5. **Train again** when your sugar is back in the range your doctor gave you and there are no ketones.\n\n**If you vomit, have belly pain, are short of breath, feel confused or very weak, or your breath smells fruity, ${callNow(helpFor(country))} at once.\n\n*Source: US Centers for Disease Control and Prevention, diabetic ketoacidosis; Mayo Clinic, diabetes and exercise.*`;
+  return `**${r.said} is too high to train on now.** That is our own caution: from 250 (13.9 mmol/L) health authorities ask people with diabetes to test for ketones first.\n\n1. **Test for ketones** if you have strips.\n2. **Test your sugar again.** Above 300 (16.7 mmol/L) on more than one test means emergency care, even if you feel well.\n3. **Ketones found, no strips, or it does not come down?** Call your doctor${conditions.includes('diabetes') ? ' or diabetes nurse' : ''} today.\n4. **Take your medicine** only the way your doctor told you. No extra dose on your own.\n5. **Train again** when your sugar is back in the range your doctor gave you and there are no ketones.\n\n**If you vomit, have belly pain, are short of breath, feel confused or very weak, or your breath smells fruity, ${callNow(helpFor(country))} at once.\n\n*Source: US Centers for Disease Control and Prevention, diabetic ketoacidosis; Mayo Clinic, diabetes and exercise.*`;
 }
 /** A crisis reading, first (fresh questions 2026-12-25: "my bp is 180/120" got only "see a doctor"). */
 export function pressureReply(message: string, country?: unknown): string | null {
@@ -735,7 +735,7 @@ export const SUPPLEMENT_SAFETY_LINE =
  * thyroid, kidney or liver disease, medicines, eating disorders and similar. The Handbook's clinical passages stay
  * hidden; the coach gives general safety only and always ends with a check-with-your-doctor line.
  */
-export const CLINICAL_TALK = /\b(pregnan\w*|postpartum|post-partum|breastfeed\w*|miscarriage|heart (condition|disease|problem|attack|surgery)|cardiac|blood pressure|hypertension|diabet\w*|insulin|thyroid|kidney|liver disease|medicines?|medications?|tablets?|asthma|epilep\w*|cancer|chemo\w*|eating disorder|anorexi\w*|bulimi\w*|binge eating|pcos|pcod|osteoporosis|arthritis|surgery|stent|uric acid|gout|high cholesterol|kidney stones?|fatty liver|an[a]?emia|anaemic)\b/i;
+export const CLINICAL_TALK = /\b(pregnan\w*|postpartum|post-partum|breastfeed\w*|miscarriage|heart (condition|disease|problem|attack|surgery)|cardiac|blood pressure|hypertension|diabet\w*|insulin|thyroid|kidney|liver disease|(?<!stud(?:y|ying|ied|ies) )medicines?|medications?|tablets?|asthma|epilep\w*|cancer|chemo\w*|eating disorder|anorexi\w*|bulimi\w*|binge eating|pcos|pcod|osteoporosis|arthritis|surgery|stent|uric acid|gout|high cholesterol|kidney stones?|fatty liver|an[a]?emia|anaemic)\b/i;
 /** "Is rice ok for me at night?" from someone with a saved condition: whether a food or drink suits them is the doctor's part. */
 export const asksIfOk = (message: string) => /\b(?:is|are|can i|could i|may i)\b[^.?!]*\b(?:ok(?:ay)?|safe|fine|good|bad|allowed|harmful)\b[^.?!]*\b(?:for me|i (?:eat|have|drink))\b/i.test(message);
 export const CLINICAL_LINE = 'This touches on a health condition, so please check with your doctor before you change your training or food for it.';
@@ -906,7 +906,6 @@ export function withoutGuesses(reply: string, known: string): string {
 }
 /** Rupee prices are the AI's guess ("100 g paneer about Rs 4"): the app has none. Prices the person named may stay. */
 export function withoutPrices(reply: string, message: string): string {
-  const PRICE = /(?:₹|\brs\.?|\binr)\s*\d|\b\d+\s*(?:rupees?|rs\b|inr\b)/i;
   // A price they named may be said back; naming a budget is no licence for made-up prices beside every food (practice set 2026-12-30).
   const ANY = /(?:₹|\brs\.?|\binr)\s*\d[\d,]*(?:\s*(?:-|–|to)\s*\d+)?|\b\d[\d,]*\s*(?:rupees?|rs\b|inr\b)/gi, sums = (t: string) => [...t.matchAll(ANY)].map((m) => m[0].replace(/\D/g, '')), theirs = sums(message), made = (t: string) => sums(t).some((x) => !theirs.includes(x));
   if (!/₹|\brs\b|\binr\b|rupee|\bcost|\bprice/i.test(reply)) return reply;

@@ -31,7 +31,7 @@ Owner decision: everything in the app and its engine rests on a proven source, n
 | Sets by level (Handbook, muscle toolkit) | Our ranges | Same ranges; first and last row name a study, the middle row is ours | Pelland 2025; Baz-Valle 2022 |
 | Calories for muscle gain (Handbook, weight change) | 5 to 15% above | Names the 10 to 20% of the review and says why ours is lower | Iraki 2019 |
 | Caffeine in the food plan | Placed before every session, also in the evening | No place before a session from 1 pm on, with the reason | Gardiner 2023 |
-| High blood sugar in the chat | Reply from above 270 mg/dL | From 250 mg/dL (13.9 mmol/L) | CDC, diabetic ketoacidosis |
+| High blood sugar in the chat | Reply from above 270 mg/dL | From 250 mg/dL (13.9 mmol/L) | CDC, diabetic ketoacidosis, gives this figure for testing ketones. Not training from there on is our own caution, and the reply says so |
 | Tofu | No word on which kind | "Pick one with calcium among its ingredients" for people without milk | USDA FoodData Central 172448 (set with calcium sulphate) |
 | Where to measure the waist | At the navel | Halfway between lowest rib and hip bone | British Heart Foundation |
 
@@ -61,12 +61,23 @@ Owner decision: everything in the app and its engine rests on a proven source, n
 - Highest fibre in a planned day (45 g), portion steps and largest portions, oil kept to 20 to 30 g a day.
 - How much protein the planner's foods can reach (our own measurement); no beef or pork (owner rule).
 
+## Second pass, same day
+
+- **Allergies:** "nuts" typed by a person now leaves out peanuts too (a menu had given 40 g of peanuts), and corn flakes and malt are out for people without gluten (most branded corn flakes hold barley malt). Both faults are in the live version 1.3.2 as well.
+- **Warning signs without a source:** nine lines were reworded to signs that the NHS or an open review names (NHS on anorexia, body dysmorphic disorder and varicose veins; Cinaroglu 2025). The claim about compression after a blood clot was dropped, because no source was found for it.
+- **Better passages:** ashwagandha (NCCIH: pregnancy, breastfeeding, surgery, autoimmune and thyroid illness, rare liver injury), collagen, protein powder, and cardio beside strength.
+- **Unsourced lines:** warm-up time (American Heart Association: 5 to 10 minutes) and heart rate after coffee, short sleep or stress (NHS) have a source. The set count near failure, the price order of protein foods and the note on newer watches are marked as our own or as not checked.
+- **Safety replies:** the very high blood pressure reply matches the American Heart Association page (measure again after at least one minute; emergency with symptoms). The chest pain reply matches the NHS page.
+- **Read through:** the 310 Handbook lines without a source that sounded like a claim of an effect. The rest are definitions, headings, exercise lists, or say themselves that proof is missing.
+
+105 lines on health still carry the mark "needs clinical review". Each now has a quoted passage from its source. No doctor has checked them.
+
 ## Still open
 
 - Handbook: lines in our own words that carry a figure or an effect word were all read. The interval formats (endurance), the middle row of the set ranges (muscle toolkit) and the size of the calorie cut (10 to 20%) are our own choice and say so.
 - Ready answers: papers other than the 35 above were not opened again in this check.
 - `supplements.json`: each entry names an official fact sheet or a review; those pages were not opened again, because the NIH site refuses automated reading.
-- Red-flag texts: the blood sugar replies were checked. Blood pressure, chest pain and the other replies were not checked again in this round.
-- Handbook lines with an effect or a figure and no source of their own: what raises heart rate on a given day (heart-rate-calories b06), newer watches (b20), "0 to 4 reps from failure" for a hard set (muscle-toolkit b06), warm-up minutes (warmup-mobility b18), lactate threshold "about an hour" (glossary), low-cost forms of protein and creatine (budget-nutrition b06, supplements-guide b08), calories in fried food (eating-out b10).
+- Red-flag texts: blood sugar, very high blood pressure and chest pain were checked against official pages. The other replies were not checked again.
+- Handbook: lactate threshold (glossary) and calories in fried food (eating-out b10) are now plain wording without an unsourced figure; prices of protein foods and creatine have no source and no figure.
 - Handbook lines that already say they are our guide or common practice: exercise-science b06, calories-body-composition b04, sprint amounts (power-and-speed b13), strong-for-life b11 to b15.
 - `checkins.ts`: how-to and our own settings; read, not matched line by line.

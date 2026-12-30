@@ -5,6 +5,7 @@
   "acogpregnancy": "American College of Obstetricians and Gynecologists. Exercise During Pregnancy. Frequently asked questions.",
   "acsm2026": "Currier BS et al. American College of Sports Medicine position stand. Resistance training prescription for muscle function, hypertrophy, and physical performance in healthy adults: an overview of reviews. Med Sci Sports Exerc 2026;58(4):851-872. doi:10.1249/MSS.0000000000003897",
   "afonso2021": "Afonso J et al. Strength training versus stretching for improving range of motion: a systematic review and meta-analysis. Healthcare 2021;9(4):427.",
+  "ahawarmup": "American Heart Association. Warm up, cool down. Fitness basics.",
   "ahmadfuzi2017": "Ahmad Fuzi SF et al. A 1-h time interval between a meal containing iron and consumption of tea attenuates the inhibitory effects on iron absorption: a controlled trial in a cohort of healthy UK women using a stable iron isotope. The American Journal of Clinical Nutrition 2017;106(6):1413-1421. doi:10.3945/ajcn.117.161364",
   "ahtiainen2016": "Ahtiainen JP et al. Heterogeneity in resistance training-induced muscle strength and mass responses in men and women of different ages. Age (Dordr) 2016;38(1):10. doi:10.1007/s11357-015-9870-1",
   "airnow": "AirNow, US Environmental Protection Agency. Air Quality Index (AQI) Basics; with the national air quality index of the Government of India, 2014.",
@@ -172,11 +173,14 @@
   "murphy2022": "Murphy C, Koehler K. Energy deficiency impairs resistance training gains in lean mass but not strength: A meta-analysis and meta-regression. Scandinavian Med Sci Sports 2022;32(1):125-137. doi:10.1111/sms.14075",
   "naddafha2026": "Naddafha S et al. Body recomposition in adults: mechanisms, modulators, and practical algorithms for simultaneous skeletal muscle mass gain and fat mass loss. J Int Soc Sports Nutr 2026;23(1):2743880. doi:10.1080/15502783.2026.2743880",
   "naik2018": "Naik S, Mahalle N, Bhide V. Identification of vitamin B12 deficiency in vegetarian Indians. Br J Nutr 2018;119(6):629-635. doi:10.1017/s0007114518000090",
+  "nccihashwagandha": "National Center for Complementary and Integrative Health (US). Ashwagandha: usefulness and safety.",
   "nccihdetox": "National Center for Complementary and Integrative Health. \"Detoxes\" and \"Cleanses\": What You Need To Know.",
   "nccihnatural": "National Center for Complementary and Integrative Health. Natural Doesn't Necessarily Mean Safer, or Better.",
   "nhsacne": "NHS. Acne. Health A to Z.",
   "nhsalcohol": "NHS. Calories in alcohol.",
   "nhsanaemia": "NHS. Iron deficiency anaemia.",
+  "nhsanorexia": "NHS. Anorexia nervosa: symptoms. Mental health A to Z.",
+  "nhsanorexiaabout": "NHS. Anorexia nervosa: overview. Mental health A to Z.",
   "nhsback": "NHS. Back pain. Health A to Z.",
   "nhsbdd": "NHS. Body dysmorphic disorder. Mental health A to Z.",
   "nhsc25k": "NHS. Get running with Couch to 5K. Better Health.",
@@ -200,6 +204,7 @@
   "nhsshoulder": "NHS. Shoulder pain. Health A to Z.",
   "nhssprains": "NHS. Sprains and strains. Health A to Z.",
   "nhsstretch": "NHS. Stretch marks. Health A to Z.",
+  "nhsvaricose": "NHS. Varicose veins: treatment. Health A to Z.",
   "nhsyoung": "NHS. Physical activity guidelines for children and young people. Live Well.",
   "nielsen2014": "Nielsen RO et al. Excessive progression in weekly running distance and risk of running-related injuries: an association which varies according to type of injury. J Orthop Sports Phys Ther 2014;44(10):739-747.",
   "nihb12": "NIH Office of Dietary Supplements. Vitamin B12: Fact Sheet for Health Professionals.",
@@ -3679,6 +3684,7 @@
    "chapterSources": [
     "tanaka2001",
     "garber2011",
+    "nhspalpitations",
     "purdom2018",
     "shcherbina2017",
     "schumann2022",
@@ -3708,6 +3714,7 @@
    "chapterSources": [
     "tanaka2001",
     "garber2011",
+    "nhspalpitations",
     "purdom2018",
     "shcherbina2017",
     "schumann2022",
@@ -3737,6 +3744,7 @@
    "chapterSources": [
     "tanaka2001",
     "garber2011",
+    "nhspalpitations",
     "purdom2018",
     "shcherbina2017",
     "schumann2022",
@@ -3772,6 +3780,7 @@
    "chapterSources": [
     "tanaka2001",
     "garber2011",
+    "nhspalpitations",
     "purdom2018",
     "shcherbina2017",
     "schumann2022",
@@ -3795,12 +3804,15 @@
    "chapter": "heart-rate-calories",
    "chapterTitle": "Heart rate, sweat and calories burned",
    "blockType": "p",
-   "text": "Heart rate is most useful for steady cardio such as easy runs and cycling. During lifting and short intervals your pulse changes faster than a wrist monitor may show, so go by effort instead. Heat, caffeine, stress, poor sleep and illness all raise heart rate on a given day. See Easy, moderate and hard cardio.",
-   "sources": [],
+   "text": "Heart rate is most useful for steady cardio such as easy runs and cycling. During lifting and short intervals your pulse changes faster than a wrist monitor may show, so go by effort instead. Your heart can also beat faster after coffee, too little sleep or a stressful day. See Easy, moderate and hard cardio.",
+   "sources": [
+    "nhspalpitations"
+   ],
    "unknownSources": [],
    "chapterSources": [
     "tanaka2001",
     "garber2011",
+    "nhspalpitations",
     "purdom2018",
     "shcherbina2017",
     "schumann2022",
@@ -3811,7 +3823,7 @@
     "fuller2020",
     "baker2019"
    ],
-   "evidence": "editorial",
+   "evidence": "partly_checked",
    "clinicalReview": true,
    "claimIds": [
     "heart-rate-calories:b06:text"
@@ -3830,6 +3842,7 @@
    "chapterSources": [
     "tanaka2001",
     "garber2011",
+    "nhspalpitations",
     "purdom2018",
     "shcherbina2017",
     "schumann2022",
@@ -3864,6 +3877,7 @@
    "chapterSources": [
     "tanaka2001",
     "garber2011",
+    "nhspalpitations",
     "purdom2018",
     "shcherbina2017",
     "schumann2022",
@@ -3891,6 +3905,7 @@
    "chapterSources": [
     "tanaka2001",
     "garber2011",
+    "nhspalpitations",
     "purdom2018",
     "shcherbina2017",
     "schumann2022",
@@ -3920,6 +3935,7 @@
    "chapterSources": [
     "tanaka2001",
     "garber2011",
+    "nhspalpitations",
     "purdom2018",
     "shcherbina2017",
     "schumann2022",
@@ -3951,6 +3967,7 @@
    "chapterSources": [
     "tanaka2001",
     "garber2011",
+    "nhspalpitations",
     "purdom2018",
     "shcherbina2017",
     "schumann2022",
@@ -3984,6 +4001,7 @@
    "chapterSources": [
     "tanaka2001",
     "garber2011",
+    "nhspalpitations",
     "purdom2018",
     "shcherbina2017",
     "schumann2022",
@@ -4017,6 +4035,7 @@
    "chapterSources": [
     "tanaka2001",
     "garber2011",
+    "nhspalpitations",
     "purdom2018",
     "shcherbina2017",
     "schumann2022",
@@ -4046,6 +4065,7 @@
    "chapterSources": [
     "tanaka2001",
     "garber2011",
+    "nhspalpitations",
     "purdom2018",
     "shcherbina2017",
     "schumann2022",
@@ -4068,12 +4088,13 @@
    "chapter": "heart-rate-calories",
    "chapterTitle": "Heart rate, sweat and calories burned",
    "blockType": "p",
-   "text": "Newer models may do better than the ones tested up to 2019. Use the steps and the trend of your heart rate. Do not eat back the calories a watch shows.",
+   "text": "That review covers models up to 2019, and we have not checked newer ones. Use the steps and the trend of your heart rate. Do not eat back the calories a watch shows.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
     "tanaka2001",
     "garber2011",
+    "nhspalpitations",
     "purdom2018",
     "shcherbina2017",
     "schumann2022",
@@ -4103,6 +4124,7 @@
    "chapterSources": [
     "tanaka2001",
     "garber2011",
+    "nhspalpitations",
     "purdom2018",
     "shcherbina2017",
     "schumann2022",
@@ -4719,6 +4741,7 @@
     "ingram2025",
     "lauersen2018",
     "behm2016",
+    "ahawarmup",
     "konrad2024",
     "afonso2021"
    ],
@@ -4742,6 +4765,7 @@
     "ingram2025",
     "lauersen2018",
     "behm2016",
+    "ahawarmup",
     "konrad2024",
     "afonso2021"
    ],
@@ -4765,6 +4789,7 @@
     "ingram2025",
     "lauersen2018",
     "behm2016",
+    "ahawarmup",
     "konrad2024",
     "afonso2021"
    ],
@@ -4788,6 +4813,7 @@
     "ingram2025",
     "lauersen2018",
     "behm2016",
+    "ahawarmup",
     "konrad2024",
     "afonso2021"
    ],
@@ -4816,6 +4842,7 @@
     "ingram2025",
     "lauersen2018",
     "behm2016",
+    "ahawarmup",
     "konrad2024",
     "afonso2021"
    ],
@@ -4844,6 +4871,7 @@
     "ingram2025",
     "lauersen2018",
     "behm2016",
+    "ahawarmup",
     "konrad2024",
     "afonso2021"
    ],
@@ -4874,6 +4902,7 @@
     "ingram2025",
     "lauersen2018",
     "behm2016",
+    "ahawarmup",
     "konrad2024",
     "afonso2021"
    ],
@@ -4899,6 +4928,7 @@
     "ingram2025",
     "lauersen2018",
     "behm2016",
+    "ahawarmup",
     "konrad2024",
     "afonso2021"
    ],
@@ -4924,6 +4954,7 @@
     "ingram2025",
     "lauersen2018",
     "behm2016",
+    "ahawarmup",
     "konrad2024",
     "afonso2021"
    ],
@@ -4954,6 +4985,7 @@
     "ingram2025",
     "lauersen2018",
     "behm2016",
+    "ahawarmup",
     "konrad2024",
     "afonso2021"
    ],
@@ -4979,6 +5011,7 @@
     "ingram2025",
     "lauersen2018",
     "behm2016",
+    "ahawarmup",
     "konrad2024",
     "afonso2021"
    ],
@@ -5002,6 +5035,7 @@
     "ingram2025",
     "lauersen2018",
     "behm2016",
+    "ahawarmup",
     "konrad2024",
     "afonso2021"
    ],
@@ -5027,6 +5061,7 @@
     "ingram2025",
     "lauersen2018",
     "behm2016",
+    "ahawarmup",
     "konrad2024",
     "afonso2021"
    ],
@@ -5041,8 +5076,10 @@
    "chapter": "warmup-mobility",
    "chapterTitle": "Warm-up and mobility",
    "blockType": "rows",
-   "text": "Stage | Time | Purpose. Stage: General; Time: 3 to 5 min; Purpose: Light continuous activity to raise temperature.. Stage: Dynamic mobility; Time: 4 to 6 min; Purpose: Controlled movement through the ranges you will use today.. Stage: Activation; Time: 0 to 5 min; Purpose: Optional light work for muscles you struggle to feel.. Stage: Warm-up sets; Time: 5 to 10 min; Purpose: Your first big lift, with gradually heavier loads.",
-   "sources": [],
+   "text": "Stage | Time | Purpose. Stage: General; Time: 5 min or more; Purpose: Light continuous activity to raise temperature.. Stage: Dynamic mobility; Time: 4 to 6 min; Purpose: Controlled movement through the ranges you will use today.. Stage: Activation; Time: 0 to 5 min; Purpose: Optional light work for muscles you struggle to feel.. Stage: Warm-up sets; Time: 5 to 10 min; Purpose: Your first big lift, with gradually heavier loads.",
+   "sources": [
+    "ahawarmup"
+   ],
    "unknownSources": [],
    "chapterSources": [
     "rodrigues2022",
@@ -5050,10 +5087,11 @@
     "ingram2025",
     "lauersen2018",
     "behm2016",
+    "ahawarmup",
     "konrad2024",
     "afonso2021"
    ],
-   "evidence": "editorial",
+   "evidence": "partly_checked",
    "clinicalReview": false,
    "claimIds": [
     "warmup-mobility:b18:head",
@@ -5077,6 +5115,7 @@
     "ingram2025",
     "lauersen2018",
     "behm2016",
+    "ahawarmup",
     "konrad2024",
     "afonso2021"
    ],
@@ -5100,6 +5139,7 @@
     "ingram2025",
     "lauersen2018",
     "behm2016",
+    "ahawarmup",
     "konrad2024",
     "afonso2021"
    ],
@@ -5124,6 +5164,7 @@
     "ingram2025",
     "lauersen2018",
     "behm2016",
+    "ahawarmup",
     "konrad2024",
     "afonso2021"
    ],
@@ -5147,6 +5188,7 @@
     "ingram2025",
     "lauersen2018",
     "behm2016",
+    "ahawarmup",
     "konrad2024",
     "afonso2021"
    ],
@@ -5174,6 +5216,7 @@
     "ingram2025",
     "lauersen2018",
     "behm2016",
+    "ahawarmup",
     "konrad2024",
     "afonso2021"
    ],
@@ -5200,6 +5243,7 @@
     "ingram2025",
     "lauersen2018",
     "behm2016",
+    "ahawarmup",
     "konrad2024",
     "afonso2021"
    ],
@@ -5223,6 +5267,7 @@
     "ingram2025",
     "lauersen2018",
     "behm2016",
+    "ahawarmup",
     "konrad2024",
     "afonso2021"
    ],
@@ -5249,6 +5294,7 @@
     "ingram2025",
     "lauersen2018",
     "behm2016",
+    "ahawarmup",
     "konrad2024",
     "afonso2021"
    ],
@@ -5273,6 +5319,7 @@
     "ingram2025",
     "lauersen2018",
     "behm2016",
+    "ahawarmup",
     "konrad2024",
     "afonso2021"
    ],
@@ -5302,6 +5349,7 @@
     "ingram2025",
     "lauersen2018",
     "behm2016",
+    "ahawarmup",
     "konrad2024",
     "afonso2021"
    ],
@@ -5330,6 +5378,7 @@
     "ingram2025",
     "lauersen2018",
     "behm2016",
+    "ahawarmup",
     "konrad2024",
     "afonso2021"
    ],
@@ -15060,7 +15109,7 @@
    "chapter": "budget-nutrition",
    "chapterTitle": "Eating well on a budget",
    "blockType": "p",
-   "text": "Dry soya chunks and pulses often work out cheap per gram of protein, dairy often sits in the middle, and paneer, whey and meat are often more expensive. Check your own local prices, since this is a starting guess.",
+   "text": "We have no price list, so this order is only our guess: dry soya chunks and pulses first, dairy in the middle, and paneer, whey and meat last. Check your own local prices.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -15391,6 +15440,7 @@
     "wang2026c",
     "bonilla2021",
     "cheah2021",
+    "nccihashwagandha",
     "khatri2021",
     "jager2019",
     "dutra2020",
@@ -15446,6 +15496,7 @@
     "wang2026c",
     "bonilla2021",
     "cheah2021",
+    "nccihashwagandha",
     "khatri2021",
     "jager2019",
     "dutra2020",
@@ -15501,6 +15552,7 @@
     "wang2026c",
     "bonilla2021",
     "cheah2021",
+    "nccihashwagandha",
     "khatri2021",
     "jager2019",
     "dutra2020",
@@ -15561,6 +15613,7 @@
     "wang2026c",
     "bonilla2021",
     "cheah2021",
+    "nccihashwagandha",
     "khatri2021",
     "jager2019",
     "dutra2020",
@@ -15619,6 +15672,7 @@
     "wang2026c",
     "bonilla2021",
     "cheah2021",
+    "nccihashwagandha",
     "khatri2021",
     "jager2019",
     "dutra2020",
@@ -15645,7 +15699,7 @@
    "chapter": "supplements-guide",
    "chapterTitle": "Supplements",
    "blockType": "list",
-   "text": "Buy monohydrate. It is the form the ISSN paper is about, and usually a low-cost one.. Take it daily at any time you will remember. Stores build over time, so exact timing matters little.. Expect a small weight gain at first. It is the one side effect that studies report. Your seven-day average may step up.",
+   "text": "Buy monohydrate. It is the form the ISSN paper is about. Compare the price per 100 g.. Take it daily at any time you will remember. Stores build over time, so exact timing matters little.. Expect a small weight gain at first. It is the one side effect that studies report. Your seven-day average may step up.",
    "sources": [
     "kerksick2018"
    ],
@@ -15676,6 +15730,7 @@
     "wang2026c",
     "bonilla2021",
     "cheah2021",
+    "nccihashwagandha",
     "khatri2021",
     "jager2019",
     "dutra2020",
@@ -15733,6 +15788,7 @@
     "wang2026c",
     "bonilla2021",
     "cheah2021",
+    "nccihashwagandha",
     "khatri2021",
     "jager2019",
     "dutra2020",
@@ -15792,6 +15848,7 @@
     "wang2026c",
     "bonilla2021",
     "cheah2021",
+    "nccihashwagandha",
     "khatri2021",
     "jager2019",
     "dutra2020",
@@ -15854,6 +15911,7 @@
     "wang2026c",
     "bonilla2021",
     "cheah2021",
+    "nccihashwagandha",
     "khatri2021",
     "jager2019",
     "dutra2020",
@@ -15910,6 +15968,7 @@
     "wang2026c",
     "bonilla2021",
     "cheah2021",
+    "nccihashwagandha",
     "khatri2021",
     "jager2019",
     "dutra2020",
@@ -15968,6 +16027,7 @@
     "wang2026c",
     "bonilla2021",
     "cheah2021",
+    "nccihashwagandha",
     "khatri2021",
     "jager2019",
     "dutra2020",
@@ -16023,6 +16083,7 @@
     "wang2026c",
     "bonilla2021",
     "cheah2021",
+    "nccihashwagandha",
     "khatri2021",
     "jager2019",
     "dutra2020",
@@ -16083,6 +16144,7 @@
     "wang2026c",
     "bonilla2021",
     "cheah2021",
+    "nccihashwagandha",
     "khatri2021",
     "jager2019",
     "dutra2020",
@@ -16143,6 +16205,7 @@
     "wang2026c",
     "bonilla2021",
     "cheah2021",
+    "nccihashwagandha",
     "khatri2021",
     "jager2019",
     "dutra2020",
@@ -16199,6 +16262,7 @@
     "wang2026c",
     "bonilla2021",
     "cheah2021",
+    "nccihashwagandha",
     "khatri2021",
     "jager2019",
     "dutra2020",
@@ -16263,6 +16327,7 @@
     "wang2026c",
     "bonilla2021",
     "cheah2021",
+    "nccihashwagandha",
     "khatri2021",
     "jager2019",
     "dutra2020",
@@ -16329,6 +16394,7 @@
     "wang2026c",
     "bonilla2021",
     "cheah2021",
+    "nccihashwagandha",
     "khatri2021",
     "jager2019",
     "dutra2020",
@@ -16388,6 +16454,7 @@
     "wang2026c",
     "bonilla2021",
     "cheah2021",
+    "nccihashwagandha",
     "khatri2021",
     "jager2019",
     "dutra2020",
@@ -16414,7 +16481,7 @@
    "chapter": "supplements-guide",
    "chapterTitle": "Supplements",
    "blockType": "rows",
-   "text": "Product | What studies show | What to know. Product: Beta-alanine; What studies show: Can help a little in hard efforts of 1 to 4 minutes.; What to know: 4 to 6 g a day in small doses for at least 2 to 4 weeks. Tingling skin is common.. Product: Citrulline malate; What studies show: A small gain across 30 trials, and a very uncertain one.; What to know: Can upset the stomach.. Product: Ashwagandha; What studies show: Small trials suggest a little more strength and fitness, and slightly better sleep in 400 people.; What to know: Safety over long use is poorly studied. Not in pregnancy or with thyroid or liver disease unless your doctor agrees.. Product: Collagen; What studies show: May ease joint pain together with exercise. It did not beat better protein for building muscle.; What to know: Made from animals, so not vegetarian.. Product: Probiotics; What studies show: Effects depend on the exact strain and dose.; What to know: Curd is food first. A label without a named strain tells you little.. Product: Vitamin C and E; What studies show: No extra strength from lifting in the pooled trials.; What to know: Fruit and vegetables cover vitamin C.. Product: Green tea for weight loss; What studies show: A very small loss, too small to matter.; What to know: Fine as a drink without sugar.. Product: Folic acid; What studies show: For women trying for a baby, WHO advises 400 mcg a day until week 12 of pregnancy.; What to know: Some women need a higher dose. Ask your doctor.. Product: Electrolytes and ORS; What studies show: For long or very sweaty sessions, and for diarrhoea. See Hydration and electrolytes.; What to know: Not needed for a normal gym session.",
+   "text": "Product | What studies show | What to know. Product: Beta-alanine; What studies show: Can help a little in hard efforts of 1 to 4 minutes.; What to know: 4 to 6 g a day in small doses for at least 2 to 4 weeks. Tingling skin is common.. Product: Citrulline malate; What studies show: A small gain across 30 trials, and a very uncertain one.; What to know: Can upset the stomach.. Product: Ashwagandha; What studies show: Small trials suggest a little more strength and fitness, and slightly better sleep in 400 people.; What to know: Safety over long use is poorly studied. Not in pregnancy or while breastfeeding, and not with a thyroid or autoimmune illness or before surgery. Rare cases of liver injury are known.. Product: Collagen; What studies show: May ease joint pain together with exercise. It did not raise muscle building more than better protein did.; What to know: Made from animals, so not vegetarian.. Product: Probiotics; What studies show: Effects depend on the exact strain and dose.; What to know: Curd is food first. A label without a named strain tells you little.. Product: Vitamin C and E; What studies show: No extra strength from lifting in the pooled trials.; What to know: Fruit and vegetables cover vitamin C.. Product: Green tea for weight loss; What studies show: A very small loss, too small to matter.; What to know: Fine as a drink without sugar.. Product: Folic acid; What studies show: For women trying for a baby, WHO advises 400 mcg a day until week 12 of pregnancy.; What to know: Some women need a higher dose. Ask your doctor.. Product: Electrolytes and ORS; What studies show: For long or very sweaty sessions, and for diarrhoea. See Hydration and electrolytes.; What to know: Not needed for a normal gym session.",
    "sources": [
     "bonilla2021",
     "cheah2021",
@@ -16422,6 +16489,7 @@
     "jager2019",
     "jurgens2012",
     "khatri2021",
+    "nccihashwagandha",
     "trexler2015",
     "wang2026c",
     "whofolic"
@@ -16453,6 +16521,7 @@
     "wang2026c",
     "bonilla2021",
     "cheah2021",
+    "nccihashwagandha",
     "khatri2021",
     "jager2019",
     "dutra2020",
@@ -16517,6 +16586,7 @@
     "wang2026c",
     "bonilla2021",
     "cheah2021",
+    "nccihashwagandha",
     "khatri2021",
     "jager2019",
     "dutra2020",
@@ -16581,6 +16651,7 @@
     "wang2026c",
     "bonilla2021",
     "cheah2021",
+    "nccihashwagandha",
     "khatri2021",
     "jager2019",
     "dutra2020",
@@ -16644,6 +16715,7 @@
     "wang2026c",
     "bonilla2021",
     "cheah2021",
+    "nccihashwagandha",
     "khatri2021",
     "jager2019",
     "dutra2020",
@@ -16708,6 +16780,7 @@
     "wang2026c",
     "bonilla2021",
     "cheah2021",
+    "nccihashwagandha",
     "khatri2021",
     "jager2019",
     "dutra2020",
@@ -16769,6 +16842,7 @@
     "wang2026c",
     "bonilla2021",
     "cheah2021",
+    "nccihashwagandha",
     "khatri2021",
     "jager2019",
     "dutra2020",
@@ -17547,7 +17621,7 @@
    "chapter": "eating-out",
    "chapterTitle": "Eating out, travel and occasions",
    "blockType": "rows",
-   "text": "What to do | How. What to do: Find the protein; How: Paneer, dal, chana, curd, eggs, chicken, fish or tofu. Choose one for every meal out.. What to do: Notice the oil; How: Deep-fried dishes and rich gravies usually have far more calories than tandoori, grilled, roasted or dry versions.. What to do: Count your drinks; How: Sugary drinks, juice and alcohol add calories with little fullness.. What to do: Watch portions; How: Share a dish, or stop when you are comfortable.. What to do: Add volume; How: A salad, raita or vegetable side can replace some richer food.",
+   "text": "What to do | How. What to do: Find the protein; How: Paneer, dal, chana, curd, eggs, chicken, fish or tofu. Choose one for every meal out.. What to do: Notice the oil; How: Oil has 9 kcal per gram, so choose tandoori, grilled, roasted or dry dishes over deep-fried ones and rich gravies.. What to do: Count your drinks; How: Sugary drinks, juice and alcohol add calories with little fullness.. What to do: Watch portions; How: Share a dish, or stop when you are comfortable.. What to do: Add volume; How: A salad, raita or vegetable side can replace some richer food.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -19928,7 +20002,8 @@
     "li2023",
     "tipton2017",
     "hussain2018",
-    "ferreira2023"
+    "ferreira2023",
+    "nhsvaricose"
    ],
    "evidence": "partly_checked",
    "clinicalReview": false,
@@ -19954,7 +20029,8 @@
     "li2023",
     "tipton2017",
     "hussain2018",
-    "ferreira2023"
+    "ferreira2023",
+    "nhsvaricose"
    ],
    "evidence": "partly_checked",
    "clinicalReview": false,
@@ -19979,7 +20055,8 @@
     "li2023",
     "tipton2017",
     "hussain2018",
-    "ferreira2023"
+    "ferreira2023",
+    "nhsvaricose"
    ],
    "evidence": "partly_checked",
    "clinicalReview": false,
@@ -20005,7 +20082,8 @@
     "li2023",
     "tipton2017",
     "hussain2018",
-    "ferreira2023"
+    "ferreira2023",
+    "nhsvaricose"
    ],
    "evidence": "editorial",
    "clinicalReview": false,
@@ -20032,7 +20110,8 @@
     "li2023",
     "tipton2017",
     "hussain2018",
-    "ferreira2023"
+    "ferreira2023",
+    "nhsvaricose"
    ],
    "evidence": "partly_checked",
    "clinicalReview": false,
@@ -20065,7 +20144,8 @@
     "li2023",
     "tipton2017",
     "hussain2018",
-    "ferreira2023"
+    "ferreira2023",
+    "nhsvaricose"
    ],
    "evidence": "partly_checked",
    "clinicalReview": false,
@@ -20103,7 +20183,8 @@
     "li2023",
     "tipton2017",
     "hussain2018",
-    "ferreira2023"
+    "ferreira2023",
+    "nhsvaricose"
    ],
    "evidence": "checked",
    "clinicalReview": false,
@@ -20127,7 +20208,8 @@
     "li2023",
     "tipton2017",
     "hussain2018",
-    "ferreira2023"
+    "ferreira2023",
+    "nhsvaricose"
    ],
    "evidence": "partly_checked",
    "clinicalReview": false,
@@ -20153,7 +20235,8 @@
     "li2023",
     "tipton2017",
     "hussain2018",
-    "ferreira2023"
+    "ferreira2023",
+    "nhsvaricose"
    ],
    "evidence": "editorial",
    "clinicalReview": false,
@@ -20178,7 +20261,8 @@
     "li2023",
     "tipton2017",
     "hussain2018",
-    "ferreira2023"
+    "ferreira2023",
+    "nhsvaricose"
    ],
    "evidence": "editorial",
    "clinicalReview": true,
@@ -20194,10 +20278,11 @@
    "chapter": "recovery-tools",
    "chapterTitle": "Recovery tools",
    "blockType": "note",
-   "text": "Use these tools sensibly. Cold immersion carries risks from sudden cold and from staying in too long. If you have a heart condition, ask a clinician first. Do not immerse alone in open water.. Saunas and hot baths: in Finland and Sweden, about half or more of the rare sauna deaths involved alcohol, and being alone was a common risk. Ask your doctor first if you are pregnant or have a medical condition.. Massage guns and deep pressure should not be used over wounds, bruises or a recent fracture, on the neck, head, chest or spine, or where you have less feeling. With a blood clot or a clotting problem, do not use them at all.. Compression (tight socks or sleeves) is not right for everyone, above all with poor blood flow or if you have had a blood clot.. If you have a diagnosed condition, ask a clinician before trying any of these.",
+   "text": "Use these tools sensibly. Cold immersion carries risks from sudden cold and from staying in too long. If you have a heart condition, ask a clinician first. Do not immerse alone in open water.. Saunas and hot baths: in Finland and Sweden, about half or more of the rare sauna deaths involved alcohol, and being alone was a common risk. Ask your doctor first if you are pregnant or have a medical condition.. Massage guns and deep pressure should not be used over wounds, bruises or a recent fracture, on the neck, head, chest or spine, or where you have less feeling. With a blood clot or a clotting problem, do not use them at all.. Compression socks are not suitable if the arteries in your legs have poor blood flow. Ask a doctor or pharmacist first.. If you have a diagnosed condition, ask a clinician before trying any of these.",
    "sources": [
     "ferreira2023",
     "hussain2018",
+    "nhsvaricose",
     "tipton2017"
    ],
    "unknownSources": [],
@@ -20209,7 +20294,8 @@
     "li2023",
     "tipton2017",
     "hussain2018",
-    "ferreira2023"
+    "ferreira2023",
+    "nhsvaricose"
    ],
    "evidence": "partly_checked",
    "clinicalReview": true,
@@ -20238,7 +20324,8 @@
     "li2023",
     "tipton2017",
     "hussain2018",
-    "ferreira2023"
+    "ferreira2023",
+    "nhsvaricose"
    ],
    "evidence": "editorial",
    "clinicalReview": false,
@@ -20265,7 +20352,8 @@
     "li2023",
     "tipton2017",
     "hussain2018",
-    "ferreira2023"
+    "ferreira2023",
+    "nhsvaricose"
    ],
    "evidence": "partly_checked",
    "clinicalReview": false,
@@ -22109,6 +22197,8 @@
     "merrigan2022",
     "mountjoy2023",
     "nhsperiods",
+    "nhsanorexia",
+    "nhsanorexiaabout",
     "nhseating",
     "wilson2012"
    ],
@@ -22136,6 +22226,8 @@
     "merrigan2022",
     "mountjoy2023",
     "nhsperiods",
+    "nhsanorexia",
+    "nhsanorexiaabout",
     "nhseating",
     "wilson2012"
    ],
@@ -22162,6 +22254,8 @@
     "merrigan2022",
     "mountjoy2023",
     "nhsperiods",
+    "nhsanorexia",
+    "nhsanorexiaabout",
     "nhseating",
     "wilson2012"
    ],
@@ -22190,6 +22284,8 @@
     "merrigan2022",
     "mountjoy2023",
     "nhsperiods",
+    "nhsanorexia",
+    "nhsanorexiaabout",
     "nhseating",
     "wilson2012"
    ],
@@ -22216,6 +22312,8 @@
     "merrigan2022",
     "mountjoy2023",
     "nhsperiods",
+    "nhsanorexia",
+    "nhsanorexiaabout",
     "nhseating",
     "wilson2012"
    ],
@@ -22241,6 +22339,8 @@
     "merrigan2022",
     "mountjoy2023",
     "nhsperiods",
+    "nhsanorexia",
+    "nhsanorexiaabout",
     "nhseating",
     "wilson2012"
    ],
@@ -22267,6 +22367,8 @@
     "merrigan2022",
     "mountjoy2023",
     "nhsperiods",
+    "nhsanorexia",
+    "nhsanorexiaabout",
     "nhseating",
     "wilson2012"
    ],
@@ -22294,6 +22396,8 @@
     "merrigan2022",
     "mountjoy2023",
     "nhsperiods",
+    "nhsanorexia",
+    "nhsanorexiaabout",
     "nhseating",
     "wilson2012"
    ],
@@ -22318,6 +22422,8 @@
     "merrigan2022",
     "mountjoy2023",
     "nhsperiods",
+    "nhsanorexia",
+    "nhsanorexiaabout",
     "nhseating",
     "wilson2012"
    ],
@@ -22342,6 +22448,8 @@
     "merrigan2022",
     "mountjoy2023",
     "nhsperiods",
+    "nhsanorexia",
+    "nhsanorexiaabout",
     "nhseating",
     "wilson2012"
    ],
@@ -22373,6 +22481,8 @@
     "merrigan2022",
     "mountjoy2023",
     "nhsperiods",
+    "nhsanorexia",
+    "nhsanorexiaabout",
     "nhseating",
     "wilson2012"
    ],
@@ -22389,8 +22499,10 @@
    "chapter": "body-fat-lean",
    "chapterTitle": "Body fat and getting lean",
    "blockType": "note",
-   "text": "Stop cutting and see a clinician if. Your periods become irregular or stop.. You get a bone stress injury.. Sex drive, mood, sleep or tolerance of cold fall together over weeks of dieting.. You get ill more often, or small injuries stop healing as usual.. Your strength keeps falling even though you are training as planned.. You make more and more food rules, eating brings guilt or \"making up\" for it, or the scale decides how your day goes.. You cannot stop cutting, even after reaching your target.. None of this is a failure of discipline. See a doctor, and where eating is involved, someone who works with disordered eating.",
+   "text": "Stop cutting and see a clinician if. Your periods become irregular or stop.. You get a bone stress injury.. Lower sex drive, poor sleep, or feeling cold, dizzy or very tired while you diet.. You get ill more often, or small injuries stop healing as usual.. You feel weak and tired for weeks, and your lifts keep falling.. You make more and more food rules, eating brings guilt or \"making up\" for it, or the scale decides how your day goes.. The thought of gaining any weight frightens you, also after reaching your target.. None of this is a failure of discipline. See a doctor, and where eating is involved, someone who works with disordered eating.",
    "sources": [
+    "nhsanorexia",
+    "nhsanorexiaabout",
     "nhseating",
     "nhsperiods"
    ],
@@ -22402,6 +22514,8 @@
     "merrigan2022",
     "mountjoy2023",
     "nhsperiods",
+    "nhsanorexia",
+    "nhsanorexiaabout",
     "nhseating",
     "wilson2012"
    ],
@@ -22434,6 +22548,8 @@
     "merrigan2022",
     "mountjoy2023",
     "nhsperiods",
+    "nhsanorexia",
+    "nhsanorexiaabout",
     "nhseating",
     "wilson2012"
    ],
@@ -22460,6 +22576,8 @@
     "merrigan2022",
     "mountjoy2023",
     "nhsperiods",
+    "nhsanorexia",
+    "nhsanorexiaabout",
     "nhseating",
     "wilson2012"
    ],
@@ -22491,6 +22609,8 @@
     "merrigan2022",
     "mountjoy2023",
     "nhsperiods",
+    "nhsanorexia",
+    "nhsanorexiaabout",
     "nhseating",
     "wilson2012"
    ],
@@ -22521,6 +22641,8 @@
     "merrigan2022",
     "mountjoy2023",
     "nhsperiods",
+    "nhsanorexia",
+    "nhsanorexiaabout",
     "nhseating",
     "wilson2012"
    ],
@@ -22857,8 +22979,9 @@
    "chapter": "aesthetic-physique",
    "chapterTitle": "Building an aesthetic physique",
    "blockType": "note",
-   "text": "Worth raising with a clinician. Checking how you look again and again through the day, or avoiding mirrors, changing rooms or photos.. Distress at missing one session, far beyond what it costs.. Training through injury or illness.. Believing you are small whatever the mirror, tape or log says.. Considering anabolic steroids. Levlofit gives no guidance on their use. Talk to a doctor.. More and more food rules, or guilt after eating.. These are treatable, and raising them is not weakness.",
+   "text": "Worth raising with a clinician. Checking how you look again and again through the day, or avoiding mirrors, changing rooms or photos.. Strong distress when you miss a session or cannot eat as planned.. Training through injury or illness.. Always believing you are not muscular or lean enough, whatever the tape or log says.. Considering anabolic steroids. Levlofit gives no guidance on their use. Talk to a doctor.. More and more food rules, or guilt after eating.. These are treatable, and raising them is not weakness.",
    "sources": [
+    "cinaroglu2025",
     "nhsbdd",
     "nhseating"
    ],
@@ -24146,6 +24269,7 @@
     "madigan2015",
     "teixeira2012",
     "merrigan2022",
+    "nhsanorexia",
     "cinaroglu2025",
     "nhseating"
    ],
@@ -24167,6 +24291,7 @@
     "madigan2015",
     "teixeira2012",
     "merrigan2022",
+    "nhsanorexia",
     "cinaroglu2025",
     "nhseating"
    ],
@@ -24190,6 +24315,7 @@
     "madigan2015",
     "teixeira2012",
     "merrigan2022",
+    "nhsanorexia",
     "cinaroglu2025",
     "nhseating"
    ],
@@ -24213,6 +24339,7 @@
     "madigan2015",
     "teixeira2012",
     "merrigan2022",
+    "nhsanorexia",
     "cinaroglu2025",
     "nhseating"
    ],
@@ -24237,6 +24364,7 @@
     "madigan2015",
     "teixeira2012",
     "merrigan2022",
+    "nhsanorexia",
     "cinaroglu2025",
     "nhseating"
    ],
@@ -24263,6 +24391,7 @@
     "madigan2015",
     "teixeira2012",
     "merrigan2022",
+    "nhsanorexia",
     "cinaroglu2025",
     "nhseating"
    ],
@@ -24286,6 +24415,7 @@
     "madigan2015",
     "teixeira2012",
     "merrigan2022",
+    "nhsanorexia",
     "cinaroglu2025",
     "nhseating"
    ],
@@ -24310,6 +24440,7 @@
     "madigan2015",
     "teixeira2012",
     "merrigan2022",
+    "nhsanorexia",
     "cinaroglu2025",
     "nhseating"
    ],
@@ -24333,6 +24464,7 @@
     "madigan2015",
     "teixeira2012",
     "merrigan2022",
+    "nhsanorexia",
     "cinaroglu2025",
     "nhseating"
    ],
@@ -24359,6 +24491,7 @@
     "madigan2015",
     "teixeira2012",
     "merrigan2022",
+    "nhsanorexia",
     "cinaroglu2025",
     "nhseating"
    ],
@@ -24381,6 +24514,7 @@
     "madigan2015",
     "teixeira2012",
     "merrigan2022",
+    "nhsanorexia",
     "cinaroglu2025",
     "nhseating"
    ],
@@ -24402,6 +24536,7 @@
     "madigan2015",
     "teixeira2012",
     "merrigan2022",
+    "nhsanorexia",
     "cinaroglu2025",
     "nhseating"
    ],
@@ -24427,6 +24562,7 @@
     "madigan2015",
     "teixeira2012",
     "merrigan2022",
+    "nhsanorexia",
     "cinaroglu2025",
     "nhseating"
    ],
@@ -24450,6 +24586,7 @@
     "madigan2015",
     "teixeira2012",
     "merrigan2022",
+    "nhsanorexia",
     "cinaroglu2025",
     "nhseating"
    ],
@@ -24464,9 +24601,10 @@
    "chapter": "why-track",
    "chapterTitle": "Why track your progress",
    "blockType": "note",
-   "text": "Stop tracking and see a clinician if. A reading decides your mood for the day, or whether you eat.. You weigh, measure or photograph yourself more than this volume suggests, and cannot comfortably stop.. You keep checking the mirror or a body part, or avoid mirrors, changing rooms and photos.. You make more and more food rules, or eating brings guilt or \"making up\" for it.. You cannot stop cutting even after reaching your target.. Tracking should serve a decision. Nothing in this volume requires you to weigh yourself. Your training log alone is enough.",
+   "text": "Stop tracking and see a clinician if. A reading decides your mood for the day, or whether you eat.. You weigh yourself many times a day or week and cannot comfortably stop.. You keep checking the mirror or a body part, or avoid mirrors, changing rooms and photos.. You make more and more food rules, or eating brings guilt or \"making up\" for it.. The thought of gaining any weight frightens you, also after reaching your target.. Tracking should serve a decision. Nothing in this volume requires you to weigh yourself. Your training log alone is enough.",
    "sources": [
     "cinaroglu2025",
+    "nhsanorexia",
     "nhseating"
    ],
    "unknownSources": [],
@@ -24474,6 +24612,7 @@
     "madigan2015",
     "teixeira2012",
     "merrigan2022",
+    "nhsanorexia",
     "cinaroglu2025",
     "nhseating"
    ],
@@ -24501,6 +24640,7 @@
     "madigan2015",
     "teixeira2012",
     "merrigan2022",
+    "nhsanorexia",
     "cinaroglu2025",
     "nhseating"
    ],
@@ -24527,6 +24667,7 @@
     "madigan2015",
     "teixeira2012",
     "merrigan2022",
+    "nhsanorexia",
     "cinaroglu2025",
     "nhseating"
    ],
@@ -24749,7 +24890,7 @@
    "chapter": "progress-photos",
    "chapterTitle": "Progress photos",
    "blockType": "note",
-   "text": "Stop and see a clinician if. You take or check photos far more often than this chapter suggests, and cannot comfortably stop.. A photo decides your mood, or whether you eat or train.. You avoid photos, mirrors or changing rooms because of how you think you look.. You stay unhappy with images others describe as unchanged or improved.. Photos are optional. Your training log is enough by itself.",
+   "text": "Stop and see a clinician if. You take or check photos far more often than this chapter suggests, and cannot comfortably stop.. A photo decides your mood, or whether you eat or train.. You avoid photos, mirrors or changing rooms because of how you think you look.. You keep worrying about flaws in your photos that other people do not see.. Photos are optional. Your training log is enough by itself.",
    "sources": [
     "cinaroglu2025",
     "nhsbdd"
@@ -26070,6 +26211,7 @@
    "chapterSources": [
     "ma2023",
     "aragon2017",
+    "nhsbdd",
     "teixeira2012"
    ],
    "evidence": "editorial",
@@ -26091,6 +26233,7 @@
    "chapterSources": [
     "ma2023",
     "aragon2017",
+    "nhsbdd",
     "teixeira2012"
    ],
    "evidence": "partly_checked",
@@ -26111,6 +26254,7 @@
    "chapterSources": [
     "ma2023",
     "aragon2017",
+    "nhsbdd",
     "teixeira2012"
    ],
    "evidence": "editorial",
@@ -26130,6 +26274,7 @@
    "chapterSources": [
     "ma2023",
     "aragon2017",
+    "nhsbdd",
     "teixeira2012"
    ],
    "evidence": "editorial",
@@ -26151,6 +26296,7 @@
    "chapterSources": [
     "ma2023",
     "aragon2017",
+    "nhsbdd",
     "teixeira2012"
    ],
    "evidence": "editorial",
@@ -26167,12 +26313,14 @@
    "blockType": "rows",
    "text": "What your number shows | Action. What your number shows: Moving as intended; Action: Change nothing.. What your number shows: Weight average flat for two or more weeks, goal is fat loss; Action: Eat a little less or move a little more. Change one thing.. What your number shows: Weight falling too fast; Action: Slow down. Slower loss can better protect lean mass in leaner people.. What your number shows: Two or three sessions of a lift flat or falling; Action: Check sleep, food, stress and volume before changing your plan.. What your number shows: Several lifts flat for weeks, with those in order; Action: See Breaking through plateaus and Deload week.. What your number shows: Tape or photos disagree with a rising log; Action: Trust your log.. What your number shows: Lasting pain or red-flag symptoms; Action: Not a training decision. See a clinician.. What your number shows: Signs of low energy availability or body image distress; Action: Stop this phase and see a clinician. No goal for your looks is more important.",
    "sources": [
-    "aragon2017"
+    "aragon2017",
+    "nhsbdd"
    ],
    "unknownSources": [],
    "chapterSources": [
     "ma2023",
     "aragon2017",
+    "nhsbdd",
     "teixeira2012"
    ],
    "evidence": "partly_checked",
@@ -26200,6 +26348,7 @@
    "chapterSources": [
     "ma2023",
     "aragon2017",
+    "nhsbdd",
     "teixeira2012"
    ],
    "evidence": "editorial",
@@ -26222,6 +26371,7 @@
    "chapterSources": [
     "ma2023",
     "aragon2017",
+    "nhsbdd",
     "teixeira2012"
    ],
    "evidence": "partly_checked",
@@ -26247,6 +26397,7 @@
    "chapterSources": [
     "ma2023",
     "aragon2017",
+    "nhsbdd",
     "teixeira2012"
    ],
    "evidence": "editorial",
@@ -26268,6 +26419,7 @@
    "chapterSources": [
     "ma2023",
     "aragon2017",
+    "nhsbdd",
     "teixeira2012"
    ],
    "evidence": "partly_checked",
@@ -26287,6 +26439,7 @@
    "chapterSources": [
     "ma2023",
     "aragon2017",
+    "nhsbdd",
     "teixeira2012"
    ],
    "evidence": "editorial",
@@ -26312,6 +26465,7 @@
    "chapterSources": [
     "ma2023",
     "aragon2017",
+    "nhsbdd",
     "teixeira2012"
    ],
    "evidence": "editorial",
@@ -33138,7 +33292,7 @@
    "chapter": "muscle-toolkit",
    "chapterTitle": "The muscle-building toolkit",
    "blockType": "list",
-   "text": "Hard sets only. A set counts when it ends within about 0 to 4 reps of failure. Warm-up sets do not count.. Helpers count half. A bench press set counts as one chest set and about half a set for the triceps and front shoulders. A row counts as one back set and half a biceps set.",
+   "text": "Hard sets only. We count a set when you could do at most about 4 more reps at its end. This limit is our own rule. Warm-up sets do not count.. Helpers count half. A bench press set counts as one chest set and about half a set for the triceps and front shoulders. A row counts as one back set and half a biceps set.",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [
@@ -37993,7 +38147,7 @@
    "chapter": "glossary",
    "chapterTitle": "Glossary, A to Z",
    "blockType": "rows",
-   "text": "Term | Meaning. Term: 1RM; Meaning: One-rep max: the most weight you can lift once with good form. If that is 50 kg, then 80% of your 1RM is 40 kg. Term: Accessory exercise; Meaning: A smaller exercise that helps a big lift, such as curls after rows. Term: ACSM; Meaning: The American College of Sports Medicine, a large body of sports doctors and scientists that publishes training advice. Term: Aerobic; Meaning: Steady activity that makes you breathe harder but that you can keep up for a long time, such as fast walking, cycling or easy running. Term: Amino acids; Meaning: The building blocks of protein. Your body takes them from food and builds muscle with them. Term: AMRAP; Meaning: As many reps or rounds as possible in a set time. Term: Anaerobic; Meaning: Very hard effort that you can keep up only for seconds to about two minutes, such as a sprint. Term: Autoregulation; Meaning: Choosing the weight by how ready you feel that day, not by a fixed plan. Term: Block periodisation; Meaning: Training in blocks of a few weeks, each with one aim: first more sets, then heavier weights, then a test. Term: BMI; Meaning: Body mass index: your weight compared with your height. You divide your weight in kilos by your height in metres, twice. Term: BMR; Meaning: The energy your body uses at complete rest, just to stay alive. Term: Body composition; Meaning: How much of your body is fat and how much is muscle, bone and water. Term: Bracing; Meaning: Breathing in and tightening your belly and back before and during a heavy lift. Term: Bro split; Meaning: Training one body part a day, each once a week. Term: Calisthenics; Meaning: Strength training and skills with your own body weight, such as push-ups and pull-ups. Term: Calorie deficit; Meaning: Eating less energy than you use. This is what makes you lose weight. Term: Calorie surplus; Meaning: Eating more energy than you use. This is what makes you gain weight. Term: Compound exercise; Meaning: An exercise that moves several joints at once, such as a squat, row or push-up. Term: Concurrent training; Meaning: Training strength and endurance in the same plan. Levlofit calls it hybrid training. Term: Core; Meaning: The muscles around your belly, sides and lower back that hold your body steady. Term: Creatine; Meaning: A powder that fills up a store of quick energy in your muscles for short, hard efforts. Term: Deload; Meaning: A lighter week that lets tiredness fade, taken when you need it. Term: Delts; Meaning: The shoulder muscles: front, side and rear. Term: DOMS; Meaning: Muscle soreness that comes about one to three days after hard or new training. Term: Double progression; Meaning: First you add reps, for example from 8 to 12. When every set reaches 12, you add weight and start at 8 again. Term: Drop set; Meaning: A hard set that you continue at once with a lighter weight. Term: Eccentric; Meaning: The lowering part of a lift, such as going down in a squat. Term: Electrolytes; Meaning: Salts in your body fluids, such as sodium and potassium. You lose some in sweat. Term: EMOM; Meaning: Every minute, on the minute: do a set at the start of each minute and rest for the rest of it. Term: Energy availability; Meaning: The food energy left for your body's needs after the energy used in exercise. Term: Failure; Meaning: The point in a set where you cannot do one more rep with good form, even if you try. Term: Farmer's walk; Meaning: Walking while holding a heavy weight in each hand. Term: Ferritin; Meaning: A blood value that shows how much iron your body has in store. Term: Foam rolling; Meaning: Rolling a muscle over a firm foam cylinder, as a form of self-massage. Term: g per kg; Meaning: Grams for each kilo you weigh. At 60 kg, 1.6 g per kg is 96 g a day. Term: Glutes; Meaning: The muscles of your bottom. Term: Glycogen; Meaning: The carbohydrate stored in your muscles and liver, together with water. Term: Hamstrings; Meaning: The muscles at the back of your thigh. Term: HIIT; Meaning: High-intensity interval training: short hard efforts with easy breaks between. Term: Hinge; Meaning: Bending at the hips with a flat back and pushing your bottom back, as in a deadlift. Term: Hybrid athlete; Meaning: Someone who trains strength and endurance seriously at the same time. Term: Hypertrophy; Meaning: The growth of a muscle in size. Term: ICMR-NIN; Meaning: India's National Institute of Nutrition, part of the Indian Council of Medical Research. It writes India's food guidelines. Term: Isolation exercise; Meaning: An exercise that moves one joint, such as a curl or a leg extension. Term: Isometric; Meaning: Working a muscle while holding still, such as a plank or wall sit. Term: ISSN; Meaning: The International Society of Sports Nutrition, a group of scientists that publishes advice on food and supplements for training. Term: kcal; Meaning: Kilocalories, the unit for energy in food. In daily life people just say calories. Term: Lactate threshold; Meaning: The fastest pace you could hold for about an hour. Above it, tiredness builds up quickly. Term: Lats; Meaning: The big muscles at the sides of your back, which pull your arms down and back. Term: Lean mass; Meaning: Everything in your body that is not fat: muscle with its water, bone and organs. Term: Leucine; Meaning: One of the building blocks of protein. It helps to switch on muscle building after a meal. Term: Linear periodisation; Meaning: Moving steadily from lighter weights and more reps to heavier weights and fewer reps, over weeks. Term: Linear progression; Meaning: Adding a small amount of weight every session or week. Term: Load; Meaning: How heavy the weight is. Term: Macros; Meaning: Protein, carbohydrate and fat: the parts of food that give energy. Term: Maintenance; Meaning: The calories at which your weight stays the same. Term: Micronutrients; Meaning: Vitamins and minerals. You need them in tiny amounts, and they give no energy. Term: Mobility; Meaning: How far you can move a joint by yourself, with control. Term: Muscle-up; Meaning: A pull-up that continues into a dip above the bar or rings. Term: NEAT; Meaning: The energy you use in the day by moving about without training: walking, standing, housework. Term: Nordic hamstring curl; Meaning: A kneeling exercise in which you lower your body forward slowly, using your hamstrings as brakes. Term: NSCA; Meaning: The National Strength and Conditioning Association, an American body of strength coaches and scientists. Term: Olympic lifts; Meaning: The snatch and the clean and jerk, which move a bar from the floor to overhead fast. Term: Overreaching; Meaning: Training so much for a short time that you get weaker, until you rest and recover. Term: Pecs; Meaning: The chest muscles. Term: Periodisation; Meaning: A plan that changes your training over weeks and months, for example first lighter, then heavier. Term: Pilates; Meaning: An exercise method with slow, controlled movements on a mat or machine, mostly for the belly, back and posture. Term: Plyometrics; Meaning: Jumping and bounding drills. Term: Polarised training; Meaning: An endurance plan with mostly easy work, some very hard work and little in between. Term: PPL; Meaning: Push, pull and legs: three kinds of session that take turns. Term: Progressive overload; Meaning: Asking a little more of your muscles over time: more reps, more weight or more sets. Term: Pyramidal training; Meaning: An endurance plan with mostly easy work, less medium-hard work and the least very hard work. Term: Quads; Meaning: The muscles at the front of your thigh. Term: Range of motion; Meaning: How far a joint moves in an exercise, for example how deep you squat. Term: Recomposition; Meaning: Losing fat and gaining muscle at the same time. Term: RED-S; Meaning: Harm to health and performance from eating too little for the training you do. Term: Rep and set; Meaning: A rep is one full movement, such as one squat down and up. A set is a group of reps without a rest. \"3 sets of 10\" means 10 reps, rest, 10 reps, rest, 10 reps. Term: RIR; Meaning: Reps in reserve: how many more good reps you could have done when you stopped the set. 2 RIR means two were left. Term: RPE; Meaning: How hard an effort feels, on a scale from 1 (very easy) to 10 (nothing left). Term: Running economy; Meaning: How much oxygen you use at a given speed. Better economy means the same speed feels easier. Term: Sarcopenia; Meaning: The loss of muscle and strength with age. Term: SIT; Meaning: Sprint interval training: very short, all-out sprints with long breaks. Term: Split; Meaning: How you share your muscles out over the days of the week, for example upper body one day and legs the next. Term: Superset; Meaning: Two exercises done back to back with little rest. Term: Tabata; Meaning: 20 seconds of very hard work and 10 seconds' rest, repeated about eight times. Term: Taper; Meaning: Training less in the last days or weeks before a race or test, so that you start fresh. Term: TDEE; Meaning: All the energy you use in a day, at rest and moving. Term: Tempo run; Meaning: A steady run at a pace that is hard but that you control. Term: Training max; Meaning: A weight a little below your real best, usually 90% of it, from which a plan works out your weights. Term: Triceps; Meaning: The muscle at the back of your upper arm, which straightens your elbow. Term: Ultra-processed; Meaning: Packaged factory food made with things you would not use at home, such as chips, soft drinks and many biscuits. Term: Undulating periodisation; Meaning: Changing reps and weight within the week, for example a heavy, a light and a medium day. Term: VO2max; Meaning: The most oxygen your body can use in a minute, a measure of how fit your heart and lungs are. Term: Volume; Meaning: How much training you do, usually counted as hard sets for each muscle in a week. Term: WHO; Meaning: The World Health Organization, the health agency of the United Nations. Term: Working set; Meaning: A hard set that counts, after your lighter warm-up sets. Term: Zone 2; Meaning: Easy, steady effort at which you can still talk in full sentences",
+   "text": "Term | Meaning. Term: 1RM; Meaning: One-rep max: the most weight you can lift once with good form. If that is 50 kg, then 80% of your 1RM is 40 kg. Term: Accessory exercise; Meaning: A smaller exercise that helps a big lift, such as curls after rows. Term: ACSM; Meaning: The American College of Sports Medicine, a large body of sports doctors and scientists that publishes training advice. Term: Aerobic; Meaning: Steady activity that makes you breathe harder but that you can keep up for a long time, such as fast walking, cycling or easy running. Term: Amino acids; Meaning: The building blocks of protein. Your body takes them from food and builds muscle with them. Term: AMRAP; Meaning: As many reps or rounds as possible in a set time. Term: Anaerobic; Meaning: Very hard effort that you can keep up only for seconds to about two minutes, such as a sprint. Term: Autoregulation; Meaning: Choosing the weight by how ready you feel that day, not by a fixed plan. Term: Block periodisation; Meaning: Training in blocks of a few weeks, each with one aim: first more sets, then heavier weights, then a test. Term: BMI; Meaning: Body mass index: your weight compared with your height. You divide your weight in kilos by your height in metres, twice. Term: BMR; Meaning: The energy your body uses at complete rest, just to stay alive. Term: Body composition; Meaning: How much of your body is fat and how much is muscle, bone and water. Term: Bracing; Meaning: Breathing in and tightening your belly and back before and during a heavy lift. Term: Bro split; Meaning: Training one body part a day, each once a week. Term: Calisthenics; Meaning: Strength training and skills with your own body weight, such as push-ups and pull-ups. Term: Calorie deficit; Meaning: Eating less energy than you use. This is what makes you lose weight. Term: Calorie surplus; Meaning: Eating more energy than you use. This is what makes you gain weight. Term: Compound exercise; Meaning: An exercise that moves several joints at once, such as a squat, row or push-up. Term: Concurrent training; Meaning: Training strength and endurance in the same plan. Levlofit calls it hybrid training. Term: Core; Meaning: The muscles around your belly, sides and lower back that hold your body steady. Term: Creatine; Meaning: A powder that fills up a store of quick energy in your muscles for short, hard efforts. Term: Deload; Meaning: A lighter week that lets tiredness fade, taken when you need it. Term: Delts; Meaning: The shoulder muscles: front, side and rear. Term: DOMS; Meaning: Muscle soreness that comes about one to three days after hard or new training. Term: Double progression; Meaning: First you add reps, for example from 8 to 12. When every set reaches 12, you add weight and start at 8 again. Term: Drop set; Meaning: A hard set that you continue at once with a lighter weight. Term: Eccentric; Meaning: The lowering part of a lift, such as going down in a squat. Term: Electrolytes; Meaning: Salts in your body fluids, such as sodium and potassium. You lose some in sweat. Term: EMOM; Meaning: Every minute, on the minute: do a set at the start of each minute and rest for the rest of it. Term: Energy availability; Meaning: The food energy left for your body's needs after the energy used in exercise. Term: Failure; Meaning: The point in a set where you cannot do one more rep with good form, even if you try. Term: Farmer's walk; Meaning: Walking while holding a heavy weight in each hand. Term: Ferritin; Meaning: A blood value that shows how much iron your body has in store. Term: Foam rolling; Meaning: Rolling a muscle over a firm foam cylinder, as a form of self-massage. Term: g per kg; Meaning: Grams for each kilo you weigh. At 60 kg, 1.6 g per kg is 96 g a day. Term: Glutes; Meaning: The muscles of your bottom. Term: Glycogen; Meaning: The carbohydrate stored in your muscles and liver, together with water. Term: Hamstrings; Meaning: The muscles at the back of your thigh. Term: HIIT; Meaning: High-intensity interval training: short hard efforts with easy breaks between. Term: Hinge; Meaning: Bending at the hips with a flat back and pushing your bottom back, as in a deadlift. Term: Hybrid athlete; Meaning: Someone who trains strength and endurance seriously at the same time. Term: Hypertrophy; Meaning: The growth of a muscle in size. Term: ICMR-NIN; Meaning: India's National Institute of Nutrition, part of the Indian Council of Medical Research. It writes India's food guidelines. Term: Isolation exercise; Meaning: An exercise that moves one joint, such as a curl or a leg extension. Term: Isometric; Meaning: Working a muscle while holding still, such as a plank or wall sit. Term: ISSN; Meaning: The International Society of Sports Nutrition, a group of scientists that publishes advice on food and supplements for training. Term: kcal; Meaning: Kilocalories, the unit for energy in food. In daily life people just say calories. Term: Lactate threshold; Meaning: A hard pace you can hold for a long time. Go faster, and tiredness builds up quickly. Term: Lats; Meaning: The big muscles at the sides of your back, which pull your arms down and back. Term: Lean mass; Meaning: Everything in your body that is not fat: muscle with its water, bone and organs. Term: Leucine; Meaning: One of the building blocks of protein. It helps to switch on muscle building after a meal. Term: Linear periodisation; Meaning: Moving steadily from lighter weights and more reps to heavier weights and fewer reps, over weeks. Term: Linear progression; Meaning: Adding a small amount of weight every session or week. Term: Load; Meaning: How heavy the weight is. Term: Macros; Meaning: Protein, carbohydrate and fat: the parts of food that give energy. Term: Maintenance; Meaning: The calories at which your weight stays the same. Term: Micronutrients; Meaning: Vitamins and minerals. You need them in tiny amounts, and they give no energy. Term: Mobility; Meaning: How far you can move a joint by yourself, with control. Term: Muscle-up; Meaning: A pull-up that continues into a dip above the bar or rings. Term: NEAT; Meaning: The energy you use in the day by moving about without training: walking, standing, housework. Term: Nordic hamstring curl; Meaning: A kneeling exercise in which you lower your body forward slowly, using your hamstrings as brakes. Term: NSCA; Meaning: The National Strength and Conditioning Association, an American body of strength coaches and scientists. Term: Olympic lifts; Meaning: The snatch and the clean and jerk, which move a bar from the floor to overhead fast. Term: Overreaching; Meaning: Training so much for a short time that you get weaker, until you rest and recover. Term: Pecs; Meaning: The chest muscles. Term: Periodisation; Meaning: A plan that changes your training over weeks and months, for example first lighter, then heavier. Term: Pilates; Meaning: An exercise method with slow, controlled movements on a mat or machine, mostly for the belly, back and posture. Term: Plyometrics; Meaning: Jumping and bounding drills. Term: Polarised training; Meaning: An endurance plan with mostly easy work, some very hard work and little in between. Term: PPL; Meaning: Push, pull and legs: three kinds of session that take turns. Term: Progressive overload; Meaning: Asking a little more of your muscles over time: more reps, more weight or more sets. Term: Pyramidal training; Meaning: An endurance plan with mostly easy work, less medium-hard work and the least very hard work. Term: Quads; Meaning: The muscles at the front of your thigh. Term: Range of motion; Meaning: How far a joint moves in an exercise, for example how deep you squat. Term: Recomposition; Meaning: Losing fat and gaining muscle at the same time. Term: RED-S; Meaning: Harm to health and performance from eating too little for the training you do. Term: Rep and set; Meaning: A rep is one full movement, such as one squat down and up. A set is a group of reps without a rest. \"3 sets of 10\" means 10 reps, rest, 10 reps, rest, 10 reps. Term: RIR; Meaning: Reps in reserve: how many more good reps you could have done when you stopped the set. 2 RIR means two were left. Term: RPE; Meaning: How hard an effort feels, on a scale from 1 (very easy) to 10 (nothing left). Term: Running economy; Meaning: How much oxygen you use at a given speed. Better economy means the same speed feels easier. Term: Sarcopenia; Meaning: The loss of muscle and strength with age. Term: SIT; Meaning: Sprint interval training: very short, all-out sprints with long breaks. Term: Split; Meaning: How you share your muscles out over the days of the week, for example upper body one day and legs the next. Term: Superset; Meaning: Two exercises done back to back with little rest. Term: Tabata; Meaning: 20 seconds of very hard work and 10 seconds' rest, repeated about eight times. Term: Taper; Meaning: Training less in the last days or weeks before a race or test, so that you start fresh. Term: TDEE; Meaning: All the energy you use in a day, at rest and moving. Term: Tempo run; Meaning: A steady run at a pace that is hard but that you control. Term: Training max; Meaning: A weight a little below your real best, usually 90% of it, from which a plan works out your weights. Term: Triceps; Meaning: The muscle at the back of your upper arm, which straightens your elbow. Term: Ultra-processed; Meaning: Packaged factory food made with things you would not use at home, such as chips, soft drinks and many biscuits. Term: Undulating periodisation; Meaning: Changing reps and weight within the week, for example a heavy, a light and a medium day. Term: VO2max; Meaning: The most oxygen your body can use in a minute, a measure of how fit your heart and lungs are. Term: Volume; Meaning: How much training you do, usually counted as hard sets for each muscle in a week. Term: WHO; Meaning: The World Health Organization, the health agency of the United Nations. Term: Working set; Meaning: A hard set that counts, after your lighter warm-up sets. Term: Zone 2; Meaning: Easy, steady effort at which you can still talk in full sentences",
    "sources": [],
    "unknownSources": [],
    "chapterSources": [],

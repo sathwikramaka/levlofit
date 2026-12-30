@@ -26,7 +26,7 @@ Problem solving means working out what usually stops you, and deciding what you 
 | Several lifts flat for weeks, with those in order | See [[plateaus|Breaking through plateaus]] and [[deload-week|Deload week]]. |
 | Tape or photos disagree with a rising log | Trust your log. |
 | Lasting pain or red-flag symptoms | Not a training decision. See a clinician. |
-| Signs of low energy availability or body image distress | **Stop this phase and see a clinician.** No goal for your looks is more important. |
+| Signs of low energy availability or body image distress | **Stop this phase and see a clinician.** {nhsbdd} No goal for your looks is more important. |
 > tip: Change one thing
 > If you change your training and your food in the same month, your next review cannot tell you which one mattered.
 

@@ -55,9 +55,10 @@
 
 // 3.16 (2026-12-29): a doctor's yes to normal training lifts the light plan (doctorCleared), never a food limit; and a cut takes at
 // most 500 kcal a day off below BMI 30.
-export const ENGINE_VERSION = '3.18.0';
+export const ENGINE_VERSION = '3.19.0';
 export const MAX_GOALS = 6; // one primary + up to five optional extras
 
+// 3.19 (2026-12-30): "nuts" typed as an own exclusion leaves out peanuts too; nobody else's plan changes.
 // 3.18 (2026-12-30): six rules that stood as coaching name the study or guideline that states them; no plan changes.
 // 3.17 (2026-12-30, from the research documents): sessions in a pregnancy leave out jumps, single-leg squats and lying flat (the app does
 // it, session.dart forPregnancy); high blood pressure told under food settings keeps heavy sets and heaviest-lift tests back until a doctor
@@ -596,7 +597,8 @@ const OTHER_WORD_TAGS: Record<string, string[]> = {
   cheese: ['dairy'], ghee: ['dairy'], casein: ['dairy'],
   egg: ['egg'], eggs: ['egg'],
   peanut: ['peanut'], peanuts: ['peanut'], groundnut: ['peanut'], groundnuts: ['peanut'],
-  nut: ['tree_nut'], nuts: ['tree_nut'], 'tree nut': ['tree_nut'], 'tree nuts': ['tree_nut'],
+  // "Allergic to nuts" is said of peanuts too, so both stay out (a menu gave them 40 g of peanuts, new test set 2026-12-30).
+  nut: ['tree_nut', 'peanut'], nuts: ['tree_nut', 'peanut'], 'tree nut': ['tree_nut'], 'tree nuts': ['tree_nut'],
   soy: ['soy'], soya: ['soy'], tofu: ['soy'],
   gluten: ['wheat', 'barley', 'rye', 'oats'], wheat: ['wheat'], oats: ['oats'], oat: ['oats'],
   fish: ['fish'], prawn: ['shellfish'], prawns: ['shellfish'], shrimp: ['shellfish'], shellfish: ['shellfish'], crab: ['shellfish'],

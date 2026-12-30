@@ -13,7 +13,7 @@ These are coaching ranges built on the research in [[exercise-science|Exercise s
 | Advanced, over 3 years | 12 to 20, in planned blocks {bazvalle2022} | 4 to 6 |
 
 ## How to count sets
-- **Hard sets only.** A set counts when it ends within about 0 to 4 reps of failure. Warm-up sets do not count.
+- **Hard sets only.** We count a set when you could do at most about 4 more reps at its end. This limit is our own rule. Warm-up sets do not count.
 - **Helpers count half.** A bench press set counts as one chest set and about half a set for the triceps and front shoulders. A row counts as one back set and half a biceps set.
 > evidence: Evidence: moderate
 > In an analysis of 67 trials, counting helper muscles as half a set fitted the results best. About 4 sets a week already build muscle, 5 to 10 give the best return, and more sets add less and less. {pelland2025}

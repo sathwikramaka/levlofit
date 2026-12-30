@@ -1,4 +1,5 @@
 // The whole day, the dish swaps and the everyday topics the engine writes without any AI (2026-12-30).
+import { unplannedFood } from '../_shared/coach-context.ts';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { play } from './bank-run.ts';
@@ -87,7 +88,7 @@ test('a swap they name themselves is judged first', async () => {
 // The causes behind the weak answers of the practice set (2026-12-30): one check each.
 test('swaps: wishes are no food, a dish is no single food, and a third wish does not hand the answer to the AI', async () => {
   const says = async (who: string, q: string) => (await ask(who, q)).text;
-  assert.match(await says('farah', "i love dosa but it's high carbs. any easy swap for a low-calorie, protein-boosting alternative? i'm allergic to dairy"), /In place of the dosa[^]*besan|In place of the dosa[^]*gram flour/);
+  assert.match(await says('farah', "i love dosa but it's high carbs. any easy swap for a low-calorie, protein-boosting alternative? i'm allergic to dairy"), /plain dosa:\*\*[^]*(?:egg|gram flour)/);
   assert.match(await says('lata', "can't eat soy, i need to replace a classic chicken biryani with a healthier, low\u2011calorie option"), /cooked rice[^]*biryani spices/);
   const paneer = await says('lata', "can't find paneer, can i swap it with something lower carbs and cheaper but still protein rich?");
   assert.match(paneer, /cheaper and still high in protein/); assert.doesNotMatch(paneer, /₹|\| Food/);
@@ -97,4 +98,16 @@ test('menus: no corn flakes without gluten, no tree nuts drafted with a peanut a
   const day = (await ask('priya', 'i live in a hostel, gluten free, give me a full day menu for 2000 kcal')).text;
   assert.doesNotMatch(day, /corn flakes|muesli|oats|almonds|walnuts|calories leave no room/i);
   assert.match(day, /come from the mess, a tiffin or a canteen[^]*Lunch \(mess\)/);
+});
+// The faults the fresh menu and swap set of 2026-12-30 found.
+test('menus and swaps: nuts mean peanuts too, a hostel kitchen has a stove, no beef is no question about beef, a student of medicine takes none', async () => {
+  const says = async (who: string, q: string) => (await ask(who, q)).text;
+  const nuts = await says('rohan', 'allergic to nuts, give me a full day vegetarian menu for 1800 kcal, no stove');
+  assert.match(nuts, /This day has about/); assert.doesNotMatch(nuts, /peanut|almond|walnut|cashew/i);
+  assert.doesNotMatch(await says('farah', 'give me a full day menu for monday, can i use the hostel kitchen?'), /without a stove/);
+  assert.equal(unplannedFood('i need a 2000 kcal day menu, i can\u2019t eat beef, can you help?', [], { names: () => false, avoids: () => false }), null);
+  assert.doesNotMatch(await says('arjun', 'i am studying medicine, hostel, need a 1700 kcal plan for the whole day'), /see a doctor about this/);
+  assert.match(await says('farah', 'i want to swap my daily dosa for something cheaper, less calories, high protein'), /plain dosa:\*\*(?:[^]*\n- ){3}/);
+  assert.match(await says('dev', 'allergic to soy, need a cheaper protein swap for paneer tikka, 30+ grams protein'), /about 30 g of protein/);
+  assert.match(await says('lata', 'allergic to wheat. any cheaper, low-cal alternative to dal makhani?'), /cooked dal/);
 });

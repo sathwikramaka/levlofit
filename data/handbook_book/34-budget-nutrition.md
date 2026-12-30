@@ -11,7 +11,7 @@ A small budget changes which foods you use, not what your body needs. Total ener
 When money is tight, compare **cost per gram of protein**, not price per kilogram. Protein is usually the expensive part of your food, and carbohydrate is usually cheap.
 > tip: Work it out once
 > Divide the pack price by the grams of protein in the pack. Do this for the five or six sources you can actually buy. You only need to do it occasionally, and the cheapest food by weight is often not the cheapest protein.
-Dry soya chunks and pulses often work out cheap per gram of protein, dairy often sits in the middle, and paneer, whey and meat are often more expensive. Check your own local prices, since this is a starting guess.
+We have no price list, so this order is only our guess: dry soya chunks and pulses first, dairy in the middle, and paneer, whey and meat last. Check your own local prices.
 
 ## Protein sources by role
 | Food, raw | Protein | Role on a tight budget |

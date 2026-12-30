@@ -19,7 +19,7 @@ A simple estimate of your maximum heart rate is 208 minus 0.7 times your age. {t
 187 | bpm | estimated maximum for a 30-year-old | {tanaka2001}
 120 to 142 | bpm | moderate zone (64 to 76%) for that 30-year-old | {garber2011}
 ::
-Heart rate is most useful for steady cardio such as easy runs and cycling. During lifting and short intervals your pulse changes faster than a wrist monitor may show, so go by effort instead. Heat, caffeine, stress, poor sleep and illness all raise heart rate on a given day. See [[cardio-intensity|Easy, moderate and hard cardio]].
+Heart rate is most useful for steady cardio such as easy runs and cycling. During lifting and short intervals your pulse changes faster than a wrist monitor may show, so go by effort instead. Your heart can also beat faster after coffee, too little sleep or a stressful day. {nhspalpitations} See [[cardio-intensity|Easy, moderate and hard cardio]].
 
 ## The "fat-burning zone"
 :: compare What it really means | What people think it means
@@ -51,7 +51,7 @@ For general health it does not matter much which comes first; for strength goals
 ## What a smartwatch gets right
 > evidence: Evidence: strong, from 158 publications
 > In the lab, common watches from Fitbit, Apple and Samsung counted steps well. Heart rate was more mixed, with Apple and Garmin closest. For calories burned, no brand was accurate. {fuller2020}
-Newer models may do better than the ones tested up to 2019. Use the steps and the trend of your heart rate. Do not eat back the calories a watch shows.
+That review covers models up to 2019, and we have not checked newer ones. Use the steps and the trend of your heart rate. Do not eat back the calories a watch shows.
 
 ## Key takeaways
 - Use 208 minus 0.7 times your age as a starting estimate of maximum heart rate.

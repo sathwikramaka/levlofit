@@ -982,7 +982,7 @@ If the weakness came on suddenly, or with numbness, tingling or pain, see a doct
     fact: 'Warm-up: a few minutes of light activity, moving stretches, then warm-up sets of the lift itself with rising loads. The warm-up sets matter most.',
     answer: `The best warm-up for a lift is the lift itself, with less weight.
 
-1. **Get warm:** 3 to 5 minutes of easy movement, such as a brisk walk or cycling.
+1. **Get warm:** about 5 minutes of easy movement, such as a brisk walk or cycling.
 2. **Move the joints you need:** easy squats, hip circles or arm circles. No long, still stretches now.
 3. **Warm-up sets:** first the empty bar or a light weight, then two or three sets with more weight and fewer reps, until you are at your working weight.
 

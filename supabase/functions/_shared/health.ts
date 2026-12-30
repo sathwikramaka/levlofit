@@ -128,7 +128,7 @@ const CONDITIONS: { said: string; saved: string[] }[] = [
   { said: 'ibs', saved: ['ibs'] },
   { said: 'cholesterol', saved: ['cholesterol'] },
   { said: 'arthritis|osteoporosis', saved: ['bone_joint'] },
-  { said: 'fatty liver|liver (?:disease|problems?)|asthma|epilep\\w*|cancer|chemo\\w*|eating disorder|anorexi\\w*|bulimi\\w*|binge eat\\w*|surgery|medication|medicines?(?! ball)', saved: [] },
+  { said: 'fatty liver|liver (?:disease|problems?)|asthma|epilep\\w*|cancer|chemo\\w*|eating disorder|anorexi\\w*|bulimi\\w*|binge eat\\w*|surgery|medication|(?<!stud(?:y|ying|ied|ies) )medicines?(?! ball)', saved: [] },
 ];
 const COVERS_ANY = ['other_medical', 'chronic_medicine', 'supervised_only'];
 const IN_PLATE = new Set(['diabetes', 'thyroid', 'hypertension', 'pregnancy', 'pcos', 'kidney', 'ibs', 'cholesterol']);

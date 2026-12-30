@@ -3,7 +3,7 @@ title: Sources
 summary: Every study, guideline and food table this Handbook cites, gathered in one list.
 
 ## Chapter overview
-Each chapter cites its sources by number where they are used, and lists them at its end. This chapter gathers all 304 of them in alphabetical order, so you can see the whole evidence base in one place.
+Each chapter cites its sources by number where they are used, and lists them at its end. This chapter gathers all 309 of them in alphabetical order, so you can see the whole evidence base in one place.
 Each chapter's evidence notes say how strong the evidence behind a finding is. Levlofit keeps a register that records, for every finding, whether it was matched against a passage in the source's own text. That review was done by an AI reviewer, not by a doctor, so health questions still belong with your doctor.
 
 ## All sources, A to Z
@@ -13,6 +13,7 @@ Each chapter's evidence notes say how strong the evidence behind a finding is. L
 - AirNow, US Environmental Protection Agency. Air Quality Index (AQI) Basics; with the national air quality index of the Government of India, 2014.
 - Alizadeh S et al. Resistance training induces improvements in range of motion: a systematic review and meta-analysis. Sports Med 2023;53(3):707-722. doi:10.1007/s40279-022-01804-x
 - American College of Obstetricians and Gynecologists. Exercise During Pregnancy. Frequently asked questions.
+- American Heart Association. Warm up, cool down. Fitness basics.
 - Androulakis-Korakakis P et al. The Minimum Effective Training Dose Required for 1RM Strength in Powerlifters. Front. Sports Act. Living 2021;3:713655. doi:10.3389/fspor.2021.713655
 - Aragon AA et al. International Society of Sports Nutrition position stand: diets and body composition. J Int Soc Sports Nutr 2017;14:16. doi:10.1186/s12970-017-0174-y
 - Aune D et al. Nut consumption and risk of cardiovascular disease, total cancer, all-cause and cause-specific mortality: a systematic review and dose-response meta-analysis of prospective studies. BMC Med 2016;14(1):207. doi:10.1186/s12916-016-0730-3
@@ -180,9 +181,12 @@ Each chapter's evidence notes say how strong the evidence behind a finding is. L
 - Murphy C, Koehler K. Energy deficiency impairs resistance training gains in lean mass but not strength: A meta-analysis and meta-regression. Scandinavian Med Sci Sports 2022;32(1):125-137. doi:10.1111/sms.14075
 - Naddafha S et al. Body recomposition in adults: mechanisms, modulators, and practical algorithms for simultaneous skeletal muscle mass gain and fat mass loss. J Int Soc Sports Nutr 2026;23(1):2743880. doi:10.1080/15502783.2026.2743880
 - Naik S, Mahalle N, Bhide V. Identification of vitamin B12 deficiency in vegetarian Indians. Br J Nutr 2018;119(6):629-635. doi:10.1017/s0007114518000090
+- National Center for Complementary and Integrative Health (US). Ashwagandha: usefulness and safety.
 - National Center for Complementary and Integrative Health. "Detoxes" and "Cleanses": What You Need To Know.
 - National Center for Complementary and Integrative Health. Natural Doesn't Necessarily Mean Safer, or Better.
 - NHS. Acne. Health A to Z.
+- NHS. Anorexia nervosa: overview. Mental health A to Z.
+- NHS. Anorexia nervosa: symptoms. Mental health A to Z.
 - NHS. Back pain. Health A to Z.
 - NHS. Body dysmorphic disorder. Mental health A to Z.
 - NHS. Calories in alcohol.
@@ -208,6 +212,7 @@ Each chapter's evidence notes say how strong the evidence behind a finding is. L
 - NHS. Shoulder pain. Health A to Z.
 - NHS. Sprains and strains. Health A to Z.
 - NHS. Stretch marks. Health A to Z.
+- NHS. Varicose veins: treatment. Health A to Z.
 - NHS. Vitamins and minerals: iron.
 - Nielsen RO et al. Excessive progression in weekly running distance and risk of running-related injuries: an association which varies according to type of injury. J Orthop Sports Phys Ther 2014;44(10):739-747.
 - NIH Office of Dietary Supplements. Iron: Fact Sheet for Health Professionals.
