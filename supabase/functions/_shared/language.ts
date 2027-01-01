@@ -74,7 +74,7 @@ const NUT = /^(?:almonds?|cashews?|walnuts?|pistachios?|hazelnuts?|pecans?|brazi
 export function allergyNamed(message: string): string[] {
   const t = message.toLowerCase().replace(/[’‘]/g, "'"), out: string[] = [];
   const list = (s: string) => s.split(/\b(?:what|can|could|should|so|but|is|are|how|which|do|does|please|when|i|i'm|if|because|for|since|then|give|suggest|tell|in|at|no|not|need|needs|want|wants|wanna|looking|living|live|lives|staying|work|working|trying|under|have|has|having|got|prefer|only|any|my|we|you|low|high|cheap|cheaper)\b|[.?!;:\n]/)[0]
-    .split(/,|\band\b|\bor\b|&|\//).map((x) => x.trim().split(/\s+/).filter((w) => !NO_FOOD.test(w)).slice(0, 2).join(' ')).filter((x) => x.length > 2).slice(0, 5);
+    .split(/,|\band\b|\bor\b|&|\//).map((x) => x.trim().split(/\s+/).filter((w) => !NO_FOOD.test(w)).slice(0, 2).join(' ')).filter((x) => x.length > 2 && !/\d|₹|^(?:veg|vegetarian|vegan|non[- ]?veg\w*|budget|hostel|student|male|female|hi|hey)\b/.test(x)).slice(0, 5); // "allergic to peanuts, 1800 cal, 60g protein"
   for (const m of t.matchAll(/\b(?:allergic|allerg(?:y|ies)|intolerant|intolerance) (?:to|of|from) ([^.?!;\n]{3,90})/g)) out.push(...list(m[1]));
   for (const m of t.matchAll(/\b([a-z]+) (?:allerg(?:y|ies|ic)|intoleran(?:t|ce))\b/g)) if (!NO_FOOD.test(m[1]) && m[1].length > 2 && !/^(?:am|was|been|not|very|really|also|highly|severely|badly|mildly|i'm)$/.test(m[1])) out.push(m[1]);
   for (const m of t.matchAll(/([a-z]+(?: [a-z]+)?) (?:is|are) (?:not (?:ok|okay|good|safe|allowed) for me|bad for me)\b|([a-z]+(?: [a-z]+)?) (?:does|do)(?: not|n't) (?:suit|agree with) me\b/g)) out.push(...list(m[1] ?? m[2]).filter((x) => tagsFromWords([x]).length > 0));

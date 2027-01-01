@@ -143,3 +143,11 @@ test('under 18: no menu, meal or swap in any wording; the figures of a food are 
   assert.doesNotMatch((await ask('farah', 'can I add 100 g extra paneer to my dinner?')).text, /\*\*Yes/);
   assert.match((await ask('rohan', 'can I add 100 g extra soya chunks to my dinner?')).text, /No, that is too much[^]*50 g/);
 });
+
+test('an allergy list ends where the numbers start; little salt gets its own line (fresh questions scored 2027-01-01)', async () => {
+  const { allergyNamed } = await import('../_shared/language.ts');
+  assert.deepEqual(allergyNamed('vegetarian, allergic to peanuts, 1800 cal, 60g protein'), ['peanuts']);
+  assert.deepEqual(allergyNamed('allergic to peanuts and sesame, vegetarian, ₹250'), ['peanuts', 'sesame']);
+  const a = await ask('priya', 'whole day plan, allergic to sesame, 1800 cal, 60g protein'); assert.match(a.text, /add sesame under Keep out/); assert.doesNotMatch(a.text, /add [^.]*(?:cal|protein) under/);
+  assert.match((await ask('farah', 'full day meal plan, 2000 kcal, low sodium please')).text, /\*\*Little salt:\*\*/);
+});
